@@ -1,0 +1,197 @@
+@import "tailwindcss";
+
+/* 좀비 게임 테마 (다크 고정) */
+:root {
+  --background: #0a0f0b; /* 거의 검정에 가까운 녹색 */
+  --foreground: #e8f5ea;
+  --surface: rgba(18, 28, 21, 0.72); /* 반투명 카드 */
+  --muted: #9bb3a1;
+  --border: #25382b;
+  --accent: #7cff4f; /* 독성 초록 */
+  --accent-hover: #a6ff85;
+  --danger: #ff3b3b; /* 핏빛 빨강 */
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/* ---------- 배경 레이어 ---------- */
+
+/* 바닥에 깔리는 격자 */
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(124, 255, 79, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124, 255, 79, 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+
+/* 떠다니는 빛 번짐 */
+.bg-glow {
+  border-radius: 9999px;
+  filter: blur(100px);
+  animation: glow-pulse 8s ease-in-out infinite;
+}
+.bg-glow-green {
+  background: rgba(124, 255, 79, 0.22);
+}
+.bg-glow-red {
+  background: rgba(255, 59, 59, 0.18);
+  animation-delay: -4s;
+}
+
+/* 아래에서 올라오는 안개 */
+.bg-fog {
+  background: linear-gradient(to top, rgba(124, 255, 79, 0.08), transparent);
+  animation: fog-drift 12s ease-in-out infinite alternate;
+}
+
+/* CRT 스캔라인 */
+.bg-scanlines {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.25) 0px,
+    rgba(0, 0, 0, 0.25) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* 둥둥 떠다니는 좀비/아이콘 */
+.float-icon {
+  animation: float-up linear infinite;
+  opacity: 0;
+}
+
+/* 경고 테이프 */
+.warning-tape {
+  background: repeating-linear-gradient(
+    -45deg,
+    #facc15 0 16px,
+    #0a0f0b 16px 32px
+  );
+}
+.marquee {
+  animation: marquee 20s linear infinite;
+}
+
+/* 제목 깜빡임 */
+.flicker {
+  text-shadow:
+    0 0 12px rgba(124, 255, 79, 0.6),
+    0 0 32px rgba(124, 255, 79, 0.35);
+  animation: flicker 4s infinite;
+}
+
+/* 시작 버튼 맥박 */
+.pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+@keyframes glow-pulse {
+  0%, 100% { transform: scale(1) translate(0, 0); opacity: 0.8; }
+  50% { transform: scale(1.15) translate(20px, -20px); opacity: 1; }
+}
+@keyframes fog-drift {
+  from { transform: translateX(-5%); }
+  to { transform: translateX(5%); }
+}
+@keyframes float-up {
+  0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.35; }
+  90% { opacity: 0.35; }
+  100% { transform: translateY(-110vh) rotate(20deg); opacity: 0; }
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes flicker {
+  0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; }
+  20%, 24%, 55% { opacity: 0.4; }
+}
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(124, 255, 79, 0.55); }
+  50% { box-shadow: 0 0 0 14px rgba(124, 255, 79, 0); }
+}
+
+/* 움직임 줄이기 설정을 켠 사용자 배려 */
+@media (prefers-reduced-motion: reduce) {
+  .bg-glow, .bg-fog, .float-icon, .marquee, .flicker, .pulse-glow {
+    animation: none;
+  }
+  .float-icon { display: none; }
+}
+
+/* ---------- 개인정보 페이지 본문 ---------- */
+
+.policy {
+  line-height: 1.8;
+  word-break: keep-all;
+}
+.policy h1 {
+  font-size: 1.875rem;
+  font-weight: 700;
+}
+.policy h2 {
+  margin-top: 2rem;
+  margin-bottom: 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.policy p,
+.policy ul {
+  margin-top: 0.75rem;
+  color: var(--foreground);
+}
+.policy ul {
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+.policy a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.policy .policy-date {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.policy table {
+  width: 100%;
+  margin-top: 1.5rem;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+.policy th,
+.policy td {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere; /* 좁은 화면에서 긴 메일 주소 줄바꿈 */
+}
+.policy th {
+  width: 40%;
+  background: var(--surface);
+  font-weight: 600;
+  color: var(--muted);
+}

@@ -1,0 +1,1829 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0708">
+<title>Z-DAY · 좀비 사태 생존 시뮬레이터</title>
+<meta name="description" content="좀비가 나타났습니다. 당신은 얼마나 오래 살아남을 수 있을까요?">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9404845199595375"
+     crossorigin="anonymous"></script>
+<style>
+  :root {
+    --bg: #0b0708;
+    --panel: rgba(32, 16, 19, 0.78);
+    --panel-strong: rgba(44, 20, 24, 0.92);
+    --line: #3d2327;
+    --text: #f5ecec;
+    --muted: #b59c9f;
+    --red: #ff3344;
+    --red-deep: #b3121f;
+    --amber: #ffb020;
+    --green: #5ee08a;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; min-height: 100%; }
+
+  body {
+    background:
+      radial-gradient(ellipse at 50% 120%, rgba(179, 18, 31, 0.25), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    line-height: 1.5;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button { font: inherit; color: inherit; }
+
+  /* ---------- 화면 효과 ---------- */
+
+  /* 붉은 경고등 */
+  .fx-alarm {
+    position: fixed;
+    top: -45vh;
+    left: 50%;
+    width: 160vw;
+    height: 90vh;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse at center, rgba(255, 40, 60, 0.42), transparent 62%);
+    animation: alarm 2.4s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* 가장자리 어둡게 */
+  .fx-vignette {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.75));
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* CRT 스캔라인 */
+  .fx-scan {
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.22) 0 1px,
+      transparent 1px 3px
+    );
+    pointer-events: none;
+    z-index: 50;
+  }
+
+  /* 가끔 번쩍이는 화면 */
+  .fx-flicker {
+    position: fixed;
+    inset: 0;
+    background: #ffdfe2;
+    opacity: 0;
+    animation: flicker 7s infinite;
+    pointer-events: none;
+    z-index: 51;
+  }
+
+  @keyframes alarm {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+  @keyframes flicker {
+    0%, 91%, 100% { opacity: 0; }
+    92% { opacity: 0.07; }
+    93% { opacity: 0; }
+    95% { opacity: 0.1; }
+    96% { opacity: 0; }
+  }
+  @keyframes jitter {
+    0%, 95%, 100% { transform: translate(0, 0); }
+    96% { transform: translate(2px, -1px); }
+    97% { transform: translate(-2px, 1px); }
+    98% { transform: translate(1px, 0); }
+  }
+
+  /* ---------- 레이아웃 ---------- */
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 480px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0 auto;
+    padding: 0 18px calc(24px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    animation: jitter 9s infinite;
+  }
+
+  #app {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .screen {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding-top: 20px;
+    animation: screen-in 0.45s ease both;
+  }
+
+  @keyframes screen-in {
+    from { opacity: 0; transform: translateY(14px); filter: blur(3px); }
+    to { opacity: 1; transform: none; filter: none; }
+  }
+
+  .actions {
+    margin-top: auto;
+    padding-top: 28px;
+    display: grid;
+    gap: 10px;
+  }
+
+  /* ---------- 상단 진행률 ---------- */
+
+  #hud {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    padding: calc(14px + env(safe-area-inset-top)) 0 10px;
+    background: linear-gradient(var(--bg) 75%, transparent);
+  }
+  #hud[hidden] { display: none; }
+
+  .hud-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .hud-label {
+    color: var(--red);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+  }
+  .hud-count {
+    font-family: ui-monospace, "SF Mono", Consolas, monospace;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .hud-bar {
+    height: 6px;
+    border-radius: 99px;
+    background: #2a1619;
+    overflow: hidden;
+  }
+  .hud-bar i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--red-deep), var(--red));
+    box-shadow: 0 0 10px var(--red);
+    transition: width 0.5s ease;
+  }
+
+  /* 날짜 · 소지품 · 상태 한 줄 */
+  .hud-inv {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin-top: 8px;
+    font-size: 13px;
+  }
+  .hud-inv[hidden] { display: none; }
+  .hud-day {
+    font-family: ui-monospace, "SF Mono", Consolas, monospace;
+    font-weight: 800;
+    color: var(--amber);
+    letter-spacing: 0.04em;
+  }
+  .hud-sep { color: var(--muted); }
+  .inv-icon {
+    position: relative;
+    padding: 2px;
+    border: 0;
+    background: none;
+    font-size: 17px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .inv-icon::after {
+    content: attr(data-name);
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 4px 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--panel-strong);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+  }
+  .inv-icon.show-name::after { opacity: 1; }
+
+  /* ---------- 버튼 ---------- */
+
+  .btn {
+    width: 100%;
+    min-height: 58px;
+    padding: 14px 20px;
+    border: 0;
+    border-radius: 14px;
+    background: linear-gradient(180deg, var(--red), var(--red-deep));
+    color: #fff;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(255, 51, 68, 0.3);
+    transition: transform 0.12s ease, filter 0.12s ease;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:active { transform: scale(0.98); }
+  .btn:focus-visible, .choice:focus-visible {
+    outline: 3px solid var(--amber);
+    outline-offset: 3px;
+  }
+  .btn-pulse { animation: btn-pulse 1.8s ease-in-out infinite; }
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--line);
+    box-shadow: none;
+    color: var(--text);
+  }
+
+  @keyframes btn-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 51, 68, 0.55), 0 8px 24px rgba(255, 51, 68, 0.3); }
+    50% { box-shadow: 0 0 0 12px rgba(255, 51, 68, 0), 0 8px 24px rgba(255, 51, 68, 0.3); }
+  }
+
+  /* ---------- 시작 화면 ---------- */
+
+  .start {
+    text-align: center;
+    justify-content: center;
+    padding-top: calc(40px + env(safe-area-inset-top));
+  }
+  .alert-pill {
+    align-self: center;
+    padding: 6px 14px;
+    border: 1px solid rgba(255, 51, 68, 0.6);
+    border-radius: 99px;
+    background: rgba(255, 51, 68, 0.12);
+    color: var(--red);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    animation: blink 1.2s steps(1) infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  .start-zombie {
+    font-size: 72px;
+    margin: 28px 0 4px;
+    animation: sway 3s ease-in-out infinite;
+  }
+  @keyframes sway {
+    0%, 100% { transform: rotate(-6deg) translateY(0); }
+    50% { transform: rotate(6deg) translateY(-6px); }
+  }
+  .start-sub {
+    margin: 18px auto 0;
+    max-width: 320px;
+    color: var(--muted);
+    font-size: 17px;
+  }
+  .start-sub strong { color: var(--text); }
+  .start-meta {
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+  }
+  .disclaimer {
+    margin: 10px 0 0;
+    color: #7d6668;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  /* 글리치 타이틀 */
+  .glitch {
+    position: relative;
+    display: inline-block;
+    margin: 0;
+    font-size: clamp(64px, 22vw, 96px);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    color: #fff;
+    text-shadow: 0 0 18px rgba(255, 51, 68, 0.75), 0 0 42px rgba(255, 51, 68, 0.4);
+  }
+  .glitch::before,
+  .glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    text-shadow: none;
+  }
+  .glitch::before {
+    color: var(--red);
+    animation: glitch-a 3.2s infinite steps(1);
+  }
+  .glitch::after {
+    color: #37e1ff;
+    opacity: 0.7;
+    animation: glitch-b 3.2s infinite steps(1);
+  }
+  @keyframes glitch-a {
+    0%, 84%, 100% { transform: none; clip-path: inset(0 0 100% 0); }
+    85% { transform: translate(-5px, -1px); clip-path: inset(8% 0 58% 0); }
+    88% { transform: translate(4px, 1px); clip-path: inset(62% 0 8% 0); }
+    91% { transform: translate(-3px, 0); clip-path: inset(30% 0 42% 0); }
+  }
+  @keyframes glitch-b {
+    0%, 84%, 100% { transform: none; clip-path: inset(0 0 100% 0); }
+    86% { transform: translate(5px, 1px); clip-path: inset(50% 0 20% 0); }
+    89% { transform: translate(-4px, 0); clip-path: inset(15% 0 65% 0); }
+    92% { transform: translate(2px, -1px); clip-path: inset(70% 0 4% 0); }
+  }
+
+  /* 친구 결과 카드 */
+  .friend {
+    margin: 0 0 8px;
+    padding: 16px;
+    border: 1px solid rgba(255, 176, 32, 0.45);
+    border-radius: var(--radius);
+    background: rgba(255, 176, 32, 0.08);
+    text-align: center;
+  }
+  .friend-label {
+    margin: 0 0 4px;
+    color: var(--amber);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+  }
+  .friend-value {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+  }
+  .friend-score {
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  /* ---------- 질문 화면 ---------- */
+
+  .q-tag {
+    margin: 8px 0 6px;
+    color: var(--red);
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+  .q-text {
+    margin: 0 0 24px;
+    font-size: 23px;
+    font-weight: 800;
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+  .choices {
+    display: grid;
+    gap: 12px;
+  }
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 66px;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+    font-size: 17px;
+    font-weight: 600;
+    text-align: left;
+    word-break: keep-all;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: border-color 0.15s, background 0.15s, transform 0.12s, opacity 0.2s;
+    animation: screen-in 0.4s ease both;
+  }
+  .choice:nth-child(2) { animation-delay: 0.05s; }
+  .choice:nth-child(3) { animation-delay: 0.1s; }
+  .choice:nth-child(4) { animation-delay: 0.15s; }
+  .choice:hover { border-color: rgba(255, 51, 68, 0.6); }
+  .choice:active { transform: scale(0.985); }
+  .choice:disabled { cursor: default; }
+  .choice-key {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: rgba(255, 51, 68, 0.14);
+    color: var(--red);
+    font-size: 14px;
+    font-weight: 900;
+  }
+  .choice.picked {
+    border-color: var(--red);
+    background: rgba(255, 51, 68, 0.2);
+    box-shadow: 0 0 0 1px var(--red), 0 0 24px rgba(255, 51, 68, 0.35);
+  }
+  .choice.picked .choice-key { background: var(--red); color: #fff; }
+  .choice.dim { opacity: 0.35; }
+
+  /* 도박 선택지 */
+  .gamble {
+    padding: 32px 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel-strong);
+    text-align: center;
+    animation: screen-in 0.4s ease both;
+  }
+  .gamble-icon { font-size: 56px; }
+  .gamble-wait {
+    margin: 14px 0 0;
+    color: var(--muted);
+    font-size: 18px;
+    font-weight: 700;
+    animation: blink 0.9s ease-in-out infinite;
+  }
+  .gamble.waiting .gamble-icon { animation: shake 0.5s ease-in-out infinite; }
+  @keyframes shake {
+    0%, 100% { transform: rotate(0); }
+    25% { transform: rotate(-4deg); }
+    75% { transform: rotate(4deg); }
+  }
+  .gamble-result {
+    margin: 14px 0 22px;
+    font-size: 19px;
+    font-weight: 800;
+    word-break: keep-all;
+  }
+  .gamble.tone-good { border-color: rgba(94, 224, 138, 0.6); }
+  .gamble.tone-bad { border-color: rgba(255, 51, 68, 0.7); animation: screen-in 0.4s ease both, shake 0.3s 2; }
+  .gamble.tone-none { border-color: rgba(181, 156, 159, 0.5); }
+
+  /* ---------- 긴급속보 ---------- */
+
+  .news {
+    border: 1px solid rgba(255, 51, 68, 0.55);
+    border-radius: var(--radius);
+    background: var(--panel-strong);
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .news-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    background: linear-gradient(90deg, var(--red-deep), var(--red));
+    font-size: 22px;
+    font-weight: 900;
+    animation: siren 1s steps(1) infinite;
+  }
+  @keyframes siren {
+    0%, 100% { filter: none; }
+    50% { filter: brightness(1.25); }
+  }
+  .news-live {
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--red-deep);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+  }
+  .ticker {
+    overflow: hidden;
+    border-bottom: 1px solid var(--line);
+    background: #1a0c0e;
+    color: var(--amber);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .ticker-track {
+    display: inline-block;
+    padding: 6px 0;
+    animation: ticker 14s linear infinite;
+  }
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .news-body { padding: 22px 18px 24px; }
+  .news-body p {
+    margin: 0 0 14px;
+    font-size: 18px;
+    font-weight: 600;
+    word-break: keep-all;
+    animation: screen-in 0.6s ease both;
+  }
+  .news-body p:last-child {
+    margin: 0;
+    color: var(--amber);
+    font-weight: 800;
+  }
+  .delay-in { animation: screen-in 0.5s ease both; }
+
+  /* ---------- 랜덤 이벤트 ---------- */
+
+  .event {
+    margin-top: 40px;
+    padding: 36px 22px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel-strong);
+    text-align: center;
+  }
+  .event-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+  }
+  .event-good { border-color: rgba(94, 224, 138, 0.55); box-shadow: 0 0 40px rgba(94, 224, 138, 0.12); }
+  .event-good .event-title { color: var(--green); }
+  .event-bad { border-color: rgba(255, 176, 32, 0.55); box-shadow: 0 0 40px rgba(255, 176, 32, 0.12); }
+  .event-bad .event-title { color: var(--amber); }
+  .event-icon {
+    margin: 22px 0 14px;
+    font-size: 64px;
+    animation: pop 0.5s 0.15s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  }
+  @keyframes pop {
+    from { transform: scale(0.3); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .event-text {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    word-break: keep-all;
+  }
+
+  /* ---------- 결과 화면 ---------- */
+
+  .result { text-align: center; padding-top: calc(28px + env(safe-area-inset-top)); }
+  .result-label {
+    margin: 0;
+    color: var(--red);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+  }
+  .type-emoji {
+    margin: 14px 0 4px;
+    font-size: 84px;
+    line-height: 1.1;
+    animation: pop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  }
+  .type-name {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 900;
+    text-shadow: 0 0 20px rgba(255, 51, 68, 0.55);
+  }
+  .days {
+    margin: 18px 0 4px;
+    font-size: 19px;
+    font-weight: 700;
+    word-break: keep-all;
+  }
+  .days b {
+    color: var(--amber);
+    font-size: 34px;
+    font-variant-numeric: tabular-nums;
+  }
+  .score {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .score b {
+    color: var(--text);
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card {
+    margin-top: 16px;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+    text-align: left;
+  }
+  .card-title {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+  .card p { margin: 0; word-break: keep-all; }
+  .card .lead { font-weight: 800; margin-bottom: 6px; }
+  .card-strength { border-color: rgba(94, 224, 138, 0.4); }
+  .card-strength .card-title { color: var(--green); }
+  .card-weakness { border-color: rgba(255, 51, 68, 0.45); }
+  .card-weakness .card-title { color: var(--red); }
+
+  .stat {
+    display: grid;
+    grid-template-columns: 76px 1fr 34px;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+  .stat:last-child { margin-bottom: 0; }
+  .stat-name { font-weight: 700; white-space: nowrap; }
+  .stat-bar {
+    height: 10px;
+    border-radius: 99px;
+    background: #2a1619;
+    overflow: hidden;
+  }
+  .stat-bar i {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: 99px;
+    transition: width 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .stat-val {
+    text-align: right;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .lv-low { background: var(--red); box-shadow: 0 0 8px var(--red); }
+  .lv-mid { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+  .lv-high { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .badge {
+    padding: 8px 14px;
+    border: 1px solid rgba(255, 176, 32, 0.6);
+    border-radius: 99px;
+    background: rgba(255, 176, 32, 0.12);
+    color: var(--amber);
+    font-size: 14px;
+    font-weight: 800;
+    animation: pop 0.5s 0.8s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  }
+
+  .inv-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .inv-item {
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    background: rgba(0, 0, 0, 0.25);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .card .inv-empty { color: var(--muted); }
+
+  /* ---------- 토스트 ---------- */
+
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(28px + env(safe-area-inset-bottom));
+    z-index: 60;
+    padding: 12px 20px;
+    border-radius: 99px;
+    background: #fff;
+    color: #111;
+    font-weight: 800;
+    font-size: 15px;
+    opacity: 0;
+    transform: translate(-50%, 16px);
+    transition: opacity 0.25s, transform 0.25s;
+    pointer-events: none;
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- 푸터 ---------- */
+
+  .site-footer {
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+  }
+  .site-footer nav {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 6px;
+  }
+  .site-footer nav a { color: var(--text); font-weight: 700; text-decoration: none; }
+  .site-footer p { margin: 0; }
+  .site-footer p a { color: inherit; }
+  .site-footer a:hover { color: var(--red); }
+
+  /* ---------- 기억 알림 (memoryText) ---------- */
+
+  #memory {
+    position: fixed;
+    top: calc(12px + env(safe-area-inset-top));
+    left: 50%;
+    z-index: 60;
+    width: max-content;
+    max-width: calc(100% - 32px);
+    padding: 12px 18px;
+    border: 1px solid rgba(255, 176, 32, 0.6);
+    border-radius: 12px;
+    background: var(--panel-strong);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    color: var(--amber);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    word-break: keep-all;
+    opacity: 0;
+    transform: translate(-50%, -12px);
+    transition: opacity 0.3s, transform 0.3s;
+    pointer-events: none;
+  }
+  #memory.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* 움직임 줄이기 설정 존중 */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    .fx-flicker { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="fx-alarm" aria-hidden="true"></div>
+  <div class="fx-vignette" aria-hidden="true"></div>
+  <div class="fx-scan" aria-hidden="true"></div>
+  <div class="fx-flicker" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <header id="hud" hidden>
+      <div class="hud-row">
+        <span class="hud-label" id="hudLabel"></span>
+        <span class="hud-count" id="hudCount"></span>
+      </div>
+      <div class="hud-bar"><i id="hudBar"></i></div>
+      <div class="hud-inv" id="hudInv" hidden></div>
+    </header>
+    <main id="app"></main>
+
+    <footer class="site-footer">
+      <nav aria-label="정책">
+        <a href="/privacy">개인정보처리방침</a>
+        <a href="/privacy-disclosure">개인정보공시</a>
+      </nav>
+      <p>제작자: 이승환 · 메일: <a href="mailto:swl0912star@gmail.com">swlstar@gmail.com</a></p>
+    </footer>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="memory" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+
+/* =====================================================================
+ *  데이터 영역 — 문구·점수·확률은 여기만 고치면 됩니다.
+ *  스탯 키: judgment(판단력) stamina(체력) calm(침착성)
+ *           prep(준비성) coop(협동성) luck(운)
+ * ===================================================================== */
+
+// 스탯 목록 (이 순서가 동점일 때 우선순위)
+const STATS = [
+  { key: 'judgment', label: '판단력', emoji: '🧠' },
+  { key: 'stamina',  label: '체력',   emoji: '💪' },
+  { key: 'calm',     label: '침착성', emoji: '😐' },
+  { key: 'prep',     label: '준비성', emoji: '🎒' },
+  { key: 'coop',     label: '협동성', emoji: '🤝' },
+  { key: 'luck',     label: '운',     emoji: '🍀' },
+];
+
+// 시작값과 범위
+const STAT_RULES = {
+  start: 50,
+  luckStart: [40, 60], // 운만 이 범위의 랜덤 정수
+  min: 0,
+  max: 100,
+};
+
+// 생존 점수 가중치
+const SCORE_WEIGHTS = {
+  judgment: 0.25, stamina: 0.2, calm: 0.2, prep: 0.15, coop: 0.1, luck: 0.1,
+};
+
+// 화면 상단 단계 이름
+const STAGE_LABELS = {
+  1: 'STEP 1 · 기본 성향',
+  2: 'STEP 2 · 긴급속보',
+  3: 'STEP 3 · 생존 상황',
+};
+
+// STEP 1: 기본 성향 질문
+const STEP1_QUESTIONS = [
+  {
+    text: '엘리베이터 점검 중, 집은 15층이다.',
+    choices: [
+      { text: '1층 카페에서 기다린다', effects: { stamina: -15, calm: 5 } },
+      { text: '쉬엄쉬엄 올라간다', effects: {} },
+      { text: '한 번에 올라간다', effects: { stamina: 15 } },
+      { text: '운동 삼아 뛰어 올라간다', effects: { stamina: 25, judgment: -5 } },
+    ],
+  },
+  {
+    text: '처음 간 동네에서 폰이 꺼졌다.',
+    choices: [
+      { text: '걷다 보면 나오겠지', effects: { judgment: -15, luck: 5 } },
+      { text: '지나가는 사람에게 묻는다', effects: { coop: 10 } },
+      { text: '왔던 길을 기억해서 돌아간다', effects: { judgment: 15 } },
+      { text: '근처 카페에서 충전부터 한다', effects: { prep: 10, judgment: 5 } },
+    ],
+  },
+  {
+    text: '발표 5분 전, 파일이 안 열린다.',
+    choices: [
+      { text: '머리가 하얘진다', effects: { calm: -20 } },
+      { text: '팀원에게 SOS', effects: { coop: 10, calm: -5 } },
+      { text: '그냥 말로 한다', effects: { calm: 15 } },
+      { text: '메일함에서 백업본을 찾는다', effects: { judgment: 10, prep: 10 } },
+    ],
+  },
+  {
+    text: '내 가방에 항상 있는 것은?',
+    choices: [
+      { text: '폰 하나면 충분', effects: { prep: -15 } },
+      { text: '보조배터리', effects: { prep: 5, judgment: 5 } },
+      { text: '물티슈, 밴드, 간식까지 전부', effects: { prep: 20, stamina: -5 } },
+      { text: '가방을 안 들고 다닌다', effects: { prep: -10, stamina: 10 } },
+    ],
+  },
+];
+
+// STEP 2: 긴급속보 (선택지 없음)
+const NEWS = {
+  title: '🚨 긴급속보',
+  ticker: 'BREAKING NEWS · 긴급속보 · 외출 자제 권고 · 감염 의심자 발견 시 신고 · ',
+  lines: [
+    '원인을 알 수 없는 감염자가 전국적으로 발생했습니다.',
+    '정부는 외출 자제를 권고했습니다.',
+    '현재 당신은 집에 있습니다.',
+  ],
+};
+
+// STEP 3: 상황 선택
+//  상황 속성:   day(날짜) time(시간대, 선택) text choices variants
+//  선택지 속성: effects(스탯 변화) gamble(도박 선택지)
+//               requires(조건이 맞아야 보이는 숨겨진 선택지)
+//               setsFlag addItem removeItem addStatus removeStatus (문자열 또는 배열)
+//               dies(true면 그 날짜에 사망) memoryText(고른 직후 상단 알림) variants
+//  조건 (requires, variants 의 when):
+//    { items: [...], flags: [...], status: [...], minDay: 3, not: { items: [...], ... } }
+//    적힌 것을 모두 가지고 있어야 통과. not 안의 것은 하나라도 가지고 있으면 실패.
+//  variants: [{ when: 조건, ...덮어쓸 속성 }]
+//    조건이 맞는 첫 번째 variant의 속성이 원래 값을 덮어씀
+//    (상황은 화면을 그릴 때, 선택지는 고르는 순간의 상태로 판단)
+const STEP3_SITUATIONS = [
+  {
+    day: 1,
+    text: '집을 떠나야 한다. 딱 하나만 챙길 수 있다.',
+    choices: [
+      { text: '라면 한 박스', effects: { prep: 15, stamina: -5 } },
+      { text: '반려묘', effects: { coop: 10, luck: 10, prep: -10 } },
+      { text: '공구함', effects: { prep: 10, judgment: 5, stamina: -5 } },
+      { text: '가족사진', effects: { calm: 15, prep: -10 } },
+    ],
+  },
+  {
+    day: 1, time: '밤',
+    text: '아파트 단톡방: "302호 사람 물린 것 같아요"',
+    choices: [
+      { text: '격리하자고 투표를 올린다', effects: { judgment: 10, coop: -10 } },
+      { text: '직접 확인하러 간다', effects: { coop: 10, luck: -10 } },
+      { text: '조용히 단톡방을 나간다', effects: { calm: 5, coop: -15 } },
+      { text: '"확인 안 된 얘기 퍼뜨리지 말자"', effects: { calm: 10, coop: 5, judgment: -5 } },
+    ],
+  },
+  {
+    day: 2,
+    text: '마지막 라면 하나. 옆집 아이가 문을 두드린다.',
+    choices: [
+      {
+        text: '라면을 준다', effects: { coop: 15, prep: -10 },
+        setsFlag: 'helpedKid', memoryText: '옆집 아이가 이 일을 기억할 것입니다',
+      },
+      { text: '반씩 나눈다', effects: { coop: 5, prep: -5, calm: 5 } },
+      { text: '모른 척한다', effects: { prep: 5, calm: -10 } },
+      { text: '같이 먹고 아이 부모를 찾아준다', effects: { coop: 10, stamina: -5 } },
+    ],
+  },
+  {
+    day: 3, time: '새벽',
+    text: '새벽 2시, 현관 밖에서 이상한 소리가 난다.',
+    choices: [
+      { text: '문을 열어본다', gamble: true },
+      { text: 'CCTV를 확인한다', effects: { judgment: 10, calm: 5 } },
+      { text: '이불 속에서 버틴다', effects: { calm: 10 } },
+      { text: '베란다 탈출로를 확인한다', effects: { prep: 10, judgment: 5 } },
+    ],
+  },
+  {
+    day: 5,
+    text: '대피소로 가는 길. 어디로 갈까?',
+    choices: [
+      { text: '지하철 터널 (짧지만 어둡다)', effects: { judgment: 5, luck: -5 } },
+      { text: '큰길 (밝지만 좀비가 많다)', effects: { stamina: 10, calm: -5 } },
+      { text: '건물 옥상을 따라', effects: { judgment: 10, stamina: -10 } },
+      { text: '하루 더 기다린다', effects: { calm: 10, prep: -10 } },
+    ],
+  },
+  {
+    day: 8,
+    text: '편의점 생존자 무리의 리더: "쓸모를 증명하면 받아준다."',
+    choices: [
+      { text: '요리를 해 보인다', effects: { prep: 10, coop: 5 } },
+      { text: '짐을 대신 나른다', effects: { stamina: 10 } },
+      { text: '탈출 계획을 제안한다', effects: { judgment: 10, coop: -5 } },
+      { text: '"됐어요, 혼자 갈게요"', effects: { calm: 5, coop: -10 } },
+    ],
+  },
+  {
+    day: 12,
+    text: '같이 다니던 동료가 계속 기침을 한다.',
+    choices: [
+      { text: '신경 안 쓴다', effects: { coop: 5, judgment: -5 } },
+      { text: '솔직하게 물어본다', effects: { coop: 10, calm: -5 } },
+      { text: '몰래 거리를 둔다', effects: { judgment: 10, coop: -10 } },
+      { text: '내 약을 나눠준다', effects: { coop: 10, prep: -10 } },
+    ],
+  },
+  {
+    day: 20,
+    text: '좀비 무리 등장. 하필 동료가 다리를 다쳤다.',
+    choices: [
+      { text: '업고 달린다', effects: { coop: 15, stamina: -10 } },
+      { text: '같이 숨는다', effects: { judgment: 10, coop: -5 } },
+      { text: '내가 미끼가 된다', effects: { coop: 10, stamina: 10, luck: -10 } },
+      { text: '혼자 달린다', effects: { stamina: 10, coop: -15 } },
+    ],
+  },
+];
+
+// 도박 선택지 (상황 ④ "문을 열어본다")
+const GAMBLE = {
+  waitText: '문고리를 천천히 돌립니다...',
+  waitMs: 1500,
+  luckThreshold: 60, // 그 시점의 운이 이 값 이상이면 lucky 확률 적용
+  odds: {
+    base:  { jackpot: 30, zombie: 50, nothing: 20 },
+    lucky: { jackpot: 40, zombie: 40, nothing: 20 },
+  },
+  outcomes: {
+    jackpot: {
+      icon: '📦', tone: 'good',
+      text: '문 앞에 누군가 두고 간 보급 상자가 있습니다!',
+      effects: { prep: 20, luck: 10 },
+      badge: 'door',
+    },
+    zombie: {
+      icon: '✋', tone: 'bad',
+      text: '문틈으로 손이 들어왔습니다. 간신히 문을 닫았습니다.',
+      effects: { judgment: -15, stamina: -10 },
+    },
+    nothing: {
+      icon: '🌬️', tone: 'none',
+      text: '바람 소리였습니다. 심장이 아직도 뛰고 있습니다.',
+      effects: { calm: -5 },
+    },
+  },
+};
+
+// 랜덤 이벤트
+const EVENTS = {
+  afterSituations: [2, 6], // 이 번호의 상황 뒤에 이벤트 삽입
+  goodChance: 0.6,
+  good: {
+    title: '🍀 행운의 이벤트!',
+    items: [
+      { icon: '🏪', text: '버려진 편의점을 발견했습니다', effects: { prep: 10 } },
+      { icon: '📦', text: '비상식량 상자를 발견했습니다', effects: { luck: 10 } },
+      { icon: '🚲', text: '멀쩡한 자전거를 발견했습니다', effects: { stamina: 5, luck: 5 } },
+      { icon: '🙋', text: '친절한 생존자가 도와줬습니다', effects: { coop: 10 } },
+    ],
+  },
+  bad: {
+    title: '⚠️ 예상치 못한 상황',
+    items: [
+      { icon: '🪫', text: '휴대폰 배터리가 5% 남았습니다', effects: { judgment: -5 } },
+      { icon: '🦶', text: '발목을 삐끗했습니다', effects: { stamina: -10 } },
+      { icon: '💥', text: '깨진 유리 소리에 깜짝 놀랐습니다', effects: { calm: -5 } },
+      { icon: '🎒', text: '가방 끈이 끊어졌습니다', effects: { prep: -10 } },
+    ],
+  },
+};
+
+// 끝까지 살아남았을 때의 생존 기간 구간
+// (fixed 는 고정 문구, days 는 [최소일, 최대일] 안에서 점수에 비례해 계산)
+// 중간에 사망하면 이 표 대신 사망한 날짜가 생존 기간이 됩니다.
+const DURATION_BANDS = [
+  { min: 0,  max: 49,  days: [21, 40] },
+  { min: 50, max: 79,  days: [41, 100] },
+  { min: 80, max: 89,  days: [101, 150] },
+  { min: 90, max: 100, fixed: { code: 'rescue', label: '구조 엔딩 🚁' } },
+];
+
+// 캐릭터 유형
+const TYPES = {
+  panic:      { emoji: '😱', name: '첫날 탈락자',   desc: '좀비보다 먼저 패닉에 빠질 가능성이 높습니다.' },
+  legend:     { emoji: '👑', name: '최후의 생존자', desc: '좀비 영화 주인공은 바로 당신입니다.' },
+  strategist: { emoji: '🧠', name: '전략가',        desc: '싸우기보다 분석하고 안전한 길을 찾는 타입입니다.' },
+  survivor:   { emoji: '💪', name: '생존 전문가',   desc: '생각보다 몸이 먼저 움직이는 타입입니다.' },
+  steel:      { emoji: '🧊', name: '강철 멘탈',     desc: '좀비가 코앞이어도 심박수가 안 오르는 타입입니다.' },
+  prepper:    { emoji: '🎒', name: '프레퍼',        desc: '가방에 뭐가 이렇게 많이 들었냐는 소리를 듣는 타입입니다.' },
+  leader:     { emoji: '🤝', name: '리더',          desc: '혼자보다 사람들과 함께할 때 강한 타입입니다.' },
+  lucky:      { emoji: '🍀', name: '운빨 생존자',   desc: '왜 살아남았는지 본인도 모르는 타입입니다.' },
+};
+
+// 유형 결정 규칙
+const TYPE_RULES = {
+  panicBelow: 20,  // 생존 점수 이 값 미만 → panic
+  legendFrom: 90,  // 생존 점수 이 값 이상 → legend
+  byTopStat: {     // 그 외 → 가장 높은 스탯
+    judgment: 'strategist', stamina: 'survivor', calm: 'steel',
+    prep: 'prepper', coop: 'leader', luck: 'lucky',
+  },
+};
+
+// 가장 낮은 스탯에 따른 약점 문구
+const WEAKNESSES = {
+  judgment: "좀비 영화에서 '거기 가면 안 되는데' 소리를 듣는 역할입니다.",
+  stamina:  '계단 3층에서 이미 따라잡혔습니다.',
+  calm:     '좀비보다 당신 비명 소리가 더 무섭습니다.',
+  prep:     '탈출할 때 챙긴 게 충전기뿐입니다. 폰은 두고 왔습니다.',
+  coop:     '대피소에 가도 구석에 혼자 있을 타입입니다.',
+  luck:     '편의점에 가면 항상 방금 털린 직후입니다.',
+};
+
+// 뱃지
+const BADGES = {
+  door: '🚪 문 열어본 용자',
+};
+
+// 아이템 (addItem / removeItem / 조건의 items 에 쓰는 ID)
+const ITEMS = {
+  // toolbox: { emoji: '🧰', name: '공구함' },
+};
+
+// 상태 (addStatus / removeStatus / 조건의 status 에 쓰는 ID)
+const STATUSES = {
+  injured: { emoji: '🩹', name: '부상' },
+  hungry:  { emoji: '🥖', name: '굶주림' },
+};
+
+// 플래그 (setsFlag / 조건의 flags 에 쓰는 ID). 화면에는 보이지 않으며, 이 이름만 사용합니다.
+const FLAGS = {
+  helpedKid:   '아이의 은인',
+  reporter:    '격리 투표',
+  ignoredKid:  '아이 외면',
+  joinedGroup: '무리 합류',
+  leftFriend:  '동료 이탈',
+};
+
+// 화면 문구
+const TEXT = {
+  startAlert: '⚠ EMERGENCY ALERT',
+  startTitle: 'Z-DAY',
+  startSub: '좀비가 나타났습니다.<br><strong>당신은 얼마나 오래 살아남을 수 있을까요?</strong>',
+  startButton: '생존 테스트 시작',
+  startButtonFriend: '나도 해보기',
+  startMeta: '질문 12개 · 약 1~2분',
+  disclaimer: '※ 엔터테인먼트용 가상 테스트입니다.',
+  friendLabel: '친구의 결과',
+  next: '계속',
+  resultLabel: 'SURVIVAL REPORT',
+  statsTitle: '생존 스탯',
+  inventoryTitle: '남은 소지품',
+  inventoryEmpty: '남은 소지품이 없습니다.',
+  strengthTitle: '장점',
+  weaknessTitle: '약점',
+  shareButton: '친구에게 공유',
+  retryButton: '다시 하기',
+  copied: '복사됐습니다!',
+  copyFailed: '복사에 실패했습니다. 직접 복사해주세요.',
+  shareTitle: '🧟 나의 좀비 생존 결과',
+  shareAsk: '너는 며칠이나 버틸 수 있음?',
+};
+
+/* =====================================================================
+ *  로직 영역
+ * ===================================================================== */
+
+const TOTAL_QUESTIONS = STEP1_QUESTIONS.length + STEP3_SITUATIONS.length;
+const CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫';
+const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const $app = document.getElementById('app');
+const $hud = document.getElementById('hud');
+const $hudLabel = document.getElementById('hudLabel');
+const $hudCount = document.getElementById('hudCount');
+const $hudBar = document.getElementById('hudBar');
+const $hudInv = document.getElementById('hudInv');
+const $toast = document.getElementById('toast');
+const $memory = document.getElementById('memory');
+
+let state = null;
+let friend = readFriendResult();
+
+/* ---------- 유틸 ---------- */
+
+function randInt(min, max) {
+  return min + Math.floor(Math.random() * (max - min + 1));
+}
+
+function clamp(v) {
+  return Math.max(STAT_RULES.min, Math.min(STAT_RULES.max, v));
+}
+
+function pickWeighted(weights) {
+  const entries = Object.entries(weights);
+  const total = entries.reduce((sum, [, w]) => sum + w, 0);
+  let r = Math.random() * total;
+  for (const [key, w] of entries) {
+    if ((r -= w) < 0) return key;
+  }
+  return entries[entries.length - 1][0];
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[c]);
+}
+
+function hasOwn(obj, key) {
+  return Object.prototype.hasOwnProperty.call(obj, key);
+}
+
+// 문자열 하나 또는 배열을 배열로
+function toList(v) {
+  return v == null ? [] : [].concat(v);
+}
+
+// 표에 없는 ID(오타 등)도 화면이 깨지지 않게 ❔ 로 표시
+function info(table, id) {
+  return table[id] || { emoji: '❔', name: id };
+}
+
+/* ---------- 상태 ---------- */
+
+function newState() {
+  const stats = {};
+  STATS.forEach((s) => { stats[s.key] = STAT_RULES.start; });
+  stats.luck = randInt(STAT_RULES.luckStart[0], STAT_RULES.luckStart[1]);
+  return {
+    stats,
+    steps: buildSteps(),
+    index: 0,
+    answered: 0,
+    usedEvents: new Set(),
+    badges: [],
+    locked: false,
+    items: [],   // 가진 아이템 ID
+    flags: [],   // 선택 기록 ID
+    status: [],  // 현재 상태 ID (부상, 굶주림 등)
+    day: 0,      // 현재 날짜 (상황 화면에 들어갈 때 갱신)
+    time: '',    // 현재 시간대 ('밤', '새벽' 등)
+    died: false,
+  };
+}
+
+function buildSteps() {
+  const steps = [];
+  let num = 0;
+  STEP1_QUESTIONS.forEach((q, i) => {
+    steps.push({ kind: 'question', stage: 1, tag: `Q${i + 1}`, num: ++num, data: q });
+  });
+  steps.push({ kind: 'news' });
+  STEP3_SITUATIONS.forEach((q, i) => {
+    steps.push({ kind: 'question', stage: 3, tag: `상황 ${CIRCLED[i]}`, num: ++num, data: q });
+    if (EVENTS.afterSituations.includes(i + 1)) steps.push({ kind: 'event' });
+  });
+  steps.push({ kind: 'result' });
+  return steps;
+}
+
+// 효과를 하나씩 적용하면서 매번 0~100으로 제한
+function applyEffects(effects) {
+  if (!effects) return;
+  Object.entries(effects).forEach(([key, delta]) => {
+    state.stats[key] = clamp(state.stats[key] + delta);
+  });
+}
+
+/* ---------- 조건 · 소지품 · 기억 ---------- */
+
+const OWNED_KEYS = ['items', 'flags', 'status'];
+
+// requires / variants 의 when 조건 검사
+function meets(cond) {
+  if (!cond) return true;
+  if (cond.minDay != null && state.day < cond.minDay) return false;
+  const not = cond.not || {};
+  return OWNED_KEYS.every((k) =>
+    toList(cond[k]).every((id) => state[k].includes(id)) &&
+    !toList(not[k]).some((id) => state[k].includes(id)));
+}
+
+// 조건이 맞는 첫 번째 variant 의 속성으로 덮어씀
+function resolve(obj) {
+  const variant = (obj.variants || []).find((v) => meets(v.when));
+  return variant ? { ...obj, ...variant } : obj;
+}
+
+function addTo(list, ids) {
+  toList(ids).forEach((id) => {
+    if (!list.includes(id)) list.push(id);
+  });
+}
+
+function removeFrom(list, ids) {
+  toList(ids).forEach((id) => {
+    const i = list.indexOf(id);
+    if (i !== -1) list.splice(i, 1);
+  });
+}
+
+// 선택지 결과 적용 (잃기 → 얻기 순서)
+function applyChoice(choice) {
+  applyEffects(choice.effects);
+  removeFrom(state.items, choice.removeItem);
+  addTo(state.items, choice.addItem);
+  removeFrom(state.status, choice.removeStatus);
+  addTo(state.status, choice.addStatus);
+  addTo(state.flags, choice.setsFlag);
+  if (choice.dies) state.died = true;
+}
+
+/* ---------- 결과 계산 ---------- */
+
+function calcScore(stats) {
+  const raw = STATS.reduce((sum, s) => sum + stats[s.key] * SCORE_WEIGHTS[s.key], 0);
+  return Math.round(raw + 1e-9); // 부동소수점 오차 보정
+}
+
+// 동점이면 STATS 순서(판단력 > 체력 > ...)가 우선
+function topStat(stats) {
+  return STATS.reduce((best, s) => (stats[s.key] > stats[best] ? s.key : best), STATS[0].key);
+}
+
+function lowStat(stats) {
+  return STATS.reduce((worst, s) => (stats[s.key] < stats[worst] ? s.key : worst), STATS[0].key);
+}
+
+function calcDuration(score) {
+  const band = DURATION_BANDS.find((b) => score >= b.min && score <= b.max);
+  if (band.fixed) return { ...band.fixed };
+  const [dMin, dMax] = band.days;
+  const days = Math.round(dMin + ((score - band.min) / (band.max - band.min)) * (dMax - dMin));
+  return { code: String(days), count: days, unit: '일' };
+}
+
+// 중간에 사망하면 그 날짜가 생존 기간
+function deathDuration(day) {
+  return { code: `d${day}`, count: day, unit: '일차', died: true };
+}
+
+function parseDuration(code) {
+  if (!code) return null;
+  const fixed = DURATION_BANDS.find((b) => b.fixed && b.fixed.code === code);
+  if (fixed) return { ...fixed.fixed };
+
+  const death = /^d(\d{1,3})$/.exec(code);
+  if (death) {
+    const day = Number(death[1]);
+    const lastDay = Math.max(...STEP3_SITUATIONS.map((s) => s.day));
+    return day <= lastDay ? deathDuration(day) : null;
+  }
+
+  if (!/^\d{1,3}$/.test(code)) return null;
+  const days = Number(code);
+  const minDays = Math.min(...DURATION_BANDS.filter((b) => b.days).map((b) => b.days[0]));
+  const maxDays = Math.max(...DURATION_BANDS.filter((b) => b.days).map((b) => b.days[1]));
+  if (days < minDays || days > maxDays) return null;
+  return { code, count: days, unit: '일' };
+}
+
+function durationLabel(d) {
+  if (d.died) return `${d.count}일차에 사망`;
+  return d.count != null ? `${d.count}${d.unit}` : d.label;
+}
+
+function calcType(score, stats) {
+  if (score < TYPE_RULES.panicBelow) return 'panic';
+  if (score >= TYPE_RULES.legendFrom) return 'legend';
+  return TYPE_RULES.byTopStat[topStat(stats)];
+}
+
+function computeResult() {
+  const stats = { ...state.stats };
+  const score = calcScore(stats);
+  return {
+    stats,
+    score,
+    duration: state.died ? deathDuration(state.day) : calcDuration(score),
+    typeKey: calcType(score, stats),
+    top: topStat(stats),
+    low: lowStat(stats),
+    badges: state.badges.slice(),
+    items: state.items.slice(),
+  };
+}
+
+/* ---------- 공통 렌더 ---------- */
+
+function show(html, extraClass = '') {
+  $app.innerHTML = `<section class="screen ${extraClass}">${html}</section>`;
+  window.scrollTo(0, 0);
+  const focusTarget = $app.querySelector('h1, h2, .event-text, .news-banner');
+  if (focusTarget) {
+    focusTarget.setAttribute('tabindex', '-1');
+    focusTarget.focus({ preventScroll: true });
+  }
+}
+
+function setHud(stage, current) {
+  $hud.hidden = false;
+  $hudLabel.textContent = STAGE_LABELS[stage];
+  $hudCount.textContent = `${current} / ${TOTAL_QUESTIONS}`;
+  updateHudBar();
+  $hudInv.hidden = stage !== 3;
+  renderHudInv();
+}
+
+function updateHudBar() {
+  $hudBar.style.width = `${(state.answered / TOTAL_QUESTIONS) * 100}%`;
+}
+
+// 진행 표시줄 아래 한 줄: DAY 3 새벽 · 🧰🍜 · 🩹
+function renderHudInv() {
+  const icon = (table, id) => {
+    const it = info(table, id);
+    return `<button type="button" class="inv-icon" data-name="${esc(it.name)}" aria-label="${esc(it.name)}">${it.emoji}</button>`;
+  };
+  const groups = [
+    state.items.map((id) => icon(ITEMS, id)).join(''),
+    state.status.map((id) => icon(STATUSES, id)).join(''),
+  ].filter(Boolean);
+  const day = `<span class="hud-day">DAY ${state.day}${state.time ? ` ${esc(state.time)}` : ''}</span>`;
+  $hudInv.innerHTML = [day, ...groups].join('<span class="hud-sep" aria-hidden="true">·</span>');
+}
+
+// 아이콘을 누르면 이름을 잠깐 보여줌
+let invNameTimer = null;
+$hudInv.addEventListener('click', (e) => {
+  const btn = e.target.closest('.inv-icon');
+  if (!btn) return;
+  $hudInv.querySelectorAll('.show-name').forEach((b) => {
+    if (b !== btn) b.classList.remove('show-name');
+  });
+  btn.classList.toggle('show-name');
+  clearTimeout(invNameTimer);
+  invNameTimer = setTimeout(() => btn.classList.remove('show-name'), 1500);
+});
+
+function hideHud() {
+  $hud.hidden = true;
+}
+
+function next() {
+  state.index += 1;
+  renderStep();
+}
+
+// 사망하면 남은 상황을 건너뛰고 결과로
+function endGame() {
+  state.index = state.steps.length - 1;
+  renderStep();
+}
+
+function renderStep() {
+  state.locked = false;
+  const step = state.steps[state.index];
+  if (step.kind === 'question') renderQuestion(step);
+  else if (step.kind === 'news') renderNews();
+  else if (step.kind === 'event') renderEvent();
+  else renderResult();
+}
+
+/* ---------- 시작 화면 ---------- */
+
+function renderStart() {
+  hideHud();
+  const friendCard = friend ? `
+    <div class="friend">
+      <p class="friend-label">${TEXT.friendLabel}</p>
+      <p class="friend-value">${TYPES[friend.typeKey].emoji} ${esc(TYPES[friend.typeKey].name)} / ${esc(durationLabel(friend.duration))}</p>
+      <p class="friend-score">생존 점수 ${friend.score}점</p>
+    </div>` : '';
+
+  show(`
+    ${friendCard}
+    <span class="alert-pill">${TEXT.startAlert}</span>
+    <div class="start-zombie" aria-hidden="true">🧟</div>
+    <h1 class="glitch" data-text="${TEXT.startTitle}">${TEXT.startTitle}</h1>
+    <p class="start-sub">${TEXT.startSub}</p>
+    <div class="actions">
+      <button class="btn btn-pulse" id="startBtn">${friend ? TEXT.startButtonFriend : TEXT.startButton}</button>
+      <p class="start-meta">${TEXT.startMeta}</p>
+      <p class="disclaimer">${TEXT.disclaimer}</p>
+    </div>
+  `, 'start');
+
+  document.getElementById('startBtn').addEventListener('click', () => {
+    state = newState();
+    renderStep();
+  });
+}
+
+/* ---------- 질문 화면 ---------- */
+
+function renderQuestion(step) {
+  if (step.data.day != null) {
+    state.day = step.data.day;
+    state.time = step.data.time || '';
+  }
+  setHud(step.stage, step.num);
+
+  // 상황 variant 적용 후, 조건이 맞는 선택지만 보여줌 (A, B, C... 는 보이는 것끼리 매김)
+  const q = resolve(step.data);
+  const choices = q.choices.filter((c) => meets(c.requires));
+  show(`
+    <p class="q-tag">${step.tag}</p>
+    <h2 class="q-text">${q.text}</h2>
+    <div class="choices" id="choices">
+      ${choices.map((c, i) => `
+        <button class="choice" data-i="${i}">
+          <span class="choice-key">${String.fromCharCode(65 + i)}</span>
+          <span>${c.text}</span>
+        </button>`).join('')}
+    </div>
+  `);
+
+  $app.querySelectorAll('.choice').forEach((btn) => {
+    btn.addEventListener('click', () => onChoose(choices[Number(btn.dataset.i)], btn));
+  });
+}
+
+function onChoose(choice, btn) {
+  if (state.locked) return;
+  state.locked = true;
+
+  btn.classList.add('picked');
+  $app.querySelectorAll('.choice').forEach((b) => {
+    b.disabled = true;
+    if (b !== btn) b.classList.add('dim');
+  });
+
+  // 고르기 직전 상태로 variant 를 정한 뒤 결과 적용 (스탯 변화는 화면에 보여주지 않음)
+  const picked = resolve(choice);
+  applyChoice(picked);
+  renderHudInv();
+  if (picked.memoryText) showMemory(picked.memoryText);
+
+  if (picked.dies) {
+    setTimeout(endGame, 420);
+    return;
+  }
+  if (picked.gamble) {
+    setTimeout(runGamble, 350);
+    return;
+  }
+
+  state.answered += 1;
+  setTimeout(next, 420);
+}
+
+function runGamble() {
+  // 선택한 시점의 운으로 확률 결정
+  const odds = state.stats.luck >= GAMBLE.luckThreshold ? GAMBLE.odds.lucky : GAMBLE.odds.base;
+  const outcome = GAMBLE.outcomes[pickWeighted(odds)];
+
+  document.getElementById('choices').outerHTML = `
+    <div class="gamble waiting" id="gamble">
+      <div class="gamble-icon">🚪</div>
+      <p class="gamble-wait">${GAMBLE.waitText}</p>
+    </div>`;
+
+  setTimeout(() => {
+    applyEffects(outcome.effects);
+    if (outcome.badge) state.badges.push(outcome.badge);
+    state.answered += 1;
+    updateHudBar();
+
+    const box = document.getElementById('gamble');
+    box.className = `gamble tone-${outcome.tone}`;
+    box.innerHTML = `
+      <div class="gamble-icon">${outcome.icon}</div>
+      <p class="gamble-result" tabindex="-1">${outcome.text}</p>
+      <button class="btn" id="gambleNext">${TEXT.next}</button>`;
+    box.querySelector('.gamble-result').focus({ preventScroll: true });
+    document.getElementById('gambleNext').addEventListener('click', next);
+  }, GAMBLE.waitMs);
+}
+
+/* ---------- 긴급속보 ---------- */
+
+function renderNews() {
+  setHud(2, state.answered);
+  const lineDelay = 0.7;
+  show(`
+    <div class="news">
+      <div class="news-banner"><span class="news-live">LIVE</span>${NEWS.title}</div>
+      <div class="ticker" aria-hidden="true"><span class="ticker-track">${NEWS.ticker.repeat(4)}</span></div>
+      <div class="news-body">
+        ${NEWS.lines.map((l, i) => `<p style="animation-delay:${0.3 + i * lineDelay}s">${l}</p>`).join('')}
+      </div>
+    </div>
+    <div class="actions delay-in" style="animation-delay:${0.3 + NEWS.lines.length * lineDelay}s">
+      <button class="btn" id="newsNext">${TEXT.next}</button>
+    </div>
+  `);
+  document.getElementById('newsNext').addEventListener('click', next);
+}
+
+/* ---------- 랜덤 이벤트 ---------- */
+
+function renderEvent() {
+  setHud(3, state.answered);
+
+  const isGood = Math.random() < EVENTS.goodChance;
+  const pool = isGood ? EVENTS.good : EVENTS.bad;
+  // 이미 나온 이벤트는 제외
+  const candidates = pool.items.filter((e) => !state.usedEvents.has(e.text));
+  const ev = candidates[randInt(0, candidates.length - 1)];
+  state.usedEvents.add(ev.text);
+  applyEffects(ev.effects);
+
+  show(`
+    <div class="event ${isGood ? 'event-good' : 'event-bad'}">
+      <p class="event-title">${pool.title}</p>
+      <div class="event-icon" aria-hidden="true">${ev.icon}</div>
+      <p class="event-text">${ev.text}</p>
+    </div>
+    <div class="actions">
+      <button class="btn" id="eventNext">${TEXT.next}</button>
+    </div>
+  `);
+  document.getElementById('eventNext').addEventListener('click', next);
+}
+
+/* ---------- 결과 화면 ---------- */
+
+function renderResult() {
+  hideHud();
+  const r = computeResult();
+  const type = TYPES[r.typeKey];
+  const topInfo = STATS.find((s) => s.key === r.top);
+  const d = r.duration;
+
+  const daysHtml = d.died
+    ? `당신은 <b id="countDays">0</b>일차에 사망했습니다.`
+    : d.count != null
+      ? `당신은 <b id="countDays">0</b>${d.unit}을 생존했습니다.`
+      : `당신은 <b>구조될 때까지</b> 생존했습니다 🚁`;
+
+  const statRows = STATS.map((s, i) => {
+    const v = r.stats[s.key];
+    const lv = v < 35 ? 'lv-low' : v < 65 ? 'lv-mid' : 'lv-high';
+    return `
+      <div class="stat">
+        <span class="stat-name">${s.emoji} ${s.label}</span>
+        <span class="stat-bar"><i class="${lv}" data-w="${v}" style="transition-delay:${0.3 + i * 0.1}s"></i></span>
+        <span class="stat-val">${v}</span>
+      </div>`;
+  }).join('');
+
+  const badgeHtml = r.badges.length
+    ? `<div class="badges">${r.badges.map((b) => `<span class="badge">${BADGES[b]}</span>`).join('')}</div>`
+    : '';
+
+  const invHtml = r.items.length
+    ? `<div class="inv-list">${r.items.map((id) => {
+      const it = info(ITEMS, id);
+      return `<span class="inv-item">${it.emoji} ${esc(it.name)}</span>`;
+    }).join('')}</div>`
+    : `<p class="inv-empty">${TEXT.inventoryEmpty}</p>`;
+
+  show(`
+    <p class="result-label">${TEXT.resultLabel}</p>
+    <div class="type-emoji" aria-hidden="true">${type.emoji}</div>
+    <h1 class="type-name">${type.name}</h1>
+    <p class="days">${daysHtml}</p>
+    <p class="score">생존 점수 <b id="countScore">0</b> / 100</p>
+
+    <div class="card">
+      <p class="card-title">${TEXT.statsTitle}</p>
+      ${statRows}
+    </div>
+
+    <div class="card">
+      <p class="card-title">${TEXT.inventoryTitle}</p>
+      ${invHtml}
+    </div>
+
+    <div class="card card-strength">
+      <p class="card-title">${TEXT.strengthTitle}</p>
+      <p class="lead">당신의 가장 큰 장점은 ${topInfo.emoji} ${topInfo.label}입니다.</p>
+      <p>${type.desc}</p>
+    </div>
+
+    <div class="card card-weakness">
+      <p class="card-title">${TEXT.weaknessTitle}</p>
+      <p>${WEAKNESSES[r.low]}</p>
+    </div>
+
+    ${badgeHtml}
+
+    <div class="actions">
+      <button class="btn" id="shareBtn">${TEXT.shareButton}</button>
+      <button class="btn btn-ghost" id="retryBtn">${TEXT.retryButton}</button>
+    </div>
+  `, 'result');
+
+  // 카운트업 & 막대 애니메이션
+  if (d.count != null) countUp(document.getElementById('countDays'), d.count, 1400);
+  countUp(document.getElementById('countScore'), r.score, 1200);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    $app.querySelectorAll('.stat-bar i').forEach((bar) => {
+      bar.style.width = `${bar.dataset.w}%`;
+    });
+  }));
+
+  document.getElementById('shareBtn').addEventListener('click', () => shareResult(r));
+  document.getElementById('retryBtn').addEventListener('click', () => {
+    friend = null;
+    state = null;
+    renderStart();
+  });
+}
+
+function countUp(el, target, duration) {
+  if (REDUCED_MOTION || target === 0) {
+    el.textContent = target;
+    return;
+  }
+  const start = performance.now();
+  const tick = (now) => {
+    const t = Math.min(1, Math.max(0, (now - start) / duration));
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = Math.round(target * eased);
+    if (t < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+/* ---------- 공유 ---------- */
+
+function baseUrl() {
+  return location.href.split(/[?#]/)[0];
+}
+
+function buildShareText(r) {
+  const type = TYPES[r.typeKey];
+  const url = `${baseUrl()}?type=${r.typeKey}&days=${encodeURIComponent(r.duration.code)}&score=${r.score}`;
+  const survived = r.duration.died
+    ? `나는 좀비 사태 ${durationLabel(r.duration)}했다.`
+    : r.duration.count != null
+      ? `나는 좀비 사태에서 ${durationLabel(r.duration)}을 버텼다.`
+      : '나는 좀비 사태에서 구조될 때까지 버텼다. 🚁';
+  return [
+    TEXT.shareTitle,
+    `${type.emoji} ${type.name} | 생존 점수 ${r.score}점`,
+    survived,
+    TEXT.shareAsk,
+    url,
+  ].join('\n');
+}
+
+async function shareResult(r) {
+  const text = buildShareText(r);
+  const isMobile = window.matchMedia('(pointer: coarse)').matches;
+
+  if (isMobile && navigator.share) {
+    try {
+      await navigator.share({ title: 'Z-DAY', text });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return; // 사용자가 공유창을 닫음
+    }
+  }
+  toast((await copyText(text)) ? TEXT.copied : TEXT.copyFailed);
+}
+
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (e) { /* 아래 방식으로 재시도 */ }
+
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
+
+let toastTimer = null;
+function toast(msg) {
+  $toast.textContent = msg;
+  $toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $toast.classList.remove('show'), 2000);
+}
+
+// 기억 알림: 다음 화면으로 넘어가도 잠시 남아 있음
+let memoryTimer = null;
+function showMemory(msg) {
+  $memory.textContent = msg;
+  $memory.classList.add('show');
+  clearTimeout(memoryTimer);
+  memoryTimer = setTimeout(() => $memory.classList.remove('show'), 2800);
+}
+
+/* ---------- 공유 링크로 들어온 경우 ---------- */
+
+function readFriendResult() {
+  const p = new URLSearchParams(location.search);
+  const typeKey = p.get('type');
+  const duration = parseDuration(p.get('days'));
+  const scoreStr = p.get('score');
+
+  if (!typeKey || !hasOwn(TYPES, typeKey)) return null;
+  if (!duration) return null;
+  if (!/^\d{1,3}$/.test(scoreStr || '') || Number(scoreStr) > 100) return null;
+
+  return { typeKey, duration, score: Number(scoreStr) };
+}
+
+/* ---------- 시작 ---------- */
+
+renderStart();
+</script>
+</body>
+</html>
