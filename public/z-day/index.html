@@ -40,6 +40,18 @@
 
   button { font: inherit; color: inherit; }
 
+  [hidden] { display: none !important; }
+
+  /* 화면에는 안 보이고 스크린리더만 읽음 */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
   /* ---------- 화면 효과 ---------- */
 
   /* 붉은 경고등 */
@@ -404,9 +416,9 @@
   }
   .q-text {
     margin: 0 0 24px;
-    font-size: 23px;
-    font-weight: 800;
-    line-height: 1.4;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.65;
     word-break: keep-all;
     white-space: pre-line;
   }
@@ -458,6 +470,24 @@
   }
   .choice.picked .choice-key { background: var(--red); color: #fff; }
   .choice.dim { opacity: 0.35; }
+  .choice-body { display: grid; gap: 4px; }
+  .choice-tag {
+    justify-self: start;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: rgba(255, 176, 32, 0.15);
+    color: var(--amber);
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .choice-note { color: var(--muted); font-size: 13px; font-weight: 600; }
+  .choice.locked { opacity: 0.4; border-style: dashed; }
+  .choice.locked .choice-key { background: rgba(181, 156, 159, 0.15); color: var(--muted); }
+  .choice-result.death {
+    border-left-color: var(--red-deep);
+    background: rgba(179, 18, 31, 0.25);
+    color: #ffd6da;
+  }
   .choice-result {
     margin: 18px 0 0;
     padding: 14px 18px;
@@ -504,68 +534,173 @@
   .gamble.tone-bad { border-color: rgba(255, 51, 68, 0.7); animation: screen-in 0.4s ease both, shake 0.3s 2; }
   .gamble.tone-none { border-color: rgba(181, 156, 159, 0.5); }
 
-  /* ---------- 긴급속보 ---------- */
+  /* ---------- 긴급속보 (재난문자) ---------- */
 
-  .news {
+  .alert-card {
+    margin-top: 24px;
+    padding: 18px 18px 20px;
     border: 1px solid rgba(255, 51, 68, 0.55);
     border-radius: var(--radius);
     background: var(--panel-strong);
-    overflow: hidden;
-    margin-top: 8px;
+    box-shadow: 0 0 40px rgba(255, 51, 68, 0.18);
+    cursor: pointer;
   }
-  .news-banner {
+  .alert-head {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 14px 16px;
-    background: linear-gradient(90deg, var(--red-deep), var(--red));
-    font-size: 22px;
+    gap: 8px;
+    margin: 0 0 12px;
+    color: var(--red);
+    font-size: 14px;
     font-weight: 900;
-    animation: siren 1s steps(1) infinite;
+    letter-spacing: 0.06em;
+    animation: blink 1.2s steps(1) infinite;
   }
-  @keyframes siren {
-    0%, 100% { filter: none; }
-    50% { filter: brightness(1.25); }
-  }
-  .news-live {
-    padding: 2px 8px;
-    border-radius: 6px;
-    background: #fff;
-    color: var(--red-deep);
-    font-size: 12px;
-    letter-spacing: 0.1em;
-  }
-  .ticker {
-    overflow: hidden;
-    border-bottom: 1px solid var(--line);
-    background: #1a0c0e;
-    color: var(--amber);
-    font-size: 13px;
+  .alert-msg {
+    margin: 0;
+    min-height: 3em;
+    font-size: 19px;
     font-weight: 700;
-    white-space: nowrap;
+    line-height: 1.6;
+    word-break: keep-all;
   }
-  .ticker-track {
-    display: inline-block;
-    padding: 6px 0;
-    animation: ticker 14s linear infinite;
+  .typing::after {
+    content: '▍';
+    margin-left: 2px;
+    color: var(--red);
+    animation: blink 0.7s steps(1) infinite;
   }
-  @keyframes ticker {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
-  }
-  .news-body { padding: 22px 18px 24px; }
-  .news-body p {
-    margin: 0 0 14px;
-    font-size: 18px;
+  .news-lines { margin-top: 24px; }
+  .news-lines p {
+    margin: 0 0 12px;
+    font-size: 17px;
     font-weight: 600;
+    line-height: 1.6;
     word-break: keep-all;
     animation: screen-in 0.6s ease both;
   }
-  .news-body p:last-child {
-    margin: 0;
+  .news-lines p:last-child { color: var(--amber); font-weight: 800; }
+
+  /* ---------- 짐 싸기 ---------- */
+
+  .pack-urge {
+    margin: -8px 0 14px;
     color: var(--amber);
-    font-weight: 800;
+    font-size: 17px;
+    font-weight: 900;
   }
+  .pack-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .pack-timer {
+    font-family: ui-monospace, "SF Mono", Consolas, monospace;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--muted);
+  }
+  .pack-timer b {
+    margin-right: 2px;
+    color: var(--text);
+    font-size: 44px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .pack-timer.warn b {
+    color: var(--red);
+    text-shadow: 0 0 16px rgba(255, 51, 68, 0.7);
+    animation: blink 0.5s steps(1) infinite;
+  }
+  .pack-slots {
+    display: grid;
+    justify-items: end;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .pack-slot-row { display: flex; gap: 4px; }
+  .pack-slot-row i {
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: rgba(0, 0, 0, 0.3);
+  }
+  .pack-slot-row i.full { border-color: var(--red); background: var(--red); }
+  .pack-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .pack-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 62px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, opacity 0.15s;
+  }
+  .pack-item:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+  .pack-item[aria-pressed="true"] {
+    border-color: var(--red);
+    background: rgba(255, 51, 68, 0.2);
+    box-shadow: 0 0 0 1px var(--red);
+  }
+  .pack-item:disabled { opacity: 0.35; cursor: default; }
+  .pack-emoji { flex: none; font-size: 26px; }
+  .pack-info { display: grid; min-width: 0; }
+  .pack-name { font-size: 14px; font-weight: 800; word-break: keep-all; }
+  .pack-name small { color: var(--amber); font-size: 11px; font-weight: 800; }
+  .pack-desc { color: var(--muted); font-size: 11px; line-height: 1.35; word-break: keep-all; }
+  .pack-done .inv-list { justify-content: center; margin-top: 18px; }
+  .after-text { margin-top: 24px; }
+
+  /* ---------- 단톡방 말풍선 ---------- */
+
+  .chat {
+    display: grid;
+    gap: 10px;
+    margin: 4px 0 20px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: rgba(0, 0, 0, 0.3);
+  }
+  .bubble {
+    justify-self: start;
+    max-width: 88%;
+    animation: screen-in 0.4s ease both;
+  }
+  .bubble-who {
+    display: block;
+    margin: 0 0 3px 4px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .bubble p {
+    margin: 0;
+    padding: 9px 13px;
+    border-radius: 4px 14px 14px 14px;
+    background: #3a2428;
+    font-size: 15px;
+    line-height: 1.45;
+    word-break: keep-all;
+  }
+  .bubble:nth-child(2) { animation-delay: 0.35s; }
+  .bubble:nth-child(3) { animation-delay: 0.7s; }
+  .bubble:nth-child(4) { animation-delay: 1.05s; }
+  .bubble:nth-child(5) { animation-delay: 1.4s; }
+
   .delay-in { animation: screen-in 0.5s ease both; }
 
   /* ---------- 랜덤 이벤트 ---------- */
@@ -602,6 +737,12 @@
     font-size: 20px;
     font-weight: 800;
     word-break: keep-all;
+  }
+  .event-note {
+    margin: 12px 0 0;
+    color: var(--green);
+    font-size: 15px;
+    font-weight: 800;
   }
 
   /* ---------- 결과 화면 ---------- */
@@ -876,18 +1017,77 @@ const SCORE_WEIGHTS = {
 
 // 화면 상단 단계 이름
 const STAGE_LABELS = {
-  1: 'STEP 1 · 기본 성향',
+  1: '프롤로그 · Z-DAY 하루 전',
   2: 'STEP 2 · 긴급속보',
   3: 'STEP 3 · 생존 상황',
 };
 
-// STEP 1: 기본 성향 질문
+// 본문(text) 은 줄 배열. 각 줄은 문자열 또는 { when: 조건, text, effects }
+//  조건 줄은 조건이 맞을 때만 보이고, 보일 때 effects 가 적용됨
+
+// 프롤로그 (STEP 1): Z-DAY 하루 전
+//  질문 속성: day(-1 → 'Z-DAY -1' 로 표시) time text choices
+//  선택지 속성은 아래 STEP 3 설명과 같음
 const STEP1_QUESTIONS = [
   {
-    text: 'Z-DAY 하루 전, 밤 10시\n'
-      + '야근을 마치고 아파트에 도착했다. 엘리베이터 앞에 \'긴급 점검 중\' 종이가 붙어 있다.\n'
-      + '집은 15층. 양손에는 장 본 봉지가 하나씩.\n'
-      + '계단 비상등이 오늘따라 깜빡거리고, 위층 어딘가에서 누군가 천천히 내려오는 발소리가 들린다.',
+    day: -1, time: '오후 2시 55분',
+    text: [
+      '분기 보고 발표 5분 전. 팀장님에 본부장님까지 앉아 있다.',
+      '노트북에 USB를 꽂자 뜨는 메시지. "파일이 손상되었습니다."',
+      '옆자리 민재가 콜록거리며 중얼거린다. "요즘 감기 진짜 독하다더라..."',
+    ],
+    choices: [
+      {
+        text: '머리가 하얘진다', effects: { calm: -20 },
+        resultText: '본부장님이 시계를 봤다. 그 3초가 30분 같았다.',
+      },
+      {
+        text: '민재에게 SOS를 친다', effects: { coop: 10, calm: -5 },
+        resultText: '민재가 말없이 자기 노트북을 내밀었다. 빚이 하나 생겼다.',
+      },
+      {
+        text: '슬라이드 없이 말로 한다', effects: { calm: 15 },
+        resultText: '15분 동안 맨말로 버텼다. 끝나고 박수가 나왔다.',
+      },
+      {
+        text: '메일함에서 백업본을 찾는다', effects: { judgment: 10, prep: 10 },
+        resultText: '어젯밤 나에게 보낸 메일이 있었다. 과거의 나, 고맙다.',
+      },
+    ],
+  },
+  {
+    day: -1, time: '저녁 9시',
+    text: [
+      '회식 2차는 처음 와 보는 동네였다. 가게를 나오자 휴대폰 배터리 0%.',
+      '오늘따라 구급차 사이렌이 골목마다 울린다.',
+      '막차까지 40분.',
+    ],
+    choices: [
+      {
+        text: '걷다 보면 어떻게든 나오겠지', effects: { judgment: -15, luck: 5 },
+        resultText: '한참을 헤맸는데, 기적처럼 버스 정류장이 나타났다.',
+      },
+      {
+        text: '지나가는 사람에게 길을 묻는다', effects: { coop: 10 },
+        resultText: '편의점 알바생이 친절하게 지도를 그려줬다. 그는 손등에 붕대를 감고 있었다.',
+      },
+      {
+        text: '왔던 길을 기억해서 되짚어 간다', effects: { judgment: 15 },
+        resultText: '약국, 빨간 간판, 공사장. 정확히 되짚어 역에 도착했다.',
+      },
+      {
+        text: '근처 카페에 들어가 충전부터 한다', effects: { prep: 10, judgment: 5 },
+        resultText: '충전 20%. 카페 TV 아래로 자막이 지나갔다. "원인 불명 발열 환자 급증"',
+      },
+    ],
+  },
+  {
+    day: -1, time: '밤 10시 40분',
+    text: [
+      '아파트에 도착했다. 엘리베이터 앞에 "긴급 점검 중" 종이가 붙어 있다.',
+      '집은 15층. 양손에는 장 본 봉지가 하나씩.',
+      '계단 비상등이 오늘따라 깜빡거리고, 위층 어딘가에서 누군가 천천히 내려오는 발소리가 들린다.',
+    ],
     choices: [
       {
         text: '1층 편의점에서 컵라면 먹으며 점검이 끝나길 기다린다', effects: { stamina: -15, calm: 5 },
@@ -895,7 +1095,7 @@ const STEP1_QUESTIONS = [
       },
       {
         text: '층마다 쉬면서 천천히 올라간다', effects: {},
-        resultText: '40분 만에 도착했다. 다리가 조금 후들거린다.',
+        resultText: '9층 계단참에서 1402호 아저씨와 마주쳤다. 인사를 했는데, 대답이 없었다.',
       },
       {
         text: '봉지를 꽉 쥐고 한 번에 올라간다', effects: { stamina: 15 },
@@ -908,185 +1108,441 @@ const STEP1_QUESTIONS = [
     ],
   },
   {
-    text: '처음 간 동네에서 폰이 꺼졌다.',
-    choices: [
-      { text: '걷다 보면 나오겠지', effects: { judgment: -15, luck: 5 } },
-      { text: '지나가는 사람에게 묻는다', effects: { coop: 10 } },
-      { text: '왔던 길을 기억해서 돌아간다', effects: { judgment: 15 } },
-      { text: '근처 카페에서 충전부터 한다', effects: { prep: 10, judgment: 5 } },
+    day: -1, time: '밤 11시 50분',
+    text: [
+      '내일 출근 가방을 챙긴다.',
+      '뉴스 앵커가 말한다. "정부는 과도한 불안을 자제해 달라고 당부했습니다."',
+      '아파트 단톡방에는 마스크를 어디서 샀냐는 얘기만 올라온다.',
+      '당신의 가방에는 늘 이게 들어 있다.',
     ],
-  },
-  {
-    text: '발표 5분 전, 파일이 안 열린다.',
     choices: [
-      { text: '머리가 하얘진다', effects: { calm: -20 } },
-      { text: '팀원에게 SOS', effects: { coop: 10, calm: -5 } },
-      { text: '그냥 말로 한다', effects: { calm: 15 } },
-      { text: '메일함에서 백업본을 찾는다', effects: { judgment: 10, prep: 10 } },
-    ],
-  },
-  {
-    text: '내 가방에 항상 있는 것은?',
-    choices: [
-      { text: '폰 하나면 충분', effects: { prep: -15 } },
-      { text: '보조배터리', effects: { prep: 5, judgment: 5 } },
-      { text: '물티슈, 밴드, 간식까지 전부', effects: { prep: 20, stamina: -5 } },
-      { text: '가방을 안 들고 다닌다', effects: { prep: -10, stamina: 10 } },
+      {
+        text: '휴대폰 하나면 충분하다', effects: { prep: -15 },
+        resultText: '가방이 가볍다. 마음도 가볍다. 아직은.',
+      },
+      {
+        text: '보조배터리', effects: { prep: 5, judgment: 5 },
+        resultText: '100% 충전해서 넣어뒀다. 오늘 밤 유일하게 잘한 일이다.',
+      },
+      {
+        text: '물티슈, 밴드, 간식까지 전부', effects: { prep: 20, stamina: -5 },
+        resultText: '가방이 벽돌 같다. 그래도 왠지 든든하다.',
+      },
+      {
+        text: '가방은 안 들고 다닌다', effects: { prep: -10, stamina: 10 },
+        resultText: '주머니 두 개면 충분하다. 양손이 자유롭다.',
+      },
     ],
   },
 ];
 
-// STEP 2: 긴급속보 (선택지 없음)
+// STEP 2: 긴급속보 (선택지 없음, 재난문자는 타자기 효과)
 const NEWS = {
-  title: '🚨 긴급속보',
-  ticker: 'BREAKING NEWS · 긴급속보 · 외출 자제 권고 · 감염 의심자 발견 시 신고 · ',
+  day: 0, time: '오전 6시 12분',
+  alertTitle: '긴급재난문자',
+  message: '원인 불명의 감염 확산. 모든 시민은 외출을 자제하고 실내에 머무르십시오.',
   lines: [
-    '원인을 알 수 없는 감염자가 전국적으로 발생했습니다.',
-    '정부는 외출 자제를 권고했습니다.',
-    '현재 당신은 집에 있습니다.',
+    '창밖에서 연기가 오르고 있다. 사이렌이 끊이지 않는다.',
+    '어젯밤 그 발소리가 떠오른다.',
   ],
 };
 
-// STEP 3: 상황 선택
-//  상황 속성:   day(날짜) time(시간대, 선택) text choices variants
+// 상황 ①: 짐 싸기 (아이템 ID 는 아래 ITEMS)
+const PACKING = {
+  day: 0, time: '오전 7시',
+  text: [
+    '관리실 방송이 울린다.',
+    '"주민 여러분, 정문 앞에서 대피 버스가 곧 출발합니다! 지금 바로 내려오십시오!"',
+  ],
+  urge: '15초 안에 챙기세요!',
+  seconds: 15,
+  warnAt: 5, // 이 초부터 타이머가 빨갛게 깜빡임
+  slots: 5,
+  items: ['ramen', 'water', 'flashlight', 'radio', 'toolbox', 'firstAid', 'powerbank', 'bat', 'cat', 'gameConsole'],
+  goButton: '출발',
+  doneTitle: '🎒 챙긴 것',
+  emptyText: '허둥지둥하다 빈손으로 나왔습니다',
+  afterText: [
+    '1층에 내려갔을 때, 버스는 이미 떠난 뒤였다. 정문은 군인들이 막고 있었다.',
+    '당신은 가방을 멘 채 15층 계단을 다시 올랐다.',
+  ],
+};
+
+// STEP 3: 상황 선택 (상황 ② 부터. ① 은 짐 싸기)
+//  상황 속성:   day(날짜) time(시간대) text chat(메신저 말풍선) choices variants
+//               deathChance([{ when: 조건, times: 0.5 }] 조건이 맞으면 이 상황의 사망 확률에 곱함)
 //  선택지 속성: effects(스탯 변화) gamble(도박 선택지)
 //               requires(조건이 맞아야 보이는 숨겨진 선택지)
+//               enabledIf + disabledText(조건이 안 맞으면 회색으로 보이고 이유 표시)
+//               tag(선택지 아래 작은 꼬리표)
 //               setsFlag addItem removeItem addStatus removeStatus (문자열 또는 배열)
-//               dies(true면 그 날짜에 사망) memoryText(고른 직후 상단 알림) variants
-//               resultText(고른 직후 선택지 아래에 잠깐 보여줄 문구, STEP 1 에서도 사용 가능)
-//  조건 (requires, variants 의 when):
-//    { items: [...], flags: [...], status: [...], minDay: 3, not: { items: [...], ... } }
-//    적힌 것을 모두 가지고 있어야 통과. not 안의 것은 하나라도 가지고 있으면 실패.
+//               death({ cause: 사인 ID, when: 조건, chance: 0~1 (없으면 1) } 고르기 직전 상태로 판정)
+//               memoryText(고른 직후 상단 알림) variants
+//               resultText(고른 직후 선택지 아래에 잠깐 보여줄 문구, 프롤로그에서도 사용 가능)
+//  조건 (requires, enabledIf, variants 의 when, death 의 when):
+//    { items: [...], flags: [...], status: [...], minDay: 3,
+//      below: { stamina: 40 }   (스탯이 이 값 미만),
+//      atLeast: { luck: 60 }    (스탯이 이 값 이상),
+//      not: { items: [...], ... } }
+//    적힌 것을 모두 만족해야 통과. not 안의 것은 하나라도 가지고 있으면 실패.
 //  variants: [{ when: 조건, ...덮어쓸 속성 }]
 //    조건이 맞는 첫 번째 variant의 속성이 원래 값을 덮어씀
 //    (상황은 화면을 그릴 때, 선택지는 고르는 순간의 상태로 판단)
 const STEP3_SITUATIONS = [
   {
-    day: 1,
-    text: '집을 떠나야 한다. 딱 하나만 챙길 수 있다.',
-    choices: [
-      { text: '라면 한 박스', effects: { prep: 15, stamina: -5 } },
-      { text: '반려묘', effects: { coop: 10, luck: 10, prep: -10 } },
-      { text: '공구함', effects: { prep: 10, judgment: 5, stamina: -5 } },
-      { text: '가족사진', effects: { calm: 15, prep: -10 } },
+    day: 1, time: '밤 11시',
+    chat: [
+      { who: '1401호', text: '1402호 아저씨 어제부터 좀 이상하지 않아요?' },
+      { who: '1201호', text: '새벽에 계단에서 문 긁는 소리 들었어요' },
+      { who: '1402호', text: '저희 남편 그냥 감기예요. 오해하지 마세요.' },
+      { who: '1401호', text: '손에 물린 자국 봤다는 사람 있던데요?' },
     ],
-  },
-  {
-    day: 1, time: '밤',
-    text: '아파트 단톡방: "302호 사람 물린 것 같아요"',
-    choices: [
-      { text: '격리하자고 투표를 올린다', effects: { judgment: 10, coop: -10 } },
-      { text: '직접 확인하러 간다', effects: { coop: 10, luck: -10 } },
-      { text: '조용히 단톡방을 나간다', effects: { calm: 5, coop: -15 } },
-      { text: '"확인 안 된 얘기 퍼뜨리지 말자"', effects: { calm: 10, coop: 5, judgment: -5 } },
-    ],
-  },
-  {
-    day: 2,
-    text: '마지막 라면 하나. 옆집 아이가 문을 두드린다.',
+    text: ['어젯밤 계단에서 인사를 받지 않던 얼굴이 떠오른다.'],
     choices: [
       {
-        text: '라면을 준다', effects: { coop: 15, prep: -10 },
-        setsFlag: 'helpedKid', memoryText: '옆집 아이가 이 일을 기억할 것입니다',
+        text: '격리하자고 투표를 올린다', effects: { judgment: 10, coop: -10 },
+        setsFlag: 'reporter', memoryText: '1402호가 이 일을 기억할 것입니다.',
+        resultText: '찬성 11, 반대 3. 1402호 아주머니가 단톡방을 나갔다.',
       },
-      { text: '반씩 나눈다', effects: { coop: 5, prep: -5, calm: 5 } },
-      { text: '모른 척한다', effects: { prep: 5, calm: -10 } },
-      { text: '같이 먹고 아이 부모를 찾아준다', effects: { coop: 10, stamina: -5 } },
+      {
+        text: '직접 확인하러 간다', effects: { coop: 10, luck: -10 },
+        death: { cause: 'neighbor', when: { below: { stamina: 40 } }, chance: 0.4 },
+        resultText: '문 너머로 거친 숨소리만 들렸다. 아주머니가 울면서 문을 닫았다.',
+      },
+      {
+        text: '조용히 단톡방을 나간다', effects: { calm: 5, coop: -15 },
+        resultText: '알림이 멈췄다. 조용하다. 너무 조용하다.',
+      },
+      {
+        text: '"확인 안 된 얘기 퍼뜨리지 맙시다"', effects: { calm: 10, coop: 5, judgment: -5 },
+        resultText: '1402호 아주머니가 개인톡으로 "고맙습니다" 한마디를 보냈다.',
+      },
     ],
   },
   {
-    day: 3, time: '새벽',
-    text: '새벽 2시, 현관 밖에서 이상한 소리가 난다.',
+    day: 2, time: '오후 4시',
+    text: [
+      '작게, 조심스럽게 문을 두드리는 소리. 1503호 하린이다.',
+      '"엄마가 병원에 간다고 했는데... 안 와요. 배고파요."',
+      '하린이 엄마는 대학병원 간호사다.',
+      { when: { items: ['ramen'] }, text: '라면 박스에 아직 여유가 있다. 하지만 언제까지 버틸지 모른다.' },
+      { when: { not: { items: ['ramen'] } }, text: '찬장은 이미 텅 비어 있다.' },
+    ],
+    choices: [
+      {
+        text: '라면을 끓여 준다', effects: { coop: 15, prep: -10 },
+        enabledIf: { items: ['ramen'] }, disabledText: '라면이 없다',
+        setsFlag: 'helpedKid', memoryText: '하린이가 이 일을 기억할 것입니다.',
+        resultText: '하린이는 국물까지 다 마시고 "고맙습니다"를 세 번 했다.',
+      },
+      {
+        text: '반씩 나눠 먹는다', effects: { coop: 5, prep: -5, calm: 5 },
+        enabledIf: { items: ['ramen'] }, disabledText: '라면이 없다',
+        resultText: '둘이 나눠 먹는 라면은 생각보다 맛있었다.',
+      },
+      {
+        text: '문을 열지 않는다', effects: { prep: 5, calm: -10 },
+        setsFlag: 'ignoredKid', memoryText: '하린이가 이 일을 기억할 것입니다.',
+        resultText: '문 두드리는 소리가 한참 이어지다 멈췄다.',
+      },
+      {
+        text: '집에 들여 같이 엄마를 기다린다', effects: { coop: 10, stamina: -5 },
+        setsFlag: 'helpedKid', memoryText: '하린이가 이 일을 기억할 것입니다.',
+        resultText: '병원에 전화를 스무 통 걸었다. 연결은 안 됐지만, 하린이가 처음으로 웃었다.',
+      },
+    ],
+  },
+  {
+    day: 3, time: '새벽 2시 13분',
+    text: [
+      '현관 손잡이가 천천히 돌아간다. 잠겨 있다. 다시 돈다.',
+      '그리고 문을 긁는 소리.',
+      { when: { items: ['cat'] }, text: '고양이가 문 쪽을 보며 꼬리를 살랑거린다. 이상하게 겁먹지 않았다.' },
+    ],
     choices: [
       { text: '문을 열어본다', gamble: true },
-      { text: 'CCTV를 확인한다', effects: { judgment: 10, calm: 5 } },
-      { text: '이불 속에서 버틴다', effects: { calm: 10 } },
-      { text: '베란다 탈출로를 확인한다', effects: { prep: 10, judgment: 5 } },
+      {
+        text: '월패드로 현관 카메라를 확인한다', effects: { judgment: 10, calm: 5 },
+        resultText: '화면 속 1402호 아저씨가 비틀거리며 계단 쪽으로 사라졌다.',
+      },
+      {
+        text: '이불 속에서 숨죽이고 버틴다', effects: { calm: 10 },
+        resultText: '소리는 새벽 4시쯤 멈췄다. 해가 뜰 때까지 눈을 감지 못했다.',
+      },
+      {
+        text: '베란다 탈출로를 확인한다', effects: { prep: 10, judgment: 5 },
+        resultText: '옆집과의 경량 칸막이를 확인했다. 발로 차면 뚫린다.',
+      },
+      {
+        text: '🧰 문에 바리케이드를 친다', effects: { prep: 10, calm: 10 },
+        requires: { items: ['toolbox'] },
+        resultText: '식탁과 신발장으로 현관을 막았다. 그제야 잠이 왔다.',
+      },
     ],
   },
   {
-    day: 5,
-    text: '대피소로 가는 길. 어디로 갈까?',
+    day: 5, time: '오전 9시',
+    text: [
+      '어젯밤 전기가 끊겼다. 수도도 나오지 않는다.',
+      '마지막 재난문자: "○○고등학교 체육관 대피소 운영 중. 20일차 구조 헬기 투입 예정."',
+      '체육관까지 4km. 더는 여기 있을 수 없다.',
+      { when: { flags: ['helpedKid'] }, text: '하린이는 1301호 가족이 함께 데려가기로 했다. 헤어지며 하린이가 손을 흔들었다.' },
+    ],
     choices: [
-      { text: '지하철 터널 (짧지만 어둡다)', effects: { judgment: 5, luck: -5 } },
-      { text: '큰길 (밝지만 좀비가 많다)', effects: { stamina: 10, calm: -5 } },
-      { text: '건물 옥상을 따라', effects: { judgment: 10, stamina: -10 } },
-      { text: '하루 더 기다린다', effects: { calm: 10, prep: -10 } },
+      {
+        text: '지하철 선로로 간다 (짧지만 칠흑같이 어둡다)', effects: { judgment: 5, luck: -5 },
+        death: { cause: 'darkness', when: { not: { items: ['flashlight'] }, below: { luck: 45 } }, chance: 0.3 },
+        variants: [{ when: { items: ['flashlight'] }, tag: '🔦 손전등 덕분에' }],
+        resultText: '멈춰 선 열차 옆을 지나 다음 역 계단으로 빠져나왔다.',
+      },
+      {
+        text: '큰길로 간다 (밝지만 좀비가 많다)', effects: { stamina: 10, calm: -5 },
+        death: { cause: 'chase', when: { below: { stamina: 35 } }, chance: 0.5 },
+        resultText: '버려진 차들 사이로 세 시간을 뛰었다. 심장이 아직도 뛴다.',
+      },
+      {
+        text: '건물 옥상을 따라 간다', effects: { judgment: 10, stamina: -10 },
+        resultText: '건물 사이 판자를 건널 때마다 아래를 보지 않으려 애썼다.',
+      },
+      {
+        text: '하루 더 기다렸다 간다', effects: { calm: 10, prep: -10 },
+        resultText: '식량을 하루치 더 썼다. 대신 길 위의 소란이 조금 잦아들었다.',
+      },
     ],
   },
   {
-    day: 8,
-    text: '편의점 생존자 무리의 리더: "쓸모를 증명하면 받아준다."',
+    day: 8, time: '오후 6시',
+    text: [
+      '셔터가 반쯤 내려진 편의점. 안에 생존자 일곱 명이 있다.',
+      '리더인 편의점 사장 강 씨가 팔짱을 낀다. "여긴 공짜 없어. 쓸모를 증명해."',
+      '구석에서 낯익은 얼굴이 손을 든다. 민재다.',
+      { when: { flags: ['reporter'] }, text: '무리 속에 1402호 아주머니가 있다. 당신을 똑바로 쳐다본다.', effects: { coop: -10 } },
+      { when: { flags: ['ignoredKid'] }, text: '강 사장이 눈을 가늘게 뜬다. "그 아파트에서 애 하나 문 안 열어줬다던데... 혹시 당신이야?"' },
+    ],
     choices: [
-      { text: '요리를 해 보인다', effects: { prep: 10, coop: 5 } },
-      { text: '짐을 대신 나른다', effects: { stamina: 10 } },
-      { text: '탈출 계획을 제안한다', effects: { judgment: 10, coop: -5 } },
-      { text: '"됐어요, 혼자 갈게요"', effects: { calm: 5, coop: -10 } },
+      {
+        text: '요리를 해 보인다', effects: { prep: 10, coop: 5 }, setsFlag: 'joinedGroup',
+        enabledIf: { not: { flags: ['ignoredKid'] } }, disabledText: '강 사장이 당신 음식은 안 먹겠다고 한다',
+        resultText: '유통기한 지난 재료로 부대찌개를 끓였다. 강 사장이 두 그릇을 비웠다.',
+      },
+      {
+        text: '짐 나르기를 자청한다', effects: { stamina: 10 }, setsFlag: 'joinedGroup',
+        resultText: '생수 서른 박스를 옮겼다. 다음 날 팔이 올라가지 않았다.',
+      },
+      {
+        text: '탈출 계획을 제안한다', effects: { judgment: 10, coop: -5 }, setsFlag: 'joinedGroup',
+        resultText: '지도를 펼쳐 체육관까지 경로를 짰다. 강 사장이 마지못해 고개를 끄덕였다.',
+      },
+      {
+        text: '"됐어요, 혼자 갈게요"', effects: { calm: 5, coop: -10 },
+        resultText: '돌아서는데 민재가 따라 나왔다. "나도 갈게. 혼자는 무리야."',
+      },
+      {
+        text: '🎮 게임기를 꺼내 보인다', effects: { coop: 15 }, setsFlag: 'joinedGroup',
+        requires: { items: ['gameConsole'] },
+        resultText: '강 사장의 눈이 반짝였다. "그거... 한정판이야?" 쓸모없을 줄 알았던 게임기가 입장권이 됐다.',
+      },
     ],
   },
   {
-    day: 12,
-    text: '같이 다니던 동료가 계속 기침을 한다.',
+    day: 12, time: '밤',
+    text: [
+      '민재가 사흘째 기침을 한다. 열은 없어 보인다.',
+      { when: { flags: ['joinedGroup'] }, text: '무리 사람들이 수군거리기 시작했다.' },
+      { when: { not: { flags: ['joinedGroup'] } }, text: '둘뿐인 빈 사무실에, 기침 소리만 울린다.' },
+      '발표 전날 들었던 말이 떠오른다. "요즘 감기 진짜 독하다더라..."',
+    ],
     choices: [
-      { text: '신경 안 쓴다', effects: { coop: 5, judgment: -5 } },
-      { text: '솔직하게 물어본다', effects: { coop: 10, calm: -5 } },
-      { text: '몰래 거리를 둔다', effects: { judgment: 10, coop: -10 } },
-      { text: '내 약을 나눠준다', effects: { coop: 10, prep: -10 } },
+      {
+        text: '신경 쓰지 않는다', effects: { coop: 5, judgment: -5 },
+        resultText: '그냥 감기였다. 아마도.',
+      },
+      {
+        text: '솔직하게 물어본다', effects: { coop: 10, calm: -5 },
+        resultText: '"물린 적 없어. 맹세해." 민재가 소매를 걷어 팔을 보여줬다.',
+      },
+      {
+        text: '몰래 거리를 둔다', effects: { judgment: 10, coop: -10 },
+        setsFlag: 'leftFriend', memoryText: '민재가 이 일을 눈치챘습니다.',
+        resultText: '다음 날 아침, 민재의 자리가 비어 있었다. 쪽지 한 장. "먼저 갈게."',
+      },
+      {
+        text: '💊 내 약을 나눠준다', effects: { coop: 10, prep: -10 },
+        requires: { items: ['firstAid'] }, removeItem: 'firstAid',
+        resultText: '이틀 뒤 기침이 멎었다. 민재가 말했다. "이 빚은 꼭 갚을게."',
+      },
     ],
   },
   {
-    day: 20,
-    text: '좀비 무리 등장. 하필 동료가 다리를 다쳤다.',
+    day: 20, time: '오전 10시',
+    text: [
+      '체육관이 보인다. 옥상에 헬기 착륙 표시가 그려져 있다. 남은 거리 200m.',
+      '그때 골목에서 무리가 쏟아져 나온다.',
+      '민재가 넘어졌다. 발목이 이상한 방향으로 꺾였다.',
+      { when: { flags: ['joinedGroup'] }, text: '강 사장 무리가 반대편 건물에서 냄비를 두드리며 시선을 끈다.' },
+    ],
+    variants: [{
+      when: { flags: ['leftFriend'] },
+      text: [
+        '혼자 체육관 앞에 섰다. 남은 거리 200m. 그때 골목에서 무리가 쏟아져 나온다.',
+        { when: { flags: ['joinedGroup'] }, text: '강 사장 무리가 반대편 건물에서 냄비를 두드리며 시선을 끈다.' },
+      ],
+    }],
+    deathChance: [{ when: { flags: ['joinedGroup'] }, times: 0.5 }],
     choices: [
-      { text: '업고 달린다', effects: { coop: 15, stamina: -10 } },
-      { text: '같이 숨는다', effects: { judgment: 10, coop: -5 } },
-      { text: '내가 미끼가 된다', effects: { coop: 10, stamina: 10, luck: -10 } },
-      { text: '혼자 달린다', effects: { stamina: 10, coop: -15 } },
+      {
+        text: '민재를 업고 달린다', effects: { coop: 15, stamina: -10 },
+        requires: { not: { flags: ['leftFriend'] } },
+        resultText: '200m가 2km 같았다. 체육관 문이 닫히기 직전, 둘이 굴러 들어갔다.',
+      },
+      {
+        text: '민재와 같이 숨는다', effects: { judgment: 10, coop: -5 },
+        requires: { not: { flags: ['leftFriend'] } },
+        resultText: '버려진 버스 아래서 두 시간을 버텼다. 무리가 지나갔다.',
+      },
+      {
+        text: '내가 미끼가 된다', effects: { coop: 10, stamina: 10, luck: -10 },
+        requires: { not: { flags: ['leftFriend'] } },
+        death: { cause: 'loyalty', when: { below: { stamina: 60 } }, chance: 0.5 },
+        resultText: '소리를 지르며 반대편 골목으로 달렸다. 돌아왔을 때, 민재가 문 앞에서 기다리고 있었다.',
+      },
+      {
+        text: '혼자 달린다', effects: { stamina: 10, coop: -15 },
+        death: { cause: 'unfit', when: { below: { stamina: 50 } } },
+        resultText: '뒤를 돌아보지 않았다. 한 번도.',
+      },
+      {
+        text: '혼자 숨는다', effects: { calm: 10 },
+        requires: { flags: ['leftFriend'] },
+        resultText: '버려진 버스 아래서 두 시간을 버텼다. 무리가 지나갔다.',
+      },
+      {
+        text: '📻 라디오로 구조 요청', effects: { judgment: 10 },
+        requires: { items: ['radio'] }, setsFlag: 'radioCall',
+        resultText: '"체육관 앞 생존자 있음!" 잠시 뒤, 옥상에서 조명탄이 올라갔다.',
+      },
+      {
+        text: '🏏 맞서 싸운다', effects: { stamina: 10 },
+        requires: { items: ['bat'] },
+        resultText: '배트가 부러질 때까지 길을 열었다. 사회인 야구 한 번 나간 보람이 있었다.',
+      },
+      {
+        text: '🚩 건너편 창문에서 누군가 손짓한다', effects: { coop: 10 },
+        requires: { flags: ['helpedKid'] },
+        resultText: '하린이였다. 하린이가 알려준 지하주차장 통로로, 1301호 가족이 문을 열어줬다.',
+      },
     ],
   },
 ];
 
 // resultText 가 있는 선택지는 문구를 이만큼 보여준 뒤 넘어감
 const RESULT_TEXT_MS = 1500;
+// 사망했을 때 마지막 문구를 보여주는 시간
+const DEATH_TEXT_MS = 2600;
+
+// 사인 (death.cause 에 쓰는 ID)
+const DEATH_CAUSES = {
+  neighbor: {
+    name: '이웃사랑',
+    finalText: '아주머니가 문을 열어준 순간, 그 뒤에 아저씨가 서 있었다.',
+    hint: '몸이 조금만 더 튼튼했다면...',
+  },
+  curiosity: {
+    name: '호기심',
+    finalText: '문을 닫으려 했지만, 힘이 모자랐다.',
+    hint: '어떤 문은 열지 않는 게 낫다. 아니면, 열 만큼 강하거나.',
+  },
+  darkness: {
+    name: '어둠',
+    finalText: '어둠 속에서 무언가 발목을 붙잡았다. 끝까지, 아무것도 보이지 않았다.',
+    hint: '무언가 빛을 낼 만한 게 있었다면...',
+  },
+  chase: {
+    name: '추격',
+    finalText: '버려진 차들 사이로 달렸다. 뒤따르는 발소리가 점점 가까워졌다.',
+    hint: '밝은 길이 꼭 안전한 길은 아니다.',
+  },
+  starvation: {
+    name: '굶주림',
+    finalText: '일어나려 했지만, 더는 힘이 남아 있지 않았다.',
+    hint: '15초 동안 챙긴 것들이 생각난다.',
+  },
+  loyalty: {
+    name: '과한 의리',
+    finalText: '민재는 무사히 체육관에 들어갔다. 당신은 돌아오지 못했다.',
+    hint: '영웅이 되기엔 다리가 너무 무거웠다.',
+  },
+  unfit: {
+    name: '운동 부족',
+    finalText: '체육관 문까지 50m. 다리가 더는 움직이지 않았다.',
+    hint: '그날 밤 15층 계단이 생각난다.',
+  },
+};
 
 // 도박 선택지 (상황 ④ "문을 열어본다")
+//  결과(outcomes)는 선택지처럼 effects addItem addStatus death 를 가질 수 있음
 const GAMBLE = {
   waitText: '문고리를 천천히 돌립니다...',
   waitMs: 1500,
-  luckThreshold: 60, // 그 시점의 운이 이 값 이상이면 lucky 확률 적용
-  odds: {
-    base:  { jackpot: 30, zombie: 50, nothing: 20 },
-    lucky: { jackpot: 40, zombie: 40, nothing: 20 },
-  },
+  odds: { jackpot: 30, zombie: 50, nothing: 20 },
+  // 조건이 맞을 때마다 대박 확률을 add 만큼 올리고, 그만큼 zombie 에서 뺌
+  jackpotBonus: [
+    { when: { atLeast: { luck: 60 } }, add: 10 },
+    { when: { items: ['cat'] }, add: 10 },
+  ],
   outcomes: {
     jackpot: {
       icon: '📦', tone: 'good',
-      text: '문 앞에 누군가 두고 간 보급 상자가 있습니다!',
+      text: '아무도 없다. 문 앞에 관리실 마크가 찍힌 보급 상자가 놓여 있다.',
       effects: { prep: 20, luck: 10 },
+      addItem: 'firstAid',
       badge: 'door',
     },
     zombie: {
       icon: '✋', tone: 'bad',
-      text: '문틈으로 손이 들어왔습니다. 간신히 문을 닫았습니다.',
+      text: '1402호 아저씨였다. 아니, 아저씨였던 무언가였다. 간신히 문을 닫았다.',
       effects: { judgment: -15, stamina: -10 },
+      addStatus: 'scratched',
+      death: { cause: 'curiosity', when: { below: { stamina: 40 } } },
     },
     nothing: {
       icon: '🌬️', tone: 'none',
-      text: '바람 소리였습니다. 심장이 아직도 뛰고 있습니다.',
+      text: '복도는 비어 있다. 끝에 있는 비상구 문만 삐걱거린다.',
       effects: { calm: -5 },
     },
   },
 };
 
+// 식량 체크 (before: 이 번호의 상황 바로 앞에 들어감)
+//  groupFlag 가 있으면 무조건 통과
+const FOOD_CHECKS = [
+  { before: 5, day: 5 },
+  { before: 7, day: 12, groupFlag: 'joinedGroup' },
+];
+
+const FOOD = {
+  title: '🍽️ 식량 체크',
+  consume: ['ramen', 'water'], // 이벤트로 얻은 식량이 없으면 이 순서로 1개 소모
+  passText: '남은 식량으로 며칠을 버텼다.',
+  groupText: '무리와 식량을 나눠 먹었다.',
+  failText: '배가 등에 붙었다. 다리가 후들거린다.',
+  failEffects: { stamina: -15 },
+  failStatus: 'hungry',      // 다음 체크를 통과하면 사라짐
+  deathAfter: 2,             // 이 횟수만큼 연속 실패하면 사망
+  deathCause: 'starvation',
+};
+
 // 랜덤 이벤트
+//  food: true      → 식량 체크 때 쓸 식량 1개 획득
+//  negatedBy       → 이 아이템이 있으면 효과 없음, text 를 대신 보여줌
 const EVENTS = {
   afterSituations: [2, 6], // 이 번호의 상황 뒤에 이벤트 삽입
   goodChance: 0.6,
   good: {
     title: '🍀 행운의 이벤트!',
     items: [
-      { icon: '🏪', text: '버려진 편의점을 발견했습니다', effects: { prep: 10 } },
-      { icon: '📦', text: '비상식량 상자를 발견했습니다', effects: { luck: 10 } },
+      { icon: '🏪', text: '버려진 편의점을 발견했습니다', effects: { prep: 10 }, food: true },
+      { icon: '📦', text: '비상식량 상자를 발견했습니다', effects: { luck: 10 }, food: true },
       { icon: '🚲', text: '멀쩡한 자전거를 발견했습니다', effects: { stamina: 5, luck: 5 } },
       { icon: '🙋', text: '친절한 생존자가 도와줬습니다', effects: { coop: 10 } },
     ],
@@ -1094,7 +1550,10 @@ const EVENTS = {
   bad: {
     title: '⚠️ 예상치 못한 상황',
     items: [
-      { icon: '🪫', text: '휴대폰 배터리가 5% 남았습니다', effects: { judgment: -5 } },
+      {
+        icon: '🪫', text: '휴대폰 배터리가 5% 남았습니다', effects: { judgment: -5 },
+        negatedBy: { item: 'powerbank', text: '보조배터리로 충전했습니다' },
+      },
       { icon: '🦶', text: '발목을 삐끗했습니다', effects: { stamina: -10 } },
       { icon: '💥', text: '깨진 유리 소리에 깜짝 놀랐습니다', effects: { calm: -5 } },
       { icon: '🎒', text: '가방 끈이 끊어졌습니다', effects: { prep: -10 } },
@@ -1149,15 +1608,27 @@ const BADGES = {
   door: '🚪 문 열어본 용자',
 };
 
-// 아이템 (addItem / removeItem / 조건의 items 에 쓰는 ID)
+// 아이템 (짐 싸기 / addItem / removeItem / 조건의 items 에 쓰는 ID)
+//  size: 가방에서 차지하는 칸 수
 const ITEMS = {
-  // toolbox: { emoji: '🧰', name: '공구함' },
+  ramen:       { emoji: '🍜', name: '라면 박스',   size: 2, desc: '유통기한은 넉넉하다' },
+  water:       { emoji: '💧', name: '생수',       size: 1, desc: '2리터짜리 묶음' },
+  flashlight:  { emoji: '🔦', name: '손전등',     size: 1, desc: '건전지 새 거' },
+  radio:       { emoji: '📻', name: '라디오',     size: 1, desc: '할머니가 주신 옛날 라디오' },
+  toolbox:     { emoji: '🧰', name: '공구함',     size: 2, desc: '무겁다. 아주 무겁다' },
+  firstAid:    { emoji: '💊', name: '구급상자',   size: 1, desc: '회사에서 받은 기념품' },
+  powerbank:   { emoji: '🔋', name: '보조배터리', size: 1, desc: '20000mAh' },
+  bat:         { emoji: '🏏', name: '야구 배트',  size: 1, desc: '사회인 야구 한 번 나가고 방치' },
+  cat:         { emoji: '🐱', name: '반려묘',     size: 1, desc: '가방에 들어가는 걸 싫어한다' },
+  gameConsole: { emoji: '🎮', name: '게임기',     size: 1, desc: '이걸 왜 챙기지?' },
 };
 
 // 상태 (addStatus / removeStatus / 조건의 status 에 쓰는 ID)
+//  curedBy: 이 상태가 생길 때 해당 아이템이 있으면 자동으로 쓰고 상태는 붙지 않음
 const STATUSES = {
-  injured: { emoji: '🩹', name: '부상' },
-  hungry:  { emoji: '🥖', name: '굶주림' },
+  injured:   { emoji: '🩹', name: '부상' },
+  hungry:    { emoji: '🥖', name: '굶주림' },
+  scratched: { emoji: '🩸', name: '긁힌 상처', curedBy: 'firstAid', cureText: '구급상자로 상처를 소독했다' },
 };
 
 // 플래그 (setsFlag / 조건의 flags 에 쓰는 ID). 화면에는 보이지 않으며, 이 이름만 사용합니다.
@@ -1167,6 +1638,7 @@ const FLAGS = {
   ignoredKid:  '아이 외면',
   joinedGroup: '무리 합류',
   leftFriend:  '동료 이탈',
+  radioCall:   '라디오 구조 요청',
 };
 
 // 화면 문구
@@ -1176,7 +1648,7 @@ const TEXT = {
   startSub: '좀비가 나타났습니다.<br><strong>당신은 얼마나 오래 살아남을 수 있을까요?</strong>',
   startButton: '생존 테스트 시작',
   startButtonFriend: '나도 해보기',
-  startMeta: '질문 12개 · 약 1~2분',
+  startMeta: '질문 12개 · 약 3분',
   disclaimer: '※ 엔터테인먼트용 가상 테스트입니다.',
   friendLabel: '친구의 결과',
   next: '계속',
@@ -1198,8 +1670,10 @@ const TEXT = {
  *  로직 영역
  * ===================================================================== */
 
-const TOTAL_QUESTIONS = STEP1_QUESTIONS.length + STEP3_SITUATIONS.length;
+// 프롤로그 + 짐 싸기(상황 ①) + 상황 ②~
+const TOTAL_QUESTIONS = STEP1_QUESTIONS.length + 1 + STEP3_SITUATIONS.length;
 const CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫';
+const FIRST_SITUATION_NO = 2; // STEP3_SITUATIONS[0] 이 상황 ②
 const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const $app = document.getElementById('app');
@@ -1271,9 +1745,13 @@ function newState() {
     items: [],   // 가진 아이템 ID
     flags: [],   // 선택 기록 ID
     status: [],  // 현재 상태 ID (부상, 굶주림 등)
-    day: 0,      // 현재 날짜 (상황 화면에 들어갈 때 갱신)
-    time: '',    // 현재 시간대 ('밤', '새벽' 등)
+    day: 0,      // 현재 날짜 (상황 화면에 들어갈 때 갱신, -1 은 Z-DAY 전날)
+    time: '',    // 현재 시간대 ('밤', '새벽 2시 13분' 등)
+    situation: null, // 지금 보고 있는 상황 (사망 확률 배수 계산용)
+    eventFood: 0,    // 이벤트로 얻은 식량 개수
+    hungerStreak: 0, // 식량 체크 연속 실패 횟수
     died: false,
+    deathCause: null,
   };
 }
 
@@ -1281,12 +1759,15 @@ function buildSteps() {
   const steps = [];
   let num = 0;
   STEP1_QUESTIONS.forEach((q, i) => {
-    steps.push({ kind: 'question', stage: 1, tag: `Q${i + 1}`, num: ++num, data: q });
+    steps.push({ kind: 'question', stage: 1, tag: `P${i + 1}`, num: ++num, data: q });
   });
   steps.push({ kind: 'news' });
+  steps.push({ kind: 'packing', stage: 3, tag: `상황 ${CIRCLED[0]}`, num: ++num });
   STEP3_SITUATIONS.forEach((q, i) => {
-    steps.push({ kind: 'question', stage: 3, tag: `상황 ${CIRCLED[i]}`, num: ++num, data: q });
-    if (EVENTS.afterSituations.includes(i + 1)) steps.push({ kind: 'event' });
+    const no = FIRST_SITUATION_NO + i;
+    FOOD_CHECKS.filter((f) => f.before === no).forEach((f) => steps.push({ kind: 'food', data: f }));
+    steps.push({ kind: 'question', stage: 3, tag: `상황 ${CIRCLED[no - 1]}`, num: ++num, data: q });
+    if (EVENTS.afterSituations.includes(no)) steps.push({ kind: 'event' });
   });
   steps.push({ kind: 'result' });
   return steps;
@@ -1308,6 +1789,8 @@ const OWNED_KEYS = ['items', 'flags', 'status'];
 function meets(cond) {
   if (!cond) return true;
   if (cond.minDay != null && state.day < cond.minDay) return false;
+  if (Object.entries(cond.below || {}).some(([k, v]) => state.stats[k] >= v)) return false;
+  if (Object.entries(cond.atLeast || {}).some(([k, v]) => state.stats[k] < v)) return false;
   const not = cond.not || {};
   return OWNED_KEYS.every((k) =>
     toList(cond[k]).every((id) => state[k].includes(id)) &&
@@ -1333,15 +1816,54 @@ function removeFrom(list, ids) {
   });
 }
 
+// 상태를 얻을 때, 치료 아이템(curedBy)이 있으면 그걸 쓰고 상태는 붙지 않음
+function addStatus(ids) {
+  toList(ids).forEach((id) => {
+    const st = STATUSES[id];
+    if (st && st.curedBy && state.items.includes(st.curedBy)) {
+      removeFrom(state.items, st.curedBy);
+      if (st.cureText) showMemory(st.cureText);
+      return;
+    }
+    addTo(state.status, id);
+  });
+}
+
 // 선택지 결과 적용 (잃기 → 얻기 순서)
 function applyChoice(choice) {
   applyEffects(choice.effects);
   removeFrom(state.items, choice.removeItem);
   addTo(state.items, choice.addItem);
   removeFrom(state.status, choice.removeStatus);
-  addTo(state.status, choice.addStatus);
+  addStatus(choice.addStatus);
   addTo(state.flags, choice.setsFlag);
-  if (choice.dies) state.died = true;
+}
+
+// 사망 판정: 지금 상태로 조건을 검사하고 확률을 굴림 (상황의 deathChance 배수 적용)
+function rollDeath(death) {
+  if (!death || !meets(death.when)) return false;
+  let chance = death.chance == null ? 1 : death.chance;
+  toList(state.situation && state.situation.deathChance).forEach((m) => {
+    if (meets(m.when)) chance *= m.times;
+  });
+  return Math.random() < chance;
+}
+
+function die(cause) {
+  state.died = true;
+  state.deathCause = cause;
+}
+
+// 본문 줄 배열 → 문자열. 조건 줄은 조건이 맞을 때만 넣고, 그때 effects 적용
+function storyText(lines) {
+  return toList(lines)
+    .filter((l) => typeof l === 'string' || meets(l.when))
+    .map((l) => {
+      if (typeof l === 'string') return l;
+      applyEffects(l.effects);
+      return l.text;
+    })
+    .join('\n');
 }
 
 /* ---------- 결과 계산 ---------- */
@@ -1424,7 +1946,7 @@ function computeResult() {
 function show(html, extraClass = '') {
   $app.innerHTML = `<section class="screen ${extraClass}">${html}</section>`;
   window.scrollTo(0, 0);
-  const focusTarget = $app.querySelector('h1, h2, .event-text, .news-banner');
+  const focusTarget = $app.querySelector('h1, h2, .event-text, .alert-msg');
   if (focusTarget) {
     focusTarget.setAttribute('tabindex', '-1');
     focusTarget.focus({ preventScroll: true });
@@ -1436,8 +1958,14 @@ function setHud(stage, current) {
   $hudLabel.textContent = STAGE_LABELS[stage];
   $hudCount.textContent = `${current} / ${TOTAL_QUESTIONS}`;
   updateHudBar();
-  $hudInv.hidden = stage !== 3;
+  $hudInv.hidden = false;
   renderHudInv();
+}
+
+// 날짜 표시: -1 → Z-DAY -1, 0 → Z-DAY, 그 뒤 → DAY n
+function dayLabel(day) {
+  if (day < 0) return `Z-DAY ${day}`;
+  return day === 0 ? 'Z-DAY' : `DAY ${day}`;
 }
 
 function updateHudBar() {
@@ -1454,7 +1982,7 @@ function renderHudInv() {
     state.items.map((id) => icon(ITEMS, id)).join(''),
     state.status.map((id) => icon(STATUSES, id)).join(''),
   ].filter(Boolean);
-  const day = `<span class="hud-day">DAY ${state.day}${state.time ? ` ${esc(state.time)}` : ''}</span>`;
+  const day = `<span class="hud-day">${dayLabel(state.day)}${state.time ? ` ${esc(state.time)}` : ''}</span>`;
   $hudInv.innerHTML = [day, ...groups].join('<span class="hud-sep" aria-hidden="true">·</span>');
 }
 
@@ -1491,6 +2019,8 @@ function renderStep() {
   const step = state.steps[state.index];
   if (step.kind === 'question') renderQuestion(step);
   else if (step.kind === 'news') renderNews();
+  else if (step.kind === 'packing') renderPacking(step);
+  else if (step.kind === 'food') renderFood(step);
   else if (step.kind === 'event') renderEvent();
   else renderResult();
 }
@@ -1536,22 +2066,42 @@ function renderQuestion(step) {
 
   // 상황 variant 적용 후, 조건이 맞는 선택지만 보여줌 (A, B, C... 는 보이는 것끼리 매김)
   const q = resolve(step.data);
-  const choices = q.choices.filter((c) => meets(c.requires));
+  state.situation = q;
+  const choices = q.choices.filter((c) => meets(c.requires)).map(resolve);
+  const chatHtml = q.chat ? `
+    <div class="chat">
+      ${q.chat.map((m) => `<div class="bubble"><span class="bubble-who">${m.who}</span><p>${m.text}</p></div>`).join('')}
+    </div>` : '';
+
   show(`
     <p class="q-tag">${step.tag}</p>
-    <h2 class="q-text">${q.text}</h2>
+    ${chatHtml}
+    <h2 class="q-text">${storyText(q.text)}</h2>
     <div class="choices" id="choices">
-      ${choices.map((c, i) => `
-        <button class="choice" data-i="${i}">
+      ${choices.map((c, i) => {
+        const locked = !meets(c.enabledIf);
+        return `
+        <button class="choice${locked ? ' locked' : ''}" data-i="${i}"${locked ? ' disabled' : ''}>
           <span class="choice-key">${String.fromCharCode(65 + i)}</span>
-          <span>${c.text}</span>
-        </button>`).join('')}
+          <span class="choice-body">
+            <span>${c.text}</span>
+            ${c.tag ? `<span class="choice-tag">${c.tag}</span>` : ''}
+            ${locked && c.disabledText ? `<span class="choice-note">${c.disabledText}</span>` : ''}
+          </span>
+        </button>`;
+      }).join('')}
     </div>
   `);
 
-  $app.querySelectorAll('.choice').forEach((btn) => {
+  $app.querySelectorAll('.choice:not(.locked)').forEach((btn) => {
     btn.addEventListener('click', () => onChoose(choices[Number(btn.dataset.i)], btn));
   });
+}
+
+// 선택지 아래에 결과 문구를 붙임
+function showChoiceResult(text, extraClass = '') {
+  document.getElementById('choices').insertAdjacentHTML('afterend',
+    `<p class="choice-result ${extraClass}" role="status">${text}</p>`);
 }
 
 function onChoose(choice, btn) {
@@ -1564,10 +2114,19 @@ function onChoose(choice, btn) {
     if (b !== btn) b.classList.add('dim');
   });
 
-  // 고르기 직전 상태로 variant 를 정한 뒤 결과 적용 (스탯 변화는 화면에 보여주지 않음)
+  // 고르기 직전 상태로 variant 와 사망 여부를 정한 뒤 결과 적용 (스탯 변화는 화면에 보여주지 않음)
   const picked = resolve(choice);
+  const dead = rollDeath(picked.death);
   applyChoice(picked);
   renderHudInv();
+
+  if (dead) {
+    die(picked.death.cause);
+    showChoiceResult(`💀 ${DEATH_CAUSES[picked.death.cause].finalText}`, 'death');
+    setTimeout(endGame, DEATH_TEXT_MS);
+    return;
+  }
+
   if (picked.memoryText) showMemory(picked.memoryText);
 
   if (picked.gamble) {
@@ -1578,24 +2137,29 @@ function onChoose(choice, btn) {
   // resultText 가 있으면 선택지 아래에 보여주고 잠시 뒤 넘어감
   let delay = 420;
   if (picked.resultText) {
-    document.getElementById('choices').insertAdjacentHTML('afterend',
-      `<p class="choice-result" role="status">${picked.resultText}</p>`);
+    showChoiceResult(picked.resultText);
     delay = RESULT_TEXT_MS;
-  }
-
-  if (picked.dies) {
-    setTimeout(endGame, delay);
-    return;
   }
 
   state.answered += 1;
   setTimeout(next, delay);
 }
 
+// 기본 확률 + 조건별 대박 보너스 (늘어난 만큼 zombie 에서 뺌)
+function gambleOdds() {
+  const odds = { ...GAMBLE.odds };
+  GAMBLE.jackpotBonus.forEach((b) => {
+    if (!meets(b.when)) return;
+    odds.jackpot += b.add;
+    odds.zombie -= b.add;
+  });
+  return odds;
+}
+
 function runGamble() {
-  // 선택한 시점의 운으로 확률 결정
-  const odds = state.stats.luck >= GAMBLE.luckThreshold ? GAMBLE.odds.lucky : GAMBLE.odds.base;
-  const outcome = GAMBLE.outcomes[pickWeighted(odds)];
+  // 문을 연 시점의 상태로 확률과 사망 여부 결정
+  const outcome = GAMBLE.outcomes[pickWeighted(gambleOdds())];
+  const dead = rollDeath(outcome.death);
 
   document.getElementById('choices').outerHTML = `
     <div class="gamble waiting" id="gamble">
@@ -1604,40 +2168,234 @@ function runGamble() {
     </div>`;
 
   setTimeout(() => {
-    applyEffects(outcome.effects);
-    if (outcome.badge) state.badges.push(outcome.badge);
-    state.answered += 1;
+    if (dead) {
+      applyEffects(outcome.effects);
+      die(outcome.death.cause);
+    } else {
+      applyChoice(outcome);
+      if (outcome.badge) state.badges.push(outcome.badge);
+      state.answered += 1;
+    }
     updateHudBar();
+    renderHudInv();
 
     const box = document.getElementById('gamble');
-    box.className = `gamble tone-${outcome.tone}`;
+    box.className = `gamble tone-${dead ? 'bad' : outcome.tone}`;
     box.innerHTML = `
-      <div class="gamble-icon">${outcome.icon}</div>
-      <p class="gamble-result" tabindex="-1">${outcome.text}</p>
+      <div class="gamble-icon">${dead ? '💀' : outcome.icon}</div>
+      <p class="gamble-result" tabindex="-1">${dead ? DEATH_CAUSES[outcome.death.cause].finalText : outcome.text}</p>
       <button class="btn" id="gambleNext">${TEXT.next}</button>`;
     box.querySelector('.gamble-result').focus({ preventScroll: true });
-    document.getElementById('gambleNext').addEventListener('click', next);
+    document.getElementById('gambleNext').addEventListener('click', dead ? endGame : next);
   }, GAMBLE.waitMs);
 }
 
 /* ---------- 긴급속보 ---------- */
 
+// 한 글자씩 찍기. 반환된 함수를 부르면 바로 완성. 다 찍으면 onDone
+function typewrite(el, text, onDone, speed = 45) {
+  let i = 0;
+  let timer = null;
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    clearInterval(timer);
+    el.textContent = text;
+    el.classList.remove('typing');
+    if (onDone) onDone();
+  };
+  if (REDUCED_MOTION) {
+    finish();
+    return finish;
+  }
+  el.classList.add('typing');
+  timer = setInterval(() => {
+    i += 1;
+    el.textContent = text.slice(0, i);
+    if (i >= text.length) finish();
+  }, speed);
+  return finish;
+}
+
 function renderNews() {
+  state.day = NEWS.day;
+  state.time = NEWS.time;
   setHud(2, state.answered);
-  const lineDelay = 0.7;
+  const lineDelay = 0.6;
   show(`
-    <div class="news">
-      <div class="news-banner"><span class="news-live">LIVE</span>${NEWS.title}</div>
-      <div class="ticker" aria-hidden="true"><span class="ticker-track">${NEWS.ticker.repeat(4)}</span></div>
-      <div class="news-body">
-        ${NEWS.lines.map((l, i) => `<p style="animation-delay:${0.3 + i * lineDelay}s">${l}</p>`).join('')}
-      </div>
+    <div class="alert-card" id="alertCard">
+      <p class="alert-head">⚠ ${NEWS.alertTitle}</p>
+      <p class="alert-msg"><span class="sr-only">${NEWS.message}</span><span id="alertTyped" aria-hidden="true"></span></p>
     </div>
-    <div class="actions delay-in" style="animation-delay:${0.3 + NEWS.lines.length * lineDelay}s">
+    <div class="news-lines" id="newsLines" hidden>
+      ${NEWS.lines.map((l, i) => `<p style="animation-delay:${i * lineDelay}s">${l}</p>`).join('')}
+    </div>
+    <div class="actions delay-in" id="newsActions" style="animation-delay:${NEWS.lines.length * lineDelay}s" hidden>
       <button class="btn" id="newsNext">${TEXT.next}</button>
     </div>
   `);
+
+  // 재난문자를 다 찍은 뒤 나머지 문장과 버튼을 보여줌. 카드를 누르면 바로 완성
+  const finish = typewrite(document.getElementById('alertTyped'), NEWS.message, () => {
+    document.getElementById('newsLines').hidden = false;
+    document.getElementById('newsActions').hidden = false;
+  });
+  document.getElementById('alertCard').addEventListener('click', finish);
   document.getElementById('newsNext').addEventListener('click', next);
+}
+
+/* ---------- 짐 싸기 (상황 ①) ---------- */
+
+function renderPacking(step) {
+  state.day = PACKING.day;
+  state.time = PACKING.time;
+  setHud(step.stage, step.num);
+
+  const packed = [];
+  const usedSlots = () => packed.reduce((sum, id) => sum + ITEMS[id].size, 0);
+
+  show(`
+    <p class="q-tag">${step.tag}</p>
+    <h2 class="q-text">${storyText(PACKING.text)}</h2>
+    <p class="pack-urge">${PACKING.urge}</p>
+    <div class="pack-bar">
+      <div class="pack-timer" id="packTimer"><b id="packSec">${PACKING.seconds}</b>초</div>
+      <div class="pack-slots">
+        <span class="pack-slot-row" id="packSlotRow" aria-hidden="true"></span>
+        <span id="packSlotText"></span>
+      </div>
+    </div>
+    <div class="pack-grid" id="packGrid">
+      ${PACKING.items.map((id) => {
+        const it = ITEMS[id];
+        return `
+        <button type="button" class="pack-item" data-id="${id}" aria-pressed="false">
+          <span class="pack-emoji" aria-hidden="true">${it.emoji}</span>
+          <span class="pack-info">
+            <span class="pack-name">${esc(it.name)} <small>${it.size}칸</small></span>
+            <span class="pack-desc">${esc(it.desc)}</span>
+          </span>
+        </button>`;
+      }).join('')}
+    </div>
+    <div class="actions">
+      <button class="btn" id="packGo">${PACKING.goButton}</button>
+    </div>
+  `);
+
+  const $grid = document.getElementById('packGrid');
+  const refresh = () => {
+    const used = usedSlots();
+    const left = PACKING.slots - used;
+    document.getElementById('packSlotRow').innerHTML =
+      Array.from({ length: PACKING.slots }, (_, i) => `<i class="${i < used ? 'full' : ''}"></i>`).join('');
+    document.getElementById('packSlotText').textContent = `남은 칸 ${left}`;
+    $grid.querySelectorAll('.pack-item').forEach((card) => {
+      const id = card.dataset.id;
+      const isIn = packed.includes(id);
+      card.setAttribute('aria-pressed', String(isIn));
+      card.disabled = !isIn && ITEMS[id].size > left;
+    });
+  };
+  refresh();
+
+  $grid.addEventListener('click', (e) => {
+    const card = e.target.closest('.pack-item');
+    if (!card || card.disabled) return;
+    const id = card.dataset.id;
+    if (packed.includes(id)) removeFrom(packed, id);
+    else packed.push(id);
+    refresh();
+  });
+
+  // 시간이 끝나거나 [출발] 을 누르면 진행
+  const endAt = Date.now() + PACKING.seconds * 1000;
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    clearInterval(timer);
+    addTo(state.items, packed);
+    state.answered += 1;
+    renderPackDone(packed);
+  };
+  const timer = setInterval(() => {
+    const sec = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+    document.getElementById('packSec').textContent = sec;
+    document.getElementById('packTimer').classList.toggle('warn', sec <= PACKING.warnAt);
+    if (sec <= 0) finish();
+  }, 200);
+  document.getElementById('packGo').addEventListener('click', finish);
+}
+
+function renderPackDone(packed) {
+  updateHudBar();
+  renderHudInv();
+  const body = packed.length
+    ? `<div class="inv-list">${packed.map((id) => `<span class="inv-item">${ITEMS[id].emoji} ${esc(ITEMS[id].name)}</span>`).join('')}</div>`
+    : `<p class="event-text">${PACKING.emptyText}</p>`;
+  show(`
+    <div class="event pack-done">
+      <p class="event-title">${PACKING.doneTitle}</p>
+      ${body}
+    </div>
+    <h2 class="q-text after-text">${storyText(PACKING.afterText)}</h2>
+    <div class="actions">
+      <button class="btn" id="packNext">${TEXT.next}</button>
+    </div>
+  `);
+  document.getElementById('packNext').addEventListener('click', next);
+}
+
+/* ---------- 식량 체크 ---------- */
+
+// 통과하면 굶주림이 풀리고 연속 실패 횟수가 초기화됨
+function foodPass(icon, text) {
+  state.hungerStreak = 0;
+  removeFrom(state.status, FOOD.failStatus);
+  return { ok: true, icon, text };
+}
+
+function runFoodCheck(check) {
+  if (check.groupFlag && state.flags.includes(check.groupFlag)) return foodPass('🤝', FOOD.groupText);
+  if (state.eventFood > 0) {
+    state.eventFood -= 1;
+    return foodPass('🥫', FOOD.passText);
+  }
+  const food = FOOD.consume.find((id) => state.items.includes(id));
+  if (food) {
+    removeFrom(state.items, food);
+    return foodPass(ITEMS[food].emoji, FOOD.passText);
+  }
+
+  state.hungerStreak += 1;
+  if (state.hungerStreak >= FOOD.deathAfter) {
+    die(FOOD.deathCause);
+    return { ok: false, dead: true, icon: '💀', text: DEATH_CAUSES[FOOD.deathCause].finalText };
+  }
+  applyEffects(FOOD.failEffects);
+  addStatus(FOOD.failStatus);
+  return { ok: false, icon: '😵', text: FOOD.failText };
+}
+
+function renderFood(step) {
+  state.day = step.data.day;
+  state.time = '';
+  const r = runFoodCheck(step.data);
+  setHud(3, state.answered);
+
+  show(`
+    <div class="event ${r.ok ? 'event-good' : 'event-bad'}">
+      <p class="event-title">${FOOD.title}</p>
+      <div class="event-icon" aria-hidden="true">${r.icon}</div>
+      <p class="event-text">${r.text}</p>
+    </div>
+    <div class="actions">
+      <button class="btn" id="foodNext">${TEXT.next}</button>
+    </div>
+  `);
+  document.getElementById('foodNext').addEventListener('click', r.dead ? endGame : next);
 }
 
 /* ---------- 랜덤 이벤트 ---------- */
@@ -1651,13 +2409,18 @@ function renderEvent() {
   const candidates = pool.items.filter((e) => !state.usedEvents.has(e.text));
   const ev = candidates[randInt(0, candidates.length - 1)];
   state.usedEvents.add(ev.text);
-  applyEffects(ev.effects);
+
+  // 막아 주는 아이템이 있으면 효과 없음
+  const blocker = ev.negatedBy && state.items.includes(ev.negatedBy.item) ? ev.negatedBy : null;
+  if (!blocker) applyEffects(ev.effects);
+  if (ev.food) state.eventFood += 1;
 
   show(`
     <div class="event ${isGood ? 'event-good' : 'event-bad'}">
       <p class="event-title">${pool.title}</p>
       <div class="event-icon" aria-hidden="true">${ev.icon}</div>
       <p class="event-text">${ev.text}</p>
+      ${blocker ? `<p class="event-note">${ITEMS[blocker.item].emoji} ${blocker.text}</p>` : ''}
     </div>
     <div class="actions">
       <button class="btn" id="eventNext">${TEXT.next}</button>
