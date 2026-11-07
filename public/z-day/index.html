@@ -1367,6 +1367,521 @@
     .jr-text { font-size: 18px; --lh: 34px; }
   }
 
+  /* ---------- 가방 바 ---------- */
+
+  .bag {
+    position: fixed;
+    left: 50%;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: min(444px, calc(100% - 24px));
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: rgba(20, 10, 12, 0.88);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    transform: translateX(-50%);
+  }
+  body.jr-lock .bag { display: none; }
+  body.has-bag .wrap { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  body.has-bag #toast, body.has-bag .jr-notice { bottom: calc(92px + env(safe-area-inset-bottom)); }
+  .bag-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .bag-btn:disabled { cursor: default; }
+  .bag-btn:focus-visible { outline: 3px solid var(--amber); outline-offset: 4px; border-radius: 10px; }
+  .bag-ico { flex: none; font-size: 22px; }
+  .bag-slots {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+  }
+  .slot {
+    display: grid;
+    place-items: center;
+    height: 38px;
+    border: 1px dashed rgba(181, 156, 159, 0.35);
+    border-radius: 9px;
+    background: rgba(0, 0, 0, 0.25);
+    font-size: 20px;
+    line-height: 1;
+  }
+  .slot.filled {
+    border-style: solid;
+    border-color: rgba(255, 176, 32, 0.45);
+    background: rgba(255, 176, 32, 0.08);
+  }
+  .slot.incoming > span { opacity: 0; }
+  .slot.landed { animation: slot-land 0.4s ease; }
+  @keyframes slot-land {
+    0% { box-shadow: 0 0 0 0 rgba(255, 176, 32, 0.9); }
+    100% { box-shadow: 0 0 0 10px rgba(255, 176, 32, 0); }
+  }
+  .bag-status { display: flex; gap: 2px; }
+  .bag-status:empty { display: none; }
+  .bag .inv-icon::after { top: auto; bottom: calc(100% + 8px); }
+
+  /* ---------- 하단 시트 (가방 패널 · 설정) ---------- */
+
+  .sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 57;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.6);
+    animation: jr-fade 0.2s ease both;
+  }
+  .sheet-box {
+    width: 100%;
+    max-width: 480px;
+    max-height: 82vh;
+    max-height: 82dvh;
+    overflow-y: auto;
+    padding: 20px 18px calc(18px + env(safe-area-inset-bottom));
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    border-radius: 20px 20px 0 0;
+    background: #1c1012;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
+    animation: sheet-up 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  @keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .sheet-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 0 0 14px;
+    font-size: 18px;
+    font-weight: 900;
+  }
+  .sheet-title small { color: var(--muted); font-size: 13px; font-weight: 700; }
+  .sheet-close { margin-top: 16px; min-height: 50px; }
+  .bag-cards { display: grid; gap: 10px; }
+  .bag-card {
+    display: grid;
+    grid-template-columns: 46px 1fr;
+    gap: 2px 12px;
+    align-items: center;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--panel);
+  }
+  .bag-card-emoji { grid-row: span 3; font-size: 34px; text-align: center; }
+  .bag-card-name { font-weight: 800; }
+  .bag-card-name small { margin-left: 6px; color: var(--amber); font-size: 11px; font-weight: 800; }
+  .bag-card-desc { color: var(--muted); font-size: 13px; }
+  .bag-card-hint {
+    color: var(--text);
+    font-size: 13px;
+    font-style: italic;
+    opacity: 0.45;
+    word-break: keep-all;
+  }
+  .bag-empty { margin: 8px 0; color: var(--muted); text-align: center; }
+
+  .tgl {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 54px;
+    padding: 8px 4px;
+    border-bottom: 1px solid var(--line);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tgl input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .tgl-ui {
+    position: relative;
+    flex: none;
+    width: 46px;
+    height: 26px;
+    border-radius: 99px;
+    background: #3a2528;
+    transition: background 0.2s;
+  }
+  .tgl-ui::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.2s;
+  }
+  .tgl input:checked + .tgl-ui { background: var(--red); }
+  .tgl input:checked + .tgl-ui::after { transform: translateX(20px); }
+  .tgl input:focus-visible + .tgl-ui { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+  /* ---------- 아이템 연출 ---------- */
+
+  #itemFx { position: fixed; inset: 0; z-index: 62; pointer-events: none; }
+  .ifx-card {
+    position: fixed;
+    left: 50%;
+    top: 42%;
+    width: 150px;
+    margin: -80px 0 0 -75px;
+    padding: 20px 12px 14px;
+    border: 2px solid var(--amber);
+    border-radius: 16px;
+    background: linear-gradient(180deg, #2c1a1d, #1a0f11);
+    box-shadow: 0 0 30px rgba(255, 176, 32, 0.6), 0 0 80px rgba(255, 176, 32, 0.25);
+    color: var(--text);
+    text-align: center;
+  }
+  .ifx-emoji { font-size: 54px; line-height: 1.15; }
+  .ifx-name { margin-top: 4px; font-size: 15px; font-weight: 800; }
+  .ifx-label {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    padding: 3px 12px;
+    border-radius: 99px;
+    background: var(--amber);
+    color: #1a0f11;
+    font-size: 13px;
+    font-weight: 900;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+  .ifx-use { border-color: #6fd0ff; box-shadow: 0 0 24px rgba(111, 208, 255, 0.5); }
+  .ifx-use .ifx-label { background: #6fd0ff; }
+  .ifx-full { border-color: #9a8a8c; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); }
+  .ifx-full .ifx-label { background: #e8dede; }
+  .ifx-lose .ifx-label { background: var(--red); color: #fff; }
+  .ifx-lose.red {
+    border-color: var(--red);
+    background: linear-gradient(180deg, #5a0f16, #2a070b);
+    box-shadow: 0 0 34px rgba(255, 51, 68, 0.7);
+  }
+  .ifx-lose.crack::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 170'%3E%3Cpath d='M78 0 L70 40 L88 62 L64 96 L80 120 L60 170 M70 40 L30 58 M88 62 L132 80 M64 96 L20 118 M80 120 L120 150' fill='none' stroke='%23ffd6da' stroke-width='2.5' stroke-linejoin='bevel'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  }
+  .ifx-shard {
+    position: fixed;
+    background: linear-gradient(135deg, #7a1620, #2a070b);
+    border: 1px solid rgba(255, 51, 68, 0.8);
+  }
+
+  /* ---------- 숨겨진 선택지 · 잠긴 선택지 ---------- */
+
+  .choice { position: relative; }
+  .choices .choice.secret {
+    border: 2px solid #ffcf4a !important;
+    box-shadow: 0 0 0 1px rgba(255, 207, 74, 0.35), 0 0 18px rgba(255, 190, 40, 0.4);
+  }
+  .choice.secret::before {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: inherit;
+    box-shadow: 0 0 18px 3px rgba(255, 200, 60, 0.55);
+    animation: gold-glow 1.8s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes gold-glow { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+  .choices .choice.secret .choice-key { background: rgba(255, 207, 74, 0.2); color: #ffcf4a; font-size: 18px; }
+  .choice-secret { justify-self: start; color: #ffcf4a; font-size: 11px; font-weight: 800; letter-spacing: 0.04em; }
+  .choice.locked .choice-key { font-size: 15px; }
+
+  /* ---------- 시간 제한 ---------- */
+
+  #choiceTimer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 47;
+    height: 7px;
+    background: rgba(0, 0, 0, 0.55);
+  }
+  #choiceTimer i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--amber), var(--red));
+    box-shadow: 0 0 12px var(--red);
+    transition: width 0.1s linear;
+  }
+  #choiceTimer.low i { animation: blink 0.5s steps(1) infinite; }
+  #timerEdge {
+    --sq: 0;
+    position: fixed;
+    inset: 0;
+    z-index: 44;
+    pointer-events: none;
+    box-shadow: inset 0 0 calc(30px + var(--sq) * 150px) calc(var(--sq) * 46px) rgba(255, 20, 40, 0.6);
+    opacity: calc(0.25 + var(--sq) * 0.75);
+    transition: box-shadow 0.1s linear, opacity 0.1s linear;
+  }
+
+  /* ---------- 장면 분위기 (무드) ---------- */
+
+  #moodTint, #moodOver {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    transition: filter 0.6s ease;
+  }
+  #moodTint { z-index: 0; }
+  #moodOver { z-index: 40; overflow: hidden; }
+  .mt, .mo { position: absolute; inset: 0; opacity: 0; transition: opacity 0.8s ease; }
+  #moodCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .wrap { transition: filter 0.8s ease; }
+
+  /* 무드가 있는 장면에서는 기본 경고등·번쩍임 대신 무드 효과 */
+  body.has-mood .fx-alarm, body.has-mood .fx-flicker { display: none; }
+
+  .mt-daily { background: radial-gradient(ellipse at 50% 0%, rgba(255, 186, 120, 0.16), transparent 65%), rgba(40, 26, 18, 0.4); }
+  .mt-unease { background: radial-gradient(ellipse at 50% 0%, rgba(255, 60, 40, 0.12), transparent 60%), rgba(18, 10, 8, 0.45); }
+  .mt-dread { background: rgba(0, 0, 0, 0.84); }
+  .mt-chase { background: linear-gradient(180deg, rgba(10, 14, 22, 0.55), rgba(0, 0, 0, 0.65)); }
+  .mt-warm { background: radial-gradient(ellipse at 50% 15%, rgba(255, 140, 40, 0.24), transparent 70%), rgba(40, 20, 6, 0.42); }
+  .mt-lonely { background: radial-gradient(ellipse at 50% 0%, rgba(120, 170, 255, 0.18), transparent 70%), rgba(8, 16, 32, 0.58); }
+  body[data-mood="daily"] .mt-daily,
+  body[data-mood="unease"] .mt-unease,
+  body[data-mood="dread"] .mt-dread,
+  body[data-mood="chase"] .mt-chase,
+  body[data-mood="warm"] .mt-warm,
+  body[data-mood="lonely"] .mt-lonely { opacity: 1; }
+
+  /* 불안: 천천히 회전하는 붉은 경고등 + 가끔 깜빡이는 조명 */
+  .mo-beacon {
+    inset: auto;
+    top: -90vmax;
+    left: 50%;
+    width: 180vmax;
+    height: 180vmax;
+    margin-left: -90vmax;
+    background: conic-gradient(rgba(255, 40, 50, 0.32) 0deg 22deg, transparent 22deg 180deg, rgba(255, 40, 50, 0.22) 180deg 202deg, transparent 202deg);
+    -webkit-mask-image: radial-gradient(circle, #000 0, rgba(0, 0, 0, 0.55) 22%, transparent 48%);
+    mask-image: radial-gradient(circle, #000 0, rgba(0, 0, 0, 0.55) 22%, transparent 48%);
+    animation: beacon 7s linear infinite;
+  }
+  @keyframes beacon { to { transform: rotate(360deg); } }
+  body[data-mood="unease"] .mo-beacon { opacity: 0.9; }
+  .mo-flicker { background: #000; }
+  body[data-mood="unease"] .mo-flicker { animation: mood-flicker 5.5s infinite; }
+  body[data-mood="unease"][data-flicker="strong"] .mo-flicker { animation: mood-flicker-strong 2.3s infinite; }
+  @keyframes mood-flicker {
+    0%, 86%, 100% { opacity: 0; }
+    87% { opacity: 0.35; }
+    88% { opacity: 0; }
+    90% { opacity: 0.5; }
+    91% { opacity: 0.1; }
+    92% { opacity: 0; }
+  }
+  @keyframes mood-flicker-strong {
+    0%, 70%, 100% { opacity: 0; }
+    72% { opacity: 0.7; }
+    74% { opacity: 0.1; }
+    77% { opacity: 0.8; }
+    80% { opacity: 0; }
+    88% { opacity: 0.45; }
+    90% { opacity: 0; }
+  }
+
+  /* 공포: 강한 붉은 비네팅 + 심장박동 */
+  .mo-vignette { background: radial-gradient(ellipse at center, transparent 30%, rgba(110, 0, 8, 0.5) 70%, rgba(30, 0, 0, 0.92) 100%); }
+  body[data-mood="dread"] .mo-vignette { opacity: 1; animation: vig-pulse 1.2s ease-in-out infinite; }
+  @keyframes vig-pulse {
+    0%, 100% { opacity: 0.72; }
+    14% { opacity: 1; }
+    28% { opacity: 0.8; }
+    42% { opacity: 0.95; }
+  }
+  body[data-mood="dread"] .wrap { --beat: 1.004; --beat2: 1.002; animation: jitter 9s infinite, heartbeat 1.2s ease-in-out infinite; }
+  body[data-mood="dread"][data-pulse="strong"] .wrap { --beat: 1.012; --beat2: 1.006; }
+  @keyframes heartbeat {
+    0%, 100% { scale: 1; }
+    14% { scale: var(--beat); }
+    28% { scale: 1; }
+    42% { scale: var(--beat2); }
+    56% { scale: 1; }
+  }
+
+  /* 추격: 높은 대비 + 흔들리는 가장자리 (+ canvas 그림자) */
+  .mo-edge { inset: -10px; box-shadow: inset 0 0 90px 30px rgba(0, 0, 0, 0.9); }
+  body[data-mood="chase"] .mo-edge { opacity: 1; animation: edge-shake 0.16s steps(2) infinite; }
+  body[data-mood="chase"][data-intensity="max"] .mo-edge { box-shadow: inset 0 0 130px 50px rgba(40, 0, 0, 0.95); animation-duration: 0.1s; }
+  @keyframes edge-shake {
+    0% { transform: translate(3px, -2px); }
+    50% { transform: translate(-3px, 2px); }
+    100% { transform: translate(2px, 3px); }
+  }
+  body[data-mood="chase"] .wrap { filter: contrast(1.22) saturate(1.15); }
+  body[data-mood="chase"][data-intensity="max"] .wrap { filter: contrast(1.38) saturate(1.25); }
+
+  /* P2: 구급차 불빛이 가끔 화면을 스침 */
+  .mo-ambulance {
+    background: linear-gradient(100deg, transparent 35%, rgba(255, 40, 60, 0.3) 46%, rgba(50, 110, 255, 0.3) 56%, transparent 68%);
+    background-size: 300% 100%;
+  }
+  body.fx-ambulance .mo-ambulance { opacity: 1; animation: ambulance 6.5s ease-in-out infinite; }
+  @keyframes ambulance {
+    0%, 60% { opacity: 0; background-position: 120% 0; }
+    62% { opacity: 1; }
+    80% { opacity: 1; background-position: -20% 0; }
+    82%, 100% { opacity: 0; background-position: -20% 0; }
+  }
+
+  /* ④ 화면 흔들림 */
+  #app.shake-now { animation: quake 0.3s linear; }
+  @keyframes quake {
+    0%, 100% { translate: 0 0; }
+    20% { translate: -7px 3px; }
+    40% { translate: 6px -4px; }
+    60% { translate: -5px 2px; }
+    80% { translate: 4px -2px; }
+  }
+  .q-line { display: block; animation: screen-in 0.5s ease both; }
+
+  /* 식량 체크 실패: 잠시 흑백 */
+  body.desat .wrap, body.desat #moodTint, body.desat #moodOver { filter: grayscale(1) brightness(0.85) !important; }
+
+  /* 무드별 선택지 */
+  body[data-mood="daily"] .choice {
+    border-radius: 20px;
+    border-color: rgba(255, 220, 180, 0.2);
+    background: rgba(255, 244, 230, 0.07);
+  }
+  body[data-mood="daily"] .choice-key { border-radius: 50%; background: rgba(255, 200, 150, 0.14); color: #ffcf9e; }
+
+  body[data-mood="unease"] .choice {
+    border: 3px solid transparent;
+    border-radius: 12px;
+    background:
+      linear-gradient(var(--panel-strong), var(--panel-strong)) padding-box,
+      repeating-linear-gradient(-45deg, #f2c200 0 10px, #141414 10px 20px) border-box;
+  }
+  body[data-mood="unease"] .choice-key { background: #f2c200; color: #141414; }
+
+  body[data-mood="dread"] .choice {
+    border: 1px solid rgba(255, 40, 50, 0.7);
+    border-radius: 6px;
+    background:
+      repeating-linear-gradient(97deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 7px),
+      repeating-linear-gradient(8deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 11px),
+      linear-gradient(160deg, #2b2a2c, #141315 60%, #201a1b);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 14px rgba(255, 30, 40, 0.18);
+    animation: screen-in 0.4s ease both, choice-glitch 5s steps(1) infinite;
+  }
+  body[data-mood="dread"] .choice:nth-child(2n) { animation-duration: 0.4s, 6.7s; }
+  body[data-mood="dread"] .choice:nth-child(3n) { animation-duration: 0.4s, 4.3s; }
+  body[data-mood="dread"] .choice-key { border-radius: 4px; background: rgba(255, 40, 50, 0.2); }
+  @keyframes choice-glitch {
+    0%, 97.9% { translate: 0 0; filter: none; }
+    98% { translate: -3px 1px; filter: hue-rotate(40deg) saturate(2) contrast(1.4); }
+    100% { translate: 0 0; filter: none; }
+  }
+
+  body[data-mood="chase"] .choice {
+    border: 2px solid rgba(255, 255, 255, 0.55);
+    border-radius: 4px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02));
+    font-weight: 800;
+    transform: skewX(-10deg);
+    animation: chase-in 0.35s ease both;
+  }
+  body[data-mood="chase"] .choice > * { transform: skewX(10deg); }
+  body[data-mood="chase"] .choice:active { transform: skewX(-10deg) scale(0.94); }
+  body[data-mood="chase"] .choice.picked { animation: chase-bounce 0.35s cubic-bezier(0.3, 1.8, 0.5, 1); }
+  body[data-mood="chase"] .choice-key { border-radius: 2px; }
+  @keyframes chase-in {
+    from { opacity: 0; transform: skewX(-10deg) translateX(40px); }
+    to { opacity: 1; transform: skewX(-10deg); }
+  }
+  @keyframes chase-bounce {
+    0% { transform: skewX(-10deg) scale(0.9); }
+    60% { transform: skewX(-10deg) scale(1.06); }
+    100% { transform: skewX(-10deg) scale(1); }
+  }
+
+  body[data-mood="warm"] .choice {
+    border: 1px solid #b98d55;
+    border-radius: 10px;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(255, 255, 255, 0.35), transparent 60%),
+      linear-gradient(170deg, #efdcb8, #e2c999);
+    box-shadow: 0 3px 0 rgba(185, 141, 85, 0.7), 0 10px 20px rgba(0, 0, 0, 0.35);
+    color: #3b2614;
+  }
+  body[data-mood="warm"] .choice-key { background: rgba(120, 70, 20, 0.15); color: #7a4a1a; }
+  body[data-mood="warm"] .choice-note { color: #6b4a2a; }
+  body[data-mood="warm"] .choice-secret, body[data-mood="warm"] .choice.secret .choice-key { color: #9a5200; }
+  body[data-mood="warm"] .choice.picked { background: #f7e6c4; box-shadow: 0 0 0 2px #e07b25, 0 0 24px rgba(224, 123, 37, 0.5); }
+
+  body[data-mood="lonely"] .choice {
+    border: 1px solid rgba(210, 230, 255, 0.4);
+    border-radius: 14px;
+    background: linear-gradient(160deg, rgba(220, 235, 255, 0.15), rgba(160, 190, 230, 0.06));
+    -webkit-backdrop-filter: blur(12px) saturate(1.2);
+    backdrop-filter: blur(12px) saturate(1.2);
+    box-shadow: inset 0 0 18px rgba(230, 240, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    color: #eef4ff;
+  }
+  body[data-mood="lonely"] .choice-key { background: rgba(200, 225, 255, 0.18); color: #dfeaff; }
+
+  /* ② 단톡방: 메신저 답장 입력창 */
+  .choices.choices-chat .choice {
+    padding-right: 56px;
+    border: 1px solid #3a4250;
+    border-radius: 24px;
+    background: #1f242c;
+    font-weight: 500;
+  }
+  .choices.choices-chat .choice::after {
+    content: '➤';
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin-top: -16px;
+    border-radius: 50%;
+    background: var(--amber);
+    color: #141414;
+    font-size: 14px;
+  }
+  .choices.choices-chat .choice-key { border-radius: 50%; background: #2e3540; color: #b8c2d0; }
+
+  /* 설정: 화면 흔들림·깜빡임 끄기 */
+  body.calm-fx .wrap { animation: none !important; scale: none; }
+  body.calm-fx .fx-flicker,
+  body.calm-fx .mo-flicker,
+  body.calm-fx .mo-ambulance { display: none; }
+  body.calm-fx .mo-edge,
+  body.calm-fx .mo-vignette { animation: none; }
+  body.calm-fx #app.shake-now { animation: none; }
+  body.calm-fx #choiceTimer.low i { animation: none; }
+  body.calm-fx[data-mood="dread"] .choice { animation: screen-in 0.4s ease both; }
+
   /* 움직임 줄이기 설정 존중 */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -1380,10 +1895,14 @@
 </head>
 <body>
   <div id="sceneBg" aria-hidden="true"></div>
+  <div id="moodTint" aria-hidden="true"><i class="mt mt-daily"></i><i class="mt mt-unease"></i><i class="mt mt-dread"></i><i class="mt mt-chase"></i><i class="mt mt-warm"></i><i class="mt mt-lonely"></i></div>
   <div class="fx-alarm" aria-hidden="true"></div>
   <div class="fx-vignette" aria-hidden="true"></div>
   <div class="fx-scan" aria-hidden="true"></div>
   <div class="fx-flicker" aria-hidden="true"></div>
+  <div id="moodOver" aria-hidden="true"><i class="mo mo-beacon"></i><i class="mo mo-flicker"></i><i class="mo mo-vignette"></i><i class="mo mo-edge"></i><i class="mo mo-ambulance"></i><canvas id="moodCanvas"></canvas></div>
+  <div id="timerEdge" aria-hidden="true" hidden></div>
+  <div id="choiceTimer" role="timer" hidden><i id="choiceTimerBar"></i></div>
 
   <div class="wrap">
     <header id="hud" hidden>
@@ -1392,6 +1911,7 @@
         <span class="hud-right">
           <span class="hud-count" id="hudCount"></span>
           <button type="button" class="hud-journal" id="hudJournal" aria-label="생존 일지 보기">📓<i class="hud-dot" id="hudDot" hidden></i></button>
+          <button type="button" class="hud-journal" id="hudSettings" aria-label="설정">⚙️</button>
         </span>
       </div>
       <div class="hud-bar"><i id="hudBar"></i></div>
@@ -1404,7 +1924,7 @@
         <a href="/privacy">개인정보처리방침</a>
         <a href="/privacy-disclosure">개인정보공시</a>
       </nav>
-      <p>제작자: 이승환 · 메일: <a href="mailto:swl0912star@gmail.com">swlstar@gmail.com</a></p>
+      <p>제작자: 이승환 · 메일: <a href="mailto:swl0912star@gmail.com">swl0912star@gmail.com</a></p>
     </footer>
   </div>
 
@@ -1428,6 +1948,34 @@
     </div>
     <p class="sr-only" id="jrSr" aria-live="polite"></p>
   </div>
+
+  <div id="bag" class="bag" hidden>
+    <button type="button" class="bag-btn" id="bagBtn" aria-label="가방 열기">
+      <span class="bag-ico" aria-hidden="true">🎒</span>
+      <span class="bag-slots" id="bagSlots" aria-hidden="true"></span>
+    </button>
+    <div class="bag-status" id="bagStatus"></div>
+  </div>
+
+  <div id="bagPanel" class="sheet" role="dialog" aria-modal="true" aria-labelledby="bagTitle" hidden>
+    <div class="sheet-box">
+      <h2 class="sheet-title" id="bagTitle">🎒 가방 <small id="bagCap"></small></h2>
+      <div class="bag-cards" id="bagCards"></div>
+      <button type="button" class="btn btn-ghost sheet-close" data-close>닫기</button>
+    </div>
+  </div>
+
+  <div id="settingsPanel" class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle" hidden>
+    <div class="sheet-box">
+      <h2 class="sheet-title" id="setTitle">⚙️ 설정</h2>
+      <label class="tgl"><input type="checkbox" id="setCalm"><span class="tgl-ui" aria-hidden="true"></span><span>화면 흔들림·깜빡임 끄기</span></label>
+      <label class="tgl"><input type="checkbox" id="setNoTimer"><span class="tgl-ui" aria-hidden="true"></span><span>시간 제한 끄기</span></label>
+      <button type="button" class="btn btn-ghost sheet-close" data-close>닫기</button>
+    </div>
+  </div>
+
+  <div id="itemFx" aria-hidden="true"></div>
+  <p id="itemSr" class="sr-only" aria-live="polite"></p>
 
 <script>
 'use strict';
@@ -1476,7 +2024,7 @@ const STAGE_LABELS = {
 //  선택지 속성은 아래 STEP 3 설명과 같음
 const STEP1_QUESTIONS = [
   {
-    day: -1, time: '오후 2시 55분', image: 'p1',
+    day: -1, time: '오후 2시 55분', image: 'p1', mood: 'daily',
     text: [
       '분기 보고 발표 5분 전. 팀장님에 본부장님까지 앉아 있다.',
       '노트북에 USB를 꽂자 뜨는 메시지. "파일이 손상되었습니다."',
@@ -1502,7 +2050,7 @@ const STEP1_QUESTIONS = [
     ],
   },
   {
-    day: -1, time: '저녁 9시', image: 'p2',
+    day: -1, time: '저녁 9시', image: 'p2', mood: 'daily', moodFx: { ambulance: true },
     text: [
       '회식 2차는 처음 와 보는 동네였다. 가게를 나오자 휴대폰 배터리 0%.',
       '오늘따라 구급차 사이렌이 골목마다 울린다.',
@@ -1528,7 +2076,7 @@ const STEP1_QUESTIONS = [
     ],
   },
   {
-    day: -1, time: '밤 10시 40분', image: 'p3',
+    day: -1, time: '밤 10시 40분', image: 'p3', mood: 'unease', moodFx: { flicker: 'strong' },
     text: [
       '아파트에 도착했다. 엘리베이터 앞에 "긴급 점검 중" 종이가 붙어 있다.',
       '집은 15층. 양손에는 장 본 봉지가 하나씩.',
@@ -1554,7 +2102,7 @@ const STEP1_QUESTIONS = [
     ],
   },
   {
-    day: -1, time: '밤 11시 50분', image: 'p4',
+    day: -1, time: '밤 11시 50분', image: 'p4', mood: 'daily',
     text: [
       '내일 출근 가방을 챙긴다.',
       '뉴스 앵커가 말한다. "정부는 과도한 불안을 자제해 달라고 당부했습니다."',
@@ -1584,7 +2132,7 @@ const STEP1_QUESTIONS = [
 
 // STEP 2: 긴급속보 (선택지 없음, 재난문자는 타자기 효과)
 const NEWS = {
-  day: 0, time: '오전 6시 12분', image: 'alert',
+  day: 0, time: '오전 6시 12분', image: 'alert', mood: 'unease',
   alertTitle: '긴급재난문자',
   message: '원인 불명의 감염 확산. 모든 시민은 외출을 자제하고 실내에 머무르십시오.',
   lines: [
@@ -1597,6 +2145,7 @@ const NEWS = {
 const PACKING = {
   day: 0, time: '오전 7시',
   image: 'packing',     // 짐 싸기 화면 배경 (흐리게)
+  mood: 'unease',       // 짐 싸기 · 짐 싸기 후 문구 모두
   afterImage: 'gate',   // 짐 싸기 후 문구 위 이미지
   text: [
     '관리실 방송이 울린다.',
@@ -1619,7 +2168,13 @@ const PACKING = {
 // STEP 3: 상황 선택 (상황 ② 부터. ① 은 짐 싸기)
 //  상황 속성:   day(날짜) time(시간대) text chat(메신저 말풍선) choices variants
 //               deathChance([{ when: 조건, times: 0.5 }] 조건이 맞으면 이 상황의 사망 확률에 곱함)
+//  상황 속성 (분위기): mood(daily unease dread chase warm lonely)
+//               moodFx({ ambulance, flicker: 'strong', rain, chatChoices, pulse: 'weak'|'strong',
+//                        shakeOn: '문장 일부', intensity: 'max' })
+//               timeLimit({ seconds, effects, resultText, fallback: 선택지 id }) 시간 제한 선택지
 //  선택지 속성: effects(스탯 변화) gamble(도박 선택지)
+//               extras([{ when, chance, addItem, loseItem, text }] 살아남으면 조건·확률에 따라 적용,
+//                       text 는 resultText 뒤에 붙음)
 //               requires(조건이 맞아야 보이는 숨겨진 선택지)
 //               enabledIf + disabledText(조건이 안 맞으면 회색으로 보이고 이유 표시)
 //               tag(선택지 아래 작은 꼬리표)
@@ -1636,9 +2191,15 @@ const PACKING = {
 //  variants: [{ when: 조건, ...덮어쓸 속성 }]
 //    조건이 맞는 첫 번째 variant의 속성이 원래 값을 덮어씀
 //    (상황은 화면을 그릴 때, 선택지는 고르는 순간의 상태로 판단)
+// ⑥ 무리에 합류하면 강 사장이 주는 선물 (라디오가 없으면 📻, 있으면 💊)
+const GROUP_GIFT = [
+  { when: { not: { items: ['radio'] } }, addItem: 'radio', text: "강 사장이 무언가를 던져줬다. '신입 선물이야.'" },
+  { when: { items: ['radio'] }, addItem: 'firstAid', text: "강 사장이 무언가를 던져줬다. '신입 선물이야.'" },
+];
+
 const STEP3_SITUATIONS = [
   {
-    day: 1, time: '밤 11시', image: 'chat',
+    day: 1, time: '밤 11시', image: 'chat', mood: 'unease', moodFx: { rain: true, chatChoices: true },
     chat: [
       { who: '1401호', text: '1402호 아저씨 어제부터 좀 이상하지 않아요?' },
       { who: '1201호', text: '새벽에 계단에서 문 긁는 소리 들었어요' },
@@ -1668,7 +2229,7 @@ const STEP3_SITUATIONS = [
     ],
   },
   {
-    day: 2, time: '오후 4시', image: 'door',
+    day: 2, time: '오후 4시', image: 'door', mood: 'dread', moodFx: { pulse: 'weak' },
     text: [
       '작게, 조심스럽게 문을 두드리는 소리. 1503호 하린이다.',
       '"엄마가 병원에 간다고 했는데... 안 와요. 배고파요."',
@@ -1701,7 +2262,11 @@ const STEP3_SITUATIONS = [
     ],
   },
   {
-    day: 3, time: '새벽 2시 13분', image: 'handle',
+    day: 3, time: '새벽 2시 13분', image: 'handle', mood: 'dread', moodFx: { pulse: 'strong', shakeOn: '다시 돈다' },
+    timeLimit: {
+      seconds: 10, effects: { calm: -10 },
+      resultText: '몸이 굳어 아무것도 할 수 없었다. 소리는 새벽 4시쯤 멈췄다.',
+    },
     text: [
       '현관 손잡이가 천천히 돌아간다. 잠겨 있다. 다시 돈다.',
       '그리고 문을 긁는 소리.',
@@ -1729,7 +2294,7 @@ const STEP3_SITUATIONS = [
     ],
   },
   {
-    day: 5, time: '오전 9시', image: 'escape',
+    day: 5, time: '오전 9시', image: 'escape', mood: 'chase',
     text: [
       '어젯밤 전기가 끊겼다. 수도도 나오지 않는다.',
       '마지막 재난문자: "○○고등학교 체육관 대피소 운영 중. 20일차 구조 헬기 투입 예정."',
@@ -1747,6 +2312,10 @@ const STEP3_SITUATIONS = [
         text: '큰길로 간다 (밝지만 좀비가 많다)', effects: { stamina: 10, calm: -5 },
         death: { cause: 'chase', when: { below: { stamina: 35 } }, chance: 0.5 },
         resultText: '버려진 차들 사이로 세 시간을 뛰었다. 심장이 아직도 뛴다.',
+        extras: [
+          { addItem: 'can', text: '버려진 차 트렁크에서 통조림을 찾았다.' },
+          { when: { items: ['cat'] }, chance: 0.5, loseItem: 'cat', text: '그 와중에 고양이가 가방에서 뛰쳐나가 골목으로 사라졌다.' },
+        ],
       },
       {
         text: '건물 옥상을 따라 간다', effects: { judgment: 10, stamina: -10 },
@@ -1759,7 +2328,7 @@ const STEP3_SITUATIONS = [
     ],
   },
   {
-    day: 8, time: '오후 6시', image: 'store',
+    day: 8, time: '오후 6시', image: 'store', mood: 'warm',
     text: [
       '셔터가 반쯤 내려진 편의점. 안에 생존자 일곱 명이 있다.',
       '리더인 편의점 사장 강 씨가 팔짱을 낀다. "여긴 공짜 없어. 쓸모를 증명해."',
@@ -1769,16 +2338,16 @@ const STEP3_SITUATIONS = [
     ],
     choices: [
       {
-        text: '요리를 해 보인다', effects: { prep: 10, coop: 5 }, setsFlag: 'joinedGroup',
+        text: '요리를 해 보인다', effects: { prep: 10, coop: 5 }, setsFlag: 'joinedGroup', extras: GROUP_GIFT,
         enabledIf: { not: { flags: ['ignoredKid'] } }, disabledText: '강 사장이 당신 음식은 안 먹겠다고 한다',
         resultText: '유통기한 지난 재료로 부대찌개를 끓였다. 강 사장이 두 그릇을 비웠다.',
       },
       {
-        text: '짐 나르기를 자청한다', effects: { stamina: 10 }, setsFlag: 'joinedGroup',
+        text: '짐 나르기를 자청한다', effects: { stamina: 10 }, setsFlag: 'joinedGroup', extras: GROUP_GIFT,
         resultText: '생수 서른 박스를 옮겼다. 다음 날 팔이 올라가지 않았다.',
       },
       {
-        text: '탈출 계획을 제안한다', effects: { judgment: 10, coop: -5 }, setsFlag: 'joinedGroup',
+        text: '탈출 계획을 제안한다', effects: { judgment: 10, coop: -5 }, setsFlag: 'joinedGroup', extras: GROUP_GIFT,
         resultText: '지도를 펼쳐 체육관까지 경로를 짰다. 강 사장이 마지못해 고개를 끄덕였다.',
       },
       {
@@ -1786,14 +2355,14 @@ const STEP3_SITUATIONS = [
         resultText: '돌아서는데 민재가 따라 나왔다. "나도 갈게. 혼자는 무리야."',
       },
       {
-        text: '🎮 게임기를 꺼내 보인다', effects: { coop: 15 }, setsFlag: 'joinedGroup',
+        text: '🎮 게임기를 꺼내 보인다', effects: { coop: 15 }, setsFlag: 'joinedGroup', extras: GROUP_GIFT,
         requires: { items: ['gameConsole'] },
         resultText: '강 사장의 눈이 반짝였다. "그거... 한정판이야?" 쓸모없을 줄 알았던 게임기가 입장권이 됐다.',
       },
     ],
   },
   {
-    day: 12, time: '밤', image: 'cough',
+    day: 12, time: '밤', image: 'cough', mood: 'lonely',
     text: [
       '민재가 사흘째 기침을 한다. 열은 없어 보인다.',
       { when: { flags: ['joinedGroup'] }, text: '무리 사람들이 수군거리기 시작했다.' },
@@ -1822,7 +2391,13 @@ const STEP3_SITUATIONS = [
     ],
   },
   {
-    day: 20, time: '오전 10시', image: 'gym',
+    day: 20, time: '오전 10시', image: 'gym', mood: 'chase', moodFx: { intensity: 'max' },
+    // 시간 초과 → 효과 적용 후 fallback(id) 선택지와 같은 결과로 진행
+    timeLimit: {
+      seconds: 8, effects: { judgment: -10, calm: -10 },
+      resultText: '망설이는 사이 무리가 코앞까지 왔다. 간신히 버스 아래로 몸을 던졌다.',
+      fallback: 'hide',
+    },
     text: [
       '체육관이 보인다. 옥상에 헬기 착륙 표시가 그려져 있다. 남은 거리 200m.',
       '그때 골목에서 무리가 쏟아져 나온다.',
@@ -1844,7 +2419,7 @@ const STEP3_SITUATIONS = [
         resultText: '200m가 2km 같았다. 체육관 문이 닫히기 직전, 둘이 굴러 들어갔다.',
       },
       {
-        text: '민재와 같이 숨는다', effects: { judgment: 10, coop: -5 },
+        text: '민재와 같이 숨는다', effects: { judgment: 10, coop: -5 }, id: 'hide',
         requires: { not: { flags: ['leftFriend'] } },
         resultText: '버려진 버스 아래서 두 시간을 버텼다. 무리가 지나갔다.',
       },
@@ -1860,7 +2435,7 @@ const STEP3_SITUATIONS = [
         resultText: '뒤를 돌아보지 않았다. 한 번도.',
       },
       {
-        text: '혼자 숨는다', effects: { calm: 10 },
+        text: '혼자 숨는다', effects: { calm: 10 }, id: 'hide',
         requires: { flags: ['leftFriend'] },
         resultText: '버려진 버스 아래서 두 시간을 버텼다. 무리가 지나갔다.',
       },
@@ -1970,7 +2545,7 @@ const FOOD_CHECKS = [
 
 const FOOD = {
   title: '🍽️ 식량 체크',
-  consume: ['ramen', 'water'], // 이벤트로 얻은 식량이 없으면 이 순서로 1개 소모
+  consume: ['can', 'ramen', 'water'], // 이 순서로 1개 소모 (🥫 → 🍜 → 💧)
   passText: '남은 식량으로 며칠을 버텼다.',
   groupText: '무리와 식량을 나눠 먹었다.',
   failText: '배가 등에 붙었다. 다리가 후들거린다.',
@@ -1981,7 +2556,7 @@ const FOOD = {
 };
 
 // 랜덤 이벤트
-//  food: true      → 식량 체크 때 쓸 식량 1개 획득
+//  addItem         → 아이템 획득 (가방이 가득 차면 못 받음)
 //  negatedBy       → 이 아이템이 있으면 효과 없음, text 를 대신 보여줌
 const EVENTS = {
   afterSituations: [2, 6], // 이 번호의 상황 뒤에 이벤트 삽입
@@ -1989,8 +2564,8 @@ const EVENTS = {
   good: {
     title: '🍀 행운의 이벤트!',
     items: [
-      { icon: '🏪', text: '버려진 편의점을 발견했습니다', effects: { prep: 10 }, food: true },
-      { icon: '📦', text: '비상식량 상자를 발견했습니다', effects: { luck: 10 }, food: true },
+      { icon: '🏪', text: '버려진 편의점을 발견했습니다', effects: { prep: 10 }, addItem: 'can' },
+      { icon: '📦', text: '비상식량 상자를 발견했습니다', effects: { luck: 10 }, addItem: 'can' },
       { icon: '🚲', text: '멀쩡한 자전거를 발견했습니다', effects: { stamina: 5, luck: 5 } },
       { icon: '🙋', text: '친절한 생존자가 도와줬습니다', effects: { coop: 10 } },
     ],
@@ -2057,19 +2632,22 @@ const BADGES = {
 };
 
 // 아이템 (짐 싸기 / addItem / removeItem / 조건의 items 에 쓰는 ID)
-//  size: 가방에서 차지하는 칸 수
+//  size: 가방에서 차지하는 칸 수   hint: 가방 패널에 흐리게 보이는 힌트
+//  stack: 같은 아이템을 여러 개 가질 수 있음
 const ITEMS = {
-  ramen:       { emoji: '🍜', name: '라면 박스',   size: 2, desc: '유통기한은 넉넉하다' },
-  water:       { emoji: '💧', name: '생수',       size: 1, desc: '2리터짜리 묶음' },
-  flashlight:  { emoji: '🔦', name: '손전등',     size: 1, desc: '건전지 새 거' },
-  radio:       { emoji: '📻', name: '라디오',     size: 1, desc: '할머니가 주신 옛날 라디오' },
-  toolbox:     { emoji: '🧰', name: '공구함',     size: 2, desc: '무겁다. 아주 무겁다' },
-  firstAid:    { emoji: '💊', name: '구급상자',   size: 1, desc: '회사에서 받은 기념품' },
-  powerbank:   { emoji: '🔋', name: '보조배터리', size: 1, desc: '20000mAh' },
-  bat:         { emoji: '🏏', name: '야구 배트',  size: 1, desc: '사회인 야구 한 번 나가고 방치' },
-  cat:         { emoji: '🐱', name: '반려묘',     size: 1, desc: '가방에 들어가는 걸 싫어한다' },
-  gameConsole: { emoji: '🎮', name: '게임기',     size: 1, desc: '이걸 왜 챙기지?' },
+  ramen:       { emoji: '🍜', name: '라면 박스',   size: 2, desc: '유통기한은 넉넉하다',          hint: '배고픈 건 나만이 아닐지도.' },
+  water:       { emoji: '💧', name: '생수',       size: 1, desc: '2리터짜리 묶음',              hint: '물이 끊기는 날이 올 것이다.' },
+  flashlight:  { emoji: '🔦', name: '손전등',     size: 1, desc: '건전지 새 거',               hint: '어두운 곳을 지나야 할 때.' },
+  radio:       { emoji: '📻', name: '라디오',     size: 1, desc: '할머니가 주신 옛날 라디오',     hint: '누군가에게 닿을 수 있다면.' },
+  toolbox:     { emoji: '🧰', name: '공구함',     size: 2, desc: '무겁다. 아주 무겁다',          hint: '무언가를 막아야 할 때.' },
+  firstAid:    { emoji: '💊', name: '구급상자',   size: 1, desc: '회사에서 받은 기념품',         hint: '상처는 작을 때 치료해야 한다.' },
+  powerbank:   { emoji: '🔋', name: '보조배터리', size: 1, desc: '20000mAh',                  hint: '꺼지면 안 되는 순간이 있다.' },
+  bat:         { emoji: '🏏', name: '야구 배트',  size: 1, desc: '사회인 야구 한 번 나가고 방치', hint: '도망칠 수 없을 때.' },
+  cat:         { emoji: '🐱', name: '반려묘',     size: 1, desc: '가방에 들어가는 걸 싫어한다',   hint: '고양이는 먼저 안다.' },
+  gameConsole: { emoji: '🎮', name: '게임기',     size: 1, desc: '이걸 왜 챙기지?',             hint: '이걸 대체 어디에 쓰지?' },
+  can:         { emoji: '🥫', name: '통조림',     size: 1, desc: '라벨이 반쯤 떨어져 있다',      hint: '오늘 하루는 버틸 수 있다.', stack: true },
 };
+const BAG_SLOTS = 5; // 가방 칸 수 (짐 싸기와 같음)
 
 // 상태 (addStatus / removeStatus / 조건의 status 에 쓰는 ID)
 //  curedBy: 이 상태가 생길 때 해당 아이템이 있으면 자동으로 쓰고 상태는 붙지 않음
@@ -2364,7 +2942,6 @@ function newState() {
     day: 0,      // 현재 날짜 (상황 화면에 들어갈 때 갱신, -1 은 Z-DAY 전날)
     time: '',    // 현재 시간대 ('밤', '새벽 2시 13분' 등)
     situation: null, // 지금 보고 있는 상황 (사망 확률 배수 계산용)
-    eventFood: 0,    // 이벤트로 얻은 식량 개수
     hungerStreak: 0, // 식량 체크 연속 실패 횟수
     died: false,
     deathCause: null,
@@ -2466,7 +3043,7 @@ function addStatus(ids) {
   toList(ids).forEach((id) => {
     const st = STATUSES[id];
     if (st && st.curedBy && state.items.includes(st.curedBy)) {
-      removeFrom(state.items, st.curedBy);
+      useItem(st.curedBy, null);
       if (st.cureText) showMemory(st.cureText);
       return;
     }
@@ -2474,11 +3051,11 @@ function addStatus(ids) {
   });
 }
 
-// 선택지 결과 적용 (잃기 → 얻기 순서)
-function applyChoice(choice) {
+// 선택지 결과 적용 (잃기 → 얻기 순서). target: 사용한 아이템이 날아갈 곳
+function applyChoice(choice, target) {
   applyEffects(choice.effects);
-  removeFrom(state.items, choice.removeItem);
-  addTo(state.items, choice.addItem);
+  toList(choice.removeItem).forEach((id) => useItem(id, target));
+  gainItems(choice.addItem);
   removeFrom(state.status, choice.removeStatus);
   addStatus(choice.addStatus);
   addTo(state.flags, choice.setsFlag);
@@ -2499,16 +3076,19 @@ function die(cause) {
   state.deathCause = cause;
 }
 
-// 본문 줄 배열 → 문자열. 조건 줄은 조건이 맞을 때만 넣고, 그때 effects 적용
-function storyText(lines) {
+// 본문 줄 배열 → 보여줄 줄. 조건 줄은 조건이 맞을 때만 넣고, 그때 effects 적용
+function storyLines(lines) {
   return toList(lines)
     .filter((l) => typeof l === 'string' || meets(l.when))
     .map((l) => {
       if (typeof l === 'string') return l;
       applyEffects(l.effects);
       return l.text;
-    })
-    .join('\n');
+    });
+}
+
+function storyText(lines) {
+  return storyLines(lines).join('\n');
 }
 
 /* ---------- 결과 계산 ---------- */
@@ -2606,6 +3186,7 @@ function setHud(stage, current) {
   updateHudBar();
   $hudInv.hidden = false;
   renderHudInv();
+  setBagVisible(stage >= 2); // 프롤로그에서는 가방 숨김
   updateJournalBtn();
 }
 
@@ -2619,18 +3200,10 @@ function updateHudBar() {
   $hudBar.style.width = `${(state.answered / TOTAL_QUESTIONS) * 100}%`;
 }
 
-// 진행 표시줄 아래 한 줄: DAY 3 새벽 · 🧰🍜 · 🩹
+// 진행 표시줄 아래 한 줄: DAY 3 새벽 (소지품·상태는 하단 가방 바)
 function renderHudInv() {
-  const icon = (table, id) => {
-    const it = info(table, id);
-    return `<button type="button" class="inv-icon" data-name="${esc(it.name)}" aria-label="${esc(it.name)}">${it.emoji}</button>`;
-  };
-  const groups = [
-    state.items.map((id) => icon(ITEMS, id)).join(''),
-    state.status.map((id) => icon(STATUSES, id)).join(''),
-  ].filter(Boolean);
-  const day = `<span class="hud-day">${dayLabel(state.day)}${state.time ? ` ${esc(state.time)}` : ''}</span>`;
-  $hudInv.innerHTML = [day, ...groups].join('<span class="hud-sep" aria-hidden="true">·</span>');
+  $hudInv.innerHTML = `<span class="hud-day">${dayLabel(state.day)}${state.time ? ` ${esc(state.time)}` : ''}</span>`;
+  renderBag();
 }
 
 // 아이콘을 누르면 이름을 잠깐 보여줌
@@ -2648,6 +3221,7 @@ $hudInv.addEventListener('click', (e) => {
 
 function hideHud() {
   $hud.hidden = true;
+  setBagVisible(false);
 }
 
 function next() {
@@ -2664,6 +3238,8 @@ function endGame() {
 function renderStep() {
   state.locked = false;
   if (jv.open) closeJournal(true); // HUD 로 열어 둔 일지는 닫고 진행
+  closeSheet();
+  stopChoiceTimer();
   const step = state.steps[state.index];
   if (step.kind !== 'packing') setSceneBg(null);
   preloadAhead();
@@ -2750,6 +3326,9 @@ function updateJournalBtn() {
   if (!state) return;
   $hudJournal.disabled = state.packing || state.locked || state.journal.length === 0;
   $hudDot.hidden = !state.journalUnread;
+  // 선택 직후 넘어가는 중이거나 짐 싸기 타이머 중에는 설정·가방 패널을 열 수 없음
+  $hudSettings.disabled = state.packing || state.locked;
+  $bagBtn.disabled = state.packing || state.locked;
 }
 
 // ~~글자~~ → 손으로 그은 취소선
@@ -2931,10 +3510,613 @@ $jrStage.addEventListener('touchend', (e) => {
   else journalPrev();
 });
 
+/* ---------- 설정 (localStorage) ---------- */
+
+const SETTINGS_KEY = 'zday-settings';
+const $hudSettings = document.getElementById('hudSettings');
+const $settingsPanel = document.getElementById('settingsPanel');
+const $setCalm = document.getElementById('setCalm');
+const $setNoTimer = document.getElementById('setNoTimer');
+
+// 저장된 값이 없으면: 움직임 줄이기 설정이면 흔들림·깜빡임 끔
+const settings = loadSettings();
+
+function loadSettings() {
+  const s = { calmFx: REDUCED_MOTION, noTimer: false };
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(SETTINGS_KEY) || 'null');
+    if (saved && typeof saved.calmFx === 'boolean') s.calmFx = saved.calmFx;
+    if (saved && typeof saved.noTimer === 'boolean') s.noTimer = saved.noTimer;
+  } catch (e) { /* 저장소를 못 써도 기본값으로 진행 */ }
+  return s;
+}
+
+function saveSettings() {
+  try {
+    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  } catch (e) { /* 저장 실패는 무시 */ }
+}
+
+function applySettings() {
+  document.body.classList.toggle('calm-fx', settings.calmFx);
+  $setCalm.checked = settings.calmFx;
+  $setNoTimer.checked = settings.noTimer;
+  if (settings.noTimer) stopChoiceTimer();
+}
+
+$setCalm.addEventListener('change', () => {
+  settings.calmFx = $setCalm.checked;
+  saveSettings();
+  applySettings();
+});
+$setNoTimer.addEventListener('change', () => {
+  settings.noTimer = $setNoTimer.checked;
+  saveSettings();
+  applySettings();
+});
+
+/* ---------- 하단 시트 (가방 패널 · 설정) ---------- */
+
+let openSheetEl = null;
+let sheetReturnFocus = null;
+
+function openSheet(el) {
+  if (openSheetEl) closeSheet();
+  openSheetEl = el;
+  sheetReturnFocus = document.activeElement;
+  el.hidden = false;
+  $wrap.setAttribute('inert', '');
+  const first = el.querySelector('input, button');
+  if (first) first.focus({ preventScroll: true });
+}
+
+function closeSheet() {
+  if (!openSheetEl) return;
+  openSheetEl.hidden = true;
+  openSheetEl = null;
+  if (!jv.open) $wrap.removeAttribute('inert');
+  if (sheetReturnFocus && sheetReturnFocus.focus) sheetReturnFocus.focus({ preventScroll: true });
+}
+
+document.querySelectorAll('.sheet').forEach((sheet) => {
+  sheet.addEventListener('click', (e) => {
+    if (e.target === sheet || e.target.closest('[data-close]')) closeSheet();
+  });
+});
+document.addEventListener('keydown', (e) => {
+  if (openSheetEl && e.key === 'Escape') {
+    e.preventDefault();
+    closeSheet();
+  }
+});
+$hudSettings.addEventListener('click', () => {
+  if (!$hudSettings.disabled) openSheet($settingsPanel);
+});
+
+/* ---------- 가방 ---------- */
+
+const $bag = document.getElementById('bag');
+const $bagBtn = document.getElementById('bagBtn');
+const $bagSlots = document.getElementById('bagSlots');
+const $bagStatus = document.getElementById('bagStatus');
+const $bagPanel = document.getElementById('bagPanel');
+const $bagCards = document.getElementById('bagCards');
+const $bagCap = document.getElementById('bagCap');
+const bagIncoming = {}; // 획득 연출 중이라 아직 슬롯에 안 보이는 아이템 수
+
+function itemSize(id) {
+  return ITEMS[id] ? ITEMS[id].size : 1;
+}
+
+function bagUsed(list = state.items) {
+  return list.reduce((sum, id) => sum + itemSize(id), 0);
+}
+
+function setBagVisible(v) {
+  $bag.hidden = !v;
+  document.body.classList.toggle('has-bag', v);
+}
+
+// list 를 주면 그 목록으로 미리보기 (짐 싸기 중)
+function renderBag(list) {
+  if (!state) return;
+  const items = list || state.items;
+  const pending = list ? {} : { ...bagIncoming };
+  const incoming = items.map(() => false);
+  for (let i = items.length - 1; i >= 0; i -= 1) {
+    if (pending[items[i]] > 0) {
+      incoming[i] = true;
+      pending[items[i]] -= 1;
+    }
+  }
+  const cells = items.map((id, i) => {
+    const it = info(ITEMS, id);
+    return `<span class="slot filled${incoming[i] ? ' incoming' : ''}" data-id="${esc(id)}" style="grid-column: span ${itemSize(id)}"><span>${it.emoji}</span></span>`;
+  });
+  for (let used = bagUsed(items); used < BAG_SLOTS; used += 1) cells.push('<span class="slot"></span>');
+  $bagSlots.innerHTML = cells.join('');
+  const names = items.map((id) => info(ITEMS, id).name).join(', ') || '비어 있음';
+  $bagBtn.setAttribute('aria-label', `가방 열기: ${names} (${bagUsed(items)}/${BAG_SLOTS}칸)`);
+
+  $bagStatus.innerHTML = state.status.map((id) => {
+    const st = info(STATUSES, id);
+    return `<button type="button" class="inv-icon" data-name="${esc(st.name)}" aria-label="${esc(st.name)}">${st.emoji}</button>`;
+  }).join('');
+}
+
+// 상태 아이콘을 누르면 이름을 잠깐 보여줌
+let statusNameTimer = null;
+$bagStatus.addEventListener('click', (e) => {
+  const btn = e.target.closest('.inv-icon');
+  if (!btn) return;
+  $bagStatus.querySelectorAll('.show-name').forEach((b) => {
+    if (b !== btn) b.classList.remove('show-name');
+  });
+  btn.classList.toggle('show-name');
+  clearTimeout(statusNameTimer);
+  statusNameTimer = setTimeout(() => btn.classList.remove('show-name'), 1500);
+});
+
+function openBag() {
+  $bagCap.textContent = `${bagUsed()} / ${BAG_SLOTS}칸`;
+  $bagCards.innerHTML = state.items.length
+    ? state.items.map((id) => {
+      const it = info(ITEMS, id);
+      return `
+        <div class="bag-card">
+          <span class="bag-card-emoji" aria-hidden="true">${it.emoji}</span>
+          <span class="bag-card-name">${esc(it.name)}<small>${itemSize(id)}칸</small></span>
+          <span class="bag-card-desc">${esc(it.desc || '')}</span>
+          <span class="bag-card-hint">${esc(it.hint || '')}</span>
+        </div>`;
+    }).join('')
+    : '<p class="bag-empty">가방이 비어 있다.</p>';
+  openSheet($bagPanel);
+}
+
+$bagBtn.addEventListener('click', () => {
+  if (!$bagBtn.disabled) openBag();
+});
+
+// 획득: 가방이 가득 차면 못 받음
+function gainItems(ids) {
+  toList(ids).forEach((id) => {
+    const it = ITEMS[id];
+    if (!it) return;
+    if (!it.stack && state.items.includes(id)) return;
+    if (bagUsed() + it.size > BAG_SLOTS) {
+      fxItem('full', id);
+      return;
+    }
+    state.items.push(id);
+    bagIncoming[id] = (bagIncoming[id] || 0) + 1;
+    renderBag();
+    fxItem('gain', id);
+  });
+}
+
+// 사용: target(요소 또는 요소를 돌려주는 함수) 쪽으로 날아가 사라짐
+function useItem(id, target) {
+  if (!state.items.includes(id)) return;
+  fxItem('use', id, target);
+  removeFrom(state.items, id);
+  renderBag();
+}
+
+function loseItem(id) {
+  if (!state.items.includes(id)) return;
+  fxItem('lose', id);
+  removeFrom(state.items, id);
+  renderBag();
+}
+
+/* ---------- 아이템 연출 ---------- */
+
+const $itemFx = document.getElementById('itemFx');
+const $itemSr = document.getElementById('itemSr');
+const FX_LABELS = { gain: '획득!', use: '사용', lose: '분실', full: '가방이 가득 찼다' };
+let fxChain = Promise.resolve();
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function anim(el, frames, opts) {
+  if (!el.animate) return Promise.resolve();
+  try {
+    return el.animate(frames, { fill: 'forwards', ...opts }).finished.catch(() => {});
+  } catch (e) {
+    return Promise.resolve();
+  }
+}
+
+function centerOf(r) {
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+}
+
+// 가방 슬롯 위치 (가방이 안 보이면 null)
+function slotRect(id, incomingOnly) {
+  if ($bag.hidden) return null;
+  const sel = `.slot[data-id="${id}"]${incomingOnly ? '.incoming' : ''}`;
+  const els = $bagSlots.querySelectorAll(sel);
+  const el = els[els.length - 1];
+  return el ? el.getBoundingClientRect() : null;
+}
+
+function landSlot(id) {
+  if (bagIncoming[id] > 0) bagIncoming[id] -= 1;
+  renderBag();
+  const els = $bagSlots.querySelectorAll(`.slot[data-id="${id}"]`);
+  const el = els[els.length - 1];
+  if (el) el.classList.add('landed');
+}
+
+// kind: gain | use | lose | full. 연출은 순서대로 하나씩
+function fxItem(kind, id, target) {
+  const it = info(ITEMS, id);
+  const from = kind === 'use' ? slotRect(id) : null; // 사라지기 전 슬롯 위치
+  $itemSr.textContent = `${it.name} ${FX_LABELS[kind]}`;
+  fxChain = fxChain.then(() => playFx(kind, id, it, from, target)).catch(() => {});
+  return fxChain;
+}
+
+async function playFx(kind, id, it, from, target) {
+  const card = document.createElement('div');
+  card.className = `ifx-card ifx-${kind}`;
+  card.innerHTML = `<span class="ifx-label">${FX_LABELS[kind]}</span>` +
+    `<div class="ifx-emoji">${it.emoji}</div><div class="ifx-name">${esc(it.name)}</div>`;
+  $itemFx.appendChild(card);
+  try {
+    if (REDUCED_MOTION || !card.animate) {
+      await wait(kind === 'full' ? 1100 : 800);
+      if (kind === 'gain') landSlot(id);
+      return;
+    }
+    const c = centerOf(card.getBoundingClientRect());
+
+    if (kind === 'gain') {
+      await anim(card, [
+        { transform: 'scale(0.3)', opacity: 0, filter: 'brightness(2)' },
+        { transform: 'scale(1.15)', opacity: 1, filter: 'brightness(1.4)', offset: 0.7 },
+        { transform: 'scale(1)', opacity: 1, filter: 'brightness(1)' },
+      ], { duration: 500, easing: 'ease-out' });
+      await wait(350);
+      const r = slotRect(id, true) || slotRect(id);
+      const to = r ? centerOf(r) : { x: c.x, y: window.innerHeight - 40 };
+      await anim(card, [
+        { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+        { transform: `translate(${to.x - c.x}px, ${to.y - c.y}px) scale(0.18)`, opacity: 0.4 },
+      ], { duration: 480, easing: 'cubic-bezier(0.5, 0, 0.8, 0.4)' });
+      landSlot(id);
+    } else if (kind === 'use') {
+      const f = from ? centerOf(from) : { x: c.x, y: window.innerHeight - 40 };
+      const fx = f.x - c.x;
+      const fy = f.y - c.y;
+      const t = typeof target === 'function' ? target() : target;
+      const tc = t && t.isConnected ? centerOf(t.getBoundingClientRect()) : c;
+      await anim(card, [
+        { transform: `translate(${fx}px, ${fy}px) scale(0.2)`, opacity: 0 },
+        { transform: `translate(${fx}px, ${fy - 90}px) scale(1)`, opacity: 1 },
+      ], { duration: 380, easing: 'cubic-bezier(0.2, 1.4, 0.4, 1)' });
+      await wait(250);
+      await anim(card, [
+        { transform: `translate(${fx}px, ${fy - 90}px) scale(1)`, opacity: 1 },
+        { transform: `translate(${tc.x - c.x}px, ${tc.y - c.y}px) scale(0.45)`, opacity: 0 },
+      ], { duration: 480, easing: 'ease-in' });
+    } else if (kind === 'lose') {
+      await anim(card, [{ transform: 'scale(0.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 300, easing: 'ease-out' });
+      card.classList.add('red');
+      await wait(250);
+      card.classList.add('crack');
+      await anim(card, [
+        { transform: 'translateX(0)' }, { transform: 'translateX(-5px) rotate(-2deg)' },
+        { transform: 'translateX(5px) rotate(2deg)' }, { transform: 'translateX(0)' },
+      ], { duration: 260 });
+      // 조각으로 흩어짐
+      const r = card.getBoundingClientRect();
+      card.style.opacity = '0';
+      const shards = Array.from({ length: 9 }, (_, i) => {
+        const s = document.createElement('i');
+        s.className = 'ifx-shard';
+        const w = r.width / 3;
+        const h = r.height / 3;
+        Object.assign(s.style, {
+          left: `${r.left + (i % 3) * w}px`, top: `${r.top + Math.floor(i / 3) * h}px`,
+          width: `${w}px`, height: `${h}px`,
+          clipPath: i % 2 ? 'polygon(0 0, 100% 15%, 80% 100%, 10% 85%)' : 'polygon(15% 0, 100% 0, 90% 90%, 0 100%)',
+        });
+        $itemFx.appendChild(s);
+        const dx = ((i % 3) - 1) * (60 + Math.random() * 60);
+        const dy = (Math.floor(i / 3) - 1) * (60 + Math.random() * 60) + 40;
+        return anim(s, [
+          { transform: 'translate(0, 0) rotate(0)', opacity: 1 },
+          { transform: `translate(${dx}px, ${dy}px) rotate(${(Math.random() - 0.5) * 240}deg)`, opacity: 0 },
+        ], { duration: 650, easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' }).then(() => s.remove());
+      });
+      await Promise.all(shards);
+    } else {
+      await anim(card, [{ transform: 'scale(0.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 250 });
+      await anim(card, [
+        { transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' },
+        { transform: 'translateX(-5px)' }, { transform: 'translateX(0)' },
+      ], { duration: 360 });
+      await wait(650);
+      await anim(card, [{ opacity: 1 }, { opacity: 0 }], { duration: 300 });
+    }
+  } finally {
+    card.remove();
+  }
+}
+
+/* ---------- 장면 분위기 (무드) ---------- */
+//  daily(일상) unease(불안) dread(공포) chase(추격) warm(온기) lonely(고독)
+//  장면 데이터의 mood / moodFx 로 지정. ⑨(다음 단계) 는 warm 으로 넣을 예정
+
+// 무드별 canvas 입자
+const MOOD_PARTICLES = { unease: ['smoke'], chase: ['shadows'], warm: ['dust'], lonely: ['snow'] };
+
+function setMood(mood, fx = {}) {
+  const b = document.body;
+  b.classList.toggle('has-mood', !!mood);
+  b.dataset.mood = mood || '';
+  b.dataset.flicker = fx.flicker || '';
+  b.dataset.pulse = fx.pulse || '';
+  b.dataset.intensity = fx.intensity || '';
+  b.classList.toggle('fx-ambulance', !!fx.ambulance);
+  const want = (MOOD_PARTICLES[mood] || []).concat(fx.rain ? ['rain'] : []);
+  moodParticles.set(want, fx.intensity === 'max' ? 1.8 : 1);
+}
+
+// 장면 본문의 특정 문장이 나올 때 화면을 0.3초 흔듦
+let shakeTimer = null;
+function shakeScreen(delay) {
+  clearTimeout(shakeTimer);
+  shakeTimer = setTimeout(() => {
+    if (settings.calmFx) return;
+    $app.classList.remove('shake-now');
+    void $app.offsetWidth;
+    $app.classList.add('shake-now');
+    setTimeout(() => $app.classList.remove('shake-now'), 350);
+  }, delay);
+}
+
+// 식량 체크 실패: 잠시 흑백
+let desatTimer = null;
+function desaturate() {
+  document.body.classList.add('desat');
+  clearTimeout(desatTimer);
+  desatTimer = setTimeout(() => document.body.classList.remove('desat'), 1600);
+}
+
+// canvas 입자 (연기 · 비 · 먼지 · 눈 · 스쳐 가는 그림자). 무드가 바뀌면 0.8초 동안 교차
+const moodParticles = (() => {
+  const cv = document.getElementById('moodCanvas');
+  let ctx = null;
+  const systems = {}; // 이름 → { alpha, target, power, items }
+  let raf = 0;
+  let last = 0;
+  let W = 0;
+  let H = 0;
+  const FADE_S = 0.8;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+
+  function ensureCtx() {
+    if (ctx) return ctx;
+    try { ctx = cv.getContext('2d'); } catch (e) { ctx = null; }
+    return ctx;
+  }
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function make(name, initial) {
+    if (name === 'smoke') return { x: rnd(0, W), y: initial ? rnd(0, H) : H + 120, r: rnd(60, 150), vx: rnd(-8, 8), vy: rnd(-16, -6), a: rnd(0.05, 0.11) };
+    if (name === 'rain') return { x: rnd(-50, W + 50), y: initial ? rnd(0, H) : rnd(-60, -10), len: rnd(12, 22), vy: rnd(650, 900), vx: -120 };
+    if (name === 'dust') return { x: rnd(0, W), y: rnd(0, H), r: rnd(0.8, 2.4), vx: rnd(-6, 6), vy: rnd(-6, 3), ph: rnd(0, 6.28), a: rnd(0.25, 0.7) };
+    if (name === 'snow') return { x: rnd(0, W), y: initial ? rnd(0, H) : -8, r: rnd(1, 3), vy: rnd(22, 55), ph: rnd(0, 6.28), a: rnd(0.45, 0.9) };
+    // shadows: 잠시 기다렸다가 화면을 빠르게 가로지름
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    return { dir, x: dir > 0 ? -300 : W + 300, y: rnd(H * 0.15, H * 0.9), rx: rnd(90, 200), ry: rnd(40, 90), v: rnd(900, 1500), wait: rnd(0.3, initial ? 3 : 2.5) };
+  }
+
+  function count(name, power) {
+    const base = { smoke: 14, rain: 110, dust: 40, snow: 70, shadows: 2 }[name];
+    return Math.round(base * (name === 'shadows' ? power : 1));
+  }
+
+  function set(names, power) {
+    Object.keys(systems).forEach((n) => {
+      if (!names.includes(n)) systems[n].target = 0;
+    });
+    if (!names.length && !Object.keys(systems).length) return;
+    if (!ensureCtx()) return;
+    if (!W) resize();
+    names.forEach((n) => {
+      const s = systems[n];
+      if (s) {
+        s.target = 1;
+        if (s.power !== power) {
+          s.power = power;
+          s.items = Array.from({ length: count(n, power) }, () => make(n, true));
+        }
+      } else {
+        systems[n] = { alpha: 0, target: 1, power, items: Array.from({ length: count(n, power) }, () => make(n, true)) };
+      }
+    });
+    if (!raf) {
+      last = 0;
+      raf = requestAnimationFrame(frame);
+    }
+  }
+
+  function step(name, s, dt) {
+    s.items.forEach((p, i) => {
+      if (name === 'smoke') {
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        if (p.y < -p.r * 1.5) s.items[i] = make(name, false);
+      } else if (name === 'rain') {
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        if (p.y > H + 30) s.items[i] = make(name, false);
+      } else if (name === 'dust') {
+        p.ph += dt; p.x += (p.vx + Math.sin(p.ph) * 4) * dt; p.y += p.vy * dt;
+        if (p.x < -10) p.x = W + 10; if (p.x > W + 10) p.x = -10;
+        if (p.y < -10) p.y = H + 10; if (p.y > H + 10) p.y = -10;
+      } else if (name === 'snow') {
+        p.ph += dt * 1.2; p.y += p.vy * dt; p.x += Math.sin(p.ph) * 20 * dt;
+        if (p.y > H + 10) s.items[i] = make(name, false);
+      } else if (p.wait > 0) {
+        p.wait -= dt;
+      } else {
+        p.x += p.dir * p.v * dt;
+        if ((p.dir > 0 && p.x > W + 320) || (p.dir < 0 && p.x < -320)) s.items[i] = make(name, false);
+      }
+    });
+  }
+
+  function draw(name, s) {
+    ctx.globalAlpha = s.alpha;
+    if (name === 'rain') {
+      ctx.strokeStyle = 'rgba(170, 190, 225, 0.38)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      s.items.forEach((p) => { ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.vx * 0.02, p.y - p.len); });
+      ctx.stroke();
+      return;
+    }
+    s.items.forEach((p) => {
+      if (name === 'smoke') {
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+        g.addColorStop(0, `rgba(150, 138, 138, ${p.a})`);
+        g.addColorStop(1, 'rgba(150, 138, 138, 0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
+      } else if (name === 'dust' || name === 'snow') {
+        const tw = name === 'dust' ? 0.6 + Math.sin(p.ph * 2) * 0.4 : 1;
+        ctx.fillStyle = name === 'dust' ? `rgba(255, 196, 130, ${p.a * tw})` : `rgba(235, 243, 255, ${p.a})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.wait <= 0) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.scale(p.rx / p.ry, 1);
+        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, p.ry);
+        g.addColorStop(0, 'rgba(0, 0, 0, 0.6)');
+        g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, p.ry, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    });
+  }
+
+  function frame(t) {
+    const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
+    last = t;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    const dpr = cv.width / (W || 1);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    Object.keys(systems).forEach((n) => {
+      const s = systems[n];
+      const d = dt / FADE_S;
+      s.alpha = s.target > s.alpha ? Math.min(s.target, s.alpha + d) : Math.max(s.target, s.alpha - d);
+      if (s.alpha <= 0 && s.target === 0) {
+        delete systems[n];
+        return;
+      }
+      if (!document.hidden) step(n, s, dt);
+      draw(n, s);
+    });
+    ctx.globalAlpha = 1;
+    raf = Object.keys(systems).length ? requestAnimationFrame(frame) : 0;
+    if (!raf) ctx.clearRect(0, 0, W, H);
+  }
+
+  window.addEventListener('resize', () => { if (ctx) resize(); });
+  return { set };
+})();
+
+/* ---------- 시간 제한 선택지 ---------- */
+
+const $choiceTimer = document.getElementById('choiceTimer');
+const $choiceTimerBar = document.getElementById('choiceTimerBar');
+const $timerEdge = document.getElementById('timerEdge');
+const TIMER_TICK_MS = 100;
+const TIMER_LOW_MS = 3000; // 이 시간부터 타이머 바가 깜빡임
+const ct = { active: false, left: 0, total: 0, id: 0, onTimeout: null };
+
+// 일지 · 가방 패널 · 설정을 여는 동안 일시정지
+function timerPaused() {
+  return jv.open || !!openSheetEl || document.hidden;
+}
+
+function startChoiceTimer(ms, onTimeout) {
+  stopChoiceTimer();
+  if (settings.noTimer) return;
+  Object.assign(ct, { active: true, left: ms, total: ms, onTimeout });
+  $choiceTimer.hidden = false;
+  $timerEdge.hidden = false;
+  $choiceTimer.setAttribute('aria-label', `제한 시간 ${Math.round(ms / 1000)}초`);
+  drawTimer();
+  ct.id = setInterval(() => {
+    if (timerPaused()) return;
+    ct.left -= TIMER_TICK_MS;
+    drawTimer();
+    if (ct.left <= 0) {
+      const done = ct.onTimeout;
+      stopChoiceTimer();
+      if (done) done();
+    }
+  }, TIMER_TICK_MS);
+}
+
+function drawTimer() {
+  const frac = Math.max(0, ct.left / ct.total);
+  $choiceTimerBar.style.width = `${frac * 100}%`;
+  $choiceTimer.classList.toggle('low', ct.left <= TIMER_LOW_MS);
+  $timerEdge.style.setProperty('--sq', (1 - frac).toFixed(3));
+}
+
+function stopChoiceTimer() {
+  clearInterval(ct.id);
+  ct.active = false;
+  ct.onTimeout = null;
+  $choiceTimer.hidden = true;
+  $timerEdge.hidden = true;
+}
+
+// 시간 초과: 효과 적용, fallback 선택지가 있으면 그 결과로 진행 (사망 판정 없음)
+function onChoiceTimeout(tl, choices) {
+  if (state.locked) return;
+  state.locked = true;
+  updateJournalBtn();
+  $app.querySelectorAll('.choice').forEach((b) => {
+    b.disabled = true;
+    b.classList.add('dim');
+  });
+  applyEffects(tl.effects);
+  const fb = tl.fallback ? choices.find((c) => c.id === tl.fallback && meets(c.enabledIf)) : null;
+  if (fb) applyChoice(resolve(fb));
+  renderHudInv();
+  showChoiceResult(tl.resultText);
+  state.answered += 1;
+  setTimeout(next, RESULT_TEXT_MS);
+}
+
+applySettings();
+
 /* ---------- 시작 화면 ---------- */
 
 function renderStart() {
   hideHud();
+  setMood(null);
   const friendCard = friend ? `
     <div class="friend">
       <p class="friend-label">${TEXT.friendLabel}</p>
@@ -2974,7 +4156,15 @@ function renderQuestion(step) {
   // 상황 variant 적용 후, 조건이 맞는 선택지만 보여줌 (A, B, C... 는 보이는 것끼리 매김)
   const q = resolve(step.data);
   state.situation = q;
+  const fx = q.moodFx || {};
+  setMood(q.mood, fx);
   const choices = q.choices.filter((c) => meets(c.requires)).map(resolve);
+  // shakeOn 이 있는 장면은 문장을 한 줄씩 보여주고, 그 문장이 나올 때 화면을 흔듦
+  const lines = storyLines(q.text);
+  const LINE_S = 0.45;
+  const textHtml = fx.shakeOn
+    ? lines.map((l, i) => `<span class="q-line" style="animation-delay:${i * LINE_S}s">${l}</span>`).join('')
+    : lines.join('\n');
   const chatHtml = q.chat ? `
     <div class="chat">
       ${q.chat.map((m) => `<div class="bubble"><span class="bubble-who">${m.who}</span><p>${m.text}</p></div>`).join('')}
@@ -2984,15 +4174,21 @@ function renderQuestion(step) {
     ${sceneImgHtml(q.image)}
     <p class="q-tag">${step.tag}</p>
     ${chatHtml}
-    <h2 class="q-text">${storyText(q.text)}</h2>
-    <div class="choices" id="choices">
+    <h2 class="q-text">${textHtml}</h2>
+    <div class="choices${fx.chatChoices ? ' choices-chat' : ''}" id="choices">
       ${choices.map((c, i) => {
         const locked = !meets(c.enabledIf);
+        // 아이템 덕분에 열린 숨겨진 선택지: 금색 테두리 + 아이템 아이콘
+        const secretId = !locked && c.requires ? toList(c.requires.items)[0] : null;
+        const secret = secretId ? info(ITEMS, secretId).emoji : '';
+        const label = secret && c.text.startsWith(secret) ? c.text.slice(secret.length).trim() : c.text;
+        const key = locked ? '🔒' : secret || String.fromCharCode(65 + i);
         return `
-        <button class="choice${locked ? ' locked' : ''}" data-i="${i}"${locked ? ' disabled' : ''}>
-          <span class="choice-key">${String.fromCharCode(65 + i)}</span>
+        <button class="choice${locked ? ' locked' : ''}${secret ? ' secret' : ''}" data-i="${i}"${locked ? ' disabled' : ''}>
+          <span class="choice-key" aria-hidden="${locked || secret ? 'true' : 'false'}">${key}</span>
           <span class="choice-body">
-            <span>${c.text}</span>
+            ${secret ? '<span class="choice-secret">🔓 숨겨진 선택지</span>' : ''}
+            <span>${label}</span>
             ${c.tag ? `<span class="choice-tag">${c.tag}</span>` : ''}
             ${locked && c.disabledText ? `<span class="choice-note">${c.disabledText}</span>` : ''}
           </span>
@@ -3004,6 +4200,12 @@ function renderQuestion(step) {
   $app.querySelectorAll('.choice:not(.locked)').forEach((btn) => {
     btn.addEventListener('click', () => onChoose(choices[Number(btn.dataset.i)], btn));
   });
+
+  if (fx.shakeOn) {
+    const at = lines.findIndex((l) => l.includes(fx.shakeOn));
+    if (at !== -1) shakeScreen(at * LINE_S * 1000 + 200);
+  }
+  if (q.timeLimit) startChoiceTimer(q.timeLimit.seconds * 1000, () => onChoiceTimeout(q.timeLimit, choices));
 }
 
 // 선택지 아래에 결과 문구를 붙임
@@ -3015,6 +4217,7 @@ function showChoiceResult(text, extraClass = '') {
 function onChoose(choice, btn) {
   if (state.locked) return;
   state.locked = true;
+  stopChoiceTimer();
 
   updateJournalBtn();
   btn.classList.add('picked');
@@ -3026,7 +4229,14 @@ function onChoose(choice, btn) {
   // 고르기 직전 상태로 variant 와 사망 여부를 정한 뒤 결과 적용 (스탯 변화는 화면에 보여주지 않음)
   const picked = resolve(choice);
   const dead = rollDeath(picked.death);
-  applyChoice(picked);
+  // 살아남으면 조건·확률이 맞는 extras 적용 (고르기 직전 상태로 판단)
+  const extras = dead ? [] : toList(picked.extras)
+    .filter((x) => meets(x.when) && Math.random() < (x.chance == null ? 1 : x.chance));
+  applyChoice(picked, btn);
+  extras.forEach((x) => {
+    gainItems(x.addItem);
+    toList(x.loseItem).forEach(loseItem);
+  });
   renderHudInv();
 
   if (dead) {
@@ -3045,8 +4255,9 @@ function onChoose(choice, btn) {
 
   // resultText 가 있으면 선택지 아래에 보여주고 잠시 뒤 넘어감
   let delay = 420;
-  if (picked.resultText) {
-    showChoiceResult(picked.resultText);
+  const resultText = [picked.resultText, ...extras.map((x) => x.text)].filter(Boolean).join(' ');
+  if (resultText) {
+    showChoiceResult(resultText);
     delay = RESULT_TEXT_MS;
   }
 
@@ -3081,7 +4292,7 @@ function runGamble() {
       applyEffects(outcome.effects);
       die(outcome.death.cause);
     } else {
-      applyChoice(outcome);
+      applyChoice(outcome, () => document.getElementById('gamble'));
       if (outcome.badge) state.badges.push(outcome.badge);
       state.answered += 1;
     }
@@ -3131,6 +4342,7 @@ function renderNews() {
   state.day = NEWS.day;
   state.time = NEWS.time;
   setHud(2, state.answered);
+  setMood(NEWS.mood);
   const lineDelay = 0.6;
   show(`
     ${sceneImgHtml(NEWS.image)}
@@ -3163,6 +4375,7 @@ function renderPacking(step) {
   state.packing = true; // 타이머 중엔 📓 비활성화
   setHud(step.stage, step.num);
   setSceneBg(PACKING.image);
+  setMood(PACKING.mood);
 
   const packed = [];
   const usedSlots = () => packed.reduce((sum, id) => sum + ITEMS[id].size, 0);
@@ -3209,6 +4422,7 @@ function renderPacking(step) {
       card.setAttribute('aria-pressed', String(isIn));
       card.disabled = !isIn && ITEMS[id].size > left;
     });
+    renderBag(packed); // 하단 가방 바에 미리보기
   };
   refresh();
 
@@ -3275,13 +4489,9 @@ function foodPass(icon, text) {
 
 function runFoodCheck(check) {
   if (check.groupFlag && state.flags.includes(check.groupFlag)) return foodPass('🤝', FOOD.groupText);
-  if (state.eventFood > 0) {
-    state.eventFood -= 1;
-    return foodPass('🥫', FOOD.passText);
-  }
   const food = FOOD.consume.find((id) => state.items.includes(id));
   if (food) {
-    removeFrom(state.items, food);
+    useItem(food, () => document.querySelector('.event')); // 식량 체크 카드 쪽으로 "사용"
     return foodPass(ITEMS[food].emoji, FOOD.passText);
   }
 
@@ -3312,6 +4522,7 @@ function renderFood(step) {
     </div>
   `);
   document.getElementById('foodNext').addEventListener('click', r.dead ? endGame : next);
+  if (!r.ok) desaturate();
 }
 
 /* ---------- 랜덤 이벤트 ---------- */
@@ -3329,7 +4540,6 @@ function renderEvent() {
   // 막아 주는 아이템이 있으면 효과 없음
   const blocker = ev.negatedBy && state.items.includes(ev.negatedBy.item) ? ev.negatedBy : null;
   if (!blocker) applyEffects(ev.effects);
-  if (ev.food) state.eventFood += 1;
 
   show(`
     <div class="event ${isGood ? 'event-good' : 'event-bad'}">
@@ -3343,12 +4553,14 @@ function renderEvent() {
     </div>
   `);
   document.getElementById('eventNext').addEventListener('click', next);
+  gainItems(ev.addItem);
 }
 
 /* ---------- 결과 화면 ---------- */
 
 function renderResult() {
   hideHud();
+  setMood(null);
   const r = computeResult();
   const type = TYPES[r.typeKey];
   const topInfo = STATS.find((s) => s.key === r.top);
