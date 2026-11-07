@@ -8,6 +8,9 @@
 <meta name="description" content="좀비가 나타났습니다. 당신은 얼마나 오래 살아남을 수 있을까요?">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9404845199595375"
      crossorigin="anonymous"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&display=swap">
 <style>
   :root {
     --bg: #0b0708;
@@ -174,7 +177,7 @@
   .hud-row {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: center;
     margin-bottom: 8px;
     font-size: 13px;
   }
@@ -943,6 +946,427 @@
   }
   #memory.show { opacity: 1; transform: translate(-50%, 0); }
 
+  /* ---------- HUD 일지 아이콘 ---------- */
+
+  .hud-right { display: flex; align-items: center; gap: 10px; }
+  .hud-journal {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .hud-journal:hover:not(:disabled) { border-color: rgba(255, 176, 32, 0.6); }
+  .hud-journal:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+  .hud-journal:disabled { opacity: 0.35; cursor: default; }
+  .hud-dot {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 0 2px var(--bg), 0 0 8px var(--red);
+  }
+
+  /* ---------- 장면 이미지 ---------- */
+
+  .scene-img {
+    position: relative;
+    margin: 0 -18px 6px;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #140c0d;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  .scene-img.loaded { opacity: 1; }
+  .scene-img img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .scene-img::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 45%, rgba(11, 7, 8, 0.6) 75%, var(--bg));
+    pointer-events: none;
+  }
+  .screen > .scene-img:first-child { margin-top: -8px; }
+
+  /* 짐 싸기 화면 배경 (흐리게) */
+  #sceneBg {
+    position: fixed;
+    inset: -20px;
+    z-index: 0;
+    background: center / cover no-repeat;
+    filter: blur(10px) brightness(0.35) saturate(0.8);
+    opacity: 0;
+    transition: opacity 0.6s ease;
+    pointer-events: none;
+  }
+  #sceneBg.show { opacity: 1; }
+
+  /* ---------- 생존 일지 (수첩) ---------- */
+
+  .jr-notice {
+    position: fixed;
+    left: 50%;
+    bottom: calc(28px + env(safe-area-inset-bottom));
+    z-index: 59;
+    width: max-content;
+    max-width: calc(100% - 32px);
+    padding: 12px 20px;
+    border-radius: 12px;
+    background: #f4ecd8;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    color: #23283a;
+    font-size: 15px;
+    font-weight: 800;
+    opacity: 0;
+    transform: translate(-50%, 20px);
+    transition: opacity 0.25s, transform 0.25s;
+    pointer-events: none;
+  }
+  .jr-notice.show { opacity: 1; transform: translate(-50%, 0); }
+
+  .jr {
+    --paper: #f4ecd8;
+    --ink: #23283a;
+    --pen: #1d4ea8;
+    --lh: 33px;
+    position: fixed;
+    inset: 0;
+    z-index: 58;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: calc(26px + env(safe-area-inset-top)) 0 calc(14px + env(safe-area-inset-bottom));
+    background: rgba(0, 0, 0, 0.7);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    animation: jr-fade 0.25s ease both;
+  }
+  @keyframes jr-fade { from { opacity: 0; } to { opacity: 1; } }
+  body.jr-lock { overflow: hidden; }
+
+  .jr-stage {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    min-height: 0;
+    perspective: 1600px;
+  }
+  .jr-book {
+    position: relative;
+    width: 92vw;
+    max-width: 520px;
+    border-radius: 6px 6px 8px 8px;
+    box-shadow: 0 2px 0 #d8ccb0, 0 4px 0 #cbbd9e, 0 24px 60px rgba(0, 0, 0, 0.6);
+    transform: rotate(-1.5deg);
+    transform-style: preserve-3d;
+  }
+  .jr-book.opening { animation: jr-rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  @keyframes jr-rise {
+    from { transform: translateY(70vh) rotate(-1.5deg); }
+    to { transform: translateY(0) rotate(-1.5deg); }
+  }
+
+  /* 표지: 왼쪽을 축으로 펼쳐짐 */
+  .jr-cover {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    display: grid;
+    place-items: center;
+    border-radius: 6px 8px 8px 6px;
+    background:
+      radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.08), transparent 60%),
+      linear-gradient(135deg, #4a3326, #2c1d16);
+    box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.25), inset 0 0 40px rgba(0, 0, 0, 0.5);
+    color: #d9c7a0;
+    font-family: "Nanum Pen Script", "Nanum Pen", cursive;
+    font-size: 40px;
+    transform-origin: left center;
+    backface-visibility: hidden;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .jr-book.opening .jr-cover { animation: jr-cover-open 0.35s 0.25s ease-in both; }
+  @keyframes jr-cover-open {
+    0% { opacity: 1; visibility: visible; transform: rotateY(0); }
+    85% { opacity: 1; visibility: visible; }
+    100% { opacity: 0; visibility: hidden; transform: rotateY(-170deg); }
+  }
+
+  /* 스프링 고리 */
+  .jr-rings {
+    position: absolute;
+    top: -15px;
+    left: 18px;
+    right: 18px;
+    z-index: 5;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .jr-rings i {
+    width: 10px;
+    height: 30px;
+    border: 3px solid #9a9aa3;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.5), transparent 60%);
+    box-shadow: 1px 2px 2px rgba(0, 0, 0, 0.35);
+  }
+  .jr-rings i:nth-child(n + 13) { display: none; }
+
+  /* 빨간 도장 */
+  .jr-stamp {
+    position: absolute;
+    top: 26px;
+    right: 18px;
+    z-index: 4;
+    padding: 2px 10px;
+    border: 3px solid #c3242f;
+    border-radius: 6px;
+    color: #c3242f;
+    font-family: ui-monospace, "SF Mono", Consolas, monospace;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    opacity: 0.82;
+    transform: rotate(8deg);
+    mix-blend-mode: multiply;
+    box-shadow: inset 0 0 0 2px rgba(195, 36, 47, 0.18);
+    pointer-events: none;
+  }
+
+  /* 커피 얼룩 */
+  .jr-book::after {
+    content: '';
+    position: absolute;
+    right: 14px;
+    bottom: 18px;
+    z-index: 3;
+    width: 110px;
+    height: 104px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 50%, transparent 54%, rgba(122, 74, 32, 0.24) 57%, rgba(122, 74, 32, 0.1) 62%, transparent 66%),
+      radial-gradient(circle at 46% 52%, rgba(122, 74, 32, 0.07), transparent 58%);
+    transform: rotate(18deg);
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+
+  .jr-pages {
+    position: relative;
+    max-height: calc(100vh - 170px);
+    max-height: calc(100dvh - 170px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 6px 6px 8px 8px;
+    background:
+      radial-gradient(ellipse at 15% 8%, rgba(255, 255, 255, 0.55), transparent 55%),
+      radial-gradient(ellipse at 95% 100%, rgba(160, 120, 60, 0.2), transparent 50%),
+      linear-gradient(170deg, #f7f0de, var(--paper) 55%, #ece0c4);
+    color: var(--ink);
+    cursor: default;
+  }
+  .jr-pages.turn-next { animation: jr-turn-next 0.45s ease both; transform-origin: left center; }
+  .jr-pages.turn-prev { animation: jr-turn-prev 0.45s ease both; transform-origin: right center; }
+  @keyframes jr-turn-next {
+    from { transform: rotateY(-80deg); opacity: 0.2; }
+    to { transform: none; opacity: 1; }
+  }
+  @keyframes jr-turn-prev {
+    from { transform: rotateY(80deg); opacity: 0.2; }
+    to { transform: none; opacity: 1; }
+  }
+
+  .jr-page {
+    position: relative;
+    padding: 30px 22px 26px 58px;
+    /* 왼쪽 빨간 여백선 */
+    background: linear-gradient(90deg, transparent 42px, rgba(214, 60, 60, 0.55) 42px 44px, transparent 44px);
+  }
+  .jr-left { padding-bottom: 6px; padding-right: 96px; }
+
+  .jr-date {
+    margin: 0;
+    font-family: "Nanum Pen Script", "Nanum Pen", "Gaegu", cursive;
+    font-size: 34px;
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--ink);
+    word-break: keep-all;
+  }
+  .jr-weather {
+    display: block;
+    margin-top: 4px;
+    font-family: "Nanum Pen Script", "Nanum Pen", "Gaegu", cursive;
+    font-size: 28px;
+    line-height: 1.1;
+    color: #4a4f63;
+  }
+
+  /* 폴라로이드 사진 */
+  .jr-photo {
+    position: relative;
+    width: min(82%, 300px);
+    margin: 22px auto 14px;
+    padding: 10px 10px 30px;
+    background: #fff;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    transform: rotate(-3deg);
+  }
+  .jr-left .jr-photo { margin-left: -14px; }
+  .jr-photo img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: #ddd;
+  }
+  .jr-photo::before {
+    content: '';
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    width: 96px;
+    height: 26px;
+    background:
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0 3px, transparent 3px 6px),
+      rgba(240, 226, 170, 0.62);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    transform: translateX(-50%) rotate(4deg);
+  }
+
+  /* 줄 노트 본문 */
+  .jr-text {
+    padding-bottom: var(--lh);
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0 calc(var(--lh) - 1px),
+      rgba(70, 110, 170, 0.28) calc(var(--lh) - 1px) var(--lh)
+    );
+    font-family: "Gowun Batang", "Nanum Myeongjo", "AppleMyungjo", "Batang", serif;
+    font-size: 17.5px;
+    line-height: var(--lh);
+    color: var(--ink);
+    word-break: keep-all;
+  }
+  .jr-line {
+    margin: 0;
+    opacity: 0;
+    animation: jr-ink 0.35s ease forwards;
+  }
+  .jr-text.all .jr-line { animation: none; opacity: 1; }
+  @keyframes jr-ink {
+    from { opacity: 0; transform: translateY(3px); }
+    to { opacity: 1; transform: none; }
+  }
+  .jr-pen { color: var(--pen); }
+  /* 손으로 그은 취소선 */
+  .jr-strike {
+    position: relative;
+    text-decoration: none;
+  }
+  .jr-strike::after {
+    content: '';
+    position: absolute;
+    left: -3px;
+    right: -3px;
+    top: 52%;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transform: rotate(-2.5deg);
+    box-shadow: 0 2px 0 -0.5px currentColor;
+    opacity: 0.85;
+  }
+
+  /* 하단 바 */
+  .jr-bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1.25fr;
+    align-items: center;
+    gap: 10px;
+    width: 92vw;
+    max-width: 520px;
+  }
+  .jr-count {
+    color: #d9c7a0;
+    font-family: ui-monospace, "SF Mono", Consolas, monospace;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .jr-prev, .jr-next {
+    min-height: 46px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .jr-prev {
+    border: 1px solid rgba(217, 199, 160, 0.45);
+    background: rgba(0, 0, 0, 0.35);
+    color: #e8dcc0;
+    font-size: 14px;
+  }
+  .jr-prev:disabled { opacity: 0.35; cursor: default; }
+  .jr-next {
+    min-height: 54px;
+    border: 0;
+    background: linear-gradient(180deg, var(--red), var(--red-deep));
+    box-shadow: 0 8px 24px rgba(255, 51, 68, 0.3);
+    color: #fff;
+    font-size: 18px;
+  }
+  .jr-prev:focus-visible, .jr-next:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+
+  /* PC: 양쪽으로 펼친 수첩 */
+  @media (min-width: 900px) {
+    .jr-book, .jr-bar { width: min(980px, 92vw); max-width: none; }
+    .jr-rings i:nth-child(n + 13) { display: block; }
+    .jr-pages {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      height: min(620px, calc(100vh - 190px));
+      max-height: none;
+      overflow: hidden;
+    }
+    .jr-page { overflow-y: auto; overscroll-behavior: contain; padding-top: 40px; }
+    .jr-left {
+      padding-right: 26px;
+      padding-bottom: 26px;
+      box-shadow: inset -22px 0 26px -20px rgba(60, 40, 10, 0.35);
+    }
+    .jr-left .jr-photo { width: 86%; margin: 34px auto 0; }
+    .jr-right {
+      padding-right: 110px;
+      box-shadow: inset 22px 0 26px -20px rgba(60, 40, 10, 0.35);
+    }
+    .jr-date { font-size: 40px; }
+    .jr-weather { font-size: 32px; }
+    .jr-text { font-size: 18px; --lh: 34px; }
+  }
+
   /* 움직임 줄이기 설정 존중 */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -955,6 +1379,7 @@
 </style>
 </head>
 <body>
+  <div id="sceneBg" aria-hidden="true"></div>
   <div class="fx-alarm" aria-hidden="true"></div>
   <div class="fx-vignette" aria-hidden="true"></div>
   <div class="fx-scan" aria-hidden="true"></div>
@@ -964,7 +1389,10 @@
     <header id="hud" hidden>
       <div class="hud-row">
         <span class="hud-label" id="hudLabel"></span>
-        <span class="hud-count" id="hudCount"></span>
+        <span class="hud-right">
+          <span class="hud-count" id="hudCount"></span>
+          <button type="button" class="hud-journal" id="hudJournal" aria-label="생존 일지 보기">📓<i class="hud-dot" id="hudDot" hidden></i></button>
+        </span>
       </div>
       <div class="hud-bar"><i id="hudBar"></i></div>
       <div class="hud-inv" id="hudInv" hidden></div>
@@ -982,6 +1410,24 @@
 
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="memory" role="status" aria-live="polite"></div>
+  <div id="jrNotice" class="jr-notice" role="status" aria-live="polite"></div>
+
+  <div id="journal" class="jr" role="dialog" aria-modal="true" aria-labelledby="jrTitle" hidden>
+    <div class="jr-stage" id="jrStage">
+      <article class="jr-book" id="jrBook">
+        <div class="jr-cover" aria-hidden="true">생존 일지</div>
+        <div class="jr-rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <span class="jr-stamp" id="jrStamp" aria-hidden="true"></span>
+        <div class="jr-pages" id="jrPages"></div>
+      </article>
+    </div>
+    <div class="jr-bar">
+      <span class="jr-count" id="jrCount"></span>
+      <button type="button" class="jr-prev" id="jrPrev">◀ 이전 장</button>
+      <button type="button" class="jr-next" id="jrNext">계속 ▶</button>
+    </div>
+    <p class="sr-only" id="jrSr" aria-live="polite"></p>
+  </div>
 
 <script>
 'use strict';
@@ -1030,7 +1476,7 @@ const STAGE_LABELS = {
 //  선택지 속성은 아래 STEP 3 설명과 같음
 const STEP1_QUESTIONS = [
   {
-    day: -1, time: '오후 2시 55분',
+    day: -1, time: '오후 2시 55분', image: 'p1',
     text: [
       '분기 보고 발표 5분 전. 팀장님에 본부장님까지 앉아 있다.',
       '노트북에 USB를 꽂자 뜨는 메시지. "파일이 손상되었습니다."',
@@ -1056,7 +1502,7 @@ const STEP1_QUESTIONS = [
     ],
   },
   {
-    day: -1, time: '저녁 9시',
+    day: -1, time: '저녁 9시', image: 'p2',
     text: [
       '회식 2차는 처음 와 보는 동네였다. 가게를 나오자 휴대폰 배터리 0%.',
       '오늘따라 구급차 사이렌이 골목마다 울린다.',
@@ -1082,7 +1528,7 @@ const STEP1_QUESTIONS = [
     ],
   },
   {
-    day: -1, time: '밤 10시 40분',
+    day: -1, time: '밤 10시 40분', image: 'p3',
     text: [
       '아파트에 도착했다. 엘리베이터 앞에 "긴급 점검 중" 종이가 붙어 있다.',
       '집은 15층. 양손에는 장 본 봉지가 하나씩.',
@@ -1108,7 +1554,7 @@ const STEP1_QUESTIONS = [
     ],
   },
   {
-    day: -1, time: '밤 11시 50분',
+    day: -1, time: '밤 11시 50분', image: 'p4',
     text: [
       '내일 출근 가방을 챙긴다.',
       '뉴스 앵커가 말한다. "정부는 과도한 불안을 자제해 달라고 당부했습니다."',
@@ -1138,7 +1584,7 @@ const STEP1_QUESTIONS = [
 
 // STEP 2: 긴급속보 (선택지 없음, 재난문자는 타자기 효과)
 const NEWS = {
-  day: 0, time: '오전 6시 12분',
+  day: 0, time: '오전 6시 12분', image: 'alert',
   alertTitle: '긴급재난문자',
   message: '원인 불명의 감염 확산. 모든 시민은 외출을 자제하고 실내에 머무르십시오.',
   lines: [
@@ -1150,6 +1596,8 @@ const NEWS = {
 // 상황 ①: 짐 싸기 (아이템 ID 는 아래 ITEMS)
 const PACKING = {
   day: 0, time: '오전 7시',
+  image: 'packing',     // 짐 싸기 화면 배경 (흐리게)
+  afterImage: 'gate',   // 짐 싸기 후 문구 위 이미지
   text: [
     '관리실 방송이 울린다.',
     '"주민 여러분, 정문 앞에서 대피 버스가 곧 출발합니다! 지금 바로 내려오십시오!"',
@@ -1190,7 +1638,7 @@ const PACKING = {
 //    (상황은 화면을 그릴 때, 선택지는 고르는 순간의 상태로 판단)
 const STEP3_SITUATIONS = [
   {
-    day: 1, time: '밤 11시',
+    day: 1, time: '밤 11시', image: 'chat',
     chat: [
       { who: '1401호', text: '1402호 아저씨 어제부터 좀 이상하지 않아요?' },
       { who: '1201호', text: '새벽에 계단에서 문 긁는 소리 들었어요' },
@@ -1220,7 +1668,7 @@ const STEP3_SITUATIONS = [
     ],
   },
   {
-    day: 2, time: '오후 4시',
+    day: 2, time: '오후 4시', image: 'door',
     text: [
       '작게, 조심스럽게 문을 두드리는 소리. 1503호 하린이다.',
       '"엄마가 병원에 간다고 했는데... 안 와요. 배고파요."',
@@ -1253,7 +1701,7 @@ const STEP3_SITUATIONS = [
     ],
   },
   {
-    day: 3, time: '새벽 2시 13분',
+    day: 3, time: '새벽 2시 13분', image: 'handle',
     text: [
       '현관 손잡이가 천천히 돌아간다. 잠겨 있다. 다시 돈다.',
       '그리고 문을 긁는 소리.',
@@ -1275,13 +1723,13 @@ const STEP3_SITUATIONS = [
       },
       {
         text: '🧰 문에 바리케이드를 친다', effects: { prep: 10, calm: 10 },
-        requires: { items: ['toolbox'] },
+        requires: { items: ['toolbox'] }, setsFlag: 'barricade',
         resultText: '식탁과 신발장으로 현관을 막았다. 그제야 잠이 왔다.',
       },
     ],
   },
   {
-    day: 5, time: '오전 9시',
+    day: 5, time: '오전 9시', image: 'escape',
     text: [
       '어젯밤 전기가 끊겼다. 수도도 나오지 않는다.',
       '마지막 재난문자: "○○고등학교 체육관 대피소 운영 중. 20일차 구조 헬기 투입 예정."',
@@ -1311,7 +1759,7 @@ const STEP3_SITUATIONS = [
     ],
   },
   {
-    day: 8, time: '오후 6시',
+    day: 8, time: '오후 6시', image: 'store',
     text: [
       '셔터가 반쯤 내려진 편의점. 안에 생존자 일곱 명이 있다.',
       '리더인 편의점 사장 강 씨가 팔짱을 낀다. "여긴 공짜 없어. 쓸모를 증명해."',
@@ -1345,7 +1793,7 @@ const STEP3_SITUATIONS = [
     ],
   },
   {
-    day: 12, time: '밤',
+    day: 12, time: '밤', image: 'cough',
     text: [
       '민재가 사흘째 기침을 한다. 열은 없어 보인다.',
       { when: { flags: ['joinedGroup'] }, text: '무리 사람들이 수군거리기 시작했다.' },
@@ -1374,7 +1822,7 @@ const STEP3_SITUATIONS = [
     ],
   },
   {
-    day: 20, time: '오전 10시',
+    day: 20, time: '오전 10시', image: 'gym',
     text: [
       '체육관이 보인다. 옥상에 헬기 착륙 표시가 그려져 있다. 남은 거리 200m.',
       '그때 골목에서 무리가 쏟아져 나온다.',
@@ -1639,7 +2087,161 @@ const FLAGS = {
   joinedGroup: '무리 합류',
   leftFriend:  '동료 이탈',
   radioCall:   '라디오 구조 요청',
+  barricade:   '현관 바리케이드',
 };
+
+// 장면 이미지 (public/z-day/scenes/ 에 파일을 넣으면 자동으로 보임. 없거나 못 불러오면 영역을 숨김)
+//  장면 데이터의 image(키) 로 연결. 일지에는 바로 다음 장면의 이미지가 폴라로이드로 붙음
+const SCENE_IMG_BASE = '/z-day/scenes/';
+const SCENE_IMAGES = {
+  p1:      { file: 'p1-office.webp',    alt: '발표 직전의 회의실' },
+  p2:      { file: 'p2-alley.webp',     alt: '사이렌이 울리는 밤 골목' },
+  p3:      { file: 'p3-stairs.webp',    alt: '점검 중인 엘리베이터와 깜빡이는 계단' },
+  p4:      { file: 'p4-bedroom.webp',   alt: '자정의 침실과 TV 뉴스' },
+  alert:   { file: 'alert.webp',        alt: '재난문자가 뜬 휴대폰과 창밖의 연기' },
+  packing: { file: 'day0-packing.webp', alt: '어질러진 거실과 열린 가방' },
+  gate:    { file: 'day0-gate.webp',    alt: '군인들이 막은 아파트 정문' },
+  chat:    { file: 'day1-chat.webp',    alt: '어둠 속 휴대폰 불빛' },
+  door:    { file: 'day2-door.webp',    alt: '현관문 아래 작은 그림자' },
+  handle:  { file: 'day3-handle.webp',  alt: '새벽의 현관 손잡이' },
+  escape:  { file: 'day5-escape.webp',  alt: '멈춘 차들이 늘어선 큰길과 지하철 입구' },
+  store:   { file: 'day8-store.webp',   alt: '셔터가 반쯤 내려간 편의점' },
+  cough:   { file: 'day12-cough.webp',  alt: '촛불 하나 켜진 빈 사무실' },
+  gym:     { file: 'day20-gym.webp',    alt: '멀리 보이는 체육관과 골목의 그림자들' },
+  heli:    { file: 'day20-heli.webp',   alt: '체육관 옥상에 내려앉는 헬기' }, // ⑨ 다음 단계용 (아직 화면에서 안 씀)
+};
+
+// 생존 일지 (각 장면 바로 앞에 열림)
+//  before: 이 장면 앞에 들어감 → P1~P4, news(긴급속보), packing(짐 싸기),
+//          s2~s8(상황 ②~⑧), food5 / food7(⑤, ⑦ 앞 식량 체크)
+//  lines:  문자열 또는 { when: 조건, text }  (조건 줄은 조건이 맞을 때만, 파란 펜으로 표시)
+//  ~~글자~~ 는 손으로 그은 취소선
+const JOURNALS = [
+  {
+    before: 'P1', date: '2026년 11월 2일 월요일', weather: '맑음', dday: 'D-1',
+    lines: [
+      '여느 때와 같이 7시 40분 지하철을 타고 회사로 출근했다.',
+      '오늘은 분기 보고 발표가 있는 날. 셔츠 단추를 세 번이나 다시 잠갔다.',
+      '점심은 거의 넘어가지 않았다.',
+      '그러고 보니 오늘따라 사무실에 기침하는 사람이 많았다.',
+    ],
+  },
+  {
+    before: 'P2', date: '2026년 11월 2일 월요일', weather: '맑음', dday: 'D-1',
+    lines: [
+      '발표가 끝나자 팀장님이 회식을 잡았다.',
+      '1차는 삼겹살, 2차는 처음 와 보는 동네의 호프집.',
+      'TV에서 "원인 불명 발열 환자"라는 말이 나왔지만, 다들 잔을 부딪치느라 아무도 보지 않았다.',
+      '밤 9시, 가게 문을 나섰다.',
+    ],
+  },
+  {
+    before: 'P3', date: '2026년 11월 2일 월요일', weather: '맑음', dday: 'D-1',
+    lines: [
+      '막차에 겨우 올랐다. 창밖으로 구급차 불빛이 몇 번이나 스쳐 갔다.',
+      '아파트 단지에 들어서니 경비실이 비어 있었다.',
+      '이 아파트에 산 지 3년, 이런 적은 처음이다.',
+    ],
+  },
+  {
+    before: 'P4', date: '2026년 11월 2일 월요일', weather: '맑음', dday: 'D-1',
+    lines: [
+      '현관문을 잠그고 불을 켰다.',
+      '15층 창밖으로 보이는 도시는 평소처럼 반짝였다.',
+      '씻고 나오니 밤 11시 50분. 내일도 출근이다. ~~지겹다.~~',
+    ],
+  },
+  {
+    before: 'news', date: '2026년 11월 3일 화요일', weather: '흐림', dday: 'D+0',
+    lines: [
+      '그날 밤은 이상하게 잠이 오지 않았다.',
+      '새벽 내내 복도에서 무언가 질질 끄는 소리가 났다.',
+      '그리고 새벽 6시 12분, 휴대폰이 귀가 찢어질 듯 울렸다.',
+    ],
+  },
+  {
+    before: 'packing', date: '2026년 11월 3일 화요일', weather: '흐림, 연기', dday: 'D+0',
+    lines: [
+      '재난문자를 몇 번이고 다시 읽었다.',
+      '회사 단톡방엔 "오늘은 전원 재택"이라는 공지가 올라왔다.',
+      '~~재택이라니~~ 출근 안 해도 된다는 게 이렇게 무서울 줄은 몰랐다.',
+      '창밖의 연기는 점점 짙어졌다.',
+      '아침 7시, 관리실 스피커가 켜졌다.',
+    ],
+  },
+  {
+    before: 's2', date: '2026년 11월 4일 수요일', weather: '비', dday: 'D+1',
+    lines: [
+      '대피 버스를 놓친 뒤로 하루 종일 집에만 있었다.',
+      '뉴스는 같은 화면만 반복했다. "실내에 머무르십시오."',
+      { when: { items: ['ramen'] }, text: '저녁은 라면. 박스를 열 때마다 안심이 된다.' },
+      { when: { not: { items: ['ramen'] } }, text: '저녁은 냉장고에 남은 반찬 몇 가지. 내일이 걱정이다.' },
+      '밤이 되자 아파트 단톡방 알림이 멈추지 않았다.',
+    ],
+  },
+  {
+    before: 's3', date: '2026년 11월 5일 목요일', weather: '흐림', dday: 'D+2',
+    lines: [
+      '어젯밤 1402호 쪽에서 무언가 쿵 넘어지는 소리가 났다.',
+      '아무도 단톡방에 그 얘기를 하지 않았다.',
+      { when: { flags: ['reporter'] }, text: '1402호 아주머니는 그 뒤로 단톡방에 한 번도 들어오지 않았다.' },
+      { when: { items: ['ramen'] }, text: '라면으로 하루를 버텼다. 박스가 조금씩 가벼워진다.' },
+      { when: { not: { items: ['ramen'] } }, text: '이제 찬장에 남은 게 거의 없다.' },
+      '오후 4시, 누군가 문을 두드렸다.',
+    ],
+  },
+  {
+    before: 's4', date: '2026년 11월 6일 금요일', weather: '맑음', dday: 'D+3',
+    lines: [
+      { when: { flags: ['helpedKid'] }, text: '하린이는 1301호 집에서 지내기로 했다. 헤어지기 전, 하린이가 작게 손을 흔들었다.' },
+      { when: { flags: ['ignoredKid'] }, text: '하린이네 쪽은 하루 종일 조용했다. 생각하지 않으려고 했다.' },
+      '아파트는 점점 조용해졌다. 복도 불은 밤새 꺼졌다 켜졌다를 반복했다.',
+      '새벽 2시 13분. 이상한 소리에 잠에서 깼다.',
+    ],
+  },
+  {
+    before: 'food5', date: '2026년 11월 8일 일요일', weather: '흐림', dday: 'D+5',
+    lines: [
+      '어제 저녁, 전기가 끊겼다. 오늘 아침엔 수도꼭지에서 물이 나오지 않았다.',
+      { when: { status: ['scratched'] }, text: '팔의 긁힌 자국이 욱신거린다. 별일 아닐 거라고 생각하기로 했다.' },
+      { when: { flags: ['barricade'] }, text: '현관을 막아 둔 신발장 덕분에 이틀은 푹 잤다.' },
+      '마지막 재난문자가 왔다. 체육관까지 4km. 더는 여기 있을 수 없다.',
+    ],
+  },
+  {
+    before: 's6', date: '2026년 11월 11일 수요일', weather: '쌀쌀함', dday: 'D+8',
+    lines: [
+      '체육관까지 4km. 그 4km를 사흘째 가고 있다.',
+      '낮에는 숨고, 해 질 녘에만 움직였다.',
+      { when: { status: ['hungry'] }, text: '마지막으로 제대로 먹은 게 언제인지 기억나지 않는다.' },
+      '가방은 점점 가벼워지고, 발은 점점 무거워졌다.',
+      '오후 6시, 셔터가 반쯤 내려간 편의점 불빛이 보였다.',
+    ],
+  },
+  {
+    before: 'food7', date: '2026년 11월 15일 일요일', weather: '첫눈', dday: 'D+12',
+    lines: [
+      { when: { flags: ['joinedGroup'] }, text: '편의점 무리와 지낸 지 나흘. 강 사장은 무뚝뚝하지만 밥은 꼬박꼬박 챙겨줬다.' },
+      { when: { not: { flags: ['joinedGroup'] } }, text: '민재와 둘이 빈 사무실 건물에 숨어든 지 나흘째다.' },
+      '창밖으로 첫눈이 내렸다. 이런 때에도 눈은 예쁘다.',
+      '요즘 민재가 자꾸 등을 돌리고 잔다.',
+    ],
+  },
+  {
+    before: 's8', date: '2026년 11월 23일 월요일', weather: '맑음', dday: 'D+20',
+    lines: [
+      { when: { flags: ['leftFriend'] }, text: '민재가 떠난 뒤로 혼잣말이 늘었다.' },
+      { when: { not: { flags: ['leftFriend'] } }, text: '민재의 기침은 멎었다. 아마도.' },
+      { when: { items: ['radio'] }, text: '라디오에서 오늘 체육관 옥상으로 헬기가 온다고 했다.' },
+      { when: { not: { items: ['radio'] } }, text: '마지막 재난문자에 적힌 날이 바로 오늘이다. 체육관 옥상으로 헬기가 온다.' },
+      '~~무섭다.~~ 마지막 200m. 신발 끈을 두 번 묶었다.',
+    ],
+  },
+];
+
+const JOURNAL_LINE_MS = 120;     // 일지 문장이 한 줄씩 나타나는 간격
+const JOURNAL_NOTICE_MS = 800;   // "새 일지가 추가되었습니다" 알림 시간
+const JOURNAL_NOTICE = '📓 새 일지가 추가되었습니다';
 
 // 화면 문구
 const TEXT = {
@@ -1648,7 +2250,7 @@ const TEXT = {
   startSub: '좀비가 나타났습니다.<br><strong>당신은 얼마나 오래 살아남을 수 있을까요?</strong>',
   startButton: '생존 테스트 시작',
   startButtonFriend: '나도 해보기',
-  startMeta: '질문 12개 · 약 3분',
+  startMeta: '질문 12개 · 약 5분',
   disclaimer: '※ 엔터테인먼트용 가상 테스트입니다.',
   friendLabel: '친구의 결과',
   next: '계속',
@@ -1684,6 +2286,20 @@ const $hudBar = document.getElementById('hudBar');
 const $hudInv = document.getElementById('hudInv');
 const $toast = document.getElementById('toast');
 const $memory = document.getElementById('memory');
+const $wrap = document.querySelector('.wrap');
+const $sceneBg = document.getElementById('sceneBg');
+const $hudJournal = document.getElementById('hudJournal');
+const $hudDot = document.getElementById('hudDot');
+const $journal = document.getElementById('journal');
+const $jrStage = document.getElementById('jrStage');
+const $jrBook = document.getElementById('jrBook');
+const $jrPages = document.getElementById('jrPages');
+const $jrStamp = document.getElementById('jrStamp');
+const $jrCount = document.getElementById('jrCount');
+const $jrPrev = document.getElementById('jrPrev');
+const $jrNext = document.getElementById('jrNext');
+const $jrSr = document.getElementById('jrSr');
+const $jrNotice = document.getElementById('jrNotice');
 
 let state = null;
 let friend = readFriendResult();
@@ -1752,25 +2368,54 @@ function newState() {
     hungerStreak: 0, // 식량 체크 연속 실패 횟수
     died: false,
     deathCause: null,
+    journal: [],          // 보여준 일지 기록 [{ date, weather, dday, lines, pen, image }]
+    journalUnread: false, // HUD 📓 빨간 점
+    packing: false,       // 짐 싸기 타이머 중 (📓 비활성화)
   };
 }
 
 function buildSteps() {
   const steps = [];
   let num = 0;
+  // 장면 키(key)가 JOURNALS 의 before 와 같으면 그 앞에 일지를 넣음
+  const add = (step) => {
+    JOURNALS.forEach((j, i) => {
+      if (step.key && j.before === step.key) steps.push({ kind: 'journal', no: i + 1, data: j });
+    });
+    steps.push(step);
+  };
   STEP1_QUESTIONS.forEach((q, i) => {
-    steps.push({ kind: 'question', stage: 1, tag: `P${i + 1}`, num: ++num, data: q });
+    add({ kind: 'question', key: `P${i + 1}`, stage: 1, tag: `P${i + 1}`, num: ++num, data: q });
   });
-  steps.push({ kind: 'news' });
-  steps.push({ kind: 'packing', stage: 3, tag: `상황 ${CIRCLED[0]}`, num: ++num });
+  add({ kind: 'news', key: 'news' });
+  add({ kind: 'packing', key: 'packing', stage: 3, tag: `상황 ${CIRCLED[0]}`, num: ++num });
   STEP3_SITUATIONS.forEach((q, i) => {
     const no = FIRST_SITUATION_NO + i;
-    FOOD_CHECKS.filter((f) => f.before === no).forEach((f) => steps.push({ kind: 'food', data: f }));
-    steps.push({ kind: 'question', stage: 3, tag: `상황 ${CIRCLED[no - 1]}`, num: ++num, data: q });
-    if (EVENTS.afterSituations.includes(no)) steps.push({ kind: 'event' });
+    FOOD_CHECKS.filter((f) => f.before === no).forEach((f) => add({ kind: 'food', key: `food${no}`, data: f }));
+    add({ kind: 'question', key: `s${no}`, stage: 3, tag: `상황 ${CIRCLED[no - 1]}`, num: ++num, data: q });
+    if (EVENTS.afterSituations.includes(no)) add({ kind: 'event' });
   });
-  steps.push({ kind: 'result' });
+  add({ kind: 'result' });
   return steps;
+}
+
+// 이 단계에서 보여줄 장면 이미지 키
+function stepImage(step) {
+  if (step.kind === 'question') return step.data.image || null;
+  if (step.kind === 'news') return NEWS.image || null;
+  if (step.kind === 'packing') return PACKING.image || null;
+  return null;
+}
+
+// from 이후 처음 나오는 장면 이미지 키 (일지 사진용)
+function upcomingImage(from) {
+  for (let i = from; i < state.steps.length; i += 1) {
+    const step = state.steps[i];
+    const img = stepImage(step);
+    if (img) return img;
+    if (step.kind === 'question' || step.kind === 'result') return null;
+  }
+  return null;
 }
 
 // 효과를 하나씩 적용하면서 매번 0~100으로 제한
@@ -1945,6 +2590,7 @@ function computeResult() {
 
 function show(html, extraClass = '') {
   $app.innerHTML = `<section class="screen ${extraClass}">${html}</section>`;
+  wireSceneImages($app);
   window.scrollTo(0, 0);
   const focusTarget = $app.querySelector('h1, h2, .event-text, .alert-msg');
   if (focusTarget) {
@@ -1960,6 +2606,7 @@ function setHud(stage, current) {
   updateHudBar();
   $hudInv.hidden = false;
   renderHudInv();
+  updateJournalBtn();
 }
 
 // 날짜 표시: -1 → Z-DAY -1, 0 → Z-DAY, 그 뒤 → DAY n
@@ -2016,14 +2663,273 @@ function endGame() {
 
 function renderStep() {
   state.locked = false;
+  if (jv.open) closeJournal(true); // HUD 로 열어 둔 일지는 닫고 진행
   const step = state.steps[state.index];
-  if (step.kind === 'question') renderQuestion(step);
+  if (step.kind !== 'packing') setSceneBg(null);
+  preloadAhead();
+  if (step.kind === 'journal') renderJournal(step);
+  else if (step.kind === 'question') renderQuestion(step);
   else if (step.kind === 'news') renderNews();
   else if (step.kind === 'packing') renderPacking(step);
   else if (step.kind === 'food') renderFood(step);
   else if (step.kind === 'event') renderEvent();
   else renderResult();
 }
+
+/* ---------- 장면 이미지 ---------- */
+
+const imgLoads = {}; // 키 → Promise<boolean>
+const imgOk = {};    // 키 → true / false (불러오기가 끝난 것만)
+
+function loadImage(key) {
+  const im = SCENE_IMAGES[key];
+  if (!im) return Promise.resolve(false);
+  if (!imgLoads[key]) {
+    imgLoads[key] = new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => { imgOk[key] = img.naturalWidth > 0; resolve(imgOk[key]); };
+      img.onerror = () => { imgOk[key] = false; resolve(false); };
+      img.src = SCENE_IMG_BASE + im.file;
+    });
+  }
+  return imgLoads[key];
+}
+
+// 본문 위 장면 이미지. 못 불러온 걸로 확인된 이미지는 아예 넣지 않음
+function sceneImgHtml(key) {
+  const im = key && SCENE_IMAGES[key];
+  if (!im || imgOk[key] === false) return '';
+  return `<figure class="scene-img${imgOk[key] ? ' loaded' : ''}" data-img="${key}">` +
+    `<img src="${SCENE_IMG_BASE + im.file}" alt="${esc(im.alt)}"></figure>`;
+}
+
+// 불러오면 페이드인, 실패하면 영역 제거 (깨진 아이콘이 안 보이게)
+function wireSceneImages(root) {
+  root.querySelectorAll('[data-img]').forEach((fig) => {
+    if (fig.classList.contains('loaded')) return;
+    loadImage(fig.dataset.img).then((ok) => {
+      if (ok) fig.classList.add('loaded');
+      else fig.remove();
+    });
+  });
+}
+
+// 다음 장면 이미지 미리 불러오기
+function preloadAhead(count = 2) {
+  let found = 0;
+  for (let i = state.index; i < state.steps.length && found < count; i += 1) {
+    const step = state.steps[i];
+    [stepImage(step), step.kind === 'packing' ? PACKING.afterImage : null].forEach((key) => {
+      if (key) { loadImage(key); found += 1; }
+    });
+  }
+}
+
+// 화면 전체 배경 (짐 싸기). null 이면 지움
+let sceneBgToken = 0;
+function setSceneBg(key) {
+  const token = ++sceneBgToken;
+  if (!key) {
+    $sceneBg.classList.remove('show');
+    return;
+  }
+  loadImage(key).then((ok) => {
+    if (!ok || token !== sceneBgToken) return;
+    $sceneBg.style.backgroundImage = `url("${SCENE_IMG_BASE + SCENE_IMAGES[key].file}")`;
+    $sceneBg.classList.add('show');
+  });
+}
+
+/* ---------- 생존 일지 ---------- */
+
+// 일지 보기 상태 (auto: 장면 앞에서 자동으로 열림 → 닫으면 다음 장면으로)
+const jv = { open: false, auto: false, page: 0, hudWasHidden: true, returnFocus: null };
+let jrNoticeTimer = null;
+
+function updateJournalBtn() {
+  if (!state) return;
+  $hudJournal.disabled = state.packing || state.locked || state.journal.length === 0;
+  $hudDot.hidden = !state.journalUnread;
+}
+
+// ~~글자~~ → 손으로 그은 취소선
+function jrFormat(text) {
+  return esc(text).replace(/~~(.+?)~~/g, '<s class="jr-strike">$1</s>');
+}
+
+function jrPlain(text) {
+  return text.replace(/~~(.+?)~~/g, '$1');
+}
+
+// 조건이 맞는 줄만 골라 기록하고, 알림 뒤 일지를 엶
+function renderJournal(step) {
+  const j = step.data;
+  const shown = j.lines.filter((l) => typeof l === 'string' || meets(l.when));
+  state.journal.push({
+    date: j.date,
+    weather: j.weather,
+    dday: j.dday,
+    lines: shown.map((l) => (typeof l === 'string' ? l : l.text)),
+    pen: shown.map((l) => typeof l !== 'string'), // 조건 줄(파란 펜) 여부
+    image: upcomingImage(state.index + 1),
+  });
+  state.journalUnread = true;
+  updateJournalBtn();
+
+  // 알림이 떠 있는 동안 뒤 화면은 조작할 수 없게
+  $wrap.setAttribute('inert', '');
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  if (REDUCED_MOTION) {
+    openJournal(true);
+    return;
+  }
+  $jrNotice.textContent = JOURNAL_NOTICE;
+  $jrNotice.classList.add('show');
+  clearTimeout(jrNoticeTimer);
+  jrNoticeTimer = setTimeout(() => {
+    $jrNotice.classList.remove('show');
+    openJournal(true);
+  }, JOURNAL_NOTICE_MS);
+}
+
+function openJournal(auto) {
+  if (!state || !state.journal.length) return;
+  jv.open = true;
+  jv.auto = auto;
+  jv.page = state.journal.length - 1;
+  jv.hudWasHidden = $hud.hidden;
+  jv.returnFocus = auto ? null : document.activeElement;
+  if (!auto) state.journalUnread = false;
+  updateJournalBtn();
+
+  $hud.hidden = true;
+  $wrap.setAttribute('inert', '');
+  document.body.classList.add('jr-lock');
+  $journal.hidden = false;
+  renderJournalPage(null);
+  $jrBook.classList.remove('opening');
+  void $jrBook.offsetWidth; // 애니메이션 다시 시작
+  $jrBook.classList.add('opening');
+  $jrNext.focus({ preventScroll: true });
+}
+
+// silent: 다음 장면으로 넘어가지 않고 닫기만
+function closeJournal(silent) {
+  if (!jv.open) return;
+  jv.open = false;
+  $journal.hidden = true;
+  $wrap.removeAttribute('inert');
+  document.body.classList.remove('jr-lock');
+  $hud.hidden = jv.hudWasHidden;
+  if (silent) return;
+  if (jv.auto) next();
+  else if (jv.returnFocus && jv.returnFocus.focus) jv.returnFocus.focus({ preventScroll: true });
+}
+
+function renderJournalPage(dir) {
+  const e = state.journal[jv.page];
+  const im = e.image && SCENE_IMAGES[e.image];
+  const photo = im && imgOk[e.image] !== false
+    ? `<figure class="jr-photo" data-photo="${e.image}"${imgOk[e.image] ? '' : ' hidden'}>` +
+      `<img src="${SCENE_IMG_BASE + im.file}" alt="${esc(im.alt)}"></figure>`
+    : '';
+
+  $jrPages.innerHTML = `
+    <div class="jr-page jr-left">
+      <h2 class="jr-date" id="jrTitle">${esc(e.date)}<span class="jr-weather">날씨: ${esc(e.weather)}</span></h2>
+      ${photo}
+    </div>
+    <div class="jr-page jr-right">
+      <div class="jr-text" aria-hidden="true">${e.lines.map((l, i) =>
+        `<p class="jr-line${e.pen[i] ? ' jr-pen' : ''}" style="animation-delay:${i * JOURNAL_LINE_MS}ms">${jrFormat(l)}</p>`).join('')}</div>
+    </div>`;
+  $jrPages.scrollTop = 0;
+  $jrStamp.textContent = e.dday;
+  $jrCount.textContent = `일지 ${jv.page + 1} / ${JOURNALS.length}`;
+  $jrPrev.disabled = jv.page === 0;
+  // 스크린리더는 본문 전체를 한 번에 읽음
+  $jrSr.textContent = `${e.date}, ${e.weather}, ${e.dday}. ${e.lines.map(jrPlain).join(' ')}`;
+
+  const fig = $jrPages.querySelector('[data-photo]');
+  if (fig && fig.hidden) {
+    loadImage(fig.dataset.photo).then((ok) => {
+      if (ok) fig.hidden = false;
+      else fig.remove();
+    });
+  }
+
+  $jrPages.classList.remove('turn-next', 'turn-prev');
+  if (dir) {
+    void $jrPages.offsetWidth;
+    $jrPages.classList.add(`turn-${dir}`);
+  }
+}
+
+function journalPrev() {
+  if (!jv.open || jv.page <= 0) return;
+  jv.page -= 1;
+  renderJournalPage('prev');
+}
+
+// 다음 장이 있으면 넘기기만 (스와이프, → 키)
+function journalNextPage() {
+  if (!jv.open || jv.page >= state.journal.length - 1) return false;
+  jv.page += 1;
+  renderJournalPage('next');
+  return true;
+}
+
+// [계속]: 다음 장, 가장 최신 장이면 닫기
+function journalForward() {
+  if (!jv.open) return;
+  if (!journalNextPage()) closeJournal(false);
+}
+
+$hudJournal.addEventListener('click', () => {
+  if (!$hudJournal.disabled) openJournal(false);
+});
+$jrPrev.addEventListener('click', journalPrev);
+$jrNext.addEventListener('click', journalForward);
+
+// 탭하면 문장을 즉시 전부 표시
+$jrPages.addEventListener('click', () => {
+  const t = $jrPages.querySelector('.jr-text');
+  if (t) t.classList.add('all');
+});
+
+document.addEventListener('keydown', (e) => {
+  if (!jv.open) return;
+  if (e.key === 'ArrowLeft') {
+    e.preventDefault();
+    journalPrev();
+  } else if (e.key === 'ArrowRight') {
+    e.preventDefault();
+    journalNextPage();
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (!e.repeat) journalForward();
+  } else if (e.key === 'Escape') {
+    e.preventDefault();
+    closeJournal(false);
+  }
+});
+
+// 모바일 좌우 스와이프
+let jrTouch = null;
+$jrStage.addEventListener('touchstart', (e) => {
+  const t = e.touches[0];
+  jrTouch = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
+}, { passive: true });
+$jrStage.addEventListener('touchend', (e) => {
+  if (!jrTouch) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - jrTouch.x;
+  const dy = t.clientY - jrTouch.y;
+  jrTouch = null;
+  if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  if (dx < 0) journalNextPage();
+  else journalPrev();
+});
 
 /* ---------- 시작 화면 ---------- */
 
@@ -2053,6 +2959,7 @@ function renderStart() {
     state = newState();
     renderStep();
   });
+  loadImage(STEP1_QUESTIONS[0].image);
 }
 
 /* ---------- 질문 화면 ---------- */
@@ -2074,6 +2981,7 @@ function renderQuestion(step) {
     </div>` : '';
 
   show(`
+    ${sceneImgHtml(q.image)}
     <p class="q-tag">${step.tag}</p>
     ${chatHtml}
     <h2 class="q-text">${storyText(q.text)}</h2>
@@ -2108,6 +3016,7 @@ function onChoose(choice, btn) {
   if (state.locked) return;
   state.locked = true;
 
+  updateJournalBtn();
   btn.classList.add('picked');
   $app.querySelectorAll('.choice').forEach((b) => {
     b.disabled = true;
@@ -2224,6 +3133,7 @@ function renderNews() {
   setHud(2, state.answered);
   const lineDelay = 0.6;
   show(`
+    ${sceneImgHtml(NEWS.image)}
     <div class="alert-card" id="alertCard">
       <p class="alert-head">⚠ ${NEWS.alertTitle}</p>
       <p class="alert-msg"><span class="sr-only">${NEWS.message}</span><span id="alertTyped" aria-hidden="true"></span></p>
@@ -2250,7 +3160,9 @@ function renderNews() {
 function renderPacking(step) {
   state.day = PACKING.day;
   state.time = PACKING.time;
+  state.packing = true; // 타이머 중엔 📓 비활성화
   setHud(step.stage, step.num);
+  setSceneBg(PACKING.image);
 
   const packed = [];
   const usedSlots = () => packed.reduce((sum, id) => sum + ITEMS[id].size, 0);
@@ -2316,6 +3228,7 @@ function renderPacking(step) {
     if (finished) return;
     finished = true;
     clearInterval(timer);
+    state.packing = false;
     addTo(state.items, packed);
     state.answered += 1;
     renderPackDone(packed);
@@ -2330,8 +3243,10 @@ function renderPacking(step) {
 }
 
 function renderPackDone(packed) {
+  setSceneBg(null);
   updateHudBar();
   renderHudInv();
+  updateJournalBtn();
   const body = packed.length
     ? `<div class="inv-list">${packed.map((id) => `<span class="inv-item">${ITEMS[id].emoji} ${esc(ITEMS[id].name)}</span>`).join('')}</div>`
     : `<p class="event-text">${PACKING.emptyText}</p>`;
@@ -2340,7 +3255,8 @@ function renderPackDone(packed) {
       <p class="event-title">${PACKING.doneTitle}</p>
       ${body}
     </div>
-    <h2 class="q-text after-text">${storyText(PACKING.afterText)}</h2>
+    <div class="after-text">${sceneImgHtml(PACKING.afterImage)}</div>
+    <h2 class="q-text">${storyText(PACKING.afterText)}</h2>
     <div class="actions">
       <button class="btn" id="packNext">${TEXT.next}</button>
     </div>
