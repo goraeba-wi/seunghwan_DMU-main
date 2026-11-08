@@ -163,7 +163,7 @@
     gap: 10px;
   }
 
-  /* ---------- 상단 진행률 ---------- */
+  /* ---------- 상단 HUD (날짜·시간 + 📓 ⚙️) ---------- */
 
   #hud {
     position: sticky;
@@ -178,51 +178,15 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 8px;
-    font-size: 13px;
+    gap: 12px;
   }
-  .hud-label {
-    color: var(--red);
-    font-weight: 800;
-    letter-spacing: 0.06em;
-  }
-  .hud-count {
-    font-family: ui-monospace, "SF Mono", Consolas, monospace;
-    font-weight: 700;
-    color: var(--text);
-  }
-  .hud-bar {
-    height: 6px;
-    border-radius: 99px;
-    background: #2a1619;
-    overflow: hidden;
-  }
-  .hud-bar i {
-    display: block;
-    height: 100%;
-    width: 0;
-    background: linear-gradient(90deg, var(--red-deep), var(--red));
-    box-shadow: 0 0 10px var(--red);
-    transition: width 0.5s ease;
-  }
-
-  /* 날짜 · 소지품 · 상태 한 줄 */
-  .hud-inv {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 8px;
-    margin-top: 8px;
-    font-size: 13px;
-  }
-  .hud-inv[hidden] { display: none; }
   .hud-day {
     font-family: ui-monospace, "SF Mono", Consolas, monospace;
+    font-size: 14px;
     font-weight: 800;
     color: var(--amber);
     letter-spacing: 0.04em;
   }
-  .hud-sep { color: var(--muted); }
   .inv-icon {
     position: relative;
     padding: 2px;
@@ -988,19 +952,25 @@
     overflow: hidden;
     pointer-events: none;
     container-type: size;
+    transition: background-color 0.8s ease;
   }
+  /* 사진이 있을 때 화면 배경은 아주 어두운 단색 */
+  body.has-photo #stage { background-color: #0b0708; }
   .stage-layer {
     position: absolute;
     inset: 0;
     opacity: 0;
     transition: opacity 0.8s ease;
+    will-change: opacity;
   }
   .stage-layer.on { opacity: 1; }
+  /* 사진의 색 기운만 양옆에 은은하게 번지게 (형태는 알아볼 수 없을 만큼 흐리고 옅게) */
   .stage-fill {
     position: absolute;
-    inset: -60px;
+    inset: -12%;
     background: center / cover no-repeat;
-    filter: blur(28px) brightness(0.4) saturate(0.85);
+    filter: blur(90px) saturate(1.3);
+    opacity: 0.13;
   }
   .stage-photo {
     --w: calc(100vh * var(--ar, 0.75));
@@ -1010,9 +980,28 @@
     left: calc(min(0px, (100vw - var(--w)) * var(--fx, 0.5)) + max(0px, (100vw - var(--w)) / 2));
     width: var(--w);
     height: 100%;
+    /* 위쪽 5% · 아래쪽 12% 를 투명하게 녹여 HUD 와 본문 패널로 자연스럽게 이어지게 */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 0.5%, rgba(0, 0, 0, 0.4) 2.2%, rgba(0, 0, 0, 0.8) 3.6%,
+      #000 5%, #000 88%, rgba(0, 0, 0, 0.82) 91%, rgba(0, 0, 0, 0.5) 94%, rgba(0, 0, 0, 0.18) 97%, transparent 99.3%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, transparent 0.5%, rgba(0, 0, 0, 0.4) 2.2%, rgba(0, 0, 0, 0.8) 3.6%,
+      #000 5%, #000 88%, rgba(0, 0, 0, 0.82) 91%, rgba(0, 0, 0, 0.5) 94%, rgba(0, 0, 0, 0.18) 97%, transparent 99.3%, transparent 100%);
+  }
+  .stage-pic {
+    position: absolute;
+    inset: 0;
     background: center / cover no-repeat;
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
-    mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+  }
+  /* 화면이 사진보다 넓을 때(PC): 왼쪽·오른쪽 가장자리 15% 를 어둠 속으로 녹임. 모바일 세로는 위아래만
+     (맨 끝 1.2% 는 완전히 투명: 사진 첫 픽셀 열이 1px 선처럼 남는 것을 막음) */
+  .stage-layer[data-fit="contain"] .stage-pic {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 1.2%, rgba(0, 0, 0, 0.12) 3.6%,
+      rgba(0, 0, 0, 0.35) 6.4%, rgba(0, 0, 0, 0.62) 9.2%, rgba(0, 0, 0, 0.86) 12.1%, #000 15%, #000 85%,
+      rgba(0, 0, 0, 0.86) 87.9%, rgba(0, 0, 0, 0.62) 90.8%, rgba(0, 0, 0, 0.35) 93.6%, rgba(0, 0, 0, 0.12) 96.4%,
+      transparent 98.8%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, transparent 1.2%, rgba(0, 0, 0, 0.12) 3.6%,
+      rgba(0, 0, 0, 0.35) 6.4%, rgba(0, 0, 0, 0.62) 9.2%, rgba(0, 0, 0, 0.86) 12.1%, #000 15%, #000 85%,
+      rgba(0, 0, 0, 0.86) 87.9%, rgba(0, 0, 0, 0.62) 90.8%, rgba(0, 0, 0, 0.35) 93.6%, rgba(0, 0, 0, 0.12) 96.4%,
+      transparent 98.8%, transparent 100%);
   }
   @supports (width: 1cqh) {
     .stage-photo {
@@ -1021,7 +1010,7 @@
     }
   }
   /* ✦ 표시 가리기: 사진 오른쪽 아래 모서리를 원형 그라데이션으로 어둡게 덮음 */
-  .stage-photo::after {
+  .stage-pic::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -1922,7 +1911,6 @@
     backdrop-filter: blur(10px) saturate(1.1);
     box-shadow: 0 -18px 40px rgba(0, 0, 0, 0.3);
   }
-  .panel .q-tag { margin-top: 0; }
   .panel .q-text {
     margin-bottom: 16px;
     font-size: 16.5px;
@@ -1947,8 +1935,6 @@
 
   /* 사진이 있을 때: HUD 는 투명하게, 무드 그라데이션은 옅게 */
   body.has-photo #hud { background: linear-gradient(rgba(8, 5, 6, 0.8), rgba(8, 5, 6, 0.42) 70%, transparent); }
-  body.has-photo .hud-label,
-  body.has-photo .hud-count,
   body.has-photo .hud-day { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); }
   #moodTint { transition: filter 0.6s ease, opacity 0.8s ease; }
   body.has-photo #moodTint { opacity: 0.45; }
@@ -1956,6 +1942,30 @@
   @media (min-width: 900px) {
     body.in-scene .wrap { max-width: 760px; }
     .panel { padding-left: 26px; padding-right: 26px; }
+    /* PC: 패널 배경의 양옆·위쪽 가장자리도 녹여서 사진·어둠과 경계 없이 이어지게 (글자는 그대로 선명) */
+    .panel {
+      border-top-color: transparent;
+      background: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      box-shadow: none;
+    }
+    .panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      background: linear-gradient(to bottom, rgba(14, 8, 9, 0.6), rgba(14, 8, 9, 0.8) 110px, rgba(14, 8, 9, 0.88));
+      -webkit-backdrop-filter: blur(10px) saturate(1.1);
+      backdrop-filter: blur(10px) saturate(1.1);
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 56px, #000 calc(100% - 56px), transparent),
+        linear-gradient(to bottom, transparent, #000 56px);
+      -webkit-mask-composite: source-in;
+      mask-image: linear-gradient(to right, transparent, #000 56px, #000 calc(100% - 56px), transparent),
+        linear-gradient(to bottom, transparent, #000 56px);
+      mask-composite: intersect;
+    }
     .panel .choices { grid-template-columns: 1fr 1fr; }
     .panel .pack-grid { grid-template-columns: repeat(5, 1fr); }
     /* 짐 싸기: 패널을 넓혀 낮게 (724px = .wrap 760px - 좌우 여백 36px) → 사진의 가방이 더 보임 */
@@ -2008,6 +2018,28 @@
       transparent 0, transparent 68%, rgba(0, 0, 0, 0.9) 100%);
   }
 
+  /* 필름 그레인: 사진 영역만이 아니라 화면 전체 (게임 중) */
+  #grain {
+    position: fixed;
+    inset: -50%;
+    z-index: 41;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.62 0 0 0 0 0.6 0 0 0 0 0.6 0 0 0 1.7 -0.6'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+    animation: grain 0.8s steps(5) infinite;
+  }
+  body.in-game #grain { opacity: 0.07; }
+  @keyframes grain {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-3%, 2%); }
+    40% { transform: translate(2%, -3%); }
+    60% { transform: translate(-2%, -1%); }
+    80% { transform: translate(3%, 3%); }
+  }
+  body.calm-fx #grain { animation: none; }
+
   /* 설정 "화면 흔들림·깜빡임 끄기": 1인칭 연출도 하지 않음 */
   body.calm-fx.walking #stage,
   body.calm-fx.walking #app { animation: none; }
@@ -2027,8 +2059,8 @@
 </head>
 <body>
   <div id="stage" aria-hidden="true">
-    <div class="stage-layer"><div class="stage-fill"></div><div class="stage-photo"></div></div>
-    <div class="stage-layer"><div class="stage-fill"></div><div class="stage-photo"></div></div>
+    <div class="stage-layer"><div class="stage-fill"></div><div class="stage-photo"><div class="stage-pic"></div></div></div>
+    <div class="stage-layer"><div class="stage-fill"></div><div class="stage-photo"><div class="stage-pic"></div></div></div>
     <div class="stage-shade"></div>
   </div>
   <div id="moodTint" aria-hidden="true"><i class="mt mt-daily"></i><i class="mt mt-unease"></i><i class="mt mt-dread"></i><i class="mt mt-chase"></i><i class="mt mt-warm"></i><i class="mt mt-lonely"></i></div>
@@ -2037,6 +2069,7 @@
   <div class="fx-scan" aria-hidden="true"></div>
   <div class="fx-flicker" aria-hidden="true"></div>
   <div id="moodOver" aria-hidden="true"><i class="mo mo-beacon"></i><i class="mo mo-flicker"></i><i class="mo mo-vignette"></i><i class="mo mo-edge"></i><i class="mo mo-ambulance"></i><i class="mo mo-breath"></i><canvas id="moodCanvas"></canvas></div>
+  <div id="grain" aria-hidden="true"></div>
   <div id="tunnel" aria-hidden="true" hidden></div>
   <div id="timerEdge" aria-hidden="true" hidden></div>
   <div id="choiceTimer" role="timer" hidden><i id="choiceTimerBar"></i></div>
@@ -2044,15 +2077,12 @@
   <div class="wrap">
     <header id="hud" hidden>
       <div class="hud-row">
-        <span class="hud-label" id="hudLabel"></span>
+        <span class="hud-day" id="hudDay"></span>
         <span class="hud-right">
-          <span class="hud-count" id="hudCount"></span>
           <button type="button" class="hud-journal" id="hudJournal" aria-label="생존 일지 보기">📓<i class="hud-dot" id="hudDot" hidden></i></button>
           <button type="button" class="hud-journal" id="hudSettings" aria-label="설정">⚙️</button>
         </span>
       </div>
-      <div class="hud-bar"><i id="hudBar"></i></div>
-      <div class="hud-inv" id="hudInv" hidden></div>
     </header>
     <main id="app"></main>
 
@@ -2146,12 +2176,6 @@ const SCORE_WEIGHTS = {
   judgment: 0.25, stamina: 0.2, calm: 0.2, prep: 0.15, coop: 0.1, luck: 0.1,
 };
 
-// 화면 상단 단계 이름
-const STAGE_LABELS = {
-  1: '프롤로그 · Z-DAY 하루 전',
-  2: 'STEP 2 · 긴급속보',
-  3: 'STEP 3 · 생존 상황',
-};
 
 // 본문(text) 은 줄 배열. 각 줄은 문자열 또는 { when: 조건, text, effects }
 //  조건 줄은 조건이 맞을 때만 보이고, 보일 때 effects 가 적용됨
@@ -2990,18 +3014,13 @@ const TEXT = {
  *  로직 영역
  * ===================================================================== */
 
-// 프롤로그 + 짐 싸기(상황 ①) + 상황 ②~
-const TOTAL_QUESTIONS = STEP1_QUESTIONS.length + 1 + STEP3_SITUATIONS.length;
 const CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫';
 const FIRST_SITUATION_NO = 2; // STEP3_SITUATIONS[0] 이 상황 ②
 const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const $app = document.getElementById('app');
 const $hud = document.getElementById('hud');
-const $hudLabel = document.getElementById('hudLabel');
-const $hudCount = document.getElementById('hudCount');
-const $hudBar = document.getElementById('hudBar');
-const $hudInv = document.getElementById('hudInv');
+const $hudDay = document.getElementById('hudDay');
 const $toast = document.getElementById('toast');
 const $memory = document.getElementById('memory');
 const $wrap = document.querySelector('.wrap');
@@ -3325,12 +3344,9 @@ function showScene(html, extraClass = '') {
   watchPanel();
 }
 
-function setHud(stage, current) {
+// stage: 1 프롤로그 · 2 긴급속보 · 3 생존 상황 (HUD 에는 표시하지 않고 가방 표시 여부에만 씀)
+function setHud(stage) {
   $hud.hidden = false;
-  $hudLabel.textContent = STAGE_LABELS[stage];
-  $hudCount.textContent = `${current} / ${TOTAL_QUESTIONS}`;
-  updateHudBar();
-  $hudInv.hidden = false;
   renderHudInv();
   setBagVisible(stage >= 2); // 프롤로그에서는 가방 숨김
   updateJournalBtn();
@@ -3342,28 +3358,11 @@ function dayLabel(day) {
   return day === 0 ? 'Z-DAY' : `DAY ${day}`;
 }
 
-function updateHudBar() {
-  $hudBar.style.width = `${(state.answered / TOTAL_QUESTIONS) * 100}%`;
-}
-
-// 진행 표시줄 아래 한 줄: DAY 3 새벽 (소지품·상태는 하단 가방 바)
+// HUD 한 줄: "Z-DAY -1 · 오후 2시 55분" (소지품·상태는 하단 가방 바)
 function renderHudInv() {
-  $hudInv.innerHTML = `<span class="hud-day">${dayLabel(state.day)}${state.time ? ` ${esc(state.time)}` : ''}</span>`;
+  $hudDay.textContent = `${dayLabel(state.day)}${state.time ? ` · ${state.time}` : ''}`;
   renderBag();
 }
-
-// 아이콘을 누르면 이름을 잠깐 보여줌
-let invNameTimer = null;
-$hudInv.addEventListener('click', (e) => {
-  const btn = e.target.closest('.inv-icon');
-  if (!btn) return;
-  $hudInv.querySelectorAll('.show-name').forEach((b) => {
-    if (b !== btn) b.classList.remove('show-name');
-  });
-  btn.classList.toggle('show-name');
-  clearTimeout(invNameTimer);
-  invNameTimer = setTimeout(() => btn.classList.remove('show-name'), 1500);
-});
 
 function hideHud() {
   $hud.hidden = true;
@@ -3471,7 +3470,7 @@ function setScenePhoto(key, focus) {
     const layer = stageLayers[next];
     const url = `url("${SCENE_IMG_BASE + im.file}")`;
     layer.querySelector('.stage-fill').style.backgroundImage = url;
-    layer.querySelector('.stage-photo').style.backgroundImage = url;
+    layer.querySelector('.stage-pic').style.backgroundImage = url;
     layer.style.setProperty('--ar', String(imgRatio[key] || 0.75));
     bgPhoto.focus = f;
     layoutPhoto(layer);
@@ -3500,8 +3499,10 @@ function layoutPhoto(layer) {
   const H = window.innerHeight;
   const panel = $app.querySelector('.panel');
   let shift = 0;
+  const cover = H > 0 && W < H * ar; // 화면이 사진보다 좁음 → 화면 폭을 꽉 채움
+  layer.dataset.fit = cover ? 'cover' : 'contain';
   bgPhoto.panelTop = panel ? panel.getBoundingClientRect().top + window.scrollY : null;
-  if (panel && H > 0 && W < H * ar) {
+  if (panel && cover) {
     const hudBottom = $hud.hidden ? 0 : $hud.getBoundingClientRect().bottom;
     const target = (hudBottom + Math.min(H, bgPhoto.panelTop)) / 2;
     shift = Math.max(0, Math.min(H * PHOTO_MAX_SHIFT, y * H - target));
@@ -4432,7 +4433,7 @@ function renderQuestion(step) {
     state.day = step.data.day;
     state.time = step.data.time || '';
   }
-  setHud(step.stage, step.num);
+  setHud(step.stage);
 
   // 상황 variant 적용 후, 조건이 맞는 선택지만 보여줌 (A, B, C... 는 보이는 것끼리 매김)
   const q = resolve(step.data);
@@ -4452,7 +4453,6 @@ function renderQuestion(step) {
     </div>` : '';
 
   showScene(`
-    <p class="q-tag">${step.tag}</p>
     ${chatHtml}
     <h2 class="q-text">${textHtml}</h2>
     <div class="choices${fx.chatChoices ? ' choices-chat' : ''}" id="choices">
@@ -4577,7 +4577,6 @@ function runGamble() {
       if (outcome.badge) state.badges.push(outcome.badge);
       state.answered += 1;
     }
-    updateHudBar();
     renderHudInv();
 
     const box = document.getElementById('gamble');
@@ -4622,7 +4621,7 @@ function typewrite(el, text, onDone, speed = 45) {
 function renderNews() {
   state.day = NEWS.day;
   state.time = NEWS.time;
-  setHud(2, state.answered);
+  setHud(2);
   setMood(NEWS.mood);
   const lineDelay = 0.6;
   showScene(`
@@ -4654,14 +4653,13 @@ function renderPacking(step) {
   state.day = PACKING.day;
   state.time = PACKING.time;
   state.packing = true; // 타이머 중엔 📓 비활성화
-  setHud(step.stage, step.num);
+  setHud(step.stage);
   setMood(PACKING.mood);
 
   const packed = [];
   const usedSlots = () => packed.reduce((sum, id) => sum + ITEMS[id].size, 0);
 
   showScene(`
-    <p class="q-tag">${step.tag}</p>
     <h2 class="q-text">${storyText(PACKING.text)}</h2>
     <p class="pack-urge">${PACKING.urge}</p>
     <div class="pack-bar">
@@ -4739,7 +4737,6 @@ function renderPacking(step) {
 
 function renderPackDone(packed) {
   moveTo(PACKING.afterPlace); // 집 → 정문: 걷는 연출
-  updateHudBar();
   renderHudInv();
   updateJournalBtn();
   const body = packed.length
@@ -4790,7 +4787,7 @@ function renderFood(step) {
   state.day = step.data.day;
   state.time = '';
   const r = runFoodCheck(step.data);
-  setHud(3, state.answered);
+  setHud(3);
   setScenePhoto(null);
 
   show(`
@@ -4810,7 +4807,7 @@ function renderFood(step) {
 /* ---------- 랜덤 이벤트 ---------- */
 
 function renderEvent() {
-  setHud(3, state.answered);
+  setHud(3);
   setScenePhoto(null);
 
   const isGood = Math.random() < EVENTS.goodChance;
