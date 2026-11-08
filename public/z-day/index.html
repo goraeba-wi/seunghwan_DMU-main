@@ -50,6 +50,9 @@
     position: absolute;
     width: 1px;
     height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
@@ -975,8 +978,7 @@
   .stage-photo {
     --w: calc(100vh * var(--ar, 0.75));
     position: absolute;
-    top: var(--py, 0px);
-    transition: top 0.6s ease;
+    top: 0;
     left: calc(min(0px, (100vw - var(--w)) * var(--fx, 0.5)) + max(0px, (100vw - var(--w)) / 2));
     width: var(--w);
     height: 100%;
@@ -1771,7 +1773,7 @@
     60% { translate: -5px 2px; }
     80% { translate: 4px -2px; }
   }
-  .q-line { display: block; animation: screen-in 0.5s ease both; }
+  .q-line { display: block; }
 
   /* 식량 체크 실패: 잠시 흑백 */
   body.desat .wrap, body.desat #moodTint, body.desat #moodOver { filter: grayscale(1) brightness(0.85) !important; }
@@ -1977,6 +1979,135 @@
     .panel .pack-desc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   }
 
+  /* ---------- 세로 화면(폭 ≤ 높이 × 0.8): 사진은 HUD 바로 아래에 잘리지 않게, 글은 아래 2단계 ---------- */
+
+  body.portrait .stage-photo {
+    top: var(--pt, 0px);
+    left: var(--pl, 0px);
+    width: var(--pw, 100%);
+    height: var(--ph, 50vh);
+    transition: top 0.4s ease, left 0.4s ease, width 0.4s ease, height 0.4s ease;
+  }
+  body.portrait.in-scene .wrap,
+  body.portrait.in-scene.has-bag .wrap {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    padding-bottom: 0;
+    overflow: hidden;
+  }
+  body.portrait.in-scene #app,
+  body.portrait .screen.scene { min-height: 0; }
+  body.portrait .scene-space { flex: 0 0 var(--photo-space, 40vh); transition: flex-basis 0.4s ease; }
+  body.portrait .panel {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+    border-top: 0;
+    border-radius: 0;
+    background: linear-gradient(to bottom, rgba(14, 8, 9, 0.3), rgba(14, 8, 9, 0.82) 34px, rgba(14, 8, 9, 0.9));
+    box-shadow: none;
+  }
+  body.portrait.in-scene.has-bag .panel { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+  body.portrait .panel .q-text { margin-bottom: 8px; font-size: 15.5px; line-height: 1.55; }
+  body.portrait .panel .choices { gap: 6px; }
+  body.portrait .panel .choice { min-height: 44px; padding: 9px 12px; gap: 10px; font-size: 15px; }
+  body.portrait .panel .choice-key { width: 26px; height: 26px; font-size: 12.5px; }
+  body.portrait .panel .choice-note,
+  body.portrait .panel .choice-tag,
+  body.portrait .panel .choice-secret { font-size: 11px; }
+  body.portrait .panel .choice-result { margin-top: 10px; padding: 10px 14px; font-size: 14.5px; }
+  body.portrait .chat { gap: 6px; margin: 0 0 10px; padding: 8px 10px; }
+  body.portrait .bubble-who { margin-bottom: 1px; font-size: 11px; }
+  body.portrait .bubble p { padding: 6px 10px; font-size: 13.5px; }
+  body.portrait .bag { padding: 6px 8px; bottom: calc(8px + env(safe-area-inset-bottom)); }
+  body.portrait .slot { height: 34px; font-size: 18px; }
+
+  /* 1단계: 본문이 한 줄씩 → "탭하여 선택 ▼" / 2단계: 마지막 줄만 작게 + 선택지 */
+  .q-text.reveal .q-line { animation: screen-in 0.5s ease both; }
+  .panel.all .q-line,
+  .panel.all .bubble { animation: none !important; opacity: 1; }
+  .tap-hint, .story-mini { display: none; }
+  body.portrait .panel.staged .tap-hint {
+    display: block;
+    margin: 4px auto 0;
+    padding: 10px 18px;
+    border: 0;
+    background: none;
+    color: var(--amber);
+    font-size: 15px;
+    font-weight: 800;
+    visibility: hidden;
+    cursor: pointer;
+  }
+  body.portrait .panel.staged.revealed .tap-hint { visibility: visible; animation: hint-bob 1.4s ease-in-out infinite; }
+  @keyframes hint-bob { 0%, 100% { transform: translateY(0); opacity: 1; } 50% { transform: translateY(4px); opacity: 0.7; } }
+  body.portrait .panel.staged.reading .choices { display: none; }
+  body.portrait .panel.staged.choosing .chat,
+  body.portrait .panel.staged.choosing .q-text,
+  body.portrait .panel.staged.choosing .tap-hint { display: none; }
+  body.portrait .panel.staged.choosing .story-mini {
+    position: sticky;
+    top: -12px;
+    z-index: 2;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: -12px -16px 8px;
+    padding: 10px 16px 8px;
+    background: linear-gradient(rgba(14, 8, 9, 0.96) 75%, rgba(14, 8, 9, 0));
+  }
+  .story-mini-text {
+    flex: 1;
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.45;
+    word-break: keep-all;
+  }
+  .reread {
+    flex: none;
+    min-width: 40px;
+    height: 30px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--panel);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  body.portrait .panel.staged.choosing .choices { animation: choices-up 0.35s ease both; }
+  @keyframes choices-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- 가방이 가득 찼을 때: 버릴 아이템 고르기 ---------- */
+  .discard-new {
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    gap: 2px 12px;
+    align-items: center;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    border: 2px solid var(--amber);
+    border-radius: 14px;
+    background: linear-gradient(180deg, #2c1a1d, #1a0f11);
+    box-shadow: 0 0 24px rgba(255, 176, 32, 0.45);
+    animation: pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  }
+  .discard-new .bag-card-emoji { font-size: 38px; }
+  .discard-need { margin: -6px 0 12px; color: var(--amber); font-size: 14px; font-weight: 800; }
+  .discard-card { width: 100%; color: inherit; text-align: left; cursor: pointer; }
+  .discard-card:hover { border-color: rgba(255, 51, 68, 0.6); }
+  .discard-card.picked { border-color: var(--red); background: rgba(255, 51, 68, 0.16); opacity: 0.75; }
+  .discard-card.picked .bag-card-name { text-decoration: line-through; }
+  .discard-mark { grid-column: 2; justify-self: start; color: var(--red); font-size: 12px; font-weight: 900; }
+  .discard-actions { display: grid; gap: 8px; margin-top: 14px; }
+  .discard-actions .btn { min-height: 48px; font-size: 16px; }
+
   /* ---------- 1인칭 연출 ---------- */
 
   /* 다른 장소로 이동할 때 걷듯이 위아래로 출렁임 */
@@ -2129,6 +2260,19 @@
       <h2 class="sheet-title" id="bagTitle">🎒 가방 <small id="bagCap"></small></h2>
       <div class="bag-cards" id="bagCards"></div>
       <button type="button" class="btn btn-ghost sheet-close" data-close>닫기</button>
+    </div>
+  </div>
+
+  <div id="discardPanel" class="sheet" role="dialog" aria-modal="true" aria-labelledby="discardTitle" hidden>
+    <div class="sheet-box">
+      <div class="discard-new" id="discardNew"></div>
+      <h2 class="sheet-title" id="discardTitle"></h2>
+      <p class="discard-need" id="discardNeed"></p>
+      <div class="bag-cards" id="discardCards"></div>
+      <div class="discard-actions">
+        <button type="button" class="btn btn-ghost" id="discardUndo" hidden>버린 것 되돌리기</button>
+        <button type="button" class="btn btn-ghost" id="discardSkip">가져가지 않는다</button>
+      </div>
     </div>
   </div>
 
@@ -2337,8 +2481,8 @@ const PACKING = {
 //                        shakeOn: '문장 일부', intensity: 'max' })
 //               timeLimit({ seconds, effects, resultText, fallback: 선택지 id }) 시간 제한 선택지
 //  선택지 속성: effects(스탯 변화) gamble(도박 선택지)
-//               extras([{ when, chance, addItem, loseItem, text }] 살아남으면 조건·확률에 따라 적용,
-//                       text 는 resultText 뒤에 붙음)
+//               extras([{ when, chance, addItem, loseItem, text, textDeclined }] 살아남으면 조건·확률에 따라 적용,
+//                       text 는 resultText 뒤에 붙음. 가방이 가득 차서 아이템을 포기하면 textDeclined)
 //               requires(조건이 맞아야 보이는 숨겨진 선택지)
 //               enabledIf + disabledText(조건이 안 맞으면 회색으로 보이고 이유 표시)
 //               tag(선택지 아래 작은 꼬리표)
@@ -2477,7 +2621,7 @@ const STEP3_SITUATIONS = [
         death: { cause: 'chase', when: { below: { stamina: 35 } }, chance: 0.5 },
         resultText: '버려진 차들 사이로 세 시간을 뛰었다. 심장이 아직도 뛴다.',
         extras: [
-          { addItem: 'can', text: '버려진 차 트렁크에서 통조림을 찾았다.' },
+          { addItem: 'can', text: '버려진 차 트렁크에서 통조림을 찾았다.', textDeclined: '버려진 차 트렁크에서 통조림을 찾았지만, 두고 왔다.' },
           { when: { items: ['cat'] }, chance: 0.5, loseItem: 'cat', text: '그 와중에 고양이가 가방에서 뛰쳐나가 골목으로 사라졌다.' },
         ],
       },
@@ -3104,6 +3248,8 @@ function newState() {
     died: false,
     deathCause: null,
     place: null,          // 지금 있는 장소 (장면 데이터의 place)
+    discarded: [],        // 가방이 차서 버린 기록 [{ dropped: [id], took: id, day, time, text }]
+    declined: [],         // 가방이 차서 포기한 아이템 [{ id, day, time }]
     journal: [],          // 보여준 일지 기록 [{ date, weather, dday, lines, pen, image }]
     journalUnread: false, // HUD 📓 빨간 점
     packing: false,       // 짐 싸기 타이머 중 (📓 비활성화)
@@ -3339,9 +3485,14 @@ function show(html, extraClass = '') {
 }
 
 // 장면 화면: 위쪽은 사진이 보이는 빈 공간, 본문과 선택지는 아래쪽 반투명 패널
-function showScene(html, extraClass = '') {
-  show(`<div class="scene-space" aria-hidden="true"></div><div class="panel">${html}</div>`, `scene ${extraClass}`.trim());
-  watchPanel();
+// opts: { photo: 사진 키, cap: 세로 화면에서 사진 최대 높이(화면 비율), staged: 세로 화면 2단계(본문 → 선택지) }
+function showScene(html, extraClass = '', opts = {}) {
+  const staged = !!opts.staged && isPortrait();
+  show(`<div class="scene-space" aria-hidden="true"></div><div class="panel${staged ? ' staged reading' : ''}"><div class="panel-inner">${html}</div></div>`,
+    `scene ${extraClass}`.trim());
+  curScene.key = opts.photo || null;
+  curScene.cap = opts.cap || PHOTO_CAP;
+  fitPortrait();
 }
 
 // stage: 1 프롤로그 · 2 긴급속보 · 3 생존 상황 (HUD 에는 표시하지 않고 가방 표시 여부에만 씀)
@@ -3437,8 +3588,19 @@ function preloadAhead(count = 2) {
 
 const $stage = document.getElementById('stage');
 const stageLayers = [...$stage.querySelectorAll('.stage-layer')];
-const bgPhoto = { key: null, active: 0, token: 0, focus: { x: 0.5, y: 0.5 }, panelTop: null };
-const PHOTO_MAX_SHIFT = 0.28; // 모바일에서 사진을 위로 올리는 최대치 (화면 높이 비율)
+const bgPhoto = { key: null, active: 0, token: 0, focus: { x: 0.5, y: 0.5 }, space: 0 };
+const PORTRAIT_RATIO = 0.8; // 폭이 높이의 이 배수 이하이면 세로 화면 레이아웃
+const PHOTO_CAP = 0.5;      // 세로 화면에서 사진 최대 높이 (화면 높이 비율)
+const PHOTO_MIN = 0.3;      // 글이 길면 사진을 이만큼까지 줄여서 스크롤 없이 보이게
+const curScene = { key: null, cap: PHOTO_CAP };
+
+function isPortrait() {
+  return window.innerWidth <= window.innerHeight * PORTRAIT_RATIO;
+}
+
+function applyOrientation() {
+  document.body.classList.toggle('portrait', isPortrait());
+}
 
 // '50% 40%' → { x: 0.5, y: 0.4 }. 없거나 형식이 틀리면 50% 50%
 function parseFocus(f) {
@@ -3464,6 +3626,7 @@ function setScenePhoto(key, focus) {
     if (token !== bgPhoto.token) return;
     if (!ok) {
       clearScenePhoto();
+      fitPortrait();
       return;
     }
     const next = 1 - bgPhoto.active;
@@ -3479,6 +3642,7 @@ function setScenePhoto(key, focus) {
     bgPhoto.active = next;
     bgPhoto.key = key;
     document.body.classList.add('has-photo');
+    fitPortrait();
   });
 }
 
@@ -3488,8 +3652,8 @@ function clearScenePhoto() {
   document.body.classList.remove('has-photo');
 }
 
-// 초점 x 는 양옆이 잘릴 때의 기준점 (CSS 에서 처리).
-// 화면이 사진보다 좁을 때(모바일)는 초점 y 가 HUD 와 패널 사이 빈 공간 가운데쯤 오도록 사진을 조금 올림
+// 가로 화면: 화면 높이에 맞춰 가운데. 세로 화면: HUD 바로 아래, 폭에 맞추되 높이는 bgPhoto.space 이하
+// (어느 쪽이든 사진은 잘리지 않음. 초점 값은 남겨 두지만 영향 없음)
 function layoutPhoto(layer) {
   const { x, y } = bgPhoto.focus;
   layer.style.setProperty('--fx', String(x));
@@ -3497,42 +3661,60 @@ function layoutPhoto(layer) {
   const ar = Number(layer.style.getPropertyValue('--ar')) || 0.75;
   const W = window.innerWidth;
   const H = window.innerHeight;
-  const panel = $app.querySelector('.panel');
-  let shift = 0;
-  const cover = H > 0 && W < H * ar; // 화면이 사진보다 좁음 → 화면 폭을 꽉 채움
-  layer.dataset.fit = cover ? 'cover' : 'contain';
-  bgPhoto.panelTop = panel ? panel.getBoundingClientRect().top + window.scrollY : null;
-  if (panel && cover) {
-    const hudBottom = $hud.hidden ? 0 : $hud.getBoundingClientRect().bottom;
-    const target = (hudBottom + Math.min(H, bgPhoto.panelTop)) / 2;
-    shift = Math.max(0, Math.min(H * PHOTO_MAX_SHIFT, y * H - target));
+  if (isPortrait()) {
+    const h = bgPhoto.space || Math.min(W / ar, H * PHOTO_CAP);
+    const w = Math.min(W, h * ar);
+    layer.style.setProperty('--pt', `${hudHeight()}px`);
+    layer.style.setProperty('--ph', `${Math.round(h)}px`);
+    layer.style.setProperty('--pw', `${Math.round(w)}px`);
+    layer.style.setProperty('--pl', `${Math.round((W - w) / 2)}px`);
+    layer.dataset.fit = w < W - 1 ? 'contain' : 'cover';
+  } else {
+    layer.dataset.fit = H > 0 && W < H * ar ? 'cover' : 'contain';
   }
-  layer.style.setProperty('--py', `${-Math.round(shift)}px`);
 }
 
-// 패널 높이가 크게 바뀌면(예: 긴급속보 문장이 다 나타남) 사진 위치를 다시 맞춤
-const PANEL_RELAYOUT_PX = 40;
-const panelObserver = window.ResizeObserver ? new ResizeObserver(() => {
-  const panel = $app.querySelector('.panel');
-  if (!panel || !bgPhoto.key || bgPhoto.panelTop == null) return;
-  const top = panel.getBoundingClientRect().top + window.scrollY;
-  if (Math.abs(top - bgPhoto.panelTop) >= PANEL_RELAYOUT_PX) layoutPhoto(stageLayers[bgPhoto.active]);
-}) : null;
+function hudHeight() {
+  return $hud.hidden ? 0 : Math.round($hud.getBoundingClientRect().height);
+}
 
-function watchPanel() {
-  if (!panelObserver) return;
-  panelObserver.disconnect();
+// 세로 화면: 사진 높이(= 글 영역 위 빈 공간)를 정함. 기본은 화면의 50%(폭에 맞춘 높이가 더 작으면 그만큼),
+// 글이 다 들어가지 않으면 30% 까지 줄여서 스크롤 없이 보이게
+function fitPortrait() {
   const panel = $app.querySelector('.panel');
-  if (panel) panelObserver.observe(panel);
+  if (!isPortrait() || !panel) {
+    bgPhoto.space = 0;
+    document.body.style.removeProperty('--photo-space');
+    return;
+  }
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const key = curScene.key;
+  const hasPhoto = !!(key && SCENE_IMAGES[key]) && imgOk[key] !== false;
+  const ar = imgRatio[key] || 0.75;
+  const maxSpace = hasPhoto ? Math.min(W / ar, H * curScene.cap) : 8;
+  const minSpace = Math.min(maxSpace, H * PHOTO_MIN);
+  const cs = getComputedStyle(panel);
+  const pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+  const inner = panel.querySelector('.panel-inner');
+  const need = inner ? inner.offsetHeight : 0;
+  const availAtMax = H - hudHeight() - maxSpace - pad;
+  const space = Math.max(minSpace, Math.min(maxSpace, maxSpace - Math.max(0, need - availAtMax)));
+  bgPhoto.space = Math.round(space);
+  document.body.style.setProperty('--photo-space', `${bgPhoto.space}px`);
+  if (bgPhoto.key) layoutPhoto(stageLayers[bgPhoto.active]);
 }
 
 let photoResizeTimer = null;
 window.addEventListener('resize', () => {
   clearTimeout(photoResizeTimer);
   photoResizeTimer = setTimeout(() => {
+    applyOrientation();
+    fitPortrait();
     if (bgPhoto.key) layoutPhoto(stageLayers[bgPhoto.active]);
   }, 150);
 });
+applyOrientation();
 
 /* ---------- 1인칭: 장소 이동 ---------- */
 
@@ -3817,6 +3999,7 @@ $setNoTimer.addEventListener('change', () => {
 
 let openSheetEl = null;
 let sheetReturnFocus = null;
+let sheetCloseHook = null; // 시트가 (어떤 이유로든) 닫힐 때 한 번 호출
 
 function openSheet(el) {
   if (openSheetEl) closeSheet();
@@ -3834,10 +4017,15 @@ function closeSheet() {
   openSheetEl = null;
   if (!jv.open) $wrap.removeAttribute('inert');
   if (sheetReturnFocus && sheetReturnFocus.focus) sheetReturnFocus.focus({ preventScroll: true });
+  const hook = sheetCloseHook;
+  sheetCloseHook = null;
+  if (hook) hook();
 }
 
 document.querySelectorAll('.sheet').forEach((sheet) => {
   sheet.addEventListener('click', (e) => {
+    // 버릴 아이템 고르기는 바깥을 눌러도 닫히지 않음 (버튼으로만)
+    if (e.target === sheet && sheet.id === 'discardPanel') return;
     if (e.target === sheet || e.target.closest('[data-close]')) closeSheet();
   });
 });
@@ -3936,20 +4124,112 @@ $bagBtn.addEventListener('click', () => {
   if (!$bagBtn.disabled) openBag();
 });
 
-// 획득: 가방이 가득 차면 못 받음
-function gainItems(ids) {
-  toList(ids).forEach((id) => {
-    const it = ITEMS[id];
-    if (!it) return;
-    if (!it.stack && state.items.includes(id)) return;
-    if (bagUsed() + it.size > BAG_SLOTS) {
-      fxItem('full', id);
-      return;
+// 획득. 가방이 가득 차면 버릴 아이템을 고르게 함. 아이템마다 받았는지(true/false) 배열로 돌려줌
+async function gainItems(ids) {
+  const got = [];
+  for (const id of toList(ids)) got.push(await gainItem(id));
+  return got;
+}
+
+async function gainItem(id) {
+  const it = ITEMS[id];
+  if (!it || (!it.stack && state.items.includes(id))) return false;
+  if (bagUsed() + it.size > BAG_SLOTS) {
+    const drop = await pickDiscard(id);
+    if (!drop) {
+      state.declined.push({ id, day: state.day, time: state.time });
+      return false;
     }
-    state.items.push(id);
-    bagIncoming[id] = (bagIncoming[id] || 0) + 1;
-    renderBag();
-    fxItem('gain', id);
+    drop.forEach(loseItem); // "분실" 연출
+    state.discarded.push({ dropped: drop, took: id, day: state.day, time: state.time, text: discardText(drop, id) });
+  }
+  state.items.push(id);
+  bagIncoming[id] = (bagIncoming[id] || 0) + 1;
+  renderBag();
+  fxItem('gain', id);
+  return true;
+}
+
+// 받침에 따라 을/를
+function objParticle(word) {
+  const c = word.charCodeAt(word.length - 1);
+  return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 !== 0 ? '을' : '를';
+}
+
+// 예: "🎮 게임기를 버리고 📻 라디오를 챙겼다"
+function discardText(dropped, took) {
+  const names = dropped.map((d) => `${info(ITEMS, d).emoji} ${info(ITEMS, d).name}`).join(', ');
+  const last = info(ITEMS, dropped[dropped.length - 1]).name;
+  const t = info(ITEMS, took);
+  return `${names}${objParticle(last)} 버리고 ${t.emoji} ${t.name}${objParticle(t.name)} 챙겼다`;
+}
+
+const $discardPanel = document.getElementById('discardPanel');
+const $discardNew = document.getElementById('discardNew');
+const $discardTitle = document.getElementById('discardTitle');
+const $discardNeed = document.getElementById('discardNeed');
+const $discardCards = document.getElementById('discardCards');
+const $discardUndo = document.getElementById('discardUndo');
+const $discardSkip = document.getElementById('discardSkip');
+
+// 버릴 아이템 고르기 (시간 제한 없음, 열려 있는 동안 다른 타이머도 멈춤).
+// 충분한 칸이 비면 버릴 아이템 id 배열, 포기하면 null
+function pickDiscard(newId) {
+  return new Promise((resolve) => {
+    const it = info(ITEMS, newId);
+    const size = itemSize(newId);
+    const picked = new Set(); // state.items 의 인덱스 (같은 아이템이 여러 개일 수 있음)
+    const free = () => BAG_SLOTS - bagUsed() + [...picked].reduce((sum, i) => sum + itemSize(state.items[i]), 0);
+    let done = false;
+    const finish = (result) => {
+      if (done) return;
+      done = true;
+      sheetCloseHook = null;
+      closeSheet();
+      resolve(result);
+    };
+    const render = () => {
+      const need = size - free();
+      $discardNeed.textContent = picked.size
+        ? `${need}칸 더 비워야 한다.`
+        : `${size}칸이 필요하다. 버릴 것을 고르자.`;
+      $discardUndo.hidden = picked.size === 0;
+      $discardCards.innerHTML = state.items.map((id, i) => {
+        const x = info(ITEMS, id);
+        const on = picked.has(i);
+        return `
+          <button type="button" class="bag-card discard-card${on ? ' picked' : ''}" data-i="${i}" aria-pressed="${on}">
+            <span class="bag-card-emoji" aria-hidden="true">${x.emoji}</span>
+            <span class="bag-card-name">${esc(x.name)}<small>${itemSize(id)}칸</small></span>
+            <span class="bag-card-desc">${esc(x.desc || '')}</span>
+            ${on ? '<span class="discard-mark">버릴 것</span>' : ''}
+          </button>`;
+      }).join('');
+    };
+    $discardNew.innerHTML = `
+      <span class="bag-card-emoji" aria-hidden="true">${it.emoji}</span>
+      <span class="bag-card-name">${esc(it.name)}<small>${size}칸</small></span>
+      <span class="bag-card-desc">${esc(it.desc || '')}</span>
+      <span class="bag-card-hint">${esc(it.hint || '')}</span>`;
+    $discardTitle.textContent = `🎒 가방이 가득 찼다. ${it.name}${objParticle(it.name)} 챙기려면 무언가를 버려야 한다.`;
+    $discardCards.onclick = (e) => {
+      const b = e.target.closest('.discard-card');
+      if (!b) return;
+      const i = Number(b.dataset.i);
+      if (picked.has(i)) picked.delete(i);
+      else picked.add(i);
+      if (free() >= size) finish([...picked].sort((a, b2) => a - b2).map((k) => state.items[k]));
+      else render();
+    };
+    $discardUndo.onclick = () => {
+      picked.clear();
+      render();
+    };
+    $discardSkip.onclick = () => finish(null);
+    render();
+    openSheet($discardPanel);
+    sheetCloseHook = () => finish(null); // Esc 등으로 닫히면 포기
+    $discardSkip.focus({ preventScroll: true });
   });
 }
 
@@ -4313,7 +4593,8 @@ const ct = { active: false, left: 0, total: 0, id: 0, onTimeout: null };
 
 // 일지 · 가방 패널 · 설정을 여는 동안 일시정지
 function timerPaused() {
-  return jv.open || !!openSheetEl || document.hidden;
+  return jv.open || !!openSheetEl || document.hidden
+    || (isPortrait() && !!$app.querySelector('.panel.staged.reading'));
 }
 
 function startChoiceTimer(ms, onTimeout) {
@@ -4441,12 +4722,21 @@ function renderQuestion(step) {
   const fx = q.moodFx || {};
   setMood(q.mood, fx);
   const choices = q.choices.filter((c) => meets(c.requires)).map(resolve);
-  // shakeOn 이 있는 장면은 문장을 한 줄씩 보여주고, 그 문장이 나올 때 화면을 흔듦
+  // 세로 화면: 본문이 한 줄씩 나타난 뒤 "탭하여 선택 ▼" (2단계). 가로 화면은 shakeOn 장면만 한 줄씩
+  // shakeOn 문장이 나올 때 화면을 흔듦
   const lines = storyLines(q.text);
   const LINE_S = 0.45;
-  const textHtml = fx.shakeOn
-    ? lines.map((l, i) => `<span class="q-line" style="animation-delay:${i * LINE_S}s">${l}</span>`).join('')
-    : lines.join('\n');
+  const staged = isPortrait();
+  const reveal = staged || !!fx.shakeOn;
+  const lineStart = staged && q.chat ? q.chat.length * 0.35 + 0.15 : 0; // 말풍선이 먼저 나옴
+  const textHtml = lines.map((l, i) =>
+    `<span class="q-line" style="animation-delay:${(lineStart + i * LINE_S).toFixed(2)}s">${l}</span>`).join('');
+  const stagedHtml = staged ? `
+    <button type="button" class="tap-hint">탭하여 선택 ▼</button>
+    <div class="story-mini">
+      <span class="story-mini-text">${lines[lines.length - 1] || ''}</span>
+      <button type="button" class="reread" aria-label="본문 다시 보기">↑</button>
+    </div>` : '';
   const chatHtml = q.chat ? `
     <div class="chat">
       ${q.chat.map((m) => `<div class="bubble"><span class="bubble-who">${m.who}</span><p>${m.text}</p></div>`).join('')}
@@ -4454,7 +4744,8 @@ function renderQuestion(step) {
 
   showScene(`
     ${chatHtml}
-    <h2 class="q-text">${textHtml}</h2>
+    <h2 class="q-text${reveal ? ' reveal' : ''}">${textHtml}</h2>
+    ${stagedHtml}
     <div class="choices${fx.chatChoices ? ' choices-chat' : ''}" id="choices">
       ${choices.map((c, i) => {
         const locked = !meets(c.enabledIf);
@@ -4475,18 +4766,55 @@ function renderQuestion(step) {
         </button>`;
       }).join('')}
     </div>
-  `);
+  `, '', { photo: q.image, staged });
 
   $app.querySelectorAll('.choice:not(.locked)').forEach((btn) => {
     btn.addEventListener('click', () => onChoose(choices[Number(btn.dataset.i)], btn));
   });
   setScenePhoto(q.image, q.imageFocus);
+  if (staged) setupStaged(lineStart + lines.length * LINE_S + 0.3);
 
   if (fx.shakeOn) {
     const at = lines.findIndex((l) => l.includes(fx.shakeOn));
-    if (at !== -1) shakeScreen(at * LINE_S * 1000 + 200);
+    if (at !== -1) shakeScreen((lineStart + at * LINE_S) * 1000 + 200);
   }
   if (q.timeLimit) startChoiceTimer(q.timeLimit.seconds * 1000, () => onChoiceTimeout(q.timeLimit, choices));
+}
+
+// 세로 화면 2단계: 본문이 다 나오면 "탭하여 선택 ▼" → 탭하면 선택지. ↑ 로 본문 다시 보기
+// (본문이 나오는 중에 탭하면 바로 전부 보여줌)
+function setupStaged(revealSeconds) {
+  const panel = $app.querySelector('.panel.staged');
+  if (!panel) return;
+  let revealed = false;
+  const markRevealed = () => {
+    revealed = true;
+    panel.classList.add('revealed');
+  };
+  const timer = setTimeout(markRevealed, revealSeconds * 1000);
+  panel.addEventListener('click', (e) => {
+    if (e.target.closest('.reread')) {
+      panel.classList.remove('choosing');
+      panel.classList.add('reading', 'all');
+      markRevealed();
+      panel.scrollTop = 0;
+      fitPortrait();
+      return;
+    }
+    if (!panel.classList.contains('reading')) return;
+    if (!revealed) {
+      clearTimeout(timer);
+      panel.classList.add('all');
+      markRevealed();
+      return;
+    }
+    panel.classList.remove('reading');
+    panel.classList.add('choosing');
+    panel.scrollTop = 0;
+    fitPortrait();
+    const first = panel.querySelector('.choice:not(:disabled)');
+    if (first) first.focus({ preventScroll: true });
+  });
 }
 
 // 선택지 아래에 결과 문구를 붙임
@@ -4514,10 +4842,7 @@ function onChoose(choice, btn) {
   const extras = dead ? [] : toList(picked.extras)
     .filter((x) => meets(x.when) && Math.random() < (x.chance == null ? 1 : x.chance));
   applyChoice(picked, btn);
-  extras.forEach((x) => {
-    gainItems(x.addItem);
-    toList(x.loseItem).forEach(loseItem);
-  });
+  extras.forEach((x) => toList(x.loseItem).forEach(loseItem)); // 잃는 것 먼저 (빈 칸이 생기면 그 자리에 받음)
   renderHudInv();
 
   if (dead) {
@@ -4534,16 +4859,23 @@ function onChoose(choice, btn) {
     return;
   }
 
-  // resultText 가 있으면 선택지 아래에 보여주고 잠시 뒤 넘어감
-  let delay = 420;
-  const resultText = [picked.resultText, ...extras.map((x) => x.text)].filter(Boolean).join(' ');
-  if (resultText) {
-    showChoiceResult(resultText);
-    delay = RESULT_TEXT_MS;
-  }
-
-  state.answered += 1;
-  setTimeout(next, delay);
+  // 얻는 것: 가방이 차면 버릴 아이템을 고를 때까지 기다림 → resultText 를 보여주고 잠시 뒤 넘어감
+  (async () => {
+    const texts = [];
+    for (const x of extras) {
+      const got = x.addItem ? (await gainItems(x.addItem)).every(Boolean) : true;
+      const text = got ? x.text : (x.textDeclined || x.text);
+      if (text) texts.push(text);
+    }
+    let delay = 420;
+    const resultText = [picked.resultText, ...texts].filter(Boolean).join(' ');
+    if (resultText) {
+      showChoiceResult(resultText);
+      delay = RESULT_TEXT_MS;
+    }
+    state.answered += 1;
+    setTimeout(next, delay);
+  })();
 }
 
 // 기본 확률 + 조건별 대박 보너스 (늘어난 만큼 zombie 에서 뺌)
@@ -4635,7 +4967,7 @@ function renderNews() {
     <div class="actions delay-in" id="newsActions" style="animation-delay:${NEWS.lines.length * lineDelay}s" hidden>
       <button class="btn" id="newsNext">${TEXT.next}</button>
     </div>
-  `);
+  `, '', { photo: NEWS.image, cap: 0.42 });
   setScenePhoto(NEWS.image, NEWS.imageFocus);
 
   // 재난문자를 다 찍은 뒤 나머지 문장과 버튼을 보여줌. 카드를 누르면 바로 완성
@@ -4685,7 +5017,7 @@ function renderPacking(step) {
     <div class="actions">
       <button class="btn" id="packGo">${PACKING.goButton}</button>
     </div>
-  `, 'packing');
+  `, 'packing', { photo: PACKING.image, cap: 0.28 });
   setScenePhoto(PACKING.image, PACKING.imageFocus);
 
   const $grid = document.getElementById('packGrid');
@@ -4751,7 +5083,7 @@ function renderPackDone(packed) {
     <div class="actions">
       <button class="btn" id="packNext">${TEXT.next}</button>
     </div>
-  `);
+  `, '', { photo: PACKING.afterImage, cap: 0.42 });
   setScenePhoto(PACKING.afterImage, PACKING.afterImageFocus);
   document.getElementById('packNext').addEventListener('click', next);
 }
