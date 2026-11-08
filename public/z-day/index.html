@@ -977,45 +977,69 @@
     box-shadow: 0 0 0 2px var(--bg), 0 0 8px var(--red);
   }
 
-  /* ---------- 장면 이미지 ---------- */
+  /* ---------- 장면 사진 (화면 전체 배경) ---------- */
+  /* 화면이 사진보다 좁으면(모바일) 꽉 채우고 초점(--fx) 기준으로 양옆이 잘림.
+     화면이 사진보다 넓으면(PC) 가운데에 사진 전체 + 양옆은 같은 사진을 흐리고 어둡게 확대 */
 
-  .scene-img {
-    position: relative;
-    margin: 0 -18px 6px;
-    aspect-ratio: 4 / 3;
+  #stage {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
     overflow: hidden;
-    background: #140c0d;
+    pointer-events: none;
+    container-type: size;
+  }
+  .stage-layer {
+    position: absolute;
+    inset: 0;
     opacity: 0;
-    transition: opacity 0.6s ease;
+    transition: opacity 0.8s ease;
   }
-  .scene-img.loaded { opacity: 1; }
-  .scene-img img {
-    display: block;
-    width: 100%;
+  .stage-layer.on { opacity: 1; }
+  .stage-fill {
+    position: absolute;
+    inset: -60px;
+    background: center / cover no-repeat;
+    filter: blur(28px) brightness(0.4) saturate(0.85);
+  }
+  .stage-photo {
+    --w: calc(100vh * var(--ar, 0.75));
+    position: absolute;
+    top: var(--py, 0px);
+    transition: top 0.6s ease;
+    left: calc(min(0px, (100vw - var(--w)) * var(--fx, 0.5)) + max(0px, (100vw - var(--w)) / 2));
+    width: var(--w);
     height: 100%;
-    object-fit: cover;
+    background: center / cover no-repeat;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
   }
-  .scene-img::after {
+  @supports (width: 1cqh) {
+    .stage-photo {
+      --w: calc(100cqh * var(--ar, 0.75));
+      left: calc(min(0px, (100cqw - var(--w)) * var(--fx, 0.5)) + max(0px, (100cqw - var(--w)) / 2));
+    }
+  }
+  /* ✦ 표시 가리기: 사진 오른쪽 아래 모서리를 원형 그라데이션으로 어둡게 덮음 */
+  .stage-photo::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(to bottom, transparent 45%, rgba(11, 7, 8, 0.6) 75%, var(--bg));
-    pointer-events: none;
+    background:
+      radial-gradient(circle at 86.5% 90%, rgba(4, 2, 3, 0.97) 0, rgba(4, 2, 3, 0.93) 4.5%, rgba(4, 2, 3, 0) 12%),
+      radial-gradient(circle at 100% 100%, rgba(4, 2, 3, 0.85) 0, rgba(4, 2, 3, 0.55) 18%, rgba(4, 2, 3, 0) 34%);
   }
-  .screen > .scene-img:first-child { margin-top: -8px; }
-
-  /* 짐 싸기 화면 배경 (흐리게) */
-  #sceneBg {
-    position: fixed;
-    inset: -20px;
-    z-index: 0;
-    background: center / cover no-repeat;
-    filter: blur(10px) brightness(0.35) saturate(0.8);
+  /* 위쪽은 살짝, 아래쪽은 진하게 어둡게 */
+  .stage-shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom,
+      rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.12) 16%, rgba(0, 0, 0, 0) 30%,
+      rgba(0, 0, 0, 0.2) 52%, rgba(0, 0, 0, 0.72) 76%, rgba(0, 0, 0, 0.92) 100%);
     opacity: 0;
-    transition: opacity 0.6s ease;
-    pointer-events: none;
+    transition: opacity 0.8s ease;
   }
-  #sceneBg.show { opacity: 1; }
+  body.has-photo .stage-shade { opacity: 1; }
 
   /* ---------- 생존 일지 (수첩) ---------- */
 
@@ -1882,6 +1906,114 @@
   body.calm-fx #choiceTimer.low i { animation: none; }
   body.calm-fx[data-mood="dread"] .choice { animation: screen-in 0.4s ease both; }
 
+  /* ---------- 장면 화면: 사진 위 아래쪽 반투명 패널 ---------- */
+
+  .screen.scene { padding-top: 0; }
+  .scene-space { flex: 1 0 var(--photo-window, 30vh); }
+  .screen.scene.packing { --photo-window: 16vh; }
+  .panel {
+    position: relative;
+    margin: 0 -18px;
+    padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 22px 22px 0 0;
+    background: linear-gradient(to bottom, rgba(14, 8, 9, 0.6), rgba(14, 8, 9, 0.8) 110px, rgba(14, 8, 9, 0.88));
+    -webkit-backdrop-filter: blur(10px) saturate(1.1);
+    backdrop-filter: blur(10px) saturate(1.1);
+    box-shadow: 0 -18px 40px rgba(0, 0, 0, 0.3);
+  }
+  .panel .q-tag { margin-top: 0; }
+  .panel .q-text {
+    margin-bottom: 16px;
+    font-size: 16.5px;
+    line-height: 1.6;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  }
+  .panel .choices { gap: 8px; }
+  .panel .choice { min-height: 54px; padding: 12px 14px; gap: 12px; font-size: 15.5px; }
+  .panel .choice-key { width: 28px; height: 28px; font-size: 13px; }
+  .panel .choice.secret .choice-key { font-size: 16px; }
+  .panel .actions { margin-top: 0; padding-top: 18px; }
+  .panel .alert-card { margin-top: 0; }
+  .panel .news-lines { margin-top: 18px; }
+  .panel .event { margin: 0 0 18px; padding: 18px 16px; }
+  .panel .pack-urge { margin-top: -6px; }
+
+  /* 게임 중: 하단 정보 숨김, 패널이 화면 아래 끝까지 */
+  body.in-game .site-footer { display: none; }
+  body.in-scene .wrap,
+  body.in-scene.has-bag .wrap { padding-bottom: 0; }
+  body.in-scene.has-bag .panel { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+
+  /* 사진이 있을 때: HUD 는 투명하게, 무드 그라데이션은 옅게 */
+  body.has-photo #hud { background: linear-gradient(rgba(8, 5, 6, 0.8), rgba(8, 5, 6, 0.42) 70%, transparent); }
+  body.has-photo .hud-label,
+  body.has-photo .hud-count,
+  body.has-photo .hud-day { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); }
+  #moodTint { transition: filter 0.6s ease, opacity 0.8s ease; }
+  body.has-photo #moodTint { opacity: 0.45; }
+
+  @media (min-width: 900px) {
+    body.in-scene .wrap { max-width: 760px; }
+    .panel { padding-left: 26px; padding-right: 26px; }
+    .panel .choices { grid-template-columns: 1fr 1fr; }
+    .panel .pack-grid { grid-template-columns: repeat(5, 1fr); }
+    /* 짐 싸기: 패널을 넓혀 낮게 (724px = .wrap 760px - 좌우 여백 36px) → 사진의 가방이 더 보임 */
+    .screen.scene.packing .panel {
+      margin-left: calc((724px - min(1040px, 100vw - 48px)) / 2);
+      margin-right: calc((724px - min(1040px, 100vw - 48px)) / 2);
+    }
+    .panel .pack-item { min-height: 56px; }
+    .panel .pack-desc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  }
+
+  /* ---------- 1인칭 연출 ---------- */
+
+  /* 다른 장소로 이동할 때 걷듯이 위아래로 출렁임 */
+  body.walking #stage { animation: walk-bg 0.8s ease-in-out; }
+  body.walking #app { animation: walk-bob 0.8s ease-in-out; }
+  @keyframes walk-bob {
+    0%, 100% { translate: 0 0; rotate: 0deg; }
+    17% { translate: 0 -8px; rotate: -0.3deg; }
+    33% { translate: 0 3px; rotate: 0deg; }
+    50% { translate: 0 -8px; rotate: 0.3deg; }
+    67% { translate: 0 3px; rotate: 0deg; }
+    84% { translate: 0 -5px; rotate: -0.15deg; }
+  }
+  @keyframes walk-bg {
+    0%, 100% { translate: 0 0; scale: 1; }
+    10%, 90% { scale: 1.04; }
+    17% { translate: 0 -12px; }
+    33% { translate: 0 5px; }
+    50% { translate: 0 -12px; }
+    67% { translate: 0 5px; }
+    84% { translate: 0 -7px; }
+  }
+
+  /* 공포(dread): 시야 가장자리가 숨 쉬듯 천천히 좁아졌다 넓어짐 */
+  .mo-breath { background: radial-gradient(ellipse at 50% 45%, transparent 48%, rgba(0, 0, 0, 0.7) 78%, rgba(0, 0, 0, 0.94) 100%); }
+  body[data-mood="dread"] .mo-breath { opacity: 1; animation: breathe 5.5s ease-in-out infinite; }
+  @keyframes breathe {
+    0%, 100% { transform: scale(1.3); }
+    50% { transform: scale(1.02); }
+  }
+
+  /* 시간 제한: 남은 시간이 줄수록 선택지 쪽으로 시야가 좁아지는 터널 */
+  #tunnel {
+    position: fixed;
+    inset: 0;
+    z-index: 43;
+    pointer-events: none;
+    background: radial-gradient(var(--rx, 300vmax) var(--ry, 300vmax) at var(--tx, 50%) var(--ty, 50%),
+      transparent 0, transparent 68%, rgba(0, 0, 0, 0.9) 100%);
+  }
+
+  /* 설정 "화면 흔들림·깜빡임 끄기": 1인칭 연출도 하지 않음 */
+  body.calm-fx.walking #stage,
+  body.calm-fx.walking #app { animation: none; }
+  body.calm-fx .mo-breath,
+  body.calm-fx #tunnel { display: none; }
+
   /* 움직임 줄이기 설정 존중 */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -1894,13 +2026,18 @@
 </style>
 </head>
 <body>
-  <div id="sceneBg" aria-hidden="true"></div>
+  <div id="stage" aria-hidden="true">
+    <div class="stage-layer"><div class="stage-fill"></div><div class="stage-photo"></div></div>
+    <div class="stage-layer"><div class="stage-fill"></div><div class="stage-photo"></div></div>
+    <div class="stage-shade"></div>
+  </div>
   <div id="moodTint" aria-hidden="true"><i class="mt mt-daily"></i><i class="mt mt-unease"></i><i class="mt mt-dread"></i><i class="mt mt-chase"></i><i class="mt mt-warm"></i><i class="mt mt-lonely"></i></div>
   <div class="fx-alarm" aria-hidden="true"></div>
   <div class="fx-vignette" aria-hidden="true"></div>
   <div class="fx-scan" aria-hidden="true"></div>
   <div class="fx-flicker" aria-hidden="true"></div>
-  <div id="moodOver" aria-hidden="true"><i class="mo mo-beacon"></i><i class="mo mo-flicker"></i><i class="mo mo-vignette"></i><i class="mo mo-edge"></i><i class="mo mo-ambulance"></i><canvas id="moodCanvas"></canvas></div>
+  <div id="moodOver" aria-hidden="true"><i class="mo mo-beacon"></i><i class="mo mo-flicker"></i><i class="mo mo-vignette"></i><i class="mo mo-edge"></i><i class="mo mo-ambulance"></i><i class="mo mo-breath"></i><canvas id="moodCanvas"></canvas></div>
+  <div id="tunnel" aria-hidden="true" hidden></div>
   <div id="timerEdge" aria-hidden="true" hidden></div>
   <div id="choiceTimer" role="timer" hidden><i id="choiceTimerBar"></i></div>
 
@@ -2024,7 +2161,7 @@ const STAGE_LABELS = {
 //  선택지 속성은 아래 STEP 3 설명과 같음
 const STEP1_QUESTIONS = [
   {
-    day: -1, time: '오후 2시 55분', image: 'p1', mood: 'daily',
+    day: -1, time: '오후 2시 55분', image: 'p1', imageFocus: '50% 40%', place: 'office', mood: 'daily',
     text: [
       '분기 보고 발표 5분 전. 팀장님에 본부장님까지 앉아 있다.',
       '노트북에 USB를 꽂자 뜨는 메시지. "파일이 손상되었습니다."',
@@ -2050,7 +2187,7 @@ const STEP1_QUESTIONS = [
     ],
   },
   {
-    day: -1, time: '저녁 9시', image: 'p2', mood: 'daily', moodFx: { ambulance: true },
+    day: -1, time: '저녁 9시', image: 'p2', imageFocus: '55% 45%', place: 'alley', mood: 'daily', moodFx: { ambulance: true },
     text: [
       '회식 2차는 처음 와 보는 동네였다. 가게를 나오자 휴대폰 배터리 0%.',
       '오늘따라 구급차 사이렌이 골목마다 울린다.',
@@ -2076,7 +2213,8 @@ const STEP1_QUESTIONS = [
     ],
   },
   {
-    day: -1, time: '밤 10시 40분', image: 'p3', mood: 'unease', moodFx: { flicker: 'strong' },
+    // 세로 27%: 35% 로 두면 모바일에서 오른쪽 벽 그림자의 머리가 HUD 뒤로 가려짐
+    day: -1, time: '밤 10시 40분', image: 'p3', imageFocus: '65% 27%', place: 'lobby', mood: 'unease', moodFx: { flicker: 'strong' },
     text: [
       '아파트에 도착했다. 엘리베이터 앞에 "긴급 점검 중" 종이가 붙어 있다.',
       '집은 15층. 양손에는 장 본 봉지가 하나씩.',
@@ -2102,7 +2240,7 @@ const STEP1_QUESTIONS = [
     ],
   },
   {
-    day: -1, time: '밤 11시 50분', image: 'p4', mood: 'daily',
+    day: -1, time: '밤 11시 50분', image: 'p4', imageFocus: '55% 35%', place: 'home', mood: 'daily',
     text: [
       '내일 출근 가방을 챙긴다.',
       '뉴스 앵커가 말한다. "정부는 과도한 불안을 자제해 달라고 당부했습니다."',
@@ -2132,7 +2270,7 @@ const STEP1_QUESTIONS = [
 
 // STEP 2: 긴급속보 (선택지 없음, 재난문자는 타자기 효과)
 const NEWS = {
-  day: 0, time: '오전 6시 12분', image: 'alert', mood: 'unease',
+  day: 0, time: '오전 6시 12분', image: 'alert', imageFocus: '50% 45%', place: 'home', mood: 'unease',
   alertTitle: '긴급재난문자',
   message: '원인 불명의 감염 확산. 모든 시민은 외출을 자제하고 실내에 머무르십시오.',
   lines: [
@@ -2144,9 +2282,9 @@ const NEWS = {
 // 상황 ①: 짐 싸기 (아이템 ID 는 아래 ITEMS)
 const PACKING = {
   day: 0, time: '오전 7시',
-  image: 'packing',     // 짐 싸기 화면 배경 (흐리게)
+  image: 'packing', imageFocus: '50% 55%', place: 'home',          // 짐 싸기 화면
   mood: 'unease',       // 짐 싸기 · 짐 싸기 후 문구 모두
-  afterImage: 'gate',   // 짐 싸기 후 문구 위 이미지
+  afterImage: 'gate', afterImageFocus: '50% 45%', afterPlace: 'gate', // 짐 싸기 후 문구 (정문)
   text: [
     '관리실 방송이 울린다.',
     '"주민 여러분, 정문 앞에서 대피 버스가 곧 출발합니다! 지금 바로 내려오십시오!"',
@@ -2168,6 +2306,8 @@ const PACKING = {
 // STEP 3: 상황 선택 (상황 ② 부터. ① 은 짐 싸기)
 //  상황 속성:   day(날짜) time(시간대) text chat(메신저 말풍선) choices variants
 //               deathChance([{ when: 조건, times: 0.5 }] 조건이 맞으면 이 상황의 사망 확률에 곱함)
+//  상황 속성 (사진): image(SCENE_IMAGES 키) imageFocus('50% 40%' 모바일에서 양옆이 잘릴 때 기준점, 없으면 50% 50%)
+//               place(장소 이름. 장소가 바뀌는 장면 전환에서 걷는 연출)
 //  상황 속성 (분위기): mood(daily unease dread chase warm lonely)
 //               moodFx({ ambulance, flicker: 'strong', rain, chatChoices, pulse: 'weak'|'strong',
 //                        shakeOn: '문장 일부', intensity: 'max' })
@@ -2199,7 +2339,7 @@ const GROUP_GIFT = [
 
 const STEP3_SITUATIONS = [
   {
-    day: 1, time: '밤 11시', image: 'chat', mood: 'unease', moodFx: { rain: true, chatChoices: true },
+    day: 1, time: '밤 11시', image: 'chat', place: 'home', mood: 'unease', moodFx: { rain: true, chatChoices: true },
     chat: [
       { who: '1401호', text: '1402호 아저씨 어제부터 좀 이상하지 않아요?' },
       { who: '1201호', text: '새벽에 계단에서 문 긁는 소리 들었어요' },
@@ -2229,7 +2369,7 @@ const STEP3_SITUATIONS = [
     ],
   },
   {
-    day: 2, time: '오후 4시', image: 'door', mood: 'dread', moodFx: { pulse: 'weak' },
+    day: 2, time: '오후 4시', image: 'door', imageFocus: '50% 45%', place: 'home', mood: 'dread', moodFx: { pulse: 'weak' },
     text: [
       '작게, 조심스럽게 문을 두드리는 소리. 1503호 하린이다.',
       '"엄마가 병원에 간다고 했는데... 안 와요. 배고파요."',
@@ -2262,7 +2402,7 @@ const STEP3_SITUATIONS = [
     ],
   },
   {
-    day: 3, time: '새벽 2시 13분', image: 'handle', mood: 'dread', moodFx: { pulse: 'strong', shakeOn: '다시 돈다' },
+    day: 3, time: '새벽 2시 13분', image: 'handle', place: 'home', mood: 'dread', moodFx: { pulse: 'strong', shakeOn: '다시 돈다' },
     timeLimit: {
       seconds: 10, effects: { calm: -10 },
       resultText: '몸이 굳어 아무것도 할 수 없었다. 소리는 새벽 4시쯤 멈췄다.',
@@ -2294,7 +2434,7 @@ const STEP3_SITUATIONS = [
     ],
   },
   {
-    day: 5, time: '오전 9시', image: 'escape', mood: 'chase',
+    day: 5, time: '오전 9시', image: 'escape', place: 'street', mood: 'chase',
     text: [
       '어젯밤 전기가 끊겼다. 수도도 나오지 않는다.',
       '마지막 재난문자: "○○고등학교 체육관 대피소 운영 중. 20일차 구조 헬기 투입 예정."',
@@ -2328,7 +2468,7 @@ const STEP3_SITUATIONS = [
     ],
   },
   {
-    day: 8, time: '오후 6시', image: 'store', mood: 'warm',
+    day: 8, time: '오후 6시', image: 'store', place: 'store', mood: 'warm',
     text: [
       '셔터가 반쯤 내려진 편의점. 안에 생존자 일곱 명이 있다.',
       '리더인 편의점 사장 강 씨가 팔짱을 낀다. "여긴 공짜 없어. 쓸모를 증명해."',
@@ -2362,7 +2502,7 @@ const STEP3_SITUATIONS = [
     ],
   },
   {
-    day: 12, time: '밤', image: 'cough', mood: 'lonely',
+    day: 12, time: '밤', image: 'cough', place: 'hideout', mood: 'lonely',
     text: [
       '민재가 사흘째 기침을 한다. 열은 없어 보인다.',
       { when: { flags: ['joinedGroup'] }, text: '무리 사람들이 수군거리기 시작했다.' },
@@ -2391,7 +2531,7 @@ const STEP3_SITUATIONS = [
     ],
   },
   {
-    day: 20, time: '오전 10시', image: 'gym', mood: 'chase', moodFx: { intensity: 'max' },
+    day: 20, time: '오전 10시', image: 'gym', place: 'gym', mood: 'chase', moodFx: { intensity: 'max' },
     // 시간 초과 → 효과 적용 후 fallback(id) 선택지와 같은 결과로 진행
     timeLimit: {
       seconds: 8, effects: { judgment: -10, calm: -10 },
@@ -2865,7 +3005,6 @@ const $hudInv = document.getElementById('hudInv');
 const $toast = document.getElementById('toast');
 const $memory = document.getElementById('memory');
 const $wrap = document.querySelector('.wrap');
-const $sceneBg = document.getElementById('sceneBg');
 const $hudJournal = document.getElementById('hudJournal');
 const $hudDot = document.getElementById('hudDot');
 const $journal = document.getElementById('journal');
@@ -2945,6 +3084,7 @@ function newState() {
     hungerStreak: 0, // 식량 체크 연속 실패 횟수
     died: false,
     deathCause: null,
+    place: null,          // 지금 있는 장소 (장면 데이터의 place)
     journal: [],          // 보여준 일지 기록 [{ date, weather, dday, lines, pen, image }]
     journalUnread: false, // HUD 📓 빨간 점
     packing: false,       // 짐 싸기 타이머 중 (📓 비활성화)
@@ -3170,13 +3310,19 @@ function computeResult() {
 
 function show(html, extraClass = '') {
   $app.innerHTML = `<section class="screen ${extraClass}">${html}</section>`;
-  wireSceneImages($app);
+  document.body.classList.toggle('in-scene', /(^|\s)scene(\s|$)/.test(extraClass));
   window.scrollTo(0, 0);
   const focusTarget = $app.querySelector('h1, h2, .event-text, .alert-msg');
   if (focusTarget) {
     focusTarget.setAttribute('tabindex', '-1');
     focusTarget.focus({ preventScroll: true });
   }
+}
+
+// 장면 화면: 위쪽은 사진이 보이는 빈 공간, 본문과 선택지는 아래쪽 반투명 패널
+function showScene(html, extraClass = '') {
+  show(`<div class="scene-space" aria-hidden="true"></div><div class="panel">${html}</div>`, `scene ${extraClass}`.trim());
+  watchPanel();
 }
 
 function setHud(stage, current) {
@@ -3241,7 +3387,8 @@ function renderStep() {
   closeSheet();
   stopChoiceTimer();
   const step = state.steps[state.index];
-  if (step.kind !== 'packing') setSceneBg(null);
+  document.body.classList.toggle('in-game', step.kind !== 'result');
+  moveTo(upcomingPlace(state.index)); // 장소가 바뀌면 걷는 연출 (일지 알림이 뜨는 동안)
   preloadAhead();
   if (step.kind === 'journal') renderJournal(step);
   else if (step.kind === 'question') renderQuestion(step);
@@ -3256,6 +3403,7 @@ function renderStep() {
 
 const imgLoads = {}; // 키 → Promise<boolean>
 const imgOk = {};    // 키 → true / false (불러오기가 끝난 것만)
+const imgRatio = {}; // 키 → 가로/세로 비율
 
 function loadImage(key) {
   const im = SCENE_IMAGES[key];
@@ -3263,31 +3411,16 @@ function loadImage(key) {
   if (!imgLoads[key]) {
     imgLoads[key] = new Promise((resolve) => {
       const img = new Image();
-      img.onload = () => { imgOk[key] = img.naturalWidth > 0; resolve(imgOk[key]); };
+      img.onload = () => {
+        imgOk[key] = img.naturalWidth > 0;
+        if (imgOk[key]) imgRatio[key] = img.naturalWidth / img.naturalHeight;
+        resolve(imgOk[key]);
+      };
       img.onerror = () => { imgOk[key] = false; resolve(false); };
       img.src = SCENE_IMG_BASE + im.file;
     });
   }
   return imgLoads[key];
-}
-
-// 본문 위 장면 이미지. 못 불러온 걸로 확인된 이미지는 아예 넣지 않음
-function sceneImgHtml(key) {
-  const im = key && SCENE_IMAGES[key];
-  if (!im || imgOk[key] === false) return '';
-  return `<figure class="scene-img${imgOk[key] ? ' loaded' : ''}" data-img="${key}">` +
-    `<img src="${SCENE_IMG_BASE + im.file}" alt="${esc(im.alt)}"></figure>`;
-}
-
-// 불러오면 페이드인, 실패하면 영역 제거 (깨진 아이콘이 안 보이게)
-function wireSceneImages(root) {
-  root.querySelectorAll('[data-img]').forEach((fig) => {
-    if (fig.classList.contains('loaded')) return;
-    loadImage(fig.dataset.img).then((ok) => {
-      if (ok) fig.classList.add('loaded');
-      else fig.remove();
-    });
-  });
 }
 
 // 다음 장면 이미지 미리 불러오기
@@ -3301,19 +3434,143 @@ function preloadAhead(count = 2) {
   }
 }
 
-// 화면 전체 배경 (짐 싸기). null 이면 지움
-let sceneBgToken = 0;
-function setSceneBg(key) {
-  const token = ++sceneBgToken;
-  if (!key) {
-    $sceneBg.classList.remove('show');
+/* ---------- 장면 사진 (화면 전체 배경) ---------- */
+
+const $stage = document.getElementById('stage');
+const stageLayers = [...$stage.querySelectorAll('.stage-layer')];
+const bgPhoto = { key: null, active: 0, token: 0, focus: { x: 0.5, y: 0.5 }, panelTop: null };
+const PHOTO_MAX_SHIFT = 0.28; // 모바일에서 사진을 위로 올리는 최대치 (화면 높이 비율)
+
+// '50% 40%' → { x: 0.5, y: 0.4 }. 없거나 형식이 틀리면 50% 50%
+function parseFocus(f) {
+  const m = /^\s*(-?[\d.]+)%\s+(-?[\d.]+)%\s*$/.exec(f || '');
+  return m ? { x: Number(m[1]) / 100, y: Number(m[2]) / 100 } : { x: 0.5, y: 0.5 };
+}
+
+// 장면 사진을 배경으로 (0.8초 크로스페이드). 사진이 없거나 못 불러오면 무드 그라데이션만 보임
+function setScenePhoto(key, focus) {
+  const token = ++bgPhoto.token;
+  const im = key && SCENE_IMAGES[key];
+  if (!im) {
+    clearScenePhoto();
+    return;
+  }
+  const f = parseFocus(focus);
+  if (key === bgPhoto.key) { // 같은 사진이면 위치만 다시 맞춤
+    bgPhoto.focus = f;
+    layoutPhoto(stageLayers[bgPhoto.active]);
     return;
   }
   loadImage(key).then((ok) => {
-    if (!ok || token !== sceneBgToken) return;
-    $sceneBg.style.backgroundImage = `url("${SCENE_IMG_BASE + SCENE_IMAGES[key].file}")`;
-    $sceneBg.classList.add('show');
+    if (token !== bgPhoto.token) return;
+    if (!ok) {
+      clearScenePhoto();
+      return;
+    }
+    const next = 1 - bgPhoto.active;
+    const layer = stageLayers[next];
+    const url = `url("${SCENE_IMG_BASE + im.file}")`;
+    layer.querySelector('.stage-fill').style.backgroundImage = url;
+    layer.querySelector('.stage-photo').style.backgroundImage = url;
+    layer.style.setProperty('--ar', String(imgRatio[key] || 0.75));
+    bgPhoto.focus = f;
+    layoutPhoto(layer);
+    stageLayers[bgPhoto.active].classList.remove('on');
+    layer.classList.add('on');
+    bgPhoto.active = next;
+    bgPhoto.key = key;
+    document.body.classList.add('has-photo');
   });
+}
+
+function clearScenePhoto() {
+  bgPhoto.key = null;
+  stageLayers.forEach((l) => l.classList.remove('on'));
+  document.body.classList.remove('has-photo');
+}
+
+// 초점 x 는 양옆이 잘릴 때의 기준점 (CSS 에서 처리).
+// 화면이 사진보다 좁을 때(모바일)는 초점 y 가 HUD 와 패널 사이 빈 공간 가운데쯤 오도록 사진을 조금 올림
+function layoutPhoto(layer) {
+  const { x, y } = bgPhoto.focus;
+  layer.style.setProperty('--fx', String(x));
+  layer.style.setProperty('--fy', String(y));
+  const ar = Number(layer.style.getPropertyValue('--ar')) || 0.75;
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const panel = $app.querySelector('.panel');
+  let shift = 0;
+  bgPhoto.panelTop = panel ? panel.getBoundingClientRect().top + window.scrollY : null;
+  if (panel && H > 0 && W < H * ar) {
+    const hudBottom = $hud.hidden ? 0 : $hud.getBoundingClientRect().bottom;
+    const target = (hudBottom + Math.min(H, bgPhoto.panelTop)) / 2;
+    shift = Math.max(0, Math.min(H * PHOTO_MAX_SHIFT, y * H - target));
+  }
+  layer.style.setProperty('--py', `${-Math.round(shift)}px`);
+}
+
+// 패널 높이가 크게 바뀌면(예: 긴급속보 문장이 다 나타남) 사진 위치를 다시 맞춤
+const PANEL_RELAYOUT_PX = 40;
+const panelObserver = window.ResizeObserver ? new ResizeObserver(() => {
+  const panel = $app.querySelector('.panel');
+  if (!panel || !bgPhoto.key || bgPhoto.panelTop == null) return;
+  const top = panel.getBoundingClientRect().top + window.scrollY;
+  if (Math.abs(top - bgPhoto.panelTop) >= PANEL_RELAYOUT_PX) layoutPhoto(stageLayers[bgPhoto.active]);
+}) : null;
+
+function watchPanel() {
+  if (!panelObserver) return;
+  panelObserver.disconnect();
+  const panel = $app.querySelector('.panel');
+  if (panel) panelObserver.observe(panel);
+}
+
+let photoResizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(photoResizeTimer);
+  photoResizeTimer = setTimeout(() => {
+    if (bgPhoto.key) layoutPhoto(stageLayers[bgPhoto.active]);
+  }, 150);
+});
+
+/* ---------- 1인칭: 장소 이동 ---------- */
+
+const WALK_MS = 800;
+let walkTimer = null;
+
+function stepPlace(step) {
+  if (step.kind === 'question') return step.data.place || null;
+  if (step.kind === 'news') return NEWS.place || null;
+  if (step.kind === 'packing') return PACKING.place || null;
+  return null;
+}
+
+// from 부터 처음 나오는 장면의 장소 (일지 · 식량 체크 · 이벤트는 건너뜀)
+function upcomingPlace(from) {
+  for (let i = from; i < state.steps.length; i += 1) {
+    const step = state.steps[i];
+    const place = stepPlace(step);
+    if (place) return place;
+    if (['question', 'news', 'packing', 'result'].includes(step.kind)) return null;
+  }
+  return null;
+}
+
+// 장소가 바뀌면 걷듯이 출렁이며 넘어감. 같은 장소거나 일지만 닫힐 때는 하지 않음
+function moveTo(place) {
+  if (!place) return;
+  if (state.place && place !== state.place) walkTransition();
+  state.place = place;
+}
+
+function walkTransition() {
+  if (settings.calmFx) return;
+  const b = document.body;
+  b.classList.remove('walking');
+  void b.offsetWidth; // 애니메이션 다시 시작
+  b.classList.add('walking');
+  clearTimeout(walkTimer);
+  walkTimer = setTimeout(() => b.classList.remove('walking'), WALK_MS + 50);
 }
 
 /* ---------- 생존 일지 ---------- */
@@ -4048,6 +4305,7 @@ const moodParticles = (() => {
 const $choiceTimer = document.getElementById('choiceTimer');
 const $choiceTimerBar = document.getElementById('choiceTimerBar');
 const $timerEdge = document.getElementById('timerEdge');
+const $tunnel = document.getElementById('tunnel');
 const TIMER_TICK_MS = 100;
 const TIMER_LOW_MS = 3000; // 이 시간부터 타이머 바가 깜빡임
 const ct = { active: false, left: 0, total: 0, id: 0, onTimeout: null };
@@ -4082,6 +4340,26 @@ function drawTimer() {
   $choiceTimerBar.style.width = `${frac * 100}%`;
   $choiceTimer.classList.toggle('low', ct.left <= TIMER_LOW_MS);
   $timerEdge.style.setProperty('--sq', (1 - frac).toFixed(3));
+  drawTunnel(frac);
+}
+
+// 터널: 남은 시간이 줄수록 선택지 주변만 남기고 시야가 어두워짐 (흔들림·깜빡임 끄기면 하지 않음)
+function drawTunnel(frac) {
+  const on = ct.active && !settings.calmFx;
+  $tunnel.hidden = !on;
+  if (!on) return;
+  const box = (document.getElementById('choices') || $app).getBoundingClientRect();
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const t = Math.pow(1 - frac, 1.15);
+  const far = Math.hypot(W, H) * 1.3;
+  const rxEnd = Math.max(160, (box.width / 2) * 1.3 / 0.68);
+  const ryEnd = Math.max(130, (box.height / 2) * 1.35 / 0.68);
+  const lerp = (a, b) => Math.round(a + (b - a) * t);
+  $tunnel.style.setProperty('--rx', `${lerp(far, rxEnd)}px`);
+  $tunnel.style.setProperty('--ry', `${lerp(far, ryEnd)}px`);
+  $tunnel.style.setProperty('--tx', `${Math.round(box.left + box.width / 2)}px`);
+  $tunnel.style.setProperty('--ty', `${Math.round(box.top + box.height / 2)}px`);
 }
 
 function stopChoiceTimer() {
@@ -4090,6 +4368,7 @@ function stopChoiceTimer() {
   ct.onTimeout = null;
   $choiceTimer.hidden = true;
   $timerEdge.hidden = true;
+  $tunnel.hidden = true;
 }
 
 // 시간 초과: 효과 적용, fallback 선택지가 있으면 그 결과로 진행 (사망 판정 없음)
@@ -4117,6 +4396,8 @@ applySettings();
 function renderStart() {
   hideHud();
   setMood(null);
+  setScenePhoto(null);
+  document.body.classList.remove('in-game');
   const friendCard = friend ? `
     <div class="friend">
       <p class="friend-label">${TEXT.friendLabel}</p>
@@ -4170,8 +4451,7 @@ function renderQuestion(step) {
       ${q.chat.map((m) => `<div class="bubble"><span class="bubble-who">${m.who}</span><p>${m.text}</p></div>`).join('')}
     </div>` : '';
 
-  show(`
-    ${sceneImgHtml(q.image)}
+  showScene(`
     <p class="q-tag">${step.tag}</p>
     ${chatHtml}
     <h2 class="q-text">${textHtml}</h2>
@@ -4200,6 +4480,7 @@ function renderQuestion(step) {
   $app.querySelectorAll('.choice:not(.locked)').forEach((btn) => {
     btn.addEventListener('click', () => onChoose(choices[Number(btn.dataset.i)], btn));
   });
+  setScenePhoto(q.image, q.imageFocus);
 
   if (fx.shakeOn) {
     const at = lines.findIndex((l) => l.includes(fx.shakeOn));
@@ -4344,8 +4625,7 @@ function renderNews() {
   setHud(2, state.answered);
   setMood(NEWS.mood);
   const lineDelay = 0.6;
-  show(`
-    ${sceneImgHtml(NEWS.image)}
+  showScene(`
     <div class="alert-card" id="alertCard">
       <p class="alert-head">⚠ ${NEWS.alertTitle}</p>
       <p class="alert-msg"><span class="sr-only">${NEWS.message}</span><span id="alertTyped" aria-hidden="true"></span></p>
@@ -4357,6 +4637,7 @@ function renderNews() {
       <button class="btn" id="newsNext">${TEXT.next}</button>
     </div>
   `);
+  setScenePhoto(NEWS.image, NEWS.imageFocus);
 
   // 재난문자를 다 찍은 뒤 나머지 문장과 버튼을 보여줌. 카드를 누르면 바로 완성
   const finish = typewrite(document.getElementById('alertTyped'), NEWS.message, () => {
@@ -4374,13 +4655,12 @@ function renderPacking(step) {
   state.time = PACKING.time;
   state.packing = true; // 타이머 중엔 📓 비활성화
   setHud(step.stage, step.num);
-  setSceneBg(PACKING.image);
   setMood(PACKING.mood);
 
   const packed = [];
   const usedSlots = () => packed.reduce((sum, id) => sum + ITEMS[id].size, 0);
 
-  show(`
+  showScene(`
     <p class="q-tag">${step.tag}</p>
     <h2 class="q-text">${storyText(PACKING.text)}</h2>
     <p class="pack-urge">${PACKING.urge}</p>
@@ -4407,7 +4687,8 @@ function renderPacking(step) {
     <div class="actions">
       <button class="btn" id="packGo">${PACKING.goButton}</button>
     </div>
-  `);
+  `, 'packing');
+  setScenePhoto(PACKING.image, PACKING.imageFocus);
 
   const $grid = document.getElementById('packGrid');
   const refresh = () => {
@@ -4457,24 +4738,24 @@ function renderPacking(step) {
 }
 
 function renderPackDone(packed) {
-  setSceneBg(null);
+  moveTo(PACKING.afterPlace); // 집 → 정문: 걷는 연출
   updateHudBar();
   renderHudInv();
   updateJournalBtn();
   const body = packed.length
     ? `<div class="inv-list">${packed.map((id) => `<span class="inv-item">${ITEMS[id].emoji} ${esc(ITEMS[id].name)}</span>`).join('')}</div>`
     : `<p class="event-text">${PACKING.emptyText}</p>`;
-  show(`
+  showScene(`
     <div class="event pack-done">
       <p class="event-title">${PACKING.doneTitle}</p>
       ${body}
     </div>
-    <div class="after-text">${sceneImgHtml(PACKING.afterImage)}</div>
     <h2 class="q-text">${storyText(PACKING.afterText)}</h2>
     <div class="actions">
       <button class="btn" id="packNext">${TEXT.next}</button>
     </div>
   `);
+  setScenePhoto(PACKING.afterImage, PACKING.afterImageFocus);
   document.getElementById('packNext').addEventListener('click', next);
 }
 
@@ -4510,6 +4791,7 @@ function renderFood(step) {
   state.time = '';
   const r = runFoodCheck(step.data);
   setHud(3, state.answered);
+  setScenePhoto(null);
 
   show(`
     <div class="event ${r.ok ? 'event-good' : 'event-bad'}">
@@ -4529,6 +4811,7 @@ function renderFood(step) {
 
 function renderEvent() {
   setHud(3, state.answered);
+  setScenePhoto(null);
 
   const isGood = Math.random() < EVENTS.goodChance;
   const pool = isGood ? EVENTS.good : EVENTS.bad;
@@ -4561,6 +4844,7 @@ function renderEvent() {
 function renderResult() {
   hideHud();
   setMood(null);
+  setScenePhoto(null);
   const r = computeResult();
   const type = TYPES[r.typeKey];
   const topInfo = STATS.find((s) => s.key === r.top);
