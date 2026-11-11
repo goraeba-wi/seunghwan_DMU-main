@@ -21,6 +21,10 @@ export const metadata: Metadata = {
   alternates: {
     types: { "application/rss+xml": [{ url: "/rss.xml", title: siteTitle }] },
   },
+  // 파비콘은 app/favicon.ico, manifest 는 app/manifest.ts 가 자동으로 연결됨
+  icons: {
+    apple: "/apple-touch-icon.png",
+  },
   // 네이버 서치어드바이저 사이트 소유 확인
   verification: {
     other: {
