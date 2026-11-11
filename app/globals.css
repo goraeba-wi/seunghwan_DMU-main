@@ -1,15 +1,20 @@
 @import "tailwindcss";
 
-/* 좀비 게임 테마 (다크 고정) */
+/* Z-DAY 테마 (게임 화면과 같은 색) */
 :root {
-  --background: #0a0f0b; /* 거의 검정에 가까운 녹색 */
-  --foreground: #e8f5ea;
-  --surface: rgba(18, 28, 21, 0.72); /* 반투명 카드 */
-  --muted: #9bb3a1;
-  --border: #25382b;
-  --accent: #7cff4f; /* 독성 초록 */
-  --accent-hover: #a6ff85;
-  --danger: #ff3b3b; /* 핏빛 빨강 */
+  --background: #0b0708; /* 거의 검정 */
+  --foreground: #f5ecec;
+  --surface: rgba(32, 16, 19, 0.72);
+  --muted: #b59c9f;
+  --border: #3d2327;
+  --accent: #ff3344; /* 경고 빨강 */
+  --accent-hover: #ff5a68;
+  --danger: #ff3344;
+  --red-deep: #b3121f;
+  --amber: #ffb020;
+  --paper: #f4ecd8; /* 게임 속 수첩 종이 */
+  --ink: #23283a;
+  --stamp: #c3242f;
 }
 
 @theme inline {
@@ -28,115 +33,378 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", Arial, sans-serif;
 }
 
-/* ---------- 배경 레이어 ---------- */
+/* ---------- 메인 페이지 ---------- */
 
-/* 바닥에 깔리는 격자 */
-.bg-grid {
-  background-image:
-    linear-gradient(rgba(124, 255, 79, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(124, 255, 79, 0.07) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
-}
-
-/* 떠다니는 빛 번짐 */
-.bg-glow {
-  border-radius: 9999px;
-  filter: blur(100px);
-  animation: glow-pulse 8s ease-in-out infinite;
-}
-.bg-glow-green {
-  background: rgba(124, 255, 79, 0.22);
-}
-.bg-glow-red {
-  background: rgba(255, 59, 59, 0.18);
-  animation-delay: -4s;
+.home {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  overflow-x: clip;
+  background: var(--background);
+  word-break: keep-all;
 }
 
-/* 아래에서 올라오는 안개 */
-.bg-fog {
-  background: linear-gradient(to top, rgba(124, 255, 79, 0.08), transparent);
-  animation: fog-drift 12s ease-in-out infinite alternate;
+/* 필름 그레인 · 비네팅: 화면 전체에 고정 */
+.home-grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 40;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.62 0 0 0 0 0.6 0 0 0 0 0.6 0 0 0 1.7 -0.6'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  opacity: 0.07;
+  animation: grain 0.8s steps(5) infinite;
+}
+.home-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+}
+@keyframes grain {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); }
+  80% { transform: translate(3%, 3%); }
 }
 
-/* CRT 스캔라인 */
-.bg-scanlines {
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0.25) 0px,
-    rgba(0, 0, 0, 0.25) 1px,
-    transparent 1px,
-    transparent 3px
-  );
-}
-
-/* 둥둥 떠다니는 좀비/아이콘 */
-.float-icon {
-  animation: float-up linear infinite;
-  opacity: 0;
-}
-
-/* 경고 테이프 */
-.warning-tape {
-  background: repeating-linear-gradient(
-    -45deg,
-    #facc15 0 16px,
-    #0a0f0b 16px 32px
-  );
+/* 흐르는 경고 띠 (게임 속 경고 테이프와 같은 노랑) */
+.warning-strip {
+  position: relative;
+  z-index: 20;
+  overflow: hidden;
+  border-block: 3px solid #141414;
+  background: #f2c200;
+  color: #141414;
+  font-size: 0.875rem;
+  font-weight: 900;
+  line-height: 1.9;
+  white-space: nowrap;
 }
 .marquee {
-  animation: marquee 20s linear infinite;
-}
-
-/* 제목 깜빡임 */
-.flicker {
-  text-shadow:
-    0 0 12px rgba(124, 255, 79, 0.6),
-    0 0 32px rgba(124, 255, 79, 0.35);
-  animation: flicker 4s infinite;
-}
-
-/* 시작 버튼 맥박 */
-.pulse-glow {
-  animation: pulse-glow 2s ease-in-out infinite;
-}
-
-@keyframes glow-pulse {
-  0%, 100% { transform: scale(1) translate(0, 0); opacity: 0.8; }
-  50% { transform: scale(1.15) translate(20px, -20px); opacity: 1; }
-}
-@keyframes fog-drift {
-  from { transform: translateX(-5%); }
-  to { transform: translateX(5%); }
-}
-@keyframes float-up {
-  0% { transform: translateY(0) rotate(0deg); opacity: 0; }
-  10% { opacity: 0.35; }
-  90% { opacity: 0.35; }
-  100% { transform: translateY(-110vh) rotate(20deg); opacity: 0; }
+  display: flex;
+  width: max-content;
+  animation: marquee 28s linear infinite;
 }
 @keyframes marquee {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
 }
-@keyframes flicker {
-  0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; }
-  20%, 24%, 55% { opacity: 0.4; }
+
+/* 첫 화면: 체육관 사진을 화면 가득, 아래쪽에 포스터처럼 글 */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: calc(100svh - 2.1rem);
+  overflow: hidden;
+  isolation: isolate;
 }
-@keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(124, 255, 79, 0.55); }
-  50% { box-shadow: 0 0 0 14px rgba(124, 255, 79, 0); }
+.hero-photo {
+  z-index: -2;
+  object-fit: cover;
+  object-position: 62% 38%;
+  transform-origin: 62% 38%;
+  animation: hero-zoom 40s ease-out forwards;
+}
+@keyframes hero-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.12); }
+}
+.hero-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to bottom, rgba(11, 7, 8, 0.55) 0%, rgba(11, 7, 8, 0) 22%),
+    linear-gradient(to top, #0b0708 0%, rgba(11, 7, 8, 0.94) 22%, rgba(11, 7, 8, 0.72) 42%, rgba(11, 7, 8, 0.15) 70%, rgba(11, 7, 8, 0) 100%);
+}
+.hero-body {
+  width: 100%;
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 0 1.25rem calc(2rem + env(safe-area-inset-bottom));
+}
+.hero-alert {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+.hero-alert-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  animation: blink 1.2s steps(1) infinite;
+}
+@keyframes blink {
+  50% { opacity: 0.2; }
+}
+.hero-title {
+  margin: 0.25rem 0 0;
+  font-family: var(--font-display), "Black Han Sans", sans-serif;
+  font-size: clamp(4.5rem, 23vw, 11rem);
+  font-weight: 400;
+  line-height: 0.9;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+  color: #fff;
+  text-shadow: 0 0 22px rgba(255, 51, 68, 0.55), 0 4px 18px rgba(0, 0, 0, 0.7);
+}
+.hero-sub {
+  margin: 0.9rem 0 0;
+  max-width: 26rem;
+  color: #e9dcdc;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+}
+.hero-question {
+  margin: 1.1rem 0 1.5rem;
+  font-family: var(--font-display), "Black Han Sans", sans-serif;
+  font-size: clamp(1.75rem, 8vw, 2.75rem);
+  line-height: 1.2;
+  color: #fff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+}
+.hero-meta {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
 }
 
-/* 움직임 줄이기 설정을 켠 사용자 배려 */
-@media (prefers-reduced-motion: reduce) {
-  .bg-glow, .bg-fog, .float-icon, .marquee, .flicker, .pulse-glow {
-    animation: none;
+/* 생존 시작 버튼: 크고 누르기 쉽게 */
+.start-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 22rem;
+  min-height: 4rem;
+  border-radius: 0.875rem;
+  background: linear-gradient(180deg, var(--accent), var(--red-deep));
+  box-shadow: 0 10px 30px rgba(255, 51, 68, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  color: #fff;
+  font-size: 1.3125rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+.start-btn:hover { filter: brightness(1.08); }
+.start-btn:active { transform: scale(0.98); }
+.start-btn:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 4px;
+}
+
+.home-main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5rem;
+  width: 100%;
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 3.5rem 1.25rem 5rem;
+}
+
+/* 이야기 소개: 게임 속 수첩 종이 */
+.journal-wrap { display: flex; justify-content: center; }
+.journal {
+  --lh: 2rem;
+  position: relative;
+  width: 100%;
+  max-width: 28rem;
+  padding: 1.75rem 1.5rem 1.5rem 3.25rem;
+  border-radius: 6px;
+  background:
+    linear-gradient(90deg, transparent 2.3rem, rgba(214, 60, 60, 0.55) 2.3rem, rgba(214, 60, 60, 0.55) calc(2.3rem + 2px), transparent calc(2.3rem + 2px)),
+    radial-gradient(ellipse at 15% 8%, rgba(255, 255, 255, 0.55), transparent 55%),
+    radial-gradient(ellipse at 95% 100%, rgba(160, 120, 60, 0.2), transparent 50%),
+    linear-gradient(170deg, #f7f0de, var(--paper) 55%, #ece0c4);
+  box-shadow: 0 2px 0 #d8ccb0, 0 4px 0 #cbbd9e, 0 24px 50px rgba(0, 0, 0, 0.55);
+  color: var(--ink);
+  transform: rotate(-1.5deg);
+}
+.journal::after {
+  /* 커피 얼룩 */
+  content: "";
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  width: 5.5rem;
+  height: 5.25rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 54%, rgba(122, 74, 32, 0.22) 57%, rgba(122, 74, 32, 0.08) 63%, transparent 66%);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.journal-stamp {
+  position: absolute;
+  top: 1.1rem;
+  right: 1rem;
+  padding: 0.05rem 0.6rem;
+  border: 3px solid var(--stamp);
+  border-radius: 6px;
+  color: var(--stamp);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 1.375rem;
+  font-weight: 900;
+  opacity: 0.85;
+  transform: rotate(8deg);
+  mix-blend-mode: multiply;
+}
+.journal-date {
+  margin: 0 4.5rem 0.75rem 0;
+  font-family: var(--font-pen), "Nanum Pen Script", cursive;
+  font-size: 1.875rem;
+  line-height: 1.15;
+}
+.journal-text {
+  margin: 0;
+  padding-bottom: var(--lh);
+  background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--lh) - 1px), rgba(70, 110, 170, 0.28) calc(var(--lh) - 1px) var(--lh));
+  font-family: var(--font-batang), "Gowun Batang", "Batang", serif;
+  font-size: 1.0625rem;
+  line-height: var(--lh);
+}
+
+/* 진행 순서: D+0 → D+20 타임라인 (모바일 세로, PC 가로) */
+.steps-title {
+  margin: 0 0 1.75rem;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+.timeline {
+  position: relative;
+  display: grid;
+  gap: 1.75rem;
+  margin: 0;
+  padding: 0 0 0 1.5rem;
+  list-style: none;
+}
+.timeline::before {
+  /* 구조까지 이어지는 붉은 선 */
+  content: "";
+  position: absolute;
+  top: 0.4rem;
+  bottom: 0.4rem;
+  left: 0.3rem;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--accent), rgba(255, 51, 68, 0.25));
+}
+.timeline-item { position: relative; }
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  top: 0.35rem;
+  left: -1.5rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--background);
+}
+.timeline-mark {
+  display: inline-block;
+  margin-bottom: 0.6rem;
+  padding: 0 0.45rem;
+  border: 2px solid var(--accent);
+  border-radius: 4px;
+  color: var(--accent);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.875rem;
+  font-weight: 900;
+  transform: rotate(-3deg);
+}
+.timeline-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.timeline-thumb {
+  position: relative;
+  flex: none;
+  width: 7rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: #1a1012;
+}
+.timeline-thumb img {
+  object-fit: cover;
+  object-position: 50% 35%;
+}
+.timeline-text h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.1875rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.timeline-text p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+/* 마지막 버튼 영역 */
+.final-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  text-align: center;
+}
+.final-line {
+  margin: 0;
+  font-family: var(--font-display), "Black Han Sans", sans-serif;
+  font-size: clamp(1.5rem, 6.5vw, 2.25rem);
+  line-height: 1.35;
+}
+
+@media (min-width: 900px) {
+  .hero-body { padding: 0 2.5rem 4rem; }
+  .hero-sub { max-width: none; font-size: 1.25rem; }
+  .home-main { gap: 6.5rem; padding: 5rem 2.5rem 6rem; }
+  .steps-title { text-align: center; }
+  .timeline {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    padding: 1.5rem 0 0;
   }
-  .float-icon { display: none; }
+  .timeline::before {
+    top: 0;
+    bottom: auto;
+    left: 0;
+    right: 0;
+    width: auto;
+    height: 2px;
+    background: linear-gradient(to right, var(--accent), rgba(255, 51, 68, 0.25));
+  }
+  .timeline-item::before { top: -1.95rem; left: 0; }
+  .timeline-card { flex-direction: column; align-items: stretch; }
+  .timeline-thumb { width: 100%; aspect-ratio: 4 / 3; }
+  .timeline-thumb img { object-position: 50% 40%; }
+}
+
+/* 움직임 줄이기: 확대 · 흐르는 효과 끔 */
+@media (prefers-reduced-motion: reduce) {
+  .marquee, .hero-photo, .home-grain, .hero-alert-dot { animation: none; }
 }
 
 /* ---------- 개인정보 페이지 본문 ---------- */

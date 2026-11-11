@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Black_Han_Sans, Geist, Geist_Mono, Gowun_Batang, Nanum_Pen_Script } from "next/font/google";
 import "./globals.css";
 import { siteDescription, siteTitle, siteUrl } from "./site";
 
@@ -11,6 +11,27 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+// 메인 페이지: 포스터 제목(Black Han Sans), 일지 카드 손글씨 날짜·명조 본문 (게임 속 수첩과 같은 글꼴)
+const displayFont = Black_Han_Sans({
+  variable: "--font-display",
+  weight: "400",
+  subsets: ["latin"],
+});
+
+const penFont = Nanum_Pen_Script({
+  variable: "--font-pen",
+  weight: "400",
+  subsets: ["latin"],
+  preload: false,
+});
+
+const batangFont = Gowun_Batang({
+  variable: "--font-batang",
+  weight: ["400", "700"],
+  subsets: ["latin"],
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -37,7 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="ko"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${displayFont.variable} ${penFont.variable} ${batangFont.variable} h-full antialiased`}
     >
       <head>
         {/* 구글 애드센스 */}

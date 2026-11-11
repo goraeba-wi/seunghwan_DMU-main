@@ -1,143 +1,158 @@
+import type { Metadata } from "next";
+import Image from "next/image";
 import Footer from "./footer";
+import { siteDescription, siteTitle } from "./site";
 
+const HERO_IMAGE = "/z-day/scenes/day20-gym.webp";
+
+export const metadata: Metadata = {
+  title: siteTitle,
+  description: siteDescription,
+  openGraph: {
+    type: "website",
+    locale: "ko_KR",
+    siteName: "Z-DAY",
+    title: siteTitle,
+    description: siteDescription,
+    images: [{ url: HERO_IMAGE, width: 765, height: 1024, alt: "골목 끝에 헬기 착륙장이 그려진 체육관이 보인다" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteTitle,
+    description: siteDescription,
+    images: [HERO_IMAGE],
+  },
+};
+
+// 게임 진행 순서 (D-day 는 게임 속 날짜와 같음: 짐 싸기 D+0, 구조 헬기 D+20)
 const steps = [
   {
-    icon: "📝",
-    title: "상황 질문에 답하기",
-    description: "좀비 사태 속 다양한 위기 상황에서 당신의 선택을 골라주세요.",
+    mark: "D+0",
+    icon: "🎒",
+    title: "15초 안에 짐을 싸라",
+    text: "무엇을 챙기느냐가 생사를 가른다",
+    image: "/z-day/scenes/day0-packing.webp",
+    alt: "어질러진 거실 바닥에서 배낭을 여는 손",
   },
   {
-    icon: "🧠",
-    title: "생존 능력 분석",
-    description: "판단력, 체력, 자원 관리, 협동심을 종합해 점수를 매깁니다.",
+    mark: "D+1 ~ D+19",
+    icon: "📓",
+    title: "20일을 기록하라",
+    text: "모든 선택이 일지에 남는다",
+    image: "/z-day/scenes/day3-hide.webp",
+    alt: "상자 뒤에 숨어 복도를 걷는 감염자를 지켜본다",
   },
   {
-    icon: "⏳",
-    title: "생존 기간 확인",
-    description: "당신이 좀비 세상에서 버틸 수 있는 기간을 알려드려요.",
+    mark: "D+20",
+    icon: "🚁",
+    title: "구조 헬기에 올라라",
+    text: "단 한 자리, 누구를 태울 것인가",
+    image: "/z-day/scenes/day20-heli.webp",
+    alt: "체육관 옥상으로 내려오는 구조 헬기",
   },
 ];
 
-const grades = [
-  { label: "첫날 감염", period: "1일 미만", color: "bg-red-500" },
-  { label: "초보 생존자", period: "1주일", color: "bg-orange-500" },
-  { label: "노련한 생존자", period: "1년", color: "bg-yellow-500" },
-  { label: "전설의 생존자", period: "끝까지", color: "bg-green-500" },
-];
+const warningText = "⚠ 긴급재난문자 · 감염 확산 · 실내에 머무르십시오 · 🚁 구조까지 D-20 · ";
 
-// 떠다니는 아이콘 (위치·크기·속도 고정값이라 서버/클라이언트 렌더 결과가 같음)
-const floatingIcons = [
-  { icon: "🧟", left: "8%", size: "2.5rem", duration: "18s", delay: "0s" },
-  { icon: "🩸", left: "22%", size: "1.5rem", duration: "22s", delay: "-6s" },
-  { icon: "☣️", left: "38%", size: "2rem", duration: "26s", delay: "-12s" },
-  { icon: "🧟‍♀️", left: "55%", size: "3rem", duration: "20s", delay: "-3s" },
-  { icon: "🔦", left: "70%", size: "1.75rem", duration: "24s", delay: "-15s" },
-  { icon: "🧠", left: "84%", size: "2rem", duration: "19s", delay: "-9s" },
-  { icon: "🧟‍♂️", left: "93%", size: "2.25rem", duration: "28s", delay: "-20s" },
-];
-
-const warningText = "⚠ 경고: 감염 확산 중 · 외출 자제 · 물린 사람과 접촉 금지 · ";
+function StartButton() {
+  return (
+    <a href="/z-day" className="start-btn">
+      생존 시작
+    </a>
+  );
+}
 
 export default function Home() {
   return (
-    <div className="relative flex flex-1 flex-col items-center overflow-hidden bg-background font-sans">
-      {/* 배경 레이어 */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-0">
-        <div className="bg-grid absolute inset-0" />
-        <div className="bg-glow bg-glow-green absolute -top-40 left-1/2 h-[480px] w-[480px] -translate-x-1/2" />
-        <div className="bg-glow bg-glow-red absolute right-[-120px] bottom-[-120px] h-[380px] w-[380px]" />
-        <div className="bg-fog absolute inset-x-[-10%] bottom-0 h-1/3" />
-        {floatingIcons.map((f) => (
-          <span
-            key={f.left}
-            className="float-icon absolute bottom-[-4rem]"
-            style={{
-              left: f.left,
-              fontSize: f.size,
-              animationDuration: f.duration,
-              animationDelay: f.delay,
-            }}
-          >
-            {f.icon}
-          </span>
-        ))}
-        <div className="bg-scanlines absolute inset-0" />
-      </div>
+    <div className="home">
+      {/* 화면 전체: 필름 그레인 · 비네팅 (게임 화면과 같은 톤) */}
+      <div aria-hidden className="home-grain" />
+      <div aria-hidden className="home-vignette" />
 
-      {/* 경고 테이프 */}
-      <div className="relative z-10 w-full -rotate-1 border-y-4 border-yellow-400 bg-yellow-400 py-1 shadow-lg">
-        <div className="marquee flex w-max whitespace-nowrap text-sm font-black tracking-wider text-black">
-          <span>{warningText.repeat(6)}</span>
-          <span>{warningText.repeat(6)}</span>
+      {/* 흐르는 경고 띠 */}
+      <div className="warning-strip" aria-label="긴급재난문자: 감염 확산, 실내에 머무르십시오. 구조까지 D-20">
+        <div aria-hidden className="marquee">
+          <span>{warningText.repeat(4)}</span>
+          <span>{warningText.repeat(4)}</span>
         </div>
       </div>
-      <div className="warning-tape relative z-10 h-2 w-full opacity-80" />
 
-      {/* 히어로 */}
-      <section className="relative z-10 flex w-full max-w-3xl flex-col items-center gap-6 px-6 pt-20 pb-16 text-center">
-        <span className="rounded-full border border-danger/50 bg-danger/10 px-4 py-1 text-sm font-medium text-danger">
-          🧟 좀비 아포칼립스 생존 테스트
-        </span>
-        <h1 className="text-4xl font-bold leading-tight tracking-tight text-foreground sm:text-5xl">
-          좀비 사태가 터진다면,
-          <br />
-          <span className="flicker text-accent">당신은 얼마나 살아남을까?</span>
-        </h1>
-        <p className="max-w-xl text-lg leading-8 text-muted">
-          몇 가지 질문에 답하고 좀비 세상에서 당신의 생존 가능 기간을
-          확인해보세요.
-        </p>
-        <a
-          href="/z-day/index.html"
-          className="pulse-glow mt-2 flex h-14 items-center justify-center rounded-full bg-accent px-10 text-lg font-semibold text-background transition-colors hover:bg-accent-hover"
-        >
-          테스트 시작하기
-        </a>
-        <p className="text-sm text-muted">질문 10개 · 약 3분 소요</p>
-      </section>
-
-      {/* 진행 방식 */}
-      <section className="relative z-10 w-full max-w-4xl px-6 pb-16">
-        <h2 className="mb-6 text-center text-2xl font-bold text-foreground">
-          이렇게 진행돼요
-        </h2>
-        <div className="grid gap-4 sm:grid-cols-3">
-          {steps.map((step, i) => (
-            <div
-              key={step.title}
-              className="rounded-2xl border border-border bg-surface p-6 shadow-sm backdrop-blur-sm transition-colors hover:border-accent/60"
-            >
-              <div className="mb-3 text-3xl">{step.icon}</div>
-              <p className="mb-1 text-sm font-semibold text-accent">
-                STEP {i + 1}
-              </p>
-              <h3 className="mb-2 text-lg font-bold text-foreground">
-                {step.title}
-              </h3>
-              <p className="text-sm leading-6 text-muted">{step.description}</p>
-            </div>
-          ))}
+      {/* 첫 화면: 체육관 사진 위 포스터 */}
+      <section className="hero">
+        <Image
+          src={HERO_IMAGE}
+          alt="골목 끝에 헬기 착륙장이 그려진 체육관이 보인다"
+          fill
+          sizes="100vw"
+          loading="eager"
+          fetchPriority="high"
+          className="hero-photo"
+        />
+        <div aria-hidden className="hero-shade" />
+        <div className="hero-body">
+          <p className="hero-alert">
+            <span aria-hidden className="hero-alert-dot" />⚠ 긴급재난문자
+          </p>
+          <h1 className="hero-title">Z-DAY</h1>
+          <p className="hero-sub">좀비 사태 발생. 20일 뒤, 구조 헬기가 온다.</p>
+          <p className="hero-question">당신은 살아남을 수 있을까?</p>
+          <StartButton />
+          <p className="hero-meta">약 10분 · 무료 · 회원가입 없음</p>
         </div>
       </section>
 
-      {/* 생존 등급 미리보기 */}
-      <section className="relative z-10 w-full max-w-4xl px-6 pb-24">
-        <h2 className="mb-6 text-center text-2xl font-bold text-foreground">
-          생존 등급
-        </h2>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {grades.map((grade) => (
-            <div
-              key={grade.label}
-              className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-surface p-5 text-center shadow-sm backdrop-blur-sm"
-            >
-              <span className={`h-3 w-3 rounded-full ${grade.color}`} />
-              <p className="font-bold text-foreground">{grade.label}</p>
-              <p className="text-sm text-muted">{grade.period}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      <main className="home-main">
+        {/* 이야기 소개: 게임 속 수첩 한 장 */}
+        <section aria-label="이야기 소개" className="journal-wrap">
+          <article className="journal">
+            <span aria-hidden className="journal-stamp">D-1</span>
+            <p className="journal-date">2026년 11월 2일 월요일 · 맑음</p>
+            <p className="journal-text">
+              여느 때와 같이 회사로 출근했다.
+              <br />
+              그날 밤, 엘리베이터는 점검 중이었고
+              <br />
+              계단 위에서 누군가 천천히 내려오고 있었다.
+            </p>
+          </article>
+        </section>
+
+        {/* 진행 순서: D+0 → D+20 타임라인 */}
+        <section aria-labelledby="steps-title" className="steps">
+          <h2 id="steps-title" className="steps-title">
+            이렇게 진행돼요
+          </h2>
+          <ol className="timeline">
+            {steps.map((step) => (
+              <li key={step.mark} className="timeline-item">
+                <span className="timeline-mark">{step.mark}</span>
+                <div className="timeline-card">
+                  <div className="timeline-thumb">
+                    <Image src={step.image} alt={step.alt} fill sizes="(min-width: 900px) 280px, 112px" />
+                  </div>
+                  <div className="timeline-text">
+                    <h3>
+                      <span aria-hidden>{step.icon} </span>
+                      {step.title}
+                    </h3>
+                    <p>{step.text}</p>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* 마지막 버튼 */}
+        <section className="final-cta">
+          <p className="final-line">
+            11월 23일, 체육관 옥상.
+            <br />
+            헬기는 기다려주지 않는다.
+          </p>
+          <StartButton />
+        </section>
+      </main>
 
       <Footer />
     </div>

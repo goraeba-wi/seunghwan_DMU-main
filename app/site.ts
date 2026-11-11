@@ -8,8 +8,9 @@ export const siteUrl = (
     : "http://localhost:3000")
 ).replace(/\/$/, "");
 
-export const siteTitle = "좀비 사태 생존 테스트";
-export const siteDescription = "좀비 사태에서 당신은 얼마나 살아남을 수 있을까?";
+export const siteTitle = "Z-DAY : 좀비 사태 생존 게임";
+export const siteDescription =
+  "좀비 사태 발생. 20일 뒤, 구조 헬기가 온다. 15초 짐 싸기부터 마지막 헬기 한 자리까지, 당신의 선택이 생존을 결정하는 스토리 게임.";
 
 // 제작자 정보 (푸터, 개인정보 페이지에서 사용)
 export const creator = { name: "이승환", email: "swl0912star@gmail.com" };
@@ -26,7 +27,7 @@ export const pages = [
     path: "/",
     title: siteTitle,
     description: siteDescription,
-    updated: "2026-09-28T21:16:13+09:00",
+    updated: "2026-11-11T12:00:00+09:00",
     priority: 1,
   },
   {
