@@ -50,6 +50,8 @@ export const metadata: Metadata = {
   verification: {
     other: {
       "naver-site-verification": "bbccbf54ae8e492d6f95918672f29e3d5b72b9da",
+      // 애드센스 사이트 확인 (광고 스크립트와 별개)
+      "google-adsense-account": "ca-pub-9404845199595375",
     },
   },
 };

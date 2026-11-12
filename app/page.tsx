@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Footer from "./footer";
-import { siteDescription, siteTitle } from "./site";
+import Link from "next/link";
+import { contentPages, siteDescription, siteTitle } from "./site";
 
 const HERO_IMAGE = "/z-day/scenes/day20-gym.webp";
 
@@ -151,6 +152,23 @@ export default function Home() {
             헬기는 기다려주지 않는다.
           </p>
           <StartButton />
+        </section>
+        {/* 글 페이지로 가는 카드 */}
+        <section aria-labelledby="read-title" className="read-more">
+          <h2 id="read-title" className="steps-title">
+            더 읽을거리
+          </h2>
+          <ul className="read-grid">
+            {contentPages.map((p) => (
+              <li key={p.path}>
+                <Link href={p.path} className="read-card">
+                  <span aria-hidden className="read-icon">{p.icon}</span>
+                  <b>{p.title}</b>
+                  <span>{p.blurb}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       </main>
 
