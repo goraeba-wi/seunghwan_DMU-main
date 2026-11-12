@@ -2063,6 +2063,9 @@
     padding: 10px 16px 8px;
     background: linear-gradient(rgba(14, 8, 9, 0.96) 75%, rgba(14, 8, 9, 0));
   }
+  /* ④ 문 열기 결과처럼 선택지 자리에 결과 상자가 뜨면: 마지막 줄 띠가 위에 붙어 있지 않게 (아이콘을 덮지 않음) */
+  body.portrait .panel.staged.choosing:has(.gamble) .story-mini { position: static; margin-bottom: 12px; }
+  body.portrait .panel .gamble { padding: 22px 18px; }
   .story-mini-text {
     flex: 1;
     display: -webkit-box;
@@ -2532,7 +2535,7 @@ const BARS = [
 const BAR_KEYS = BARS.map((b) => b.key);
 
 const SURVIVAL = {
-  dailySupply: 7,       // 하루가 지날 때마다 🥫 감소
+  dailySupply: 6,       // 하루가 지날 때마다 🥫 감소
   dailySupplyGroup: 3,  // joinedGroup 이면 이만큼만
   dailyMind: 4,         // 하루가 지날 때마다 🧠 감소
   dailyMindGroup: 2,    // joinedGroup 이면 이만큼만
@@ -6129,7 +6132,7 @@ function renderCard(step) {
         </button>`;
       }).join('')}
     </div>
-  `, 'card', { photo: d.image, cap: 0.42 });
+  `, 'daycard', { photo: d.image, cap: 0.42 });
   setScenePhoto(d.image, d.imageFocus);
   $app.querySelectorAll('.choice:not(.locked)').forEach((btn) => {
     btn.addEventListener('click', () => onCardChoose(choices[Number(btn.dataset.i)], btn));
@@ -6220,7 +6223,7 @@ function renderMarch(step) {
       <h2 class="q-text">${MARCH.text}</h2>
     </div>
     <div class="actions"><button class="btn" id="marchNext">${TEXT.next}</button></div>
-  `, 'card', { photo: d.image, cap: 0.42 });
+  `, 'daycard', { photo: d.image, cap: 0.42 });
   setScenePhoto(d.image, d.imageFocus);
   applyEffects(MARCH.effects);
   cardLog(MARCH.text);
