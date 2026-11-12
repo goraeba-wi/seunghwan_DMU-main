@@ -3806,7 +3806,7 @@ const HELI = {
       text: '민재에게 자리를 양보한다', ending: 'yield',
       variants: [{ when: { flags: ['leftFriend'] }, text: '울고 있는 아이에게 자리를 양보한다' }],
     },
-    { text: '강 사장과 남아 체육관을 지킨다', ending: 'stay', requires: { flags: ['joinedGroup'] } },
+    { text: '강 사장과 남아 체육관을 지킨다', ending: 'stay', requires: { flags: ['joinedGroup'], atLeast: { coop: 60 } } },
   ],
 };
 
@@ -3816,7 +3816,7 @@ const HELI = {
  */
 const ENDING_RESULTS = {
   rescued:  { label: '구조 성공', badge: '🚁 구조 성공' },
-  survived: { label: '생존',     badge: '🫂 생존' },
+  survived: { label: '생존',     badge: '🕯️ 생존' },
   dead:     { label: '사망',     badge: '💀 사망' },
 };
 
@@ -3831,7 +3831,7 @@ const ENDINGS = {
     text: '살았다. 축하해 줄 사람은 없었다.' },
   leftFirst:  { name: '먼저 떠난 사람',   emoji: '🚁', result: 'rescued', stars: 2,
     text: '창밖으로 민재가 손을 흔들었다. 웃고 있었는지는 모르겠다.' },
-  leftBehind: { name: '남겨진 사람들',    emoji: '🫂', result: 'survived', stars: 2,
+  leftBehind: { name: '남겨진 사람들',    emoji: '🕯️', result: 'survived', stars: 2,
     text: '헬기 소리가 멀어졌다. 체육관의 밤은 길었다. 그래도, 살아 있었다.' },
   quarantine: { name: '검역',             emoji: '🧟', result: 'dead', stars: 4,
     text: '헬기 앞 검역관이 당신의 팔을 보고 멈췄다. {when}의 그 상처였다.',
@@ -5935,7 +5935,8 @@ function endingFor(rule) {
     if (state.items.includes('cat')) return 'catAndMe';
     return has('leftFriend') ? 'lone' : 'leftFirst';
   }
-  if (rule === 'yield') return has('helpedKid') && has('joinedGroup') ? 'nextHeli' : 'leftBehind';
+  // 진엔딩: 하린이를 도왔고 무리에 합류했고, ⑨ 시점 🧠 정신력이 40 이상
+  if (rule === 'yield') return has('helpedKid') && has('joinedGroup') && state.bars.mind >= 40 ? 'nextHeli' : 'leftBehind';
   if (rule === 'stay') return 'republic';
   return 'leftBehind'; // 시간 초과
 }
@@ -7254,7 +7255,7 @@ function buildShareText(r) {
     ].filter(Boolean).join('\n');
   }
   return [
-    e.result === 'rescued' ? '🧟 Z-DAY 생존 미션 — 🚁 구조 성공!' : '🧟 Z-DAY 생존 미션 — 🫂 생존',
+    e.result === 'rescued' ? '🧟 Z-DAY 생존 미션 — 🚁 구조 성공!' : '🧟 Z-DAY 생존 미션 — 🕯️ 생존',
     `엔딩: ${e.emoji} ${e.name} ${starText(e.stars)}`,
     moment,
     `${dex} 나는 살아남았다. 너는?`,
