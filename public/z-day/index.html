@@ -2181,6 +2181,197 @@
   body.calm-fx .mo-breath,
   body.calm-fx #tunnel { display: none; }
 
+  /* ---------- 생존 막대 (HUD 날짜 줄 아래) ---------- */
+
+  :root {
+    --bar-health: #ec4f8c;
+    --bar-supply: #b08a12;
+    --bar-mind: #3a9cd2;
+    --chart-bg: #1c1012;
+  }
+  .hud-bars {
+    display: flex;
+    gap: 12px;
+    margin-top: 7px;
+  }
+  .hud-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 6px 2px 3px;
+    border-radius: 99px;
+    transition: background 0.2s;
+  }
+  .bar-ico { font-style: normal; font-size: 13px; line-height: 1; }
+  .bar-track {
+    position: relative;
+    width: 46px;
+    height: 6px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+  .bar-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0;
+    border-radius: 99px;
+    transition: width 0.45s ease;
+  }
+  [data-bar="health"] .bar-fill { background: var(--bar-health); }
+  [data-bar="supply"] .bar-fill { background: var(--bar-supply); }
+  [data-bar="mind"] .bar-fill { background: var(--bar-mind); }
+  /* 변할 때 0.4초: 늘면 초록, 줄면 붉게 */
+  .hud-bar.flash-up { animation: bar-up 0.4s ease; }
+  .hud-bar.flash-down { animation: bar-down 0.4s ease; }
+  @keyframes bar-up {
+    0%, 100% { background: transparent; }
+    35% { background: rgba(94, 224, 138, 0.45); box-shadow: 0 0 12px rgba(94, 224, 138, 0.6); }
+  }
+  @keyframes bar-down {
+    0%, 100% { background: transparent; }
+    35% { background: rgba(255, 51, 68, 0.5); box-shadow: 0 0 12px rgba(255, 51, 68, 0.7); }
+  }
+  /* 25 이하: 천천히 계속 깜빡임 */
+  .hud-bar.low .bar-track { animation: bar-low 1.8s ease-in-out infinite; }
+  .hud-bar.low .bar-ico { animation: bar-low 1.8s ease-in-out infinite; }
+  @keyframes bar-low {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+  }
+  body.calm-fx .hud-bar.low .bar-track,
+  body.calm-fx .hud-bar.low .bar-ico { animation: none; }
+  body.calm-fx .hud-bar.low .bar-track { outline: 1px solid var(--red); }
+
+  /* 선택지 오른쪽: 영향받는 막대 아이콘 (크기만 다름) */
+  .choice-bars {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: auto;
+    padding-left: 6px;
+  }
+  .choice-bars i { font-style: normal; font-size: 12px; line-height: 1; opacity: 0.85; }
+  .choice-bars i.big { font-size: 17px; opacity: 1; }
+  .choice.locked .choice-bars { opacity: 0.5; }
+
+  /* 패닉 (🧠 0) */
+  .panic-msg {
+    position: fixed;
+    top: 38%;
+    left: 50%;
+    z-index: 60;
+    width: min(90vw, 420px);
+    padding: 16px 18px;
+    border: 2px solid var(--red);
+    border-radius: var(--radius);
+    background: rgba(40, 6, 10, 0.94);
+    color: #ffd6da;
+    font-size: 20px;
+    font-weight: 900;
+    text-align: center;
+    word-break: keep-all;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 40px rgba(255, 51, 68, 0.6);
+    animation: panic-in 0.25s ease both;
+  }
+  @keyframes panic-in { from { transform: translate(-50%, -50%) scale(1.3); opacity: 0; } }
+  #app.panic-shake { animation: quake 0.3s linear 4; }
+  body.panic .fx-vignette { background: radial-gradient(ellipse at center, transparent 35%, rgba(120, 0, 10, 0.85)); }
+  body.calm-fx #app.panic-shake { animation: none; }
+
+  /* 하루 카드 */
+  .day-card { margin-bottom: 14px; }
+  .day-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin: 0 0 10px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+  .day-card-head span:first-child { color: var(--amber); }
+  .day-card-head b {
+    padding: 2px 9px;
+    border-radius: 99px;
+    background: rgba(255, 176, 32, 0.16);
+    color: var(--amber);
+    font-size: 12px;
+  }
+  .panel .day-card .q-text { margin-bottom: 0; }
+  .march-title { margin-bottom: 8px; color: var(--amber); text-align: left; }
+  .gamble-result b { margin-right: 6px; }
+  .tone-good .gamble-result b { color: var(--green); }
+  .tone-bad .gamble-result b { color: var(--red); }
+
+  /* 짐 풀기 */
+  .unpack-list { display: grid; gap: 6px; margin-bottom: 12px; }
+  .unpack-row {
+    margin: 0;
+    padding: 8px 12px;
+    border: 1px solid rgba(176, 138, 18, 0.45);
+    border-radius: 12px;
+    background: rgba(176, 138, 18, 0.1);
+    font-weight: 700;
+    animation: screen-in 0.4s ease both;
+  }
+  .unpack-row b { color: var(--amber); font-weight: 800; }
+  .unpack-note { margin: 0; color: var(--muted); font-size: 14px; word-break: keep-all; }
+  .ifx-bar .ifx-label { background: var(--bar-supply); color: #fff; }
+
+  /* 일지: 카드 기록(연필) · 막대 경고(붉은 펜) */
+  .jr-log { color: #5b5552; font-style: italic; }
+  .jr-warn { color: #b3121f; font-weight: 700; }
+
+  /* 결과 화면 꺾은선 */
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin: -4px 0 8px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .chart-legend i, .chart-tip i {
+    display: inline-block;
+    width: 10px;
+    height: 3px;
+    margin-right: 5px;
+    border-radius: 2px;
+    vertical-align: middle;
+  }
+  .chart-box { position: relative; touch-action: pan-y; }
+  .chart-svg { display: block; width: 100%; height: auto; }
+  .ch-grid { stroke: rgba(255, 255, 255, 0.08); stroke-width: 1; }
+  .ch-axis { fill: var(--muted); font-size: 9px; font-family: inherit; }
+  .ch-cross { stroke: rgba(255, 255, 255, 0.35); stroke-width: 1; stroke-dasharray: 3 3; }
+  .chart-tip {
+    position: absolute;
+    top: -6px;
+    display: grid;
+    gap: 2px;
+    padding: 6px 9px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: rgba(14, 8, 9, 0.95);
+    color: var(--text);
+    font-size: 12px;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translateY(-100%);
+  }
+  .chart-table { margin-top: 8px; color: var(--muted); font-size: 13px; }
+  .chart-table summary { cursor: pointer; }
+  .chart-table table { width: 100%; margin-top: 6px; border-collapse: collapse; color: var(--text); font-variant-numeric: tabular-nums; }
+  .chart-table th, .chart-table td { padding: 3px 4px; border-bottom: 1px solid var(--line); text-align: right; }
+  .chart-table th[scope="row"], .chart-table thead th:first-child { text-align: left; }
+  .chart-table > div, .chart-table { overflow-x: auto; }
+
   /* 움직임 줄이기 설정 존중 */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -2218,6 +2409,11 @@
           <button type="button" class="hud-journal" id="hudSettings" aria-label="설정">⚙️</button>
         </span>
       </div>
+      <div class="hud-bars" id="hudBars" role="group" aria-label="생존 막대" hidden>
+        <span class="hud-bar" data-bar="health" role="img"><i class="bar-ico" aria-hidden="true">❤️</i><span class="bar-track"><i class="bar-fill"></i></span></span>
+        <span class="hud-bar" data-bar="supply" role="img"><i class="bar-ico" aria-hidden="true">🥫</i><span class="bar-track"><i class="bar-fill"></i></span></span>
+        <span class="hud-bar" data-bar="mind" role="img"><i class="bar-ico" aria-hidden="true">🧠</i><span class="bar-track"><i class="bar-fill"></i></span></span>
+      </div>
     </header>
     <main id="app"></main>
 
@@ -2230,6 +2426,7 @@
     </footer>
   </div>
 
+  <div id="panic" class="panic-msg" role="alert" hidden></div>
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="memory" role="status" aria-live="polite"></div>
   <div id="jrNotice" class="jr-notice" role="status" aria-live="polite"></div>
@@ -2323,6 +2520,40 @@ const STAT_RULES = {
 const SCORE_WEIGHTS = {
   judgment: 0.25, stamina: 0.2, calm: 0.2, prep: 0.15, coop: 0.1, luck: 0.1,
 };
+
+// 생존 막대 3개 (화면에 보이는 막대. 위 성격 능력치 6개는 판정에만 씀)
+//  effects 에 health / supply / mind 키로 넣으면 막대가 바뀜 (예: { mind: -10, coop: 5 })
+//  color: 결과 화면 꺾은선 색 (어두운 배경에서 색약 구분 검증을 통과한 3색)
+const BARS = [
+  { key: 'health', label: '건강',   emoji: '❤️', start: 80, color: '#ec4f8c' },
+  { key: 'supply', label: '보급',   emoji: '🥫', start: 0,  color: '#b08a12' },
+  { key: 'mind',   label: '정신력', emoji: '🧠', start: 70, color: '#3a9cd2' },
+];
+const BAR_KEYS = BARS.map((b) => b.key);
+
+const SURVIVAL = {
+  dailySupply: 6,       // 하루가 지날 때마다 🥫 감소
+  dailySupplyGroup: 3,  // joinedGroup 이면 이만큼만
+  starveHealth: 12,     // 하루가 지날 때 🥫이 0이면 ❤️ 감소
+  lowAt: 25,            // 이 값 이하면 막대가 천천히 깜빡이고 다음 일지에 경고 줄
+  panicReset: 15,       // 패닉이 지나간 뒤 🧠 회복값
+  bigIcon: 15,          // 선택지의 막대 아이콘: 변화량이 이 값 이상이면 크게
+  flashMs: 400,
+  panicMs: 1400,        // 패닉 문구를 보여준 뒤 선택지를 무작위로 고름
+  panicText: '패닉! 손이 제멋대로 움직인다',
+  warnings: {           // 25 이하일 때 다음 일지에 붙는 경고 줄
+    supply: '먹을 게 바닥나고 있다.',
+    health: '몸이 말을 듣지 않는다.',
+    mind: '자꾸 손이 떨린다.',
+  },
+};
+
+// 음식 아이템 → 🥫 보급 (짐 풀기 이후 얻는 음식은 가방 대신 바로 🥫)
+const FOOD_SUPPLY = { ramen: 30, water: 20, can: 12 };
+const HOME_SUPPLY = 20; // 집에 원래 있던 것
+
+// 기존 상태 → 막대 (예전 '부상' 상태는 ❤️ -10 으로 대체)
+const STATUS_TO_BAR = { injured: { health: -10 } };
 
 
 // 본문(text) 은 줄 배열. 각 줄은 문자열 또는 { when: 조건, text, effects }
@@ -2475,6 +2706,15 @@ const PACKING = {
   ],
 };
 
+// 짐 풀기 (15층 계단 직후): 가방 속 음식 → 🥫 보급 (값은 FOOD_SUPPLY, HOME_SUPPLY)
+const UNPACK = {
+  day: 0, time: '오전 8시', image: 'packing', imageFocus: '50% 55%', place: 'home', mood: 'unease',
+  title: '부엌에 짐을 풀었다.',
+  homeLabel: '집에 원래 있던 것',
+  note: '가방 속 먹을 것을 찬장에 옮겨 담았다. 이제 먹을 것은 🥫 막대로 관리한다.',
+  noteEmpty: '챙겨 온 먹을 것이 없다. 찬장에 남은 것뿐이다. 이제 먹을 것은 🥫 막대로 관리한다.',
+};
+
 // STEP 3: 상황 선택 (상황 ② 부터. ① 은 짐 싸기)
 //  상황 속성:   day(날짜) time(시간대) text chat(메신저 말풍선) choices variants
 //               deathChance([{ when: 조건, times: 0.5 }] 조건이 맞으면 이 상황의 사망 확률에 곱함)
@@ -2531,11 +2771,11 @@ const STEP3_SITUATIONS = [
         resultText: '문 너머로 거친 숨소리만 들렸다. 아주머니가 울면서 문을 닫았다.',
       },
       {
-        text: '조용히 단톡방을 나간다', effects: { calm: 5, coop: -15 },
+        text: '조용히 단톡방을 나간다', effects: { calm: 5, coop: -15, mind: -5 },
         resultText: '알림이 멈췄다. 조용하다. 너무 조용하다.',
       },
       {
-        text: '"확인 안 된 얘기 퍼뜨리지 맙시다"', effects: { calm: 10, coop: 5, judgment: -5 },
+        text: '"확인 안 된 얘기 퍼뜨리지 맙시다"', effects: { calm: 10, coop: 5, judgment: -5, mind: 5 },
         resultText: '1402호 아주머니가 개인톡으로 "고맙습니다" 한마디를 보냈다.',
       },
     ],
@@ -2546,28 +2786,28 @@ const STEP3_SITUATIONS = [
       '작게, 조심스럽게 문을 두드리는 소리. 1503호 하린이다.',
       '"엄마가 병원에 간다고 했는데... 안 와요. 배고파요."',
       '하린이 엄마는 대학병원 간호사다.',
-      { when: { items: ['ramen'] }, text: '라면 박스에 아직 여유가 있다. 하지만 언제까지 버틸지 모른다.' },
-      { when: { not: { items: ['ramen'] } }, text: '찬장은 이미 텅 비어 있다.' },
+      { when: { atLeast: { supply: 40 } }, text: '찬장에 아직 여유가 있다. 하지만 언제까지 버틸지 모른다.' },
+      { when: { below: { supply: 40 } }, text: '찬장은 이미 텅 비어 가고 있다.' },
     ],
     choices: [
       {
-        text: '라면을 끓여 준다', effects: { coop: 15, prep: -10 },
-        enabledIf: { items: ['ramen'] }, disabledText: '라면이 없다',
+        text: '라면을 끓여 준다', effects: { coop: 15, prep: -10, supply: -15, mind: 8 },
+        enabledIf: { atLeast: { supply: 15 } }, disabledText: '내줄 먹을 게 없다',
         setsFlag: 'helpedKid', memoryText: '하린이가 이 일을 기억할 것입니다.',
         resultText: '하린이는 국물까지 다 마시고 "고맙습니다"를 세 번 했다.',
       },
       {
-        text: '반씩 나눠 먹는다', effects: { coop: 5, prep: -5, calm: 5 },
-        enabledIf: { items: ['ramen'] }, disabledText: '라면이 없다',
+        text: '반씩 나눠 먹는다', effects: { coop: 5, prep: -5, calm: 5, supply: -8, mind: 8 },
+        enabledIf: { atLeast: { supply: 15 } }, disabledText: '내줄 먹을 게 없다',
         resultText: '둘이 나눠 먹는 라면은 생각보다 맛있었다.',
       },
       {
-        text: '문을 열지 않는다', effects: { prep: 5, calm: -10 },
+        text: '문을 열지 않는다', effects: { prep: 5, calm: -10, mind: -8 },
         setsFlag: 'ignoredKid', memoryText: '하린이가 이 일을 기억할 것입니다.',
         resultText: '문 두드리는 소리가 한참 이어지다 멈췄다.',
       },
       {
-        text: '집에 들여 같이 엄마를 기다린다', effects: { coop: 10, stamina: -5 },
+        text: '집에 들여 같이 엄마를 기다린다', effects: { coop: 10, stamina: -5, mind: 8 },
         setsFlag: 'helpedKid', memoryText: '하린이가 이 일을 기억할 것입니다.',
         resultText: '병원에 전화를 스무 통 걸었다. 연결은 안 됐지만, 하린이가 처음으로 웃었다.',
       },
@@ -2576,7 +2816,7 @@ const STEP3_SITUATIONS = [
   {
     day: 3, time: '새벽 2시 13분', image: 'handle', place: 'home', mood: 'dread', moodFx: { pulse: 'strong', shakeOn: '다시 돈다' },
     timeLimit: {
-      seconds: 10, effects: { calm: -10 },
+      seconds: 10, effects: { calm: -10, mind: -10 },
       resultText: '몸이 굳어 아무것도 할 수 없었다. 소리는 새벽 4시쯤 멈췄다.',
     },
     text: [
@@ -2591,7 +2831,7 @@ const STEP3_SITUATIONS = [
         resultText: '화면 속 1402호 아저씨가 비틀거리며 계단 쪽으로 사라졌다.',
       },
       {
-        text: '이불 속에서 숨죽이고 버틴다', effects: { calm: 10 },
+        text: '이불 속에서 숨죽이고 버틴다', effects: { calm: 10, mind: -5 },
         resultText: '소리는 새벽 4시쯤 멈췄다. 해가 뜰 때까지 눈을 감지 못했다.',
       },
       {
@@ -2599,7 +2839,7 @@ const STEP3_SITUATIONS = [
         resultText: '옆집과의 경량 칸막이를 확인했다. 발로 차면 뚫린다.',
       },
       {
-        text: '🧰 문에 바리케이드를 친다', effects: { prep: 10, calm: 10 },
+        text: '🧰 문에 바리케이드를 친다', effects: { prep: 10, calm: 10, mind: 5 },
         requires: { items: ['toolbox'] }, setsFlag: 'barricade',
         resultText: '식탁과 신발장으로 현관을 막았다. 그제야 잠이 왔다.',
       },
@@ -2613,6 +2853,16 @@ const STEP3_SITUATIONS = [
       '체육관까지 4km. 더는 여기 있을 수 없다.',
       { when: { flags: ['helpedKid'] }, text: '하린이는 1301호 가족이 함께 데려가기로 했다. 헤어지며 하린이가 손을 흔들었다.' },
     ],
+    // 떠날 결심에서 이틀 더 버티면 D+7 에 떠남
+    lateDay: 7,
+    variants: [{
+      when: { flags: ['lateStart'] },
+      text: [
+        '이틀을 더 버텼다. 마지막 남은 물로 얼굴을 씻었다.',
+        '체육관까지 4km. 이제는 정말 가야 한다.',
+        { when: { flags: ['helpedKid'] }, text: '하린이는 1301호 가족이 함께 데려가기로 했다. 헤어지며 하린이가 손을 흔들었다.' },
+      ],
+    }],
     choices: [
       {
         text: '지하철 선로로 간다 (짧지만 칠흑같이 어둡다)', effects: { judgment: 5, luck: -5 },
@@ -2633,10 +2883,6 @@ const STEP3_SITUATIONS = [
         text: '건물 옥상을 따라 간다', effects: { judgment: 10, stamina: -10 },
         resultText: '건물 사이 판자를 건널 때마다 아래를 보지 않으려 애썼다.',
       },
-      {
-        text: '하루 더 기다렸다 간다', effects: { calm: 10, prep: -10 },
-        resultText: '식량을 하루치 더 썼다. 대신 길 위의 소란이 조금 잦아들었다.',
-      },
     ],
   },
   {
@@ -2650,12 +2896,12 @@ const STEP3_SITUATIONS = [
     ],
     choices: [
       {
-        text: '요리를 해 보인다', effects: { prep: 10, coop: 5 }, setsFlag: 'joinedGroup', extras: GROUP_GIFT,
+        text: '요리를 해 보인다', effects: { prep: 10, coop: 5, mind: 5 }, setsFlag: 'joinedGroup', extras: GROUP_GIFT,
         enabledIf: { not: { flags: ['ignoredKid'] } }, disabledText: '강 사장이 당신 음식은 안 먹겠다고 한다',
         resultText: '유통기한 지난 재료로 부대찌개를 끓였다. 강 사장이 두 그릇을 비웠다.',
       },
       {
-        text: '짐 나르기를 자청한다', effects: { stamina: 10 }, setsFlag: 'joinedGroup', extras: GROUP_GIFT,
+        text: '짐 나르기를 자청한다', effects: { stamina: 10, health: -5 }, setsFlag: 'joinedGroup', extras: GROUP_GIFT,
         resultText: '생수 서른 박스를 옮겼다. 다음 날 팔이 올라가지 않았다.',
       },
       {
@@ -2663,7 +2909,7 @@ const STEP3_SITUATIONS = [
         resultText: '지도를 펼쳐 체육관까지 경로를 짰다. 강 사장이 마지못해 고개를 끄덕였다.',
       },
       {
-        text: '"됐어요, 혼자 갈게요"', effects: { calm: 5, coop: -10 },
+        text: '"됐어요, 혼자 갈게요"', effects: { calm: 5, coop: -10, mind: 5 },
         resultText: '돌아서는데 민재가 따라 나왔다. "나도 갈게. 혼자는 무리야."',
       },
       {
@@ -2687,16 +2933,16 @@ const STEP3_SITUATIONS = [
         resultText: '그냥 감기였다. 아마도.',
       },
       {
-        text: '솔직하게 물어본다', effects: { coop: 10, calm: -5 },
+        text: '솔직하게 물어본다', effects: { coop: 10, calm: -5, mind: 8 },
         resultText: '"물린 적 없어. 맹세해." 민재가 소매를 걷어 팔을 보여줬다.',
       },
       {
-        text: '몰래 거리를 둔다', effects: { judgment: 10, coop: -10 },
+        text: '몰래 거리를 둔다', effects: { judgment: 10, coop: -10, mind: -8 },
         setsFlag: 'leftFriend', memoryText: '민재가 이 일을 눈치챘습니다.',
         resultText: '다음 날 아침, 민재의 자리가 비어 있었다. 쪽지 한 장. "먼저 갈게."',
       },
       {
-        text: '💊 내 약을 나눠준다', effects: { coop: 10, prep: -10 },
+        text: '💊 내 약을 나눠준다', effects: { coop: 10, prep: -10, mind: 8 },
         requires: { items: ['firstAid'] }, removeItem: 'firstAid',
         resultText: '이틀 뒤 기침이 멎었다. 민재가 말했다. "이 빚은 꼭 갚을게."',
       },
@@ -2706,7 +2952,7 @@ const STEP3_SITUATIONS = [
     day: 20, time: '오전 10시', image: 'gym', place: 'gym', mood: 'chase', moodFx: { intensity: 'max' },
     // 시간 초과 → 효과 적용 후 fallback(id) 선택지와 같은 결과로 진행
     timeLimit: {
-      seconds: 8, effects: { judgment: -10, calm: -10 },
+      seconds: 8, effects: { judgment: -10, calm: -10, mind: -10 },
       resultText: '망설이는 사이 무리가 코앞까지 왔다. 간신히 버스 아래로 몸을 던졌다.',
       fallback: 'hide',
     },
@@ -2770,6 +3016,350 @@ const STEP3_SITUATIONS = [
   },
 ];
 
+// 떠날 결심 (D+5 아침, 일지 10 과 ⑤ 사이)
+const DECISION = {
+  day: 5, time: '아침', image: 'chat', place: 'home', mood: 'unease',
+  text: [
+    '수도꼭지에서 마지막 물방울이 떨어졌다.',
+    '마지막 재난문자에는 체육관 대피소가 적혀 있다.',
+    '언제 떠날까?',
+  ],
+  choices: [
+    { text: '오늘 떠난다', resultText: '가방 끈을 조였다. 오늘 간다.' },
+    {
+      text: '이틀 더 버틴다', effects: { health: 10, mind: 10 }, setsFlag: 'lateStart',
+      resultText: '문을 다시 잠갔다. 이틀만 더 숨을 고르자.',
+    },
+  ],
+};
+
+/* ---------- 하루 카드 (이야기 장면이 없는 날) ----------
+ *  카드 한 장 = 하루 (일정의 days 가 2 이상이면 "이틀이 흘렀다" 처럼 표시하고 그만큼 날짜가 지남)
+ *  카드 속성: id, rare(희귀: 뽑힐 확률 약 10%), when(조건이 맞을 때만 후보), text(두세 줄), choices(2개)
+ *  선택지 속성: text, effects, enabledIf + disabledText, addItem,
+ *               result(결과 문구) log(일지 한 줄, 없으면 result 를 씀)
+ *               roll: { stat, target, success: { effects, result, log, addItem }, fail: { ... } }
+ *                 성공 확률 = 50% + (능력치 - target) × 2% (15% ~ 85%)
+ */
+const ROLL = { base: 0.5, perPoint: 0.02, min: 0.15, max: 0.85, waitMs: 1300 };
+const RARE_CHANCE = 0.1; // 한 장 뽑을 때 희귀 카드가 나올 확률 (희귀 후보가 있을 때)
+
+const CARD_DECKS = {
+  home:   { label: '집',   image: 'door',  imageFocus: '50% 45%', place: 'home',    mood: 'unease' },
+  road:   { label: '길',   image: 'escape', place: 'street', mood: 'chase' },
+  group:  { label: '거처', image: 'store', place: 'store',   mood: 'warm' },
+  solo:   { label: '거처', image: 'cough', place: 'hideout', mood: 'lonely' },
+};
+
+const CARDS = [
+  // ---------- 집 카드 ----------
+  {
+    id: 'delivery', deck: 'home',
+    text: ['휴대폰에 \'주문하신 치킨이 배달 중입니다\' 알림이 떴다.', '사흘 전 주문이다.'],
+    choices: [
+      {
+        text: '문을 열고 확인한다',
+        roll: {
+          stat: 'luck', target: 50,
+          success: { effects: { supply: 15 }, result: '현관 앞에 식은 치킨이 놓여 있었다. 배달 기사는 없었다.' },
+          fail: { effects: { health: -10, mind: -8 }, result: '복도에 서 있던 건 배달 기사가 아니었다. 간신히 문을 닫았다.' },
+        },
+      },
+      { text: '무시한다', effects: { mind: -5 }, result: '밤새 치킨 냄새가 나는 것 같았다. 환청이다.' },
+    ],
+  },
+  {
+    id: 'leak', deck: 'home',
+    text: ['윗집 천장에서 물이 샌다.', '깨끗한지는 모르겠다.'],
+    choices: [
+      { text: '양동이로 받아 끓인다', effects: { supply: 10, mind: -3 }, result: '물에서 쇠 맛이 났다. 그래도 물이다.' },
+      { text: '천장을 막는다', effects: { health: -3, mind: 5 }, result: '의자 위에서 손을 베었다. 그래도 물소리가 멎자 마음이 놓였다.' },
+    ],
+  },
+  {
+    id: 'barter', deck: 'home',
+    text: ['단톡방에 1401호 아저씨가 글을 올렸다.', '"약이랑 먹을 거 바꾸실 분."'],
+    choices: [
+      {
+        text: '먹을 것을 내준다', effects: { supply: -10 }, addItem: 'firstAid',
+        enabledIf: { atLeast: { supply: 10 } }, disabledText: '내줄 먹을 게 없다',
+        result: '문틈으로 통조림을 내밀고 구급상자를 받았다.',
+      },
+      { text: '답하지 않는다', effects: { coop: -5 }, result: '단톡방에 읽음 표시만 하나 늘었다.' },
+    ],
+  },
+  {
+    id: 'lastNews', deck: 'home',
+    text: ['정전 직전, TV가 마지막 뉴스를 내보낸다.'],
+    choices: [
+      { text: '끝까지 본다', effects: { mind: -8, judgment: 5 }, result: '앵커가 울고 있었다.' },
+      { text: '끈다', effects: { mind: 5 }, result: '검은 화면에 내 얼굴이 비쳤다. 조용해서 좋았다.' },
+    ],
+  },
+  {
+    id: 'lettuce', deck: 'home',
+    text: ['베란다에 상추 화분 세 개가 남아 있다.'],
+    choices: [
+      { text: '뜯어 먹는다', effects: { supply: 6 }, result: '상추 세 포기로 한 끼를 때웠다.' },
+      { text: '물을 주며 키운다', effects: { mind: 8 }, result: '작은 초록색이 이상하게 위로가 됐다.' },
+    ],
+  },
+  {
+    id: 'knock', deck: 'home', rare: true,
+    text: ['새벽, 벽 너머에서 소리가 난다.', '똑똑똑, 쉬고, 똑똑.'],
+    choices: [
+      { text: '같은 박자로 답한다', effects: { mind: 12, coop: 5 }, result: '벽 너머에서 다시 똑똑. 옆집에도 누군가 살아 있다.' },
+      { text: '숨죽인다', effects: { mind: -5 }, result: '소리는 한참 뒤에 멎었다. 그 뒤로 잠이 오지 않았다.' },
+    ],
+  },
+  {
+    id: 'fridge', deck: 'home',
+    text: ['정전 사흘째.', '냉장고 냄새가 심상치 않다.'],
+    choices: [
+      { text: '상한 걸 버린다', effects: { supply: -5, health: 5 }, result: '아까웠지만 다 버렸다. 속은 편했다.' },
+      {
+        text: '아까워서 먹는다', effects: { supply: 6 },
+        roll: {
+          stat: 'luck', target: 45,
+          success: { result: '시큼했지만 무사히 넘어갔다.' },
+          fail: { effects: { health: -12 }, result: '밤새 배를 움켜쥐었다.', log: '상한 반찬을 먹었다. 밤새 배가 아팠다.' },
+        },
+      },
+    ],
+  },
+  {
+    id: 'catCry', deck: 'home', when: { items: ['cat'] },
+    text: ['고양이가 밤새 현관을 보며 운다.'],
+    choices: [
+      { text: '안아준다', effects: { mind: 10 }, result: '고양이의 심장 소리를 들으며 잠들었다.' },
+      { text: '이불로 덮어 조용히 시킨다', effects: { mind: -3, calm: 5 }, result: '고양이가 조용해졌다. 나도 숨을 죽였다.' },
+    ],
+  },
+
+  // ---------- 길 카드 ----------
+  {
+    id: 'mart', deck: 'road',
+    text: ['셔터가 반쯤 열린 동네 슈퍼.'],
+    choices: [
+      {
+        text: '들어간다',
+        roll: {
+          stat: 'luck', target: 50,
+          success: { effects: { supply: 15 }, result: '선반 아래에서 컵라면 한 상자를 찾았다.' },
+          fail: { effects: { health: -12 }, result: '선반 뒤에 누가 있었다.', log: '동네 슈퍼에 들어갔다. 선반 뒤에 누가 있었다.' },
+        },
+      },
+      { text: '지나친다', effects: { mind: -3 }, result: '돌아보니 셔터 안이 깜깜했다. 잘한 걸까.' },
+    ],
+  },
+  {
+    id: 'alarm', deck: 'road',
+    text: ['옆 차의 경보가 갑자기 울린다.'],
+    choices: [
+      { text: '반대쪽으로 뛴다', effects: { health: -5 }, result: '숨이 넘어가도록 뛰었다. 무릎이 까졌다.' },
+      {
+        text: '차 밑으로 숨는다',
+        roll: {
+          stat: 'calm', target: 50,
+          success: { effects: { mind: 5 }, result: '숨을 참고 기다렸다. 발소리가 지나갔다.' },
+          fail: { effects: { health: -10, mind: -5 }, result: '숨소리가 새어 나갔다. 차 밑으로 손이 들어왔다.' },
+        },
+      },
+    ],
+  },
+  {
+    id: 'pharmacy', deck: 'road',
+    text: ['셔터가 내려진 약국.', '자물쇠는 녹슬었다.'],
+    choices: [
+      {
+        text: '셔터를 비틀어 연다',
+        roll: {
+          stat: 'stamina', target: 55,
+          success: { addItem: 'firstAid', result: '셔터가 들렸다. 진열대에 구급상자가 하나 남아 있었다.' },
+          fail: { effects: { health: -5 }, result: '셔터는 꿈쩍도 안 했다. 손바닥만 찢어졌다.' },
+        },
+      },
+      { text: '포기한다', result: '약국 간판을 한 번 돌아보고 걸음을 옮겼다.' },
+    ],
+  },
+  {
+    id: 'graffiti', deck: 'road',
+    text: ['벽에 붉은 글씨가 있다.', '\'체육관 → 3km 살아있음\''],
+    choices: [
+      { text: '화살표를 따라간다', effects: { mind: 8 }, result: '누군가 먼저 이 길을 갔다. 그것만으로 힘이 났다.' },
+      { text: '함정일 수 있다, 돌아간다', effects: { judgment: 5, health: -3 }, result: '골목 세 개를 돌아갔다. 다리가 무거웠다.' },
+    ],
+  },
+  {
+    id: 'dog', deck: 'road',
+    text: ['목줄을 단 개가 꼬리를 흔들며 따라온다.'],
+    choices: [
+      { text: '데려간다', effects: { mind: 10, supply: -5 }, result: '개에게 통조림 반을 나눠줬다. 밤에 발치가 따뜻했다.' },
+      { text: '쫓아 보낸다', effects: { mind: -8 }, result: '개는 한참을 뒤에서 낑낑댔다.' },
+    ],
+  },
+  {
+    id: 'shower', deck: 'road',
+    text: ['갑자기 비가 쏟아진다.'],
+    choices: [
+      { text: '빗물을 받는다', effects: { supply: 10, health: -5 }, result: '물통을 다 채웠다. 그날 밤 열이 났다.' },
+      { text: '처마 밑에서 쉰다', effects: { health: 5, supply: -3 }, result: '빗소리를 들으며 오랜만에 깊이 잤다.' },
+    ],
+  },
+  {
+    id: 'swing', deck: 'road', rare: true,
+    text: ['아무도 없는 놀이터.', '그네가 혼자 흔들린다.'],
+    choices: [
+      {
+        text: '다가간다',
+        roll: {
+          stat: 'luck', target: 50,
+          success: { effects: { mind: 8 }, result: '그네 위에 고양이 한 마리가 앉아 있었다.' },
+          fail: { effects: { mind: -10 }, result: '가까이 가자 그네가 멈췄다. 아무도 없었다.' },
+        },
+      },
+      { text: '돌아간다', effects: { mind: -3 }, result: '뒤에서 그네 삐걱거리는 소리가 오래 따라왔다.' },
+    ],
+  },
+  {
+    id: 'bus', deck: 'road',
+    text: ['문이 열린 채 서 있는 시내버스.'],
+    choices: [
+      {
+        text: '버스에서 밤을 보낸다', effects: { health: 10 },
+        roll: {
+          stat: 'luck', target: 45,
+          success: { result: '좌석에 누워 아침까지 잤다.' },
+          fail: { effects: { mind: -10 }, result: '밤새 창문을 긁는 소리가 났다.' },
+        },
+      },
+      { text: '계속 걷는다', effects: { health: -5 }, result: '밤새 걸었다. 발이 부었다.' },
+    ],
+  },
+
+  // ---------- 거처 카드: 무리 (joinedGroup) ----------
+  {
+    id: 'ration', deck: 'group',
+    text: ['오늘은 내가 배급 당번이다.'],
+    choices: [
+      { text: '똑같이 나눈다', effects: { coop: 5, mind: 5 }, result: '모두 같은 양을 받았다. 아무도 불평하지 않았다.' },
+      {
+        text: '몰래 하나 더 챙긴다', effects: { supply: 8 },
+        roll: {
+          stat: 'luck', target: 50,
+          success: { result: '아무도 눈치채지 못했다.' },
+          fail: { effects: { coop: -10, mind: -8 }, result: '강 사장이 말없이 내 가방을 봤다.' },
+        },
+      },
+    ],
+  },
+  {
+    id: 'birthday', deck: 'group',
+    text: ['누군가 통조림에 초를 꽂았다.', '강 사장 생일이란다.'],
+    choices: [
+      { text: '노래를 부른다', effects: { mind: 12 }, result: '강 사장이 처음으로 웃었다.' },
+      { text: '창가에서 경계를 선다', effects: { judgment: 5 }, result: '등 뒤로 작은 노랫소리가 들렸다.' },
+    ],
+  },
+  {
+    id: 'generator', deck: 'group',
+    text: ['창고 구석에 녹슨 발전기가 있다.'],
+    choices: [
+      {
+        text: '고쳐 본다',
+        roll: {
+          stat: 'judgment', target: 55,
+          success: { effects: { mind: 10 }, result: '형광등이 깜빡이며 켜졌다. 누군가 박수를 쳤다.' },
+          fail: { effects: { health: -5 }, result: '불꽃이 튀었다. 손등을 데었다.' },
+        },
+      },
+      { text: '그냥 둔다', result: '발전기는 구석에서 계속 녹슬었다.' },
+    ],
+  },
+  {
+    id: 'supplyRun', deck: 'group',
+    text: ['강 사장이 사람을 모은다.', '"대형마트 간다. 같이 갈 사람."'],
+    choices: [
+      {
+        text: '따라간다',
+        roll: {
+          stat: 'stamina', target: 55,
+          success: { effects: { supply: 20 }, result: '카트 두 대를 가득 채워 돌아왔다.' },
+          fail: { effects: { health: -15 }, result: '돌아오는 길에 넘어져 무릎이 찢어졌다.' },
+        },
+      },
+      { text: '남는다', effects: { mind: -5 }, result: '돌아오지 못한 사람이 한 명 있었다.' },
+    ],
+  },
+  // ---------- 거처 카드: 둘만 ----------
+  {
+    id: 'vending', deck: 'solo',
+    text: ['사무실 복도 끝에 자판기가 있다.'],
+    choices: [
+      {
+        text: '부순다',
+        roll: {
+          stat: 'stamina', target: 50,
+          success: { effects: { supply: 12 }, result: '유리가 깨지고 음료와 과자가 쏟아졌다.' },
+          fail: { effects: { health: -5, mind: -5 }, result: '소리가 너무 컸다.' },
+        },
+      },
+      { text: '참는다', effects: { mind: -3 }, result: '자판기 불빛을 보며 잠들었다.' },
+    ],
+  },
+  {
+    id: 'mimic', deck: 'solo',
+    text: ['민재가 갑자기 회사 팀장님 성대모사를 한다.'],
+    choices: [
+      { text: '웃어 준다', effects: { mind: 10 }, result: '배가 아플 때까지 웃었다. 얼마 만인지 모르겠다.' },
+      { text: '조용히 하라고 한다', effects: { calm: 5, coop: -5 }, result: '민재가 머쓱하게 입을 다물었다.' },
+    ],
+  },
+  // ---------- 거처 카드: 공통 ----------
+  {
+    id: 'photo', deck: 'common', when: { not: { flags: ['leftFriend'] } },
+    text: ['민재가 지갑에서 가족사진을 꺼냈다.'],
+    choices: [
+      { text: '이야기를 들어준다', effects: { mind: 8, coop: 5 }, result: '민재의 딸은 일곱 살이라고 했다.' },
+      { text: '먼저 잠든다', effects: { health: 5 }, result: '오랜만에 꿈도 꾸지 않고 잤다.' },
+    ],
+  },
+  {
+    id: 'radioVoice', deck: 'common', rare: true,
+    text: ['라디오에서 잡음 섞인 목소리가 들린다.', '"…여기는 부산…"'],
+    choices: [
+      { text: '답신을 보낸다', effects: { mind: 10 }, result: '대답은 없었다. 그래도 어딘가에 사람이 있다.' },
+      { text: '끈다', result: '잡음이 끊기자 방이 더 조용해졌다.' },
+    ],
+  },
+];
+
+// 떠날 결심에서 이틀 더 버티면, 길 카드 1장 대신 강행군 (⑥ 바로 앞)
+const MARCH = {
+  day: 8, deck: 'road', title: '🥾 강행군',
+  text: '쉬지 않고 걸었다. 발바닥이 터졌다.',
+  effects: { health: -15 },
+};
+
+// 카드 일정. after: 이 장면 뒤에 들어감 (s4 = 상황 ④, decision = 떠날 결심, s6 뒤는 이벤트 다음)
+//  deck: home | road | shelter(joinedGroup 이면 무리+공통, 아니면 둘만+공통)
+//  days: 이 카드로 지나가는 날 수 (2 이상이면 "이틀이 흘렀다")
+//  when: 조건이 맞을 때만 (lateStart 분기)
+const CARD_SCHEDULE = [
+  { after: 's4', deck: 'home', day: 4 },
+  { after: 'decision', deck: 'home', day: 5, when: { flags: ['lateStart'] } },
+  { after: 'decision', deck: 'home', day: 6, when: { flags: ['lateStart'] } },
+  { after: 's5', deck: 'road', day: 6, when: { not: { flags: ['lateStart'] } } },
+  { after: 's5', deck: 'road', day: 7 },
+  { after: 's5', kind: 'march', day: 8, when: { flags: ['lateStart'] } },
+  { after: 's6', deck: 'shelter', day: 9 },
+  { after: 's6', deck: 'shelter', day: 11, days: 2 },
+  { after: 's7', deck: 'shelter', day: 14, days: 2 },
+  { after: 's7', deck: 'shelter', day: 16, days: 2 },
+  { after: 's7', deck: 'shelter', day: 19, days: 3 },
+];
+const DAYS_PASSED = { 2: '이틀이 흘렀다', 3: '사흘이 흘렀다' };
+
 // resultText 가 있는 선택지는 문구를 이만큼 보여준 뒤 넘어감
 const RESULT_TEXT_MS = 1500;
 // 사망했을 때 마지막 문구를 보여주는 시간
@@ -2801,6 +3391,11 @@ const DEATH_CAUSES = {
     name: '굶주림',
     finalText: '일어나려 했지만, 더는 힘이 남아 있지 않았다.',
     hint: '15초 동안 챙긴 것들이 생각난다.',
+  },
+  exhaustion: {
+    name: '탈진',
+    finalText: '벽에 기대 잠깐 눈을 감았다. 다시 뜨지 못했다.',
+    hint: '건강이 바닥나기 전에 쉬어야 했다.',
   },
   loyalty: {
     name: '과한 의리',
@@ -2836,7 +3431,7 @@ const GAMBLE = {
     zombie: {
       icon: '✋', tone: 'bad',
       text: '1402호 아저씨였다. 아니, 아저씨였던 무언가였다. 간신히 문을 닫았다.',
-      effects: { judgment: -15, stamina: -10 },
+      effects: { judgment: -15, stamina: -10, health: -10, mind: -10 },
       addStatus: 'scratched',
       death: { cause: 'curiosity', when: { below: { stamina: 40 } } },
     },
@@ -2846,25 +3441,6 @@ const GAMBLE = {
       effects: { calm: -5 },
     },
   },
-};
-
-// 식량 체크 (before: 이 번호의 상황 바로 앞에 들어감)
-//  groupFlag 가 있으면 무조건 통과
-const FOOD_CHECKS = [
-  { before: 5, day: 5 },
-  { before: 7, day: 12, groupFlag: 'joinedGroup' },
-];
-
-const FOOD = {
-  title: '🍽️ 식량 체크',
-  consume: ['can', 'ramen', 'water'], // 이 순서로 1개 소모 (🥫 → 🍜 → 💧)
-  passText: '남은 식량으로 며칠을 버텼다.',
-  groupText: '무리와 식량을 나눠 먹었다.',
-  failText: '배가 등에 붙었다. 다리가 후들거린다.',
-  failEffects: { stamina: -15 },
-  failStatus: 'hungry',      // 다음 체크를 통과하면 사라짐
-  deathAfter: 2,             // 이 횟수만큼 연속 실패하면 사망
-  deathCause: 'starvation',
 };
 
 // 랜덤 이벤트
@@ -2889,16 +3465,14 @@ const EVENTS = {
         icon: '🪫', text: '휴대폰 배터리가 5% 남았습니다', effects: { judgment: -5 },
         negatedBy: { item: 'powerbank', text: '보조배터리로 충전했습니다' },
       },
-      { icon: '🦶', text: '발목을 삐끗했습니다', effects: { stamina: -10 } },
-      { icon: '💥', text: '깨진 유리 소리에 깜짝 놀랐습니다', effects: { calm: -5 } },
+      { icon: '🦶', text: '발목을 삐끗했습니다', effects: { stamina: -10, health: -10 } },
+      { icon: '💥', text: '깨진 유리 소리에 깜짝 놀랐습니다', effects: { calm: -5, mind: -5 } },
       { icon: '🎒', text: '가방 끈이 끊어졌습니다', effects: { prep: -10 } },
     ],
   },
 };
 
-// 끝까지 살아남았을 때의 생존 기간 구간
-// (fixed 는 고정 문구, days 는 [최소일, 최대일] 안에서 점수에 비례해 계산)
-// 중간에 사망하면 이 표 대신 사망한 날짜가 생존 기간이 됩니다.
+// 예전 버전의 생존 기간 구간 (지금은 실제 생존 일수를 씀. 예전 공유 링크를 읽을 때만 사용)
 const DURATION_BANDS = [
   { min: 0,  max: 49,  days: [21, 40] },
   { min: 50, max: 79,  days: [41, 100] },
@@ -2963,9 +3537,8 @@ const BAG_SLOTS = 5; // 가방 칸 수 (짐 싸기와 같음)
 
 // 상태 (addStatus / removeStatus / 조건의 status 에 쓰는 ID)
 //  curedBy: 이 상태가 생길 때 해당 아이템이 있으면 자동으로 쓰고 상태는 붙지 않음
+//  (예전 '부상'은 ❤️ -10, '굶주림'은 🥫 막대 규칙으로 대체. STATUS_TO_BAR 참고)
 const STATUSES = {
-  injured:   { emoji: '🩹', name: '부상' },
-  hungry:    { emoji: '🥖', name: '굶주림' },
   scratched: { emoji: '🩸', name: '긁힌 상처', curedBy: 'firstAid', cureText: '구급상자로 상처를 소독했다' },
 };
 
@@ -2978,6 +3551,7 @@ const FLAGS = {
   leftFriend:  '동료 이탈',
   radioCall:   '라디오 구조 요청',
   barricade:   '현관 바리케이드',
+  lateStart:   '이틀 더 버팀',
 };
 
 // 장면 이미지 (public/z-day/scenes/ 에 파일을 넣으면 자동으로 보임. 없거나 못 불러오면 영역을 숨김)
@@ -3003,7 +3577,8 @@ const SCENE_IMAGES = {
 
 // 생존 일지 (각 장면 바로 앞에 열림)
 //  before: 이 장면 앞에 들어감 → P1~P4, news(긴급속보), packing(짐 싸기),
-//          s2~s8(상황 ②~⑧), food5 / food7(⑤, ⑦ 앞 식량 체크)
+//          s2~s8(상황 ②~⑧), decision(떠날 결심)
+//  카드 결과와 막대 경고(25 이하)는 다음 일지에 자동으로 한 줄씩 붙음
 //  lines:  문자열 또는 { when: 조건, text }  (조건 줄은 조건이 맞을 때만, 파란 펜으로 표시)
 //  ~~글자~~ 는 손으로 그은 취소선
 const JOURNALS = [
@@ -3064,8 +3639,8 @@ const JOURNALS = [
     lines: [
       '대피 버스를 놓친 뒤로 하루 종일 집에만 있었다.',
       '뉴스는 같은 화면만 반복했다. "실내에 머무르십시오."',
-      { when: { items: ['ramen'] }, text: '저녁은 라면. 박스를 열 때마다 안심이 된다.' },
-      { when: { not: { items: ['ramen'] } }, text: '저녁은 냉장고에 남은 반찬 몇 가지. 내일이 걱정이다.' },
+      { when: { atLeast: { supply: 40 } }, text: '저녁은 라면. 찬장을 열 때마다 안심이 된다.' },
+      { when: { below: { supply: 40 } }, text: '저녁은 냉장고에 남은 반찬 몇 가지. 내일이 걱정이다.' },
       '밤이 되자 아파트 단톡방 알림이 멈추지 않았다.',
     ],
   },
@@ -3075,8 +3650,8 @@ const JOURNALS = [
       '어젯밤 1402호 쪽에서 무언가 쿵 넘어지는 소리가 났다.',
       '아무도 단톡방에 그 얘기를 하지 않았다.',
       { when: { flags: ['reporter'] }, text: '1402호 아주머니는 그 뒤로 단톡방에 한 번도 들어오지 않았다.' },
-      { when: { items: ['ramen'] }, text: '라면으로 하루를 버텼다. 박스가 조금씩 가벼워진다.' },
-      { when: { not: { items: ['ramen'] } }, text: '이제 찬장에 남은 게 거의 없다.' },
+      { when: { atLeast: { supply: 40 } }, text: '라면으로 하루를 버텼다. 찬장이 조금씩 비어 간다.' },
+      { when: { below: { supply: 40 } }, text: '이제 찬장에 남은 게 거의 없다.' },
       '오후 4시, 누군가 문을 두드렸다.',
     ],
   },
@@ -3090,7 +3665,7 @@ const JOURNALS = [
     ],
   },
   {
-    before: 'food5', date: '2026년 11월 8일 일요일', weather: '흐림', dday: 'D+5',
+    before: 'decision', date: '2026년 11월 8일 일요일', weather: '흐림', dday: 'D+5',
     lines: [
       '어제 저녁, 전기가 끊겼다. 오늘 아침엔 수도꼭지에서 물이 나오지 않았다.',
       { when: { status: ['scratched'] }, text: '팔의 긁힌 자국이 욱신거린다. 별일 아닐 거라고 생각하기로 했다.' },
@@ -3101,15 +3676,16 @@ const JOURNALS = [
   {
     before: 's6', date: '2026년 11월 11일 수요일', weather: '쌀쌀함', dday: 'D+8',
     lines: [
-      '체육관까지 4km. 그 4km를 사흘째 가고 있다.',
+      { when: { not: { flags: ['lateStart'] } }, text: '체육관까지 4km. 그 4km를 사흘째 가고 있다.' },
+      { when: { flags: ['lateStart'] }, text: '이틀을 더 버틴 대가로, 쉬지 않고 걸어야 했다.' },
       '낮에는 숨고, 해 질 녘에만 움직였다.',
-      { when: { status: ['hungry'] }, text: '마지막으로 제대로 먹은 게 언제인지 기억나지 않는다.' },
+      { when: { below: { supply: 1 } }, text: '마지막으로 제대로 먹은 게 언제인지 기억나지 않는다.' },
       '가방은 점점 가벼워지고, 발은 점점 무거워졌다.',
       '오후 6시, 셔터가 반쯤 내려간 편의점 불빛이 보였다.',
     ],
   },
   {
-    before: 'food7', date: '2026년 11월 15일 일요일', weather: '첫눈', dday: 'D+12',
+    before: 's7', date: '2026년 11월 15일 일요일', weather: '첫눈', dday: 'D+12',
     lines: [
       { when: { flags: ['joinedGroup'] }, text: '편의점 무리와 지낸 지 나흘. 강 사장은 무뚝뚝하지만 밥은 꼬박꼬박 챙겨줬다.' },
       { when: { not: { flags: ['joinedGroup'] } }, text: '민재와 둘이 빈 사무실 건물에 숨어든 지 나흘째다.' },
@@ -3169,6 +3745,8 @@ const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').mat
 const $app = document.getElementById('app');
 const $hud = document.getElementById('hud');
 const $hudDay = document.getElementById('hudDay');
+const $hudBars = document.getElementById('hudBars');
+const $panic = document.getElementById('panic');
 const $toast = document.getElementById('toast');
 const $memory = document.getElementById('memory');
 const $wrap = document.querySelector('.wrap');
@@ -3190,8 +3768,27 @@ let friend = readFriendResult();
 
 /* ---------- 유틸 ---------- */
 
+// 게임 판정용 난수: 시드 고정 (주소에 ?seed=123 을 붙이면 같은 판을 다시 볼 수 있음)
+// 화면 효과(입자 · 파편)는 Math.random 그대로
+let rngState = 1;
+function seedRng(seed) {
+  rngState = (seed >>> 0) || 1;
+}
+function rand() { // mulberry32
+  rngState = (rngState + 0x6d2b79f5) >>> 0;
+  let t = rngState;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+function newSeed() {
+  const fromUrl = /^\d{1,10}$/.test(new URLSearchParams(location.search).get('seed') || '')
+    ? Number(new URLSearchParams(location.search).get('seed')) : null;
+  return fromUrl != null ? fromUrl : Math.floor(Math.random() * 4294967296);
+}
+
 function randInt(min, max) {
-  return min + Math.floor(Math.random() * (max - min + 1));
+  return min + Math.floor(rand() * (max - min + 1));
 }
 
 function clamp(v) {
@@ -3201,7 +3798,7 @@ function clamp(v) {
 function pickWeighted(weights) {
   const entries = Object.entries(weights);
   const total = entries.reduce((sum, [, w]) => sum + w, 0);
-  let r = Math.random() * total;
+  let r = rand() * total;
   for (const [key, w] of entries) {
     if ((r -= w) < 0) return key;
   }
@@ -3231,11 +3828,25 @@ function info(table, id) {
 /* ---------- 상태 ---------- */
 
 function newState() {
+  const seed = newSeed();
+  seedRng(seed);
   const stats = {};
   STATS.forEach((s) => { stats[s.key] = STAT_RULES.start; });
   stats.luck = randInt(STAT_RULES.luckStart[0], STAT_RULES.luckStart[1]);
+  const bars = {};
+  BARS.forEach((b) => { bars[b.key] = b.start; });
   return {
+    seed,
     stats,
+    bars,         // ❤️ 건강 · 🥫 보급 · 🧠 정신력
+    unpacked: false,      // 부엌에 짐을 풀었는지 (이후 음식은 바로 🥫)
+    history: {},          // 날짜 → { health, supply, mind } (결과 화면 그래프)
+    pendingLog: [],       // 다음 일지에 붙을 카드 결과 줄
+    usedCards: [],        // 이미 나온 카드 id
+    panicPending: false,  // 🧠 0 → 다음 선택에서 패닉
+    panicking: false,
+    panics: 0,
+    supplyHitZero: false,
     steps: buildSteps(),
     index: 0,
     answered: 0,
@@ -3248,7 +3859,6 @@ function newState() {
     day: 0,      // 현재 날짜 (상황 화면에 들어갈 때 갱신, -1 은 Z-DAY 전날)
     time: '',    // 현재 시간대 ('밤', '새벽 2시 13분' 등)
     situation: null, // 지금 보고 있는 상황 (사망 확률 배수 계산용)
-    hungerStreak: 0, // 식량 체크 연속 실패 횟수
     died: false,
     deathCause: null,
     place: null,          // 지금 있는 장소 (장면 데이터의 place)
@@ -3273,16 +3883,55 @@ function buildSteps() {
   STEP1_QUESTIONS.forEach((q, i) => {
     add({ kind: 'question', key: `P${i + 1}`, stage: 1, tag: `P${i + 1}`, num: ++num, data: q });
   });
+  // 이 장면 뒤에 들어갈 하루 카드 · 강행군
+  const addCards = (key) => CARD_SCHEDULE.filter((c) => c.after === key).forEach((c) => {
+    add(c.kind === 'march'
+      ? { kind: 'march', day: c.day, when: c.when, stage: 3 }
+      : { kind: 'card', deck: c.deck, day: c.day, days: c.days || 1, when: c.when, stage: 3 });
+  });
   add({ kind: 'news', key: 'news' });
   add({ kind: 'packing', key: 'packing', stage: 3, tag: `상황 ${CIRCLED[0]}`, num: ++num });
+  add({ kind: 'unpack', key: 'unpack', stage: 3 });
   STEP3_SITUATIONS.forEach((q, i) => {
     const no = FIRST_SITUATION_NO + i;
-    FOOD_CHECKS.filter((f) => f.before === no).forEach((f) => add({ kind: 'food', key: `food${no}`, data: f }));
+    if (no === 5) { // 떠날 결심 (일지 10 과 ⑤ 사이)
+      add({ kind: 'question', key: 'decision', stage: 3, data: DECISION });
+      addCards('decision');
+    }
     add({ kind: 'question', key: `s${no}`, stage: 3, tag: `상황 ${CIRCLED[no - 1]}`, num: ++num, data: q });
     if (EVENTS.afterSituations.includes(no)) add({ kind: 'event' });
+    addCards(`s${no}`);
   });
   add({ kind: 'result' });
   return steps;
+}
+
+// 조건(when)이 안 맞아 건너뛰는 단계인지 (lateStart 분기)
+function stepSkipped(step) {
+  return !!step.when && !meets(step.when);
+}
+
+// 이 단계의 날짜 (일지는 dday 'D+5' 에서 읽음). 날짜가 없으면 null
+function stepDay(step) {
+  if (step.kind === 'journal') {
+    const m = /^D([+-]\d+)$/.exec(step.data.dday || '');
+    return m ? Number(m[1]) : null;
+  }
+  if (step.kind === 'question') {
+    const d = step.data;
+    if (d.lateDay != null && state.flags.includes('lateStart')) return d.lateDay;
+    return d.day != null ? d.day : null;
+  }
+  if (step.kind === 'card' || step.kind === 'march') return step.day;
+  if (step.kind === 'news') return NEWS.day;
+  if (step.kind === 'packing' || step.kind === 'unpack') return PACKING.day;
+  return null;
+}
+
+// 카드 덱 → 화면 정보 (거처는 무리 합류 여부로 갈림)
+function deckInfo(deck) {
+  if (deck === 'shelter') return CARD_DECKS[state.flags.includes('joinedGroup') ? 'group' : 'solo'];
+  return CARD_DECKS[deck] || CARD_DECKS.home;
 }
 
 // 이 단계에서 보여줄 장면 이미지 키
@@ -3290,6 +3939,8 @@ function stepImage(step) {
   if (step.kind === 'question') return step.data.image || null;
   if (step.kind === 'news') return NEWS.image || null;
   if (step.kind === 'packing') return PACKING.image || null;
+  if (step.kind === 'unpack') return UNPACK.image;
+  if (step.kind === 'card' || step.kind === 'march') return deckInfo(step.deck || MARCH.deck).image;
   return null;
 }
 
@@ -3297,19 +3948,77 @@ function stepImage(step) {
 function upcomingImage(from) {
   for (let i = from; i < state.steps.length; i += 1) {
     const step = state.steps[i];
+    if (stepSkipped(step)) continue;
     const img = stepImage(step);
     if (img) return img;
-    if (step.kind === 'question' || step.kind === 'result') return null;
+    if (['question', 'card', 'march', 'unpack', 'result'].includes(step.kind)) return null;
   }
   return null;
 }
 
-// 효과를 하나씩 적용하면서 매번 0~100으로 제한
-function applyEffects(effects) {
+// 효과를 하나씩 적용하면서 매번 0~100으로 제한 (health / supply / mind 는 막대)
+function applyEffects(effects, opts) {
   if (!effects) return;
   Object.entries(effects).forEach(([key, delta]) => {
-    state.stats[key] = clamp(state.stats[key] + delta);
+    if (BAR_KEYS.includes(key)) changeBar(key, delta, opts);
+    else state.stats[key] = clamp(state.stats[key] + delta);
   });
+}
+
+// 능력치 또는 막대 값 (조건 검사용)
+function val(key) {
+  return BAR_KEYS.includes(key) ? state.bars[key] : state.stats[key];
+}
+
+/* ---------- 생존 막대 ---------- */
+
+// 막대 변화. opts.delay(Promise): 획득 연출이 막대에 닿을 때 깜빡이게 (값은 바로 바뀜)
+function changeBar(key, delta, opts = {}) {
+  if (!delta) return;
+  const before = state.bars[key];
+  const after = clamp(before + delta);
+  state.bars[key] = after;
+  if (key === 'supply' && after === 0 && state.unpacked) state.supplyHitZero = true;
+  if (key === 'mind' && after === 0 && before > 0) state.panicPending = true;
+  if (after === before) return;
+  const flash = after > before ? 'up' : 'down';
+  if (opts.delay) opts.delay.then(() => renderBars({ [key]: flash }));
+  else renderBars({ [key]: flash });
+}
+
+function setBar(key, value) {
+  changeBar(key, value - state.bars[key]);
+}
+
+function snapshotBars() {
+  return { health: state.bars.health, supply: state.bars.supply, mind: state.bars.mind };
+}
+
+// 하루가 지날 때: 🥫이 이미 0이면 ❤️ -12, 아니면 🥫 -6 (무리와 함께면 -3)
+function passDay() {
+  if (state.unpacked) {
+    if (state.bars.supply <= 0) {
+      changeBar('health', -SURVIVAL.starveHealth);
+      state.supplyHitZero = true;
+    } else {
+      changeBar('supply', -(state.flags.includes('joinedGroup') ? SURVIVAL.dailySupplyGroup : SURVIVAL.dailySupply));
+    }
+  }
+  state.day += 1;
+  state.history[state.day] = snapshotBars();
+}
+
+// 이 단계의 날짜까지 하루씩 넘김
+function advanceTo(day) {
+  if (day == null) return;
+  if (day <= state.day) return;
+  if (state.day < 0) state.day = Math.min(day, 0); // 프롤로그 → Z-DAY 는 막대 변화 없음
+  while (state.day < day) passDay();
+}
+
+// ❤️ 0 → 사망. 🥫이 0인 상태였으면 굶주림, 아니면 탈진
+function healthDeathCause() {
+  return state.bars.supply <= 0 ? 'starvation' : 'exhaustion';
 }
 
 /* ---------- 조건 · 소지품 · 기억 ---------- */
@@ -3320,8 +4029,8 @@ const OWNED_KEYS = ['items', 'flags', 'status'];
 function meets(cond) {
   if (!cond) return true;
   if (cond.minDay != null && state.day < cond.minDay) return false;
-  if (Object.entries(cond.below || {}).some(([k, v]) => state.stats[k] >= v)) return false;
-  if (Object.entries(cond.atLeast || {}).some(([k, v]) => state.stats[k] < v)) return false;
+  if (Object.entries(cond.below || {}).some(([k, v]) => val(k) >= v)) return false;
+  if (Object.entries(cond.atLeast || {}).some(([k, v]) => val(k) < v)) return false;
   const not = cond.not || {};
   return OWNED_KEYS.every((k) =>
     toList(cond[k]).every((id) => state[k].includes(id)) &&
@@ -3350,6 +4059,10 @@ function removeFrom(list, ids) {
 // 상태를 얻을 때, 치료 아이템(curedBy)이 있으면 그걸 쓰고 상태는 붙지 않음
 function addStatus(ids) {
   toList(ids).forEach((id) => {
+    if (STATUS_TO_BAR[id]) {
+      applyEffects(STATUS_TO_BAR[id]);
+      return;
+    }
     const st = STATUSES[id];
     if (st && st.curedBy && state.items.includes(st.curedBy)) {
       useItem(st.curedBy, null);
@@ -3371,13 +4084,17 @@ function applyChoice(choice, target) {
 }
 
 // 사망 판정: 지금 상태로 조건을 검사하고 확률을 굴림 (상황의 deathChance 배수 적용)
+// 판정에서 살아남으면 공포로 🧠 -10
+const DEATH_SURVIVED = { mind: -10 };
 function rollDeath(death) {
   if (!death || !meets(death.when)) return false;
   let chance = death.chance == null ? 1 : death.chance;
   toList(state.situation && state.situation.deathChance).forEach((m) => {
     if (meets(m.when)) chance *= m.times;
   });
-  return Math.random() < chance;
+  if (rand() < chance) return true;
+  applyEffects(DEATH_SURVIVED);
+  return false;
 }
 
 function die(cause) {
@@ -3416,19 +4133,15 @@ function lowStat(stats) {
   return STATS.reduce((worst, s) => (stats[s.key] < stats[worst] ? s.key : worst), STATS[0].key);
 }
 
-function calcDuration(score) {
-  const band = DURATION_BANDS.find((b) => score >= b.min && score <= b.max);
-  if (band.fixed) return { ...band.fixed };
-  const [dMin, dMax] = band.days;
-  const days = Math.round(dMin + ((score - band.min) / (band.max - band.min)) * (dMax - dMin));
-  return { code: String(days), count: days, unit: '일' };
+// 실제 생존 일수: 사망하면 사망한 날까지, 끝까지 가면 마지막 날(20일)
+const LAST_DAY = Math.max(...STEP3_SITUATIONS.map((s) => s.day));
+
+function survivedDuration(died, day) {
+  const days = died ? Math.max(0, day) : LAST_DAY;
+  return { code: died ? `d${days}` : String(days), count: days, unit: '일', died };
 }
 
-// 중간에 사망하면 그 날짜가 생존 기간
-function deathDuration(day) {
-  return { code: `d${day}`, count: day, unit: '일차', died: true };
-}
-
+// 공유 링크의 days 값 (예전 링크의 21~150일 · rescue 도 그대로 읽음)
 function parseDuration(code) {
   if (!code) return null;
   const fixed = DURATION_BANDS.find((b) => b.fixed && b.fixed.code === code);
@@ -3437,12 +4150,12 @@ function parseDuration(code) {
   const death = /^d(\d{1,3})$/.exec(code);
   if (death) {
     const day = Number(death[1]);
-    const lastDay = Math.max(...STEP3_SITUATIONS.map((s) => s.day));
-    return day <= lastDay ? deathDuration(day) : null;
+    return day <= LAST_DAY ? survivedDuration(true, day) : null;
   }
 
   if (!/^\d{1,3}$/.test(code)) return null;
   const days = Number(code);
+  if (days === LAST_DAY) return survivedDuration(false, days);
   const minDays = Math.min(...DURATION_BANDS.filter((b) => b.days).map((b) => b.days[0]));
   const maxDays = Math.max(...DURATION_BANDS.filter((b) => b.days).map((b) => b.days[1]));
   if (days < minDays || days > maxDays) return null;
@@ -3450,8 +4163,8 @@ function parseDuration(code) {
 }
 
 function durationLabel(d) {
-  if (d.died) return `${d.count}일차에 사망`;
-  return d.count != null ? `${d.count}${d.unit}` : d.label;
+  if (d.died) return `${d.count}일 생존 💀`;
+  return d.count != null ? `${d.count}${d.unit} 생존` : d.label;
 }
 
 function calcType(score, stats) {
@@ -3466,7 +4179,9 @@ function computeResult() {
   return {
     stats,
     score,
-    duration: state.died ? deathDuration(state.day) : calcDuration(score),
+    duration: survivedDuration(state.died, state.day),
+    history: state.history,
+    deathCause: state.deathCause,
     typeKey: calcType(score, stats),
     top: topStat(stats),
     low: lowStat(stats),
@@ -3502,9 +4217,35 @@ function showScene(html, extraClass = '', opts = {}) {
 // stage: 1 프롤로그 · 2 긴급속보 · 3 생존 상황 (HUD 에는 표시하지 않고 가방 표시 여부에만 씀)
 function setHud(stage) {
   $hud.hidden = false;
+  $hudBars.hidden = stage < 2; // 프롤로그에서는 막대 숨김, 긴급속보부터 표시
   renderHudInv();
   setBagVisible(stage >= 2); // 프롤로그에서는 가방 숨김
   updateJournalBtn();
+}
+
+// HUD 막대 3개 (숫자는 숨김). flash: { key: 'up' | 'down' } → 0.4초 깜빡임
+const barFlashTimers = {};
+function renderBars(flash = {}) {
+  if (!state) return;
+  BARS.forEach((b) => {
+    const el = $hudBars.querySelector(`[data-bar="${b.key}"]`);
+    const v = state.bars[b.key];
+    el.querySelector('.bar-fill').style.width = `${v}%`;
+    // 보급은 짐을 풀기 전엔 비어 있는 게 정상이라 경고하지 않음
+    const low = v <= SURVIVAL.lowAt && (b.key !== 'supply' || state.unpacked);
+    el.classList.toggle('low', low);
+    el.setAttribute('aria-label', `${b.label} ${v <= SURVIVAL.lowAt ? '위험' : v < 60 ? '보통' : '좋음'}`);
+    if (!flash[b.key]) return;
+    el.classList.remove('flash-up', 'flash-down');
+    void el.offsetWidth;
+    el.classList.add(`flash-${flash[b.key]}`);
+    clearTimeout(barFlashTimers[b.key]);
+    barFlashTimers[b.key] = setTimeout(() => el.classList.remove('flash-up', 'flash-down'), SURVIVAL.flashMs);
+  });
+}
+
+function barEl(key) {
+  return $hudBars.querySelector(`[data-bar="${key}"]`);
 }
 
 // 날짜 표시: -1 → Z-DAY -1, 0 → Z-DAY, 그 뒤 → DAY n
@@ -3517,6 +4258,7 @@ function dayLabel(day) {
 function renderHudInv() {
   $hudDay.textContent = `${dayLabel(state.day)}${state.time ? ` · ${state.time}` : ''}`;
   renderBag();
+  renderBars();
 }
 
 function hideHud() {
@@ -3537,10 +4279,20 @@ function endGame() {
 
 function renderStep() {
   state.locked = false;
+  state.panicking = false;
   if (jv.open) closeJournal(true); // HUD 로 열어 둔 일지는 닫고 진행
   closeSheet();
   stopChoiceTimer();
+  // 조건이 안 맞는 단계(lateStart 분기)는 건너뜀
+  while (state.steps[state.index].kind !== 'result' && stepSkipped(state.steps[state.index])) state.index += 1;
   const step = state.steps[state.index];
+  // 날짜가 지나면 하루마다 🥫 · ❤️ 변화. ❤️ 0 이면 사망
+  if (!state.died && step.kind !== 'result') advanceTo(stepDay(step));
+  if (!state.died && state.bars.health <= 0) {
+    die(healthDeathCause());
+    renderDeath();
+    return;
+  }
   document.body.classList.toggle('in-game', step.kind !== 'result');
   moveTo(upcomingPlace(state.index)); // 장소가 바뀌면 걷는 연출 (일지 알림이 뜨는 동안)
   preloadAhead();
@@ -3548,7 +4300,9 @@ function renderStep() {
   else if (step.kind === 'question') renderQuestion(step);
   else if (step.kind === 'news') renderNews();
   else if (step.kind === 'packing') renderPacking(step);
-  else if (step.kind === 'food') renderFood(step);
+  else if (step.kind === 'unpack') renderUnpack();
+  else if (step.kind === 'card') renderCard(step);
+  else if (step.kind === 'march') renderMarch(step);
   else if (step.kind === 'event') renderEvent();
   else renderResult();
 }
@@ -3729,16 +4483,19 @@ function stepPlace(step) {
   if (step.kind === 'question') return step.data.place || null;
   if (step.kind === 'news') return NEWS.place || null;
   if (step.kind === 'packing') return PACKING.place || null;
+  if (step.kind === 'unpack') return UNPACK.place;
+  if (step.kind === 'card' || step.kind === 'march') return deckInfo(step.deck || MARCH.deck).place;
   return null;
 }
 
-// from 부터 처음 나오는 장면의 장소 (일지 · 식량 체크 · 이벤트는 건너뜀)
+// from 부터 처음 나오는 장면의 장소 (일지 · 이벤트 · 건너뛰는 단계는 넘어감)
 function upcomingPlace(from) {
   for (let i = from; i < state.steps.length; i += 1) {
     const step = state.steps[i];
+    if (stepSkipped(step)) continue;
     const place = stepPlace(step);
     if (place) return place;
-    if (['question', 'news', 'packing', 'result'].includes(step.kind)) return null;
+    if (['question', 'news', 'packing', 'unpack', 'card', 'march', 'result'].includes(step.kind)) return null;
   }
   return null;
 }
@@ -3788,12 +4545,18 @@ function jrPlain(text) {
 function renderJournal(step) {
   const j = step.data;
   const shown = j.lines.filter((l) => typeof l === 'string' || meets(l.when));
+  // 지난 카드 결과(연필) → 원래 일지 → 막대 경고(붉은 펜)
+  const logs = state.pendingLog.splice(0);
+  const warns = BARS
+    .filter((b) => state.bars[b.key] <= SURVIVAL.lowAt && (b.key !== 'supply' || state.unpacked))
+    .map((b) => SURVIVAL.warnings[b.key]);
   state.journal.push({
     date: j.date,
     weather: j.weather,
     dday: j.dday,
-    lines: shown.map((l) => (typeof l === 'string' ? l : l.text)),
-    pen: shown.map((l) => typeof l !== 'string'), // 조건 줄(파란 펜) 여부
+    lines: [...logs, ...shown.map((l) => (typeof l === 'string' ? l : l.text)), ...warns],
+    // 줄 종류: '' 기본 · pen 조건 줄(파란 펜) · log 카드 기록 · warn 막대 경고
+    kinds: [...logs.map(() => 'log'), ...shown.map((l) => (typeof l === 'string' ? '' : 'pen')), ...warns.map(() => 'warn')],
     image: upcomingImage(state.index + 1),
   });
   state.journalUnread = true;
@@ -3864,7 +4627,7 @@ function renderJournalPage(dir) {
     </div>
     <div class="jr-page jr-right">
       <div class="jr-text" aria-hidden="true">${e.lines.map((l, i) =>
-        `<p class="jr-line${e.pen[i] ? ' jr-pen' : ''}" style="animation-delay:${i * JOURNAL_LINE_MS}ms">${jrFormat(l)}</p>`).join('')}</div>
+        `<p class="jr-line${e.kinds[i] ? ` jr-${e.kinds[i]}` : ''}" style="animation-delay:${i * JOURNAL_LINE_MS}ms">${jrFormat(l)}</p>`).join('')}</div>
     </div>`;
   $jrPages.scrollTop = 0;
   $jrStamp.textContent = e.dday;
@@ -4137,6 +4900,11 @@ async function gainItems(ids) {
 
 async function gainItem(id) {
   const it = ITEMS[id];
+  // 짐을 푼 뒤 얻는 음식은 가방 대신 바로 🥫 (막대로 날아가는 연출)
+  if (it && state.unpacked && FOOD_SUPPLY[id]) {
+    gainSupply(it.emoji, it.name, FOOD_SUPPLY[id]);
+    return true;
+  }
   if (!it || (!it.stack && state.items.includes(id))) return false;
   if (bagUsed() + it.size > BAG_SLOTS) {
     const drop = await pickDiscard(id);
@@ -4235,6 +5003,61 @@ function pickDiscard(newId) {
     sheetCloseHook = () => finish(null); // Esc 등으로 닫히면 포기
     $discardSkip.focus({ preventScroll: true });
   });
+}
+
+// 🥫 보급 획득: 카드가 떠올라 HUD 🥫 막대로 날아감 (값은 바로, 깜빡임은 닿을 때)
+function gainSupply(emoji, name, amount) {
+  const landed = fxToBar({ emoji, name }, 'supply', null);
+  changeBar('supply', amount, { delay: landed });
+  return landed;
+}
+
+// 가방 속 아이템 → 🥫 막대 (짐 풀기)
+function itemToSupply(id) {
+  const it = info(ITEMS, id);
+  const from = slotRect(id);
+  removeFrom(state.items, id);
+  const landed = fxToBar(it, 'supply', from, () => renderBag());
+  changeBar('supply', FOOD_SUPPLY[id], { delay: landed });
+  return landed;
+}
+
+// 막대로 날아가는 연출. from: 시작 위치(가방 슬롯, 없으면 화면 가운데). 닿으면 resolve
+function fxToBar(it, key, from, onStart) {
+  $itemSr.textContent = `${it.name} → ${BARS.find((b) => b.key === key).label}`;
+  fxChain = fxChain.then(() => playBarFx(it, key, from, onStart)).catch(() => {});
+  return fxChain;
+}
+
+async function playBarFx(it, key, from, onStart) {
+  if (onStart) onStart();
+  const card = document.createElement('div');
+  card.className = 'ifx-card ifx-gain ifx-bar';
+  card.innerHTML = `<span class="ifx-label">${BARS.find((b) => b.key === key).emoji}</span>` +
+    `<div class="ifx-emoji">${it.emoji}</div><div class="ifx-name">${esc(it.name)}</div>`;
+  $itemFx.appendChild(card);
+  try {
+    if (REDUCED_MOTION || !card.animate) {
+      await wait(500);
+      return;
+    }
+    const c = centerOf(card.getBoundingClientRect());
+    const f = from ? centerOf(from) : c;
+    await anim(card, [
+      { transform: `translate(${f.x - c.x}px, ${f.y - c.y}px) scale(0.3)`, opacity: 0 },
+      { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+    ], { duration: 420, easing: 'cubic-bezier(0.2, 1.3, 0.4, 1)' });
+    await wait(220);
+    const bar = barEl(key);
+    const r = bar && !$hud.hidden && !$hudBars.hidden ? bar.getBoundingClientRect() : null;
+    const to = r ? centerOf(r) : { x: c.x, y: 20 };
+    await anim(card, [
+      { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+      { transform: `translate(${to.x - c.x}px, ${to.y - c.y}px) scale(0.15)`, opacity: 0.3 },
+    ], { duration: 460, easing: 'cubic-bezier(0.5, 0, 0.8, 0.4)' });
+  } finally {
+    card.remove();
+  }
 }
 
 // 사용: target(요소 또는 요소를 돌려주는 함수) 쪽으로 날아가 사라짐
@@ -4713,9 +5536,35 @@ function renderStart() {
 
 /* ---------- 질문 화면 ---------- */
 
+// 선택지가 바꾸는 막대 (결과가 갈리는 판정 · 도박 · 음식 획득 포함). 변화량의 크기만 → { key: 최대 |Δ| }
+function choiceBars(c) {
+  const out = {};
+  const add = (effects) => Object.entries(effects || {}).forEach(([k, d]) => {
+    if (BAR_KEYS.includes(k) && d) out[k] = Math.max(out[k] || 0, Math.abs(d));
+  });
+  const addFood = (ids) => toList(ids).forEach((id) => {
+    if (state.unpacked && FOOD_SUPPLY[id]) out.supply = Math.max(out.supply || 0, FOOD_SUPPLY[id]);
+  });
+  add(c.effects);
+  addFood(c.addItem);
+  toList(c.extras).forEach((x) => addFood(x.addItem));
+  if (c.roll) ['success', 'fail'].forEach((k) => { add(c.roll[k].effects); addFood(c.roll[k].addItem); });
+  if (c.gamble) Object.values(GAMBLE.outcomes).forEach((o) => add(o.effects));
+  return out;
+}
+
+// 선택지 오른쪽 막대 아이콘 (늘어나는지 줄어드는지 · 얼마인지는 숨김. 15 이상이면 크게)
+function choiceBarsHtml(c) {
+  const bars = choiceBars(c);
+  const keys = BARS.filter((b) => bars[b.key]);
+  if (!keys.length) return '';
+  return `<span class="choice-bars"><span class="sr-only">영향: ${keys.map((b) => b.label).join(', ')}</span>${keys.map((b) =>
+    `<i aria-hidden="true"${bars[b.key] >= SURVIVAL.bigIcon ? ' class="big"' : ''}>${b.emoji}</i>`).join('')}</span>`;
+}
+
 function renderQuestion(step) {
   if (step.data.day != null) {
-    state.day = step.data.day;
+    state.day = stepDay(step);
     state.time = step.data.time || '';
   }
   setHud(step.stage);
@@ -4767,6 +5616,7 @@ function renderQuestion(step) {
             ${c.tag ? `<span class="choice-tag">${c.tag}</span>` : ''}
             ${locked && c.disabledText ? `<span class="choice-note">${c.disabledText}</span>` : ''}
           </span>
+          ${choiceBarsHtml(c)}
         </button>`;
       }).join('')}
     </div>
@@ -4782,7 +5632,46 @@ function renderQuestion(step) {
     const at = lines.findIndex((l) => l.includes(fx.shakeOn));
     if (at !== -1) shakeScreen((lineStart + at * LINE_S) * 1000 + 200);
   }
+  if (state.panicPending) {
+    runPanic(choices, (c, btn) => onChoose(c, btn, true));
+    return;
+  }
   if (q.timeLimit) startChoiceTimer(q.timeLimit.seconds * 1000, () => onChoiceTimeout(q.timeLimit, choices));
+}
+
+/* ---------- 패닉 (🧠 0) ---------- */
+
+// 화면이 흔들리며 문구 → 선택지 하나를 무작위(시드)로 고름 → 🧠 15 로 회복
+function runPanic(choices, choose) {
+  state.panicPending = false;
+  state.panicking = true;
+  state.panics += 1;
+  stopChoiceTimer();
+  const btns = [...$app.querySelectorAll('.choice:not(.locked)')];
+  const pick = btns[Math.floor(rand() * btns.length)];
+  // 세로 2단계 화면이면 선택지를 바로 펼침
+  const panel = $app.querySelector('.panel.staged');
+  if (panel) {
+    panel.classList.remove('reading');
+    panel.classList.add('choosing', 'revealed', 'all');
+    fitPortrait();
+  }
+  document.body.classList.add('panic');
+  $panic.textContent = SURVIVAL.panicText;
+  $panic.hidden = false;
+  if (!settings.calmFx) {
+    $app.classList.remove('shake-now');
+    void $app.offsetWidth;
+    $app.classList.add('shake-now', 'panic-shake');
+  }
+  setTimeout(() => {
+    document.body.classList.remove('panic');
+    $app.classList.remove('shake-now', 'panic-shake');
+    $panic.hidden = true;
+    state.panicking = false;
+    setBar('mind', SURVIVAL.panicReset);
+    if (pick && pick.isConnected) choose(choices[Number(pick.dataset.i)], pick);
+  }, SURVIVAL.panicMs);
 }
 
 // 세로 화면 2단계: 본문이 다 나오면 "탭하여 선택 ▼" → 탭하면 선택지. ↑ 로 본문 다시 보기
@@ -4827,8 +5716,8 @@ function showChoiceResult(text, extraClass = '') {
     `<p class="choice-result ${extraClass}" role="status">${text}</p>`);
 }
 
-function onChoose(choice, btn) {
-  if (state.locked) return;
+function onChoose(choice, btn, forced) {
+  if (state.locked || (state.panicking && !forced)) return;
   state.locked = true;
   stopChoiceTimer();
 
@@ -4844,7 +5733,7 @@ function onChoose(choice, btn) {
   const dead = rollDeath(picked.death);
   // 살아남으면 조건·확률이 맞는 extras 적용 (고르기 직전 상태로 판단)
   const extras = dead ? [] : toList(picked.extras)
-    .filter((x) => meets(x.when) && Math.random() < (x.chance == null ? 1 : x.chance));
+    .filter((x) => meets(x.when) && rand() < (x.chance == null ? 1 : x.chance));
   applyChoice(picked, btn);
   extras.forEach((x) => toList(x.loseItem).forEach(loseItem)); // 잃는 것 먼저 (빈 칸이 생기면 그 자리에 받음)
   renderHudInv();
@@ -5092,52 +5981,229 @@ function renderPackDone(packed) {
   document.getElementById('packNext').addEventListener('click', next);
 }
 
-/* ---------- 식량 체크 ---------- */
+/* ---------- 짐 풀기 (15층 계단 직후) ---------- */
 
-// 통과하면 굶주림이 풀리고 연속 실패 횟수가 초기화됨
-function foodPass(icon, text) {
-  state.hungerStreak = 0;
-  removeFrom(state.status, FOOD.failStatus);
-  return { ok: true, icon, text };
-}
-
-function runFoodCheck(check) {
-  if (check.groupFlag && state.flags.includes(check.groupFlag)) return foodPass('🤝', FOOD.groupText);
-  const food = FOOD.consume.find((id) => state.items.includes(id));
-  if (food) {
-    useItem(food, () => document.querySelector('.event')); // 식량 체크 카드 쪽으로 "사용"
-    return foodPass(ITEMS[food].emoji, FOOD.passText);
-  }
-
-  state.hungerStreak += 1;
-  if (state.hungerStreak >= FOOD.deathAfter) {
-    die(FOOD.deathCause);
-    return { ok: false, dead: true, icon: '💀', text: DEATH_CAUSES[FOOD.deathCause].finalText };
-  }
-  applyEffects(FOOD.failEffects);
-  addStatus(FOOD.failStatus);
-  return { ok: false, icon: '😵', text: FOOD.failText };
-}
-
-function renderFood(step) {
-  state.day = step.data.day;
-  state.time = '';
-  const r = runFoodCheck(step.data);
+// 가방 속 음식이 🥫 막대로 날아가 바뀜. 이후 음식은 가방에 안 들어감
+function renderUnpack() {
+  state.day = UNPACK.day;
+  state.time = UNPACK.time;
   setHud(3);
-  setScenePhoto(null);
+  setMood(UNPACK.mood);
+  const foods = state.items.filter((id) => FOOD_SUPPLY[id]);
+  const rows = [
+    ...foods.map((id) => ({ emoji: ITEMS[id].emoji, name: ITEMS[id].name, v: FOOD_SUPPLY[id] })),
+    { emoji: '🏠', name: UNPACK.homeLabel, v: HOME_SUPPLY },
+  ];
+  showScene(`
+    <h2 class="q-text">${UNPACK.title}</h2>
+    <div class="unpack-list">
+      ${rows.map((r, i) => `<p class="unpack-row" style="animation-delay:${0.2 + i * 0.15}s"><span aria-hidden="true">${r.emoji}</span> ${esc(r.name)} <b aria-hidden="true">→ 🥫</b></p>`).join('')}
+    </div>
+    <p class="unpack-note">${foods.length ? UNPACK.note : UNPACK.noteEmpty}</p>
+    <div class="actions">
+      <button class="btn" id="unpackNext" disabled>${TEXT.next}</button>
+    </div>
+  `, '', { photo: UNPACK.image, cap: 0.42 });
+  setScenePhoto(UNPACK.image, UNPACK.imageFocus);
 
+  state.unpacked = true;
+  const $btn = document.getElementById('unpackNext');
+  $btn.addEventListener('click', next);
+  (async () => {
+    await wait(REDUCED_MOTION ? 0 : 500);
+    // 음식 아이템 → 🥫 (한 개씩), 마지막으로 집에 있던 것
+    let last = Promise.resolve();
+    foods.forEach((id) => { last = itemToSupply(id); });
+    last = gainSupply('🏠', UNPACK.homeLabel, HOME_SUPPLY);
+    await last;
+    state.history[0] = snapshotBars();
+    $btn.disabled = false;
+    $btn.focus({ preventScroll: true });
+  })();
+}
+
+/* ---------- 하루 카드 ---------- */
+
+// 한 게임에서 같은 카드는 한 번만. 희귀 카드는 한 장 뽑을 때 약 10%
+function drawCard(deck) {
+  const decks = deck === 'shelter'
+    ? [state.flags.includes('joinedGroup') ? 'group' : 'solo', 'common']
+    : [deck];
+  const pool = CARDS.filter((c) => decks.includes(c.deck) && !state.usedCards.includes(c.id) && meets(c.when));
+  const normal = pool.filter((c) => !c.rare);
+  const rare = pool.filter((c) => c.rare);
+  let list = normal;
+  if (rare.length && (!normal.length || rand() < RARE_CHANCE)) list = rare;
+  if (!list.length) return null;
+  const card = list[Math.floor(rand() * list.length)];
+  state.usedCards.push(card.id);
+  return card;
+}
+
+// 11월 3일이 D+0
+function dateLabel(day) {
+  return `11월 ${3 + day}일`;
+}
+
+function cardLog(text) {
+  state.pendingLog.push(`${dateLabel(state.day)}. ${text}`);
+}
+
+// 판정 성공 확률: 50% + (능력치 - 목표) × 2%, 15% ~ 85%
+function rollChance(roll) {
+  const p = ROLL.base + (val(roll.stat) - roll.target) * ROLL.perPoint;
+  return Math.max(ROLL.min, Math.min(ROLL.max, p));
+}
+
+function renderCard(step) {
+  state.time = '';
+  state.situation = null;
+  setHud(3);
+  const d = deckInfo(step.deck);
+  setMood(d.mood);
+  const card = drawCard(step.deck);
+  if (!card) { // 뽑을 카드가 없으면 하루만 흘려보냄
+    next();
+    return;
+  }
+  const passed = DAYS_PASSED[step.days];
+  const choices = card.choices.map(resolve);
+  showScene(`
+    <div class="day-card">
+      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>${d.label}</span>${passed ? `<b>${passed}</b>` : ''}</p>
+      <h2 class="q-text">${storyLines(card.text).map((l) => `<span class="q-line">${l}</span>`).join('')}</h2>
+    </div>
+    <div class="choices" id="choices">
+      ${choices.map((c, i) => {
+        const locked = !meets(c.enabledIf);
+        return `
+        <button class="choice${locked ? ' locked' : ''}" data-i="${i}"${locked ? ' disabled' : ''}>
+          <span class="choice-key" aria-hidden="true">${locked ? '🔒' : String.fromCharCode(65 + i)}</span>
+          <span class="choice-body">
+            <span>${c.text}</span>
+            ${c.roll ? `<span class="choice-tag">${STATS.find((s) => s.key === c.roll.stat).emoji} ${STATS.find((s) => s.key === c.roll.stat).label} 판정</span>` : ''}
+            ${locked && c.disabledText ? `<span class="choice-note">${c.disabledText}</span>` : ''}
+          </span>
+          ${choiceBarsHtml(c)}
+        </button>`;
+      }).join('')}
+    </div>
+  `, 'card', { photo: d.image, cap: 0.42 });
+  setScenePhoto(d.image, d.imageFocus);
+  $app.querySelectorAll('.choice:not(.locked)').forEach((btn) => {
+    btn.addEventListener('click', () => onCardChoose(choices[Number(btn.dataset.i)], btn));
+  });
+  if (state.panicPending) runPanic(choices, (c, btn) => onCardChoose(c, btn, true));
+}
+
+function onCardChoose(choice, btn, forced) {
+  if (state.locked || (state.panicking && !forced)) return;
+  state.locked = true;
+  updateJournalBtn();
+  btn.classList.add('picked');
+  $app.querySelectorAll('.choice').forEach((b) => {
+    b.disabled = true;
+    if (b !== btn) b.classList.add('dim');
+  });
+  applyEffects(choice.effects);
+  gainItems(choice.addItem);
+  state.answered += 1;
+
+  const finish = (outcome) => {
+    const text = outcome.result || '';
+    if (text || outcome.log) cardLog(outcome.log || text);
+    return text;
+  };
+
+  if (!choice.roll) {
+    const text = finish(choice);
+    showCardResult(text);
+    return;
+  }
+  // 판정: 기존 도박 연출 (아이콘이 흔들리다 결과)
+  const roll = choice.roll;
+  const stat = STATS.find((s) => s.key === roll.stat);
+  const ok = rand() < rollChance(roll);
+  const outcome = ok ? roll.success : roll.fail;
+  document.getElementById('choices').outerHTML = `
+    <div class="gamble waiting" id="gamble">
+      <div class="gamble-icon">${stat.emoji}</div>
+      <p class="gamble-wait">${stat.label} 판정...</p>
+    </div>`;
+  setTimeout(() => {
+    applyEffects(outcome.effects);
+    gainItems(outcome.addItem);
+    const text = finish(outcome);
+    const box = document.getElementById('gamble');
+    if (!box) return;
+    box.className = `gamble tone-${ok ? 'good' : 'bad'}`;
+    box.innerHTML = `
+      <div class="gamble-icon">${ok ? '✔️' : '✖️'}</div>
+      <p class="gamble-result" tabindex="-1"><b>${ok ? '성공' : '실패'}</b> ${esc(text)}</p>
+      <button class="btn" id="cardNext">${TEXT.next}</button>`;
+    box.querySelector('.gamble-result').focus({ preventScroll: true });
+    const b = document.getElementById('cardNext');
+    b.addEventListener('click', next);
+    revealButton(b);
+  }, REDUCED_MOTION ? 300 : ROLL.waitMs);
+}
+
+function showCardResult(text) {
+  showChoiceResult(esc(text || '하루가 지나갔다.'));
+  document.getElementById('choices').parentNode.insertAdjacentHTML('beforeend',
+    `<div class="actions"><button class="btn" id="cardNext">${TEXT.next}</button></div>`);
+  const b = document.getElementById('cardNext');
+  b.addEventListener('click', next);
+  b.focus({ preventScroll: true });
+  revealButton(b);
+}
+
+// 결과 버튼이 화면 아래(가방 바 뒤)에 가려지지 않게 가운데로 스크롤
+function revealButton(b) {
+  const r = b.getBoundingClientRect();
+  const bagTop = $bag.hidden ? window.innerHeight : $bag.getBoundingClientRect().top;
+  if (r.bottom > bagTop - 8) b.scrollIntoView({ block: 'center', behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
+}
+
+// 강행군 (lateStart: 길 카드 1장 대신)
+function renderMarch(step) {
+  state.time = '';
+  setHud(3);
+  const d = deckInfo(MARCH.deck);
+  setMood(d.mood);
+  showScene(`
+    <div class="day-card">
+      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>${d.label}</span></p>
+      <p class="event-title march-title">${MARCH.title}</p>
+      <h2 class="q-text">${MARCH.text}</h2>
+    </div>
+    <div class="actions"><button class="btn" id="marchNext">${TEXT.next}</button></div>
+  `, 'card', { photo: d.image, cap: 0.42 });
+  setScenePhoto(d.image, d.imageFocus);
+  applyEffects(MARCH.effects);
+  cardLog(MARCH.text);
+  document.getElementById('marchNext').addEventListener('click', next);
+}
+
+/* ---------- ❤️ 0: 사망 ---------- */
+
+function renderDeath() {
+  setHud(3);
+  setMood('lonely');
+  const cause = DEATH_CAUSES[state.deathCause];
+  state.history[state.day] = snapshotBars();
   show(`
-    <div class="event ${r.ok ? 'event-good' : 'event-bad'}">
-      <p class="event-title">${FOOD.title}</p>
-      <div class="event-icon" aria-hidden="true">${r.icon}</div>
-      <p class="event-text">${r.text}</p>
+    <div class="event event-bad death-card">
+      <p class="event-title">💀 ${esc(cause.name)}</p>
+      <div class="event-icon" aria-hidden="true">💀</div>
+      <p class="event-text">${esc(cause.finalText)}</p>
     </div>
     <div class="actions">
-      <button class="btn" id="foodNext">${TEXT.next}</button>
+      <button class="btn" id="deathNext">${TEXT.next}</button>
     </div>
   `);
-  document.getElementById('foodNext').addEventListener('click', r.dead ? endGame : next);
-  if (!r.ok) desaturate();
+  desaturate();
+  document.getElementById('deathNext').addEventListener('click', endGame);
 }
 
 /* ---------- 랜덤 이벤트 ---------- */
@@ -5146,7 +6212,7 @@ function renderEvent() {
   setHud(3);
   setScenePhoto(null);
 
-  const isGood = Math.random() < EVENTS.goodChance;
+  const isGood = rand() < EVENTS.goodChance;
   const pool = isGood ? EVENTS.good : EVENTS.bad;
   // 이미 나온 이벤트는 제외
   const candidates = pool.items.filter((e) => !state.usedEvents.has(e.text));
@@ -5178,16 +6244,15 @@ function renderResult() {
   hideHud();
   setMood(null);
   setScenePhoto(null);
+  if (state.unpacked) state.history[state.day] = snapshotBars(); // 마지막 날 값
   const r = computeResult();
   const type = TYPES[r.typeKey];
   const topInfo = STATS.find((s) => s.key === r.top);
   const d = r.duration;
 
   const daysHtml = d.died
-    ? `당신은 <b id="countDays">0</b>일차에 사망했습니다.`
-    : d.count != null
-      ? `당신은 <b id="countDays">0</b>${d.unit}을 생존했습니다.`
-      : `당신은 <b>구조될 때까지</b> 생존했습니다 🚁`;
+    ? `당신은 <b id="countDays">0</b>일을 버텼습니다.`
+    : `당신은 <b id="countDays">0</b>일을 생존했습니다.`;
 
   const statRows = STATS.map((s, i) => {
     const v = r.stats[s.key];
@@ -5217,6 +6282,8 @@ function renderResult() {
     <h1 class="type-name">${type.name}</h1>
     <p class="days">${daysHtml}</p>
     <p class="score">생존 점수 <b id="countScore">0</b> / 100</p>
+
+    ${barChartHtml(r.history)}
 
     <div class="card">
       <p class="card-title">${TEXT.statsTitle}</p>
@@ -5256,12 +6323,87 @@ function renderResult() {
     });
   }));
 
+  setupBarChart(r.history);
   document.getElementById('shareBtn').addEventListener('click', () => shareResult(r));
   document.getElementById('retryBtn').addEventListener('click', () => {
     friend = null;
     state = null;
     renderStart();
   });
+}
+
+/* ---------- 결과 화면: 날짜별 ❤️🥫🧠 꺾은선 ---------- */
+
+const CHART = { w: 320, h: 150, padL: 26, padR: 10, padT: 10, padB: 22 };
+
+function chartPoints(history) {
+  return Object.keys(history).map(Number).sort((a, b) => a - b).map((day) => ({ day, ...history[day] }));
+}
+
+function barChartHtml(history) {
+  const pts = chartPoints(history || {});
+  if (pts.length < 2) return '';
+  const { w, h, padL, padR, padT, padB } = CHART;
+  const maxDay = Math.max(LAST_DAY, pts[pts.length - 1].day);
+  const x = (day) => padL + (day / maxDay) * (w - padL - padR);
+  const y = (v) => padT + (1 - v / 100) * (h - padT - padB);
+  const grid = [0, 50, 100].map((v) =>
+    `<line x1="${padL}" x2="${w - padR}" y1="${y(v)}" y2="${y(v)}" class="ch-grid"/><text x="${padL - 6}" y="${y(v) + 3.5}" class="ch-axis" text-anchor="end">${v}</text>`).join('');
+  const xTicks = [0, 5, 10, 15, 20].filter((d) => d <= maxDay).map((d) =>
+    `<text x="${x(d)}" y="${h - 6}" class="ch-axis" text-anchor="middle">${d}</text>`).join('');
+  const lines = BARS.map((b) => {
+    const path = pts.map((p) => `${x(p.day).toFixed(1)},${y(p[b.key]).toFixed(1)}`).join(' ');
+    const last = pts[pts.length - 1];
+    return `<polyline points="${path}" fill="none" stroke="${b.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` +
+      `<circle cx="${x(last.day)}" cy="${y(last[b.key])}" r="3.5" fill="${b.color}" stroke="var(--chart-bg)" stroke-width="2"/>`;
+  }).join('');
+  const rows = pts.map((p) => `<tr><th scope="row">D+${p.day}</th>${BARS.map((b) => `<td>${p[b.key]}</td>`).join('')}</tr>`).join('');
+  return `
+    <div class="card chart-card">
+      <p class="card-title">날짜별 생존 막대</p>
+      <div class="chart-legend">${BARS.map((b) => `<span><i style="background:${b.color}"></i>${b.emoji} ${b.label}</span>`).join('')}</div>
+      <div class="chart-box" id="chartBox">
+        <svg viewBox="0 0 ${w} ${h}" class="chart-svg" role="img" aria-label="날짜별 건강, 보급, 정신력 변화. 아래 표에 값이 있습니다.">
+          ${grid}${xTicks}${lines}
+          <line class="ch-cross" id="chCross" y1="${padT}" y2="${h - padB}" x1="0" x2="0" hidden/>
+        </svg>
+        <div class="chart-tip" id="chartTip" hidden></div>
+      </div>
+      <details class="chart-table">
+        <summary>표로 보기</summary>
+        <table><thead><tr><th scope="col">날짜</th>${BARS.map((b) => `<th scope="col">${b.emoji} ${b.label}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+      </details>
+    </div>`;
+}
+
+// 가로 위치에 가장 가까운 날의 값 (마우스 · 터치)
+function setupBarChart(history) {
+  const box = document.getElementById('chartBox');
+  if (!box) return;
+  const pts = chartPoints(history);
+  const svg = box.querySelector('svg');
+  const cross = document.getElementById('chCross');
+  const tip = document.getElementById('chartTip');
+  const { w, padL, padR } = CHART;
+  const maxDay = Math.max(LAST_DAY, pts[pts.length - 1].day);
+  const showAt = (clientX) => {
+    const r = svg.getBoundingClientRect();
+    const sx = ((clientX - r.left) / r.width) * w;
+    const day = ((sx - padL) / (w - padL - padR)) * maxDay;
+    const p = pts.reduce((best, q) => (Math.abs(q.day - day) < Math.abs(best.day - day) ? q : best), pts[0]);
+    const px = padL + (p.day / maxDay) * (w - padL - padR);
+    cross.setAttribute('x1', px);
+    cross.setAttribute('x2', px);
+    cross.removeAttribute('hidden');
+    tip.innerHTML = `<b>D+${p.day} · ${dateLabel(p.day)}</b>${BARS.map((b) => `<span><i style="background:${b.color}"></i>${b.emoji} ${p[b.key]}</span>`).join('')}`;
+    tip.hidden = false;
+    const left = (px / w) * r.width;
+    tip.style.left = `${Math.max(0, Math.min(r.width - tip.offsetWidth, left - tip.offsetWidth / 2))}px`;
+  };
+  const hide = () => { tip.hidden = true; cross.setAttribute('hidden', ''); };
+  box.addEventListener('pointermove', (e) => showAt(e.clientX));
+  box.addEventListener('pointerdown', (e) => showAt(e.clientX));
+  box.addEventListener('pointerleave', hide);
 }
 
 function countUp(el, target, duration) {
@@ -5288,11 +6430,7 @@ function baseUrl() {
 function buildShareText(r) {
   const type = TYPES[r.typeKey];
   const url = `${baseUrl()}?type=${r.typeKey}&days=${encodeURIComponent(r.duration.code)}&score=${r.score}`;
-  const survived = r.duration.died
-    ? `나는 좀비 사태 ${durationLabel(r.duration)}했다.`
-    : r.duration.count != null
-      ? `나는 좀비 사태에서 ${durationLabel(r.duration)}을 버텼다.`
-      : '나는 좀비 사태에서 구조될 때까지 버텼다. 🚁';
+  const survived = `나는 좀비 사태에서 ${r.duration.count}일을 버텼다.`;
   return [
     TEXT.shareTitle,
     `${type.emoji} ${type.name} | 생존 점수 ${r.score}점`,
