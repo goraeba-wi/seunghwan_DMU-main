@@ -2532,8 +2532,11 @@ const BARS = [
 const BAR_KEYS = BARS.map((b) => b.key);
 
 const SURVIVAL = {
-  dailySupply: 6,       // 하루가 지날 때마다 🥫 감소
+  dailySupply: 7,       // 하루가 지날 때마다 🥫 감소
   dailySupplyGroup: 3,  // joinedGroup 이면 이만큼만
+  dailyMind: 4,         // 하루가 지날 때마다 🧠 감소
+  dailyMindGroup: 2,    // joinedGroup 이면 이만큼만
+  foodFirstAt: 20,      // 🥫이 이 값 이하면 다음 하루 카드는 음식을 얻을 기회가 있는 카드를 먼저 뽑음
   starveHealth: 12,     // 하루가 지날 때 🥫이 0이면 ❤️ 감소
   lowAt: 25,            // 이 값 이하면 막대가 천천히 깜빡이고 다음 일지에 경고 줄
   panicReset: 15,       // 패닉이 지나간 뒤 🧠 회복값
@@ -3994,26 +3997,28 @@ function snapshotBars() {
   return { health: state.bars.health, supply: state.bars.supply, mind: state.bars.mind };
 }
 
-// 하루가 지날 때: 🥫이 이미 0이면 ❤️ -12, 아니면 🥫 -6 (무리와 함께면 -3)
+// 하루가 지날 때: 🥫이 이미 0이면 ❤️ -12, 아니면 🥫 -5 · 🧠 -4 (무리와 함께면 -3 · -2)
 function passDay() {
+  state.day += 1;
   if (state.unpacked) {
+    const group = state.flags.includes('joinedGroup');
     if (state.bars.supply <= 0) {
       changeBar('health', -SURVIVAL.starveHealth);
       state.supplyHitZero = true;
     } else {
-      changeBar('supply', -(state.flags.includes('joinedGroup') ? SURVIVAL.dailySupplyGroup : SURVIVAL.dailySupply));
+      changeBar('supply', -(group ? SURVIVAL.dailySupplyGroup : SURVIVAL.dailySupply));
     }
+    changeBar('mind', -(group ? SURVIVAL.dailyMindGroup : SURVIVAL.dailyMind));
   }
-  state.day += 1;
   state.history[state.day] = snapshotBars();
 }
 
-// 이 단계의 날짜까지 하루씩 넘김
+// 이 단계의 날짜까지 하루씩 넘김 ("이틀/사흘이 흘렀다"도 하루씩). 중간에 ❤️ 0 이면 그날에서 멈춤
 function advanceTo(day) {
   if (day == null) return;
   if (day <= state.day) return;
   if (state.day < 0) state.day = Math.min(day, 0); // 프롤로그 → Z-DAY 는 막대 변화 없음
-  while (state.day < day) passDay();
+  while (state.day < day && state.bars.health > 0) passDay();
 }
 
 // ❤️ 0 → 사망. 🥫이 0인 상태였으면 굶주림, 아니면 탈진
@@ -4100,6 +4105,26 @@ function rollDeath(death) {
 function die(cause) {
   state.died = true;
   state.deathCause = cause;
+}
+
+// 2026년 11월 3일이 D+0
+function fullDate(day) {
+  const d = new Date(2026, 10, 3 + day);
+  return `2026년 11월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`;
+}
+
+// ❤️ 0 으로 쓰러진 날: 그날 날짜로 마지막 일지 한 장 (지난 카드 기록 + 마지막 문구)
+function writeDeathJournal() {
+  const logs = state.pendingLog.splice(0);
+  const last = DEATH_CAUSES[state.deathCause].finalText;
+  state.journal.push({
+    date: fullDate(state.day),
+    weather: '',
+    dday: `D+${state.day}`,
+    lines: [...logs, last],
+    kinds: [...logs.map(() => 'log'), 'warn'],
+    image: null,
+  });
 }
 
 // 본문 줄 배열 → 보여줄 줄. 조건 줄은 조건이 맞을 때만 넣고, 그때 effects 적용
@@ -4290,6 +4315,7 @@ function renderStep() {
   if (!state.died && step.kind !== 'result') advanceTo(stepDay(step));
   if (!state.died && state.bars.health <= 0) {
     die(healthDeathCause());
+    writeDeathJournal();
     renderDeath();
     return;
   }
@@ -4622,7 +4648,7 @@ function renderJournalPage(dir) {
 
   $jrPages.innerHTML = `
     <div class="jr-page jr-left">
-      <h2 class="jr-date" id="jrTitle">${esc(e.date)}<span class="jr-weather">날씨: ${esc(e.weather)}</span></h2>
+      <h2 class="jr-date" id="jrTitle">${esc(e.date)}${e.weather ? `<span class="jr-weather">날씨: ${esc(e.weather)}</span>` : ''}</h2>
       ${photo}
     </div>
     <div class="jr-page jr-right">
@@ -5712,8 +5738,9 @@ function setupStaged(revealSeconds) {
 
 // 선택지 아래에 결과 문구를 붙임
 function showChoiceResult(text, extraClass = '') {
-  document.getElementById('choices').insertAdjacentHTML('afterend',
-    `<p class="choice-result ${extraClass}" role="status">${text}</p>`);
+  const choices = document.getElementById('choices');
+  choices.insertAdjacentHTML('afterend', `<p class="choice-result ${extraClass}" role="status">${text}</p>`);
+  revealButton(choices.nextElementSibling);
 }
 
 function onChoose(choice, btn, forced) {
@@ -5812,6 +5839,7 @@ function runGamble() {
       <button class="btn" id="gambleNext">${TEXT.next}</button>`;
     box.querySelector('.gamble-result').focus({ preventScroll: true });
     document.getElementById('gambleNext').addEventListener('click', dead ? endGame : next);
+    revealButton(document.getElementById('gambleNext'));
   }, GAMBLE.waitMs);
 }
 
@@ -5867,6 +5895,7 @@ function renderNews() {
   const finish = typewrite(document.getElementById('alertTyped'), NEWS.message, () => {
     document.getElementById('newsLines').hidden = false;
     document.getElementById('newsActions').hidden = false;
+    revealButton(document.getElementById('newsNext'));
   });
   document.getElementById('alertCard').addEventListener('click', finish);
   document.getElementById('newsNext').addEventListener('click', next);
@@ -5979,6 +6008,7 @@ function renderPackDone(packed) {
   `, '', { photo: PACKING.afterImage, cap: 0.42 });
   setScenePhoto(PACKING.afterImage, PACKING.afterImageFocus);
   document.getElementById('packNext').addEventListener('click', next);
+  revealButton(document.getElementById('packNext'));
 }
 
 /* ---------- 짐 풀기 (15층 계단 직후) ---------- */
@@ -6018,6 +6048,7 @@ function renderUnpack() {
     await last;
     state.history[0] = snapshotBars();
     $btn.disabled = false;
+    revealButton($btn);
     $btn.focus({ preventScroll: true });
   })();
 }
@@ -6029,7 +6060,11 @@ function drawCard(deck) {
   const decks = deck === 'shelter'
     ? [state.flags.includes('joinedGroup') ? 'group' : 'solo', 'common']
     : [deck];
-  const pool = CARDS.filter((c) => decks.includes(c.deck) && !state.usedCards.includes(c.id) && meets(c.when));
+  let pool = CARDS.filter((c) => decks.includes(c.deck) && !state.usedCards.includes(c.id) && meets(c.when));
+  if (state.unpacked && state.bars.supply <= SURVIVAL.foodFirstAt) {
+    const food = pool.filter(cardGivesFood);
+    if (food.length) pool = food; // 남은 음식 카드가 없으면 평소대로
+  }
   const normal = pool.filter((c) => !c.rare);
   const rare = pool.filter((c) => c.rare);
   let list = normal;
@@ -6038,6 +6073,12 @@ function drawCard(deck) {
   const card = list[Math.floor(rand() * list.length)];
   state.usedCards.push(card.id);
   return card;
+}
+
+// 🥫이 늘어나는 선택지(판정 성공 포함)나 음식 아이템을 주는 선택지가 있는 카드
+function cardGivesFood(card) {
+  const gives = (o) => !!o && (((o.effects || {}).supply || 0) > 0 || toList(o.addItem).some((id) => FOOD_SUPPLY[id]));
+  return card.choices.some((c) => gives(c) || (c.roll && gives(c.roll.success)));
 }
 
 // 11월 3일이 D+0
@@ -6160,6 +6201,7 @@ function showCardResult(text) {
 
 // 결과 버튼이 화면 아래(가방 바 뒤)에 가려지지 않게 가운데로 스크롤
 function revealButton(b) {
+  if (!b || !b.scrollIntoView) return;
   const r = b.getBoundingClientRect();
   const bagTop = $bag.hidden ? window.innerHeight : $bag.getBoundingClientRect().top;
   if (r.bottom > bagTop - 8) b.scrollIntoView({ block: 'center', behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
@@ -6183,6 +6225,7 @@ function renderMarch(step) {
   applyEffects(MARCH.effects);
   cardLog(MARCH.text);
   document.getElementById('marchNext').addEventListener('click', next);
+  revealButton(document.getElementById('marchNext'));
 }
 
 /* ---------- ❤️ 0: 사망 ---------- */
@@ -6204,6 +6247,7 @@ function renderDeath() {
   `);
   desaturate();
   document.getElementById('deathNext').addEventListener('click', endGame);
+  revealButton(document.getElementById('deathNext'));
 }
 
 /* ---------- 랜덤 이벤트 ---------- */
@@ -6235,6 +6279,7 @@ function renderEvent() {
     </div>
   `);
   document.getElementById('eventNext').addEventListener('click', next);
+  revealButton(document.getElementById('eventNext'));
   gainItems(ev.addItem);
 }
 
