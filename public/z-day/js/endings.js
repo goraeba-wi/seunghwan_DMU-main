@@ -1,0 +1,248 @@
+// Z-DAY · 엔딩: 운명을 바꾼 순간 · 엔딩 판정 · 체육관 문 · 옥상 · 엔딩 연출 · 엔딩 도감
+// (일반 script 태그로 index.html 의 순서대로 로드. 최상위 const · function 은 모든 파일이 함께 씀)
+'use strict';
+
+/* ---------- 운명을 바꾼 순간 ---------- */
+
+// tags: { flag, item, cat, scratch, discard, death, heli }
+function addMoment(text, tags = {}) {
+  state.moments.push({ day: state.day, seq: state.moments.length, text, tags });
+}
+
+function momentScore(m, endingId) {
+  const t = m.tags;
+  const keys = ENDING_KEYS[endingId] || [];
+  if (t.death) return 10;
+  if (t.heli) return 9;
+  if ((t.flag && keys.includes(t.flag)) || (t.cat && keys.includes('cat')) || (t.scratch && keys.includes('scratch'))) return 6;
+  if (t.item) return 4;
+  if (t.discard) return 3;
+  return 2;
+}
+
+// 최대 3개, 시간순
+function pickMoments(endingId, max = 3) {
+  return state.moments
+    .map((m) => ({ ...m, score: momentScore(m, endingId) }))
+    .sort((a, b) => b.score - a.score || a.seq - b.seq)
+    .slice(0, max)
+    .sort((a, b) => a.seq - b.seq);
+}
+
+/* ---------- 엔딩 ---------- */
+
+// ⑨ 헬기 선택 → 엔딩
+function endingFor(rule) {
+  const has = (f) => state.flags.includes(f);
+  if (rule === 'board') {
+    if (state.items.includes('cat')) return 'catAndMe';
+    return has('leftFriend') ? 'lone' : 'leftFirst';
+  }
+  // 진엔딩: 하린이를 도왔고 무리에 합류했고, ⑨ 시점 🧠 정신력이 40 이상
+  if (rule === 'yield') return has('helpedKid') && has('joinedGroup') && state.bars.mind >= 40 ? 'nextHeli' : 'leftBehind';
+  if (rule === 'stay') return 'republic';
+  return 'leftBehind'; // 시간 초과
+}
+
+function setEnding(rule, label) {
+  state.heliChoice = rule;
+  state.ending = endingFor(rule);
+  addMoment(rule === 'timeout' ? '헬기 앞에서 망설였다' : label, { heli: true });
+}
+
+function endingId() {
+  if (state.died) return state.deathCause;
+  return state.ending || 'leftBehind';
+}
+
+function endingText(id) {
+  return ENDINGS[id].text.replace('{when}', SCRATCH_WHEN[state.scratchFrom] || SCRATCH_WHEN.door);
+}
+
+/* ---------- 닫히는 체육관 문 ---------- */
+
+function renderGymDoor() {
+  state.day = RESCUE_DAY;
+  state.time = GYM_DOOR.time;
+  setHud(3);
+  setMood(GYM_DOOR.mood, GYM_DOOR.moodFx);
+  showScene(`
+    <h2 class="q-text">${GYM_DOOR.text}</h2>
+    <div id="gymBox"></div>
+  `, '', { photo: GYM_DOOR.image, cap: 0.36 });
+  setScenePhoto(GYM_DOOR.image);
+  const box = document.getElementById('gymBox');
+  const done = (ok, text) => {
+    if (!box.isConnected) return;
+    box.insertAdjacentHTML('beforeend', `
+      <p class="gym-result" role="status">${esc(text)}</p>
+      <div class="actions"><button class="btn" id="gymNext">${TEXT.next}</button></div>`);
+    const b = document.getElementById('gymNext');
+    b.addEventListener('click', next);
+    revealButton(b);
+  };
+  const outcome = (ok) => {
+    if (ok) {
+      done(true, GYM_DOOR.success);
+      return;
+    }
+    applyEffects(GYM_DOOR.fail.effects);
+    addStatus(GYM_DOOR.fail.addStatus);
+    renderHudInv();
+    done(false, GYM_DOOR.fail.text);
+  };
+  if (state.flags.includes('radioCall')) {
+    done(true, GYM_DOOR.radioText);
+    return;
+  }
+  // 진행 중에는 일지 · 가방 · 설정을 열 수 없음
+  state.locked = true;
+  updateJournalBtn();
+  if (settings.noTimer) {
+    rollStat(box, GYM_DOOR.check).then((ok) => {
+      box.innerHTML = `<div class="gamble tone-${ok ? 'good' : 'bad'}"><div class="gamble-icon">${ok ? '✔️' : '✖️'}</div><p class="gamble-result"><b>${ok ? '성공' : '실패'}</b></p></div>`;
+      outcome(ok);
+    });
+    return;
+  }
+  const low = state.bars.health <= RUN_GAME.lowHealthAt;
+  const stepLen = (RUN_GAME.baseStep + state.stats.stamina * RUN_GAME.perStat) * (low ? RUN_GAME.lowHealthMul : 1);
+  runRunGame(box, {
+    seconds: RUN_GAME.seconds,
+    goal: RUN_GAME.goal,
+    step: stepLen,
+    bat: state.items.includes('bat'),
+    goalLabel: '🚪 체육관 문까지',
+    intro: '좌우 버튼을 번갈아 눌러 달려라!',
+  }).then(outcome);
+}
+
+/* ---------- 옥상으로 ---------- */
+
+function renderRoof() {
+  state.day = RESCUE_DAY;
+  state.time = ROOF.time;
+  setHud(3);
+  setMood(ROOF.mood);
+  showScene(`
+    <h2 class="q-text">${ROOF.text}</h2>
+    <div class="actions"><button class="btn" id="roofNext">${TEXT.next}</button></div>
+  `, '', { photo: ROOF.image, cap: 0.42 });
+  setScenePhoto(ROOF.image);
+  const b = document.getElementById('roofNext');
+  b.addEventListener('click', next);
+  revealButton(b);
+}
+
+/* ---------- 엔딩 연출: 전환 → 일지 마지막 장 + 도장 → 그 후… → 결과 ---------- */
+
+const $endFx = document.getElementById('endFx');
+
+function playEndFx(result) {
+  const ms = REDUCED_MOTION ? 300 : result === 'dead' ? 2600 : 1900;
+  $endFx.className = `end-${result}`;
+  $endFx.innerHTML = result === 'dead'
+    ? '<svg class="ecg" viewBox="0 0 420 90" aria-hidden="true"><path class="beat" d="M0 45 H90 L105 20 L120 70 L135 10 L150 80 L165 45 H230 L240 32 L250 58 L260 45"/><path class="flat" d="M260 45 H420"/></svg>'
+    : '';
+  void $endFx.offsetWidth;
+  $endFx.classList.add('on');
+  return new Promise((resolve) => setTimeout(() => {
+    resolve();
+    setTimeout(() => { $endFx.classList.remove('on'); }, 200);
+  }, ms));
+}
+
+// 사망 문구는 문장 중간에서 끊김
+function cutSentence(text) {
+  const at = text.indexOf(' ', Math.floor(text.length * 0.55));
+  return at === -1 ? text.slice(0, Math.ceil(text.length * 0.6)) : text.slice(0, at);
+}
+
+function renderEnding() {
+  const id = endingId();
+  const e = ENDINGS[id];
+  state.endingId = id;
+  stopChoiceTimer();
+  hideHud();
+  setMood(null);
+  setScenePhoto(null);
+  show('<p class="sr-only" role="status">이야기가 끝났다.</p>', 'ending-blank');
+  const text = endingText(id);
+  const logs = state.pendingLog.splice(0);
+  const dead = e.result === 'dead';
+  const lines = dead && id !== 'quarantine'
+    ? [cutSentence(text)]
+    : [text, id === 'quarantine' ? FINAL_JOURNAL.quarantineLine : FINAL_JOURNAL.survivedLine];
+  const kinds = dead && id !== 'quarantine' ? ['cut'] : ['', 'pen'];
+  const day = state.died ? state.day : RESCUE_DAY;
+  state.journal.push({
+    date: fullDate(day),
+    weather: state.died ? '' : '맑음',
+    dday: `D+${day}`,
+    lines: [...logs, ...lines],
+    kinds: [...logs.map(() => 'log'), ...kinds],
+    image: dead ? null : 'heli',
+    stamp: { text: FINAL_JOURNAL.stamps[e.result], tone: e.result },
+  });
+  playEndFx(e.result).then(() => openJournal(true));
+}
+
+function renderEpilogue() {
+  const e = ENDINGS[state.endingId];
+  const lines = e.result === 'dead' ? [] : epilogueLines();
+  if (!lines.length) {
+    next();
+    return;
+  }
+  document.body.classList.add('epilogue-on');
+  const step = REDUCED_MOTION ? 0.2 : 1.2;
+  show(`
+    <div class="epilogue">
+      <p class="epi-title">그 후…</p>
+      ${lines.map((l, i) => `<p class="epi-line" style="animation-delay:${(0.5 + i * step).toFixed(1)}s">${esc(l)}</p>`).join('')}
+      <div class="actions" style="animation-delay:${(0.5 + lines.length * step).toFixed(1)}s">
+        <button class="btn" id="epiNext">${TEXT.next}</button>
+      </div>
+    </div>
+  `, 'epilogue-screen');
+  document.getElementById('epiNext').addEventListener('click', () => {
+    document.body.classList.remove('epilogue-on');
+    next();
+  });
+}
+
+/* ---------- 엔딩 도감 (localStorage) ---------- */
+
+function loadDex() {
+  try {
+    const d = JSON.parse(window.localStorage.getItem(DEX_KEY) || 'null');
+    if (d && typeof d === 'object') return { found: d.found && typeof d.found === 'object' ? d.found : {}, best: Number(d.best) || 0 };
+  } catch (e) { /* 저장소를 못 쓰면 이번 판만 */ }
+  return { found: {}, best: 0 };
+}
+
+function saveDex(dex) {
+  try {
+    window.localStorage.setItem(DEX_KEY, JSON.stringify(dex));
+  } catch (e) { /* 저장 실패는 무시 */ }
+}
+
+// 이번 엔딩을 도감에 기록 (한 판에 한 번). { dex, isNew }
+function recordEnding(id, days) {
+  if (state.dexResult) return state.dexResult;
+  const dex = loadDex();
+  const isNew = !dex.found[id];
+  if (isNew) dex.found[id] = new Date().toISOString().slice(0, 10);
+  dex.best = Math.max(dex.best, days);
+  saveDex(dex);
+  state.dexResult = { dex, isNew };
+  return state.dexResult;
+}
+
+function foundCount(dex) {
+  return ENDING_ORDER.filter((id) => dex.found[id]).length;
+}
+
+function starText(n) {
+  return '⭐'.repeat(n);
+}

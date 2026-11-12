@@ -1,0 +1,508 @@
+// Z-DAY · 장면 화면: 시작 · 질문 · 패닉 · 선택 · 문 열기 · 긴급속보 · 짐 싸기
+// (일반 script 태그로 index.html 의 순서대로 로드. 최상위 const · function 은 모든 파일이 함께 씀)
+'use strict';
+
+/* ---------- 시작 화면 ---------- */
+
+function renderStart() {
+  hideHud();
+  setMood(null);
+  setScenePhoto(null);
+  document.body.classList.remove('in-game');
+  const friendCard = friend ? friendCardHtml(friend) : '';
+
+  show(`
+    ${friendCard}
+    <span class="alert-pill">${TEXT.startAlert}</span>
+    <div class="start-zombie" aria-hidden="true">🧟</div>
+    <h1 class="glitch" data-text="${TEXT.startTitle}">${TEXT.startTitle}</h1>
+    <p class="start-sub">${TEXT.startSub}</p>
+    <div class="actions">
+      <button class="btn btn-pulse" id="startBtn">${friend ? TEXT.startButtonFriend : TEXT.startButton}</button>
+      <p class="start-meta">${TEXT.startMeta}</p>
+      <p class="disclaimer">${TEXT.disclaimer}</p>
+    </div>
+  `, 'start');
+
+  document.getElementById('startBtn').addEventListener('click', () => {
+    state = newState();
+    renderStep();
+  });
+  loadImage(STEP1_QUESTIONS[0].image);
+}
+
+/* ---------- 질문 화면 ---------- */
+
+// 선택지가 바꾸는 막대 (결과가 갈리는 판정 · 도박 · 음식 획득 포함). 변화량의 크기만 → { key: 최대 |Δ| }
+function choiceBars(c) {
+  const out = {};
+  const add = (effects) => Object.entries(effects || {}).forEach(([k, d]) => {
+    if (BAR_KEYS.includes(k) && d) out[k] = Math.max(out[k] || 0, Math.abs(d));
+  });
+  const addFood = (ids) => toList(ids).forEach((id) => {
+    if (state.unpacked && FOOD_SUPPLY[id]) out.supply = Math.max(out.supply || 0, FOOD_SUPPLY[id]);
+  });
+  add(c.effects);
+  addFood(c.addItem);
+  toList(c.extras).forEach((x) => addFood(x.addItem));
+  if (c.roll) ['success', 'fail'].forEach((k) => { add(c.roll[k].effects); addFood(c.roll[k].addItem); });
+  if (c.gamble) Object.values(GAMBLE.outcomes).forEach((o) => add(o.effects));
+  return out;
+}
+
+// 선택지 오른쪽 막대 아이콘 (늘어나는지 줄어드는지 · 얼마인지는 숨김. 15 이상이면 크게)
+function choiceBarsHtml(c) {
+  const bars = choiceBars(c);
+  const keys = BARS.filter((b) => bars[b.key]);
+  if (!keys.length) return '';
+  return `<span class="choice-bars"><span class="sr-only">영향: ${keys.map((b) => b.label).join(', ')}</span>${keys.map((b) =>
+    `<i aria-hidden="true"${bars[b.key] >= SURVIVAL.bigIcon ? ' class="big"' : ''}>${b.emoji}</i>`).join('')}</span>`;
+}
+
+function renderQuestion(step) {
+  if (step.data.day != null) {
+    state.day = stepDay(step);
+    state.time = step.data.time || '';
+  }
+  setHud(step.stage);
+
+  // 상황 variant 적용 후, 조건이 맞는 선택지만 보여줌 (A, B, C... 는 보이는 것끼리 매김)
+  const q = resolve(step.data);
+  state.situation = q;
+  const fx = q.moodFx || {};
+  setMood(q.mood, fx);
+  const choices = q.choices.filter((c) => meets(c.requires)).map(resolve);
+  // 세로 화면: 본문이 한 줄씩 나타난 뒤 "탭하여 선택 ▼" (2단계). 가로 화면은 shakeOn 장면만 한 줄씩
+  // shakeOn 문장이 나올 때 화면을 흔듦
+  const lines = storyLines(q.text);
+  const LINE_S = 0.45;
+  const staged = isPortrait();
+  const reveal = staged || !!fx.shakeOn;
+  const lineStart = staged && q.chat ? q.chat.length * 0.35 + 0.15 : 0; // 말풍선이 먼저 나옴
+  const textHtml = lines.map((l, i) =>
+    `<span class="q-line" style="animation-delay:${(lineStart + i * LINE_S).toFixed(2)}s">${l}</span>`).join('');
+  const stagedHtml = staged ? `
+    <button type="button" class="tap-hint">탭하여 선택 ▼</button>
+    <div class="story-mini">
+      <span class="story-mini-text">${lines[lines.length - 1] || ''}</span>
+      <button type="button" class="reread" aria-label="본문 다시 보기">↑</button>
+    </div>` : '';
+  const chatHtml = q.chat ? `
+    <div class="chat">
+      ${q.chat.map((m) => `<div class="bubble"><span class="bubble-who">${m.who}</span><p>${m.text}</p></div>`).join('')}
+    </div>` : '';
+
+  showScene(`
+    ${chatHtml}
+    <h2 class="q-text${reveal ? ' reveal' : ''}">${textHtml}</h2>
+    ${stagedHtml}
+    <div class="choices${fx.chatChoices ? ' choices-chat' : ''}" id="choices">
+      ${choices.map((c, i) => {
+        const locked = !meets(c.enabledIf);
+        // 아이템 덕분에 열린 숨겨진 선택지: 금색 테두리 + 아이템 아이콘
+        const secretId = !locked && c.requires ? toList(c.requires.items)[0] : null;
+        const secret = secretId ? info(ITEMS, secretId).emoji : '';
+        const label = secret && c.text.startsWith(secret) ? c.text.slice(secret.length).trim() : c.text;
+        const key = locked ? '🔒' : secret || String.fromCharCode(65 + i);
+        return `
+        <button class="choice${locked ? ' locked' : ''}${secret ? ' secret' : ''}" data-i="${i}"${locked ? ' disabled' : ''}>
+          <span class="choice-key" aria-hidden="${locked || secret ? 'true' : 'false'}">${key}</span>
+          <span class="choice-body">
+            ${secret ? '<span class="choice-secret">🔓 숨겨진 선택지</span>' : ''}
+            <span>${label}</span>
+            ${c.tag ? `<span class="choice-tag">${c.tag}</span>` : ''}
+            ${locked && c.disabledText ? `<span class="choice-note">${c.disabledText}</span>` : ''}
+          </span>
+          ${choiceBarsHtml(c)}
+        </button>`;
+      }).join('')}
+    </div>
+  `, '', { photo: q.image, staged });
+
+  $app.querySelectorAll('.choice:not(.locked)').forEach((btn) => {
+    btn.addEventListener('click', () => onChoose(choices[Number(btn.dataset.i)], btn));
+  });
+  setScenePhoto(q.image, q.imageFocus);
+  if (staged) setupStaged(lineStart + lines.length * LINE_S + 0.3);
+
+  if (fx.shakeOn) {
+    const at = lines.findIndex((l) => l.includes(fx.shakeOn));
+    if (at !== -1) shakeScreen((lineStart + at * LINE_S) * 1000 + 200);
+  }
+  if (state.panicPending) {
+    runPanic(choices, (c, btn) => onChoose(c, btn, true));
+    return;
+  }
+  if (q.timeLimit) startChoiceTimer(q.timeLimit.seconds * 1000, () => onChoiceTimeout(q.timeLimit, choices));
+}
+
+/* ---------- 패닉 (🧠 0) ---------- */
+
+// 화면이 흔들리며 문구 → 선택지 하나를 무작위(시드)로 고름 → 🧠 15 로 회복
+function runPanic(choices, choose) {
+  state.panicPending = false;
+  state.panicking = true;
+  state.panics += 1;
+  stopChoiceTimer();
+  const btns = [...$app.querySelectorAll('.choice:not(.locked)')];
+  const pick = btns[Math.floor(rand() * btns.length)];
+  // 세로 2단계 화면이면 선택지를 바로 펼침
+  const panel = $app.querySelector('.panel.staged');
+  if (panel) {
+    panel.classList.remove('reading');
+    panel.classList.add('choosing', 'revealed', 'all');
+    fitPortrait();
+  }
+  document.body.classList.add('panic');
+  $panic.textContent = SURVIVAL.panicText;
+  $panic.hidden = false;
+  if (!settings.calmFx) {
+    $app.classList.remove('shake-now');
+    void $app.offsetWidth;
+    $app.classList.add('shake-now', 'panic-shake');
+  }
+  setTimeout(() => {
+    document.body.classList.remove('panic');
+    $app.classList.remove('shake-now', 'panic-shake');
+    $panic.hidden = true;
+    state.panicking = false;
+    setBar('mind', SURVIVAL.panicReset);
+    if (pick && pick.isConnected) choose(choices[Number(pick.dataset.i)], pick);
+  }, SURVIVAL.panicMs);
+}
+
+// 세로 화면 2단계: 본문이 다 나오면 "탭하여 선택 ▼" → 탭하면 선택지. ↑ 로 본문 다시 보기
+// (본문이 나오는 중에 탭하면 바로 전부 보여줌)
+function setupStaged(revealSeconds) {
+  const panel = $app.querySelector('.panel.staged');
+  if (!panel) return;
+  let revealed = false;
+  const markRevealed = () => {
+    revealed = true;
+    panel.classList.add('revealed');
+  };
+  const timer = setTimeout(markRevealed, revealSeconds * 1000);
+  panel.addEventListener('click', (e) => {
+    if (e.target.closest('.reread')) {
+      panel.classList.remove('choosing');
+      panel.classList.add('reading', 'all');
+      markRevealed();
+      panel.scrollTop = 0;
+      fitPortrait();
+      return;
+    }
+    if (!panel.classList.contains('reading')) return;
+    if (!revealed) {
+      clearTimeout(timer);
+      panel.classList.add('all');
+      markRevealed();
+      return;
+    }
+    panel.classList.remove('reading');
+    panel.classList.add('choosing');
+    panel.scrollTop = 0;
+    fitPortrait();
+    const first = panel.querySelector('.choice:not(:disabled)');
+    if (first) first.focus({ preventScroll: true });
+  });
+}
+
+// 선택지 아래에 결과 문구를 붙임
+function showChoiceResult(text, extraClass = '') {
+  const choices = document.getElementById('choices');
+  choices.insertAdjacentHTML('afterend', `<p class="choice-result ${extraClass}" role="status">${text}</p>`);
+  revealButton(choices.nextElementSibling);
+}
+
+function onChoose(choice, btn, forced) {
+  if (state.locked || (state.panicking && !forced)) return;
+  state.locked = true;
+  stopChoiceTimer();
+
+  updateJournalBtn();
+  btn.classList.add('picked');
+  $app.querySelectorAll('.choice').forEach((b) => {
+    b.disabled = true;
+    if (b !== btn) b.classList.add('dim');
+  });
+
+  // 고르기 직전 상태로 variant 와 사망 여부를 정한 뒤 결과 적용 (스탯 변화는 화면에 보여주지 않음)
+  const picked = resolve(choice);
+  const dead = rollDeath(picked.death);
+  // 살아남으면 조건·확률이 맞는 extras 적용 (고르기 직전 상태로 판단)
+  const extras = dead ? [] : toList(picked.extras)
+    .filter((x) => meets(x.when) && rand() < (x.chance == null ? 1 : x.chance));
+  applyChoice(picked, btn);
+  extras.forEach((x) => toList(x.loseItem).forEach(loseItem)); // 잃는 것 먼저 (빈 칸이 생기면 그 자리에 받음)
+  renderHudInv();
+  recordChoiceMoment(picked, dead);
+  if (picked.ending) setEnding(picked.ending, picked.text);
+
+  if (dead) {
+    die(picked.death.cause);
+    showChoiceResult(`💀 ${DEATH_CAUSES[picked.death.cause].finalText}`, 'death');
+    setTimeout(endGame, DEATH_TEXT_MS);
+    return;
+  }
+
+  if (picked.memoryText) showMemory(picked.memoryText);
+
+  if (picked.gamble) {
+    setTimeout(runGamble, 350);
+    return;
+  }
+
+  // 얻는 것: 가방이 차면 버릴 아이템을 고를 때까지 기다림 → resultText 를 보여주고 잠시 뒤 넘어감
+  (async () => {
+    const texts = [];
+    for (const x of extras) {
+      const got = x.addItem ? (await gainItems(x.addItem)).every(Boolean) : true;
+      const text = got ? x.text : (x.textDeclined || x.text);
+      if (text) texts.push(text);
+    }
+    let delay = 420;
+    const resultText = [picked.resultText, ...texts].filter(Boolean).join(' ');
+    if (resultText) {
+      showChoiceResult(resultText);
+      delay = RESULT_TEXT_MS;
+    }
+    state.answered += 1;
+    setTimeout(next, delay);
+  })();
+}
+
+// 운명을 바꾼 순간 후보: 엔딩에 영향을 주는 플래그 · 아이템 덕분에 열린 선택 · 죽음을 부른 선택
+function recordChoiceMoment(c, dead) {
+  const label = c.text.replace(/^\S+\s/, (m) => (/^[\p{Extended_Pictographic}\uFE0F]+\s$/u.test(m) ? '' : m));
+  const when = dateLabel(state.day);
+  if (dead) addMoment(`💀 ${when} · ${label}`, { death: true });
+  else if (c.requires && toList(c.requires.items).length) {
+    const it = info(ITEMS, toList(c.requires.items)[0]);
+    addMoment(`${it.emoji} ${it.name} 덕분에: ${label}`, { item: true });
+  }
+  toList(c.setsFlag).filter((f) => MOMENT_FLAGS.includes(f)).forEach((f) => addMoment(`${when} · ${label}`, { flag: f }));
+}
+
+// 기본 확률 + 조건별 대박 보너스 (늘어난 만큼 zombie 에서 뺌)
+function gambleOdds() {
+  const odds = { ...GAMBLE.odds };
+  GAMBLE.jackpotBonus.forEach((b) => {
+    if (!meets(b.when)) return;
+    odds.jackpot += b.add;
+    odds.zombie -= b.add;
+  });
+  return odds;
+}
+
+function runGamble() {
+  // 문을 연 시점의 상태로 확률과 사망 여부 결정
+  const outcome = GAMBLE.outcomes[pickWeighted(gambleOdds())];
+  const dead = rollDeath(outcome.death);
+
+  document.getElementById('choices').outerHTML = `
+    <div class="gamble waiting" id="gamble">
+      <div class="gamble-icon">🚪</div>
+      <p class="gamble-wait">${GAMBLE.waitText}</p>
+    </div>`;
+
+  setTimeout(() => {
+    if (dead) {
+      applyEffects(outcome.effects);
+      die(outcome.death.cause);
+    } else {
+      applyChoice(outcome, () => document.getElementById('gamble'));
+      if (outcome.badge) state.badges.push(outcome.badge);
+      state.answered += 1;
+    }
+    renderHudInv();
+
+    const box = document.getElementById('gamble');
+    box.className = `gamble tone-${dead ? 'bad' : outcome.tone}`;
+    box.innerHTML = `
+      <div class="gamble-icon">${dead ? '💀' : outcome.icon}</div>
+      <p class="gamble-result" tabindex="-1">${dead ? DEATH_CAUSES[outcome.death.cause].finalText : outcome.text}</p>
+      <button class="btn" id="gambleNext">${TEXT.next}</button>`;
+    box.querySelector('.gamble-result').focus({ preventScroll: true });
+    document.getElementById('gambleNext').addEventListener('click', dead ? endGame : next);
+    revealButton(document.getElementById('gambleNext'));
+  }, GAMBLE.waitMs);
+}
+
+/* ---------- 긴급속보 ---------- */
+
+// 한 글자씩 찍기. 반환된 함수를 부르면 바로 완성. 다 찍으면 onDone
+function typewrite(el, text, onDone, speed = 45) {
+  let i = 0;
+  let timer = null;
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    clearInterval(timer);
+    el.textContent = text;
+    el.classList.remove('typing');
+    if (onDone) onDone();
+  };
+  if (REDUCED_MOTION) {
+    finish();
+    return finish;
+  }
+  el.classList.add('typing');
+  timer = setInterval(() => {
+    i += 1;
+    el.textContent = text.slice(0, i);
+    if (i >= text.length) finish();
+  }, speed);
+  return finish;
+}
+
+function renderNews() {
+  state.day = NEWS.day;
+  state.time = NEWS.time;
+  setHud(2);
+  setMood(NEWS.mood);
+  const lineDelay = 0.6;
+  showScene(`
+    <div class="alert-card" id="alertCard">
+      <p class="alert-head">⚠ ${NEWS.alertTitle}</p>
+      <p class="alert-msg"><span class="sr-only">${NEWS.message}</span><span id="alertTyped" aria-hidden="true"></span></p>
+    </div>
+    <div class="news-lines" id="newsLines" hidden>
+      ${NEWS.lines.map((l, i) => `<p style="animation-delay:${i * lineDelay}s">${l}</p>`).join('')}
+    </div>
+    <div class="actions delay-in" id="newsActions" style="animation-delay:${NEWS.lines.length * lineDelay}s" hidden>
+      <button class="btn" id="newsNext">${TEXT.next}</button>
+    </div>
+  `, '', { photo: NEWS.image, cap: 0.42 });
+  setScenePhoto(NEWS.image, NEWS.imageFocus);
+
+  // 재난문자를 다 찍은 뒤 나머지 문장과 버튼을 보여줌. 카드를 누르면 바로 완성
+  const finish = typewrite(document.getElementById('alertTyped'), NEWS.message, () => {
+    document.getElementById('newsLines').hidden = false;
+    document.getElementById('newsActions').hidden = false;
+    revealButton(document.getElementById('newsNext'));
+    // "🚁 구조까지 D-20" 이 붉게 깜빡이며 등장
+    if (!state.countdownOn) {
+      state.countdownOn = true;
+      state.rescueArrive = true;
+      renderHudInv();
+      $hudRescue.classList.remove('arrive');
+      void $hudRescue.offsetWidth;
+      $hudRescue.classList.add('arrive');
+      setTimeout(() => $hudRescue.classList.remove('arrive'), 800);
+    }
+  });
+  document.getElementById('alertCard').addEventListener('click', finish);
+  document.getElementById('newsNext').addEventListener('click', next);
+}
+
+/* ---------- 짐 싸기 (상황 ①) ---------- */
+
+function renderPacking(step) {
+  state.day = PACKING.day;
+  state.time = PACKING.time;
+  state.packing = true; // 타이머 중엔 📓 비활성화
+  setHud(step.stage);
+  setMood(PACKING.mood);
+
+  const packed = [];
+  const usedSlots = () => packed.reduce((sum, id) => sum + ITEMS[id].size, 0);
+
+  showScene(`
+    <h2 class="q-text">${storyText(PACKING.text)}</h2>
+    <p class="pack-urge">${PACKING.urge}</p>
+    <div class="pack-bar">
+      <div class="pack-timer" id="packTimer"><b id="packSec">${PACKING.seconds}</b>초</div>
+      <div class="pack-slots">
+        <span class="pack-slot-row" id="packSlotRow" aria-hidden="true"></span>
+        <span id="packSlotText"></span>
+      </div>
+    </div>
+    <div class="pack-grid" id="packGrid">
+      ${PACKING.items.map((id) => {
+        const it = ITEMS[id];
+        return `
+        <button type="button" class="pack-item" data-id="${id}" aria-pressed="false">
+          <span class="pack-emoji" aria-hidden="true">${it.emoji}</span>
+          <span class="pack-info">
+            <span class="pack-name">${esc(it.name)} <small>${it.size}칸</small></span>
+            <span class="pack-desc">${esc(it.desc)}</span>
+          </span>
+        </button>`;
+      }).join('')}
+    </div>
+    <div class="actions">
+      <button class="btn" id="packGo">${PACKING.goButton}</button>
+    </div>
+  `, 'packing', { photo: PACKING.image, cap: 0.28 });
+  setScenePhoto(PACKING.image, PACKING.imageFocus);
+
+  const $grid = document.getElementById('packGrid');
+  const refresh = () => {
+    const used = usedSlots();
+    const left = PACKING.slots - used;
+    document.getElementById('packSlotRow').innerHTML =
+      Array.from({ length: PACKING.slots }, (_, i) => `<i class="${i < used ? 'full' : ''}"></i>`).join('');
+    document.getElementById('packSlotText').textContent = `남은 칸 ${left}`;
+    $grid.querySelectorAll('.pack-item').forEach((card) => {
+      const id = card.dataset.id;
+      const isIn = packed.includes(id);
+      card.setAttribute('aria-pressed', String(isIn));
+      card.disabled = !isIn && ITEMS[id].size > left;
+    });
+    renderBag(packed); // 하단 가방 바에 미리보기
+  };
+  refresh();
+
+  $grid.addEventListener('click', (e) => {
+    const card = e.target.closest('.pack-item');
+    if (!card || card.disabled) return;
+    const id = card.dataset.id;
+    if (packed.includes(id)) removeFrom(packed, id);
+    else packed.push(id);
+    refresh();
+  });
+
+  // 시간이 끝나거나 [출발] 을 누르면 진행
+  const endAt = Date.now() + PACKING.seconds * 1000;
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    clearInterval(timer);
+    state.packing = false;
+    addTo(state.items, packed);
+    if (packed.includes('cat')) addMoment('🐱 15초 짐 싸기에서 반려묘를 가방에 넣었다', { cat: true });
+    state.answered += 1;
+    renderPackDone(packed);
+  };
+  const timer = setInterval(() => {
+    const sec = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+    document.getElementById('packSec').textContent = sec;
+    document.getElementById('packTimer').classList.toggle('warn', sec <= PACKING.warnAt);
+    if (sec <= 0) finish();
+  }, 200);
+  document.getElementById('packGo').addEventListener('click', finish);
+}
+
+function renderPackDone(packed) {
+  moveTo(PACKING.afterPlace); // 집 → 정문: 걷는 연출
+  renderHudInv();
+  updateJournalBtn();
+  const body = packed.length
+    ? `<div class="inv-list">${packed.map((id) => `<span class="inv-item">${ITEMS[id].emoji} ${esc(ITEMS[id].name)}</span>`).join('')}</div>`
+    : `<p class="event-text">${PACKING.emptyText}</p>`;
+  showScene(`
+    <div class="event pack-done">
+      <p class="event-title">${PACKING.doneTitle}</p>
+      ${body}
+    </div>
+    <h2 class="q-text">${storyText(PACKING.afterText)}</h2>
+    <div class="actions">
+      <button class="btn" id="packNext">${TEXT.next}</button>
+    </div>
+  `, '', { photo: PACKING.afterImage, cap: 0.42 });
+  setScenePhoto(PACKING.afterImage, PACKING.afterImageFocus);
+  document.getElementById('packNext').addEventListener('click', next);
+  revealButton(document.getElementById('packNext'));
+}

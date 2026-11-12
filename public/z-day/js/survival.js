@@ -1,0 +1,328 @@
+// Z-DAY · 생존 루프: 막대 · 짐 풀기 · 하루 카드 · 강행군 · ❤️ 0 사망 · 랜덤 이벤트
+// (일반 script 태그로 index.html 의 순서대로 로드. 최상위 const · function 은 모든 파일이 함께 씀)
+'use strict';
+
+/* ---------- 생존 막대 ---------- */
+
+// 막대 변화. opts.delay(Promise): 획득 연출이 막대에 닿을 때 깜빡이게 (값은 바로 바뀜)
+function changeBar(key, delta, opts = {}) {
+  if (!delta) return;
+  const before = state.bars[key];
+  const after = clamp(before + delta);
+  state.bars[key] = after;
+  if (key === 'supply' && after === 0 && state.unpacked) state.supplyHitZero = true;
+  if (key === 'mind' && after === 0 && before > 0) state.panicPending = true;
+  if (after === before) return;
+  const flash = after > before ? 'up' : 'down';
+  if (opts.delay) opts.delay.then(() => renderBars({ [key]: flash }));
+  else renderBars({ [key]: flash });
+}
+
+function setBar(key, value) {
+  changeBar(key, value - state.bars[key]);
+}
+
+function snapshotBars() {
+  return { health: state.bars.health, supply: state.bars.supply, mind: state.bars.mind };
+}
+
+// 하루가 지날 때: 🥫이 이미 0이면 ❤️ -12, 아니면 🥫 -5 · 🧠 -4 (무리와 함께면 -3 · -2)
+function passDay() {
+  state.day += 1;
+  if (state.unpacked) {
+    const group = state.flags.includes('joinedGroup');
+    if (state.bars.supply <= 0) {
+      changeBar('health', -SURVIVAL.starveHealth);
+      state.supplyHitZero = true;
+    } else {
+      changeBar('supply', -(group ? SURVIVAL.dailySupplyGroup : SURVIVAL.dailySupply));
+    }
+    changeBar('mind', -(group ? SURVIVAL.dailyMindGroup : SURVIVAL.dailyMind));
+  }
+  state.history[state.day] = snapshotBars();
+}
+
+// 이 단계의 날짜까지 하루씩 넘김 ("이틀/사흘이 흘렀다"도 하루씩). 중간에 ❤️ 0 이면 그날에서 멈춤
+function advanceTo(day) {
+  if (day == null) return;
+  if (day <= state.day) return;
+  if (state.day < 0) state.day = Math.min(day, 0); // 프롤로그 → Z-DAY 는 막대 변화 없음
+  while (state.day < day && state.bars.health > 0) passDay();
+}
+
+// ❤️ 0 → 사망. 🥫이 0인 상태였으면 굶주림, 아니면 탈진
+function healthDeathCause() {
+  return state.bars.supply <= 0 ? 'starvation' : 'exhaustion';
+}
+
+/* ---------- 짐 풀기 (15층 계단 직후) ---------- */
+
+// 가방 속 음식이 🥫 막대로 날아가 바뀜. 이후 음식은 가방에 안 들어감
+function renderUnpack() {
+  state.day = UNPACK.day;
+  state.time = UNPACK.time;
+  setHud(3);
+  setMood(UNPACK.mood);
+  const foods = state.items.filter((id) => FOOD_SUPPLY[id]);
+  const rows = [
+    ...foods.map((id) => ({ emoji: ITEMS[id].emoji, name: ITEMS[id].name, v: FOOD_SUPPLY[id] })),
+    { emoji: '🏠', name: UNPACK.homeLabel, v: HOME_SUPPLY },
+  ];
+  showScene(`
+    <h2 class="q-text">${UNPACK.title}</h2>
+    <div class="unpack-list">
+      ${rows.map((r, i) => `<p class="unpack-row" style="animation-delay:${0.2 + i * 0.15}s"><span aria-hidden="true">${r.emoji}</span> ${esc(r.name)} <b aria-hidden="true">→ 🥫</b></p>`).join('')}
+    </div>
+    <p class="unpack-note">${foods.length ? UNPACK.note : UNPACK.noteEmpty}</p>
+    <div class="actions">
+      <button class="btn" id="unpackNext" disabled>${TEXT.next}</button>
+    </div>
+  `, '', { photo: UNPACK.image, cap: 0.42 });
+  setScenePhoto(UNPACK.image, UNPACK.imageFocus);
+
+  state.unpacked = true;
+  const $btn = document.getElementById('unpackNext');
+  $btn.addEventListener('click', next);
+  (async () => {
+    await wait(REDUCED_MOTION ? 0 : 500);
+    // 음식 아이템 → 🥫 (한 개씩), 마지막으로 집에 있던 것
+    let last = Promise.resolve();
+    foods.forEach((id) => { last = itemToSupply(id); });
+    last = gainSupply('🏠', UNPACK.homeLabel, HOME_SUPPLY);
+    await last;
+    state.history[0] = snapshotBars();
+    $btn.disabled = false;
+    revealButton($btn);
+    $btn.focus({ preventScroll: true });
+  })();
+}
+
+/* ---------- 하루 카드 ---------- */
+
+// 한 게임에서 같은 카드는 한 번만. 희귀 카드는 한 장 뽑을 때 약 10%
+function drawCard(deck) {
+  const decks = deck === 'shelter'
+    ? [state.flags.includes('joinedGroup') ? 'group' : 'solo', 'common']
+    : [deck];
+  let pool = CARDS.filter((c) => decks.includes(c.deck) && !state.usedCards.includes(c.id) && meets(c.when));
+  if (state.unpacked && state.bars.supply <= SURVIVAL.foodFirstAt) {
+    const food = pool.filter(cardGivesFood);
+    if (food.length) pool = food; // 남은 음식 카드가 없으면 평소대로
+  }
+  const normal = pool.filter((c) => !c.rare);
+  const rare = pool.filter((c) => c.rare);
+  let list = normal;
+  if (rare.length && (!normal.length || rand() < RARE_CHANCE)) list = rare;
+  if (!list.length) return null;
+  const card = list[Math.floor(rand() * list.length)];
+  state.usedCards.push(card.id);
+  return card;
+}
+
+// 🥫이 늘어나는 선택지(판정 성공 포함)나 음식 아이템을 주는 선택지가 있는 카드
+function cardGivesFood(card) {
+  const gives = (o) => !!o && (((o.effects || {}).supply || 0) > 0 || toList(o.addItem).some((id) => FOOD_SUPPLY[id]));
+  return card.choices.some((c) => gives(c) || (c.roll && gives(c.roll.success)));
+}
+
+// 11월 3일이 D+0
+function dateLabel(day) {
+  return `11월 ${3 + day}일`;
+}
+
+function cardLog(text) {
+  state.pendingLog.push(`${dateLabel(state.day)}. ${text}`);
+}
+
+// 판정 성공 확률: 50% + (능력치 - 목표) × 2%, 15% ~ 85%
+function rollChance(roll) {
+  const p = ROLL.base + (val(roll.stat) - roll.target) * ROLL.perPoint;
+  return Math.max(ROLL.min, Math.min(ROLL.max, p));
+}
+
+function renderCard(step) {
+  state.time = '';
+  state.situation = null;
+  setHud(3);
+  const d = deckInfo(step.deck);
+  setMood(d.mood);
+  const card = drawCard(step.deck);
+  if (!card) { // 뽑을 카드가 없으면 하루만 흘려보냄
+    next();
+    return;
+  }
+  const passed = DAYS_PASSED[step.days];
+  const choices = card.choices.map(resolve);
+  showScene(`
+    <div class="day-card">
+      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>${d.label}</span>${passed ? `<b>${passed}</b>` : ''}</p>
+      <h2 class="q-text">${storyLines(card.text).map((l) => `<span class="q-line">${l}</span>`).join('')}</h2>
+    </div>
+    <div class="choices" id="choices">
+      ${choices.map((c, i) => {
+        const locked = !meets(c.enabledIf);
+        return `
+        <button class="choice${locked ? ' locked' : ''}" data-i="${i}"${locked ? ' disabled' : ''}>
+          <span class="choice-key" aria-hidden="true">${locked ? '🔒' : String.fromCharCode(65 + i)}</span>
+          <span class="choice-body">
+            <span>${c.text}</span>
+            ${c.roll ? `<span class="choice-tag">${STATS.find((s) => s.key === c.roll.stat).emoji} ${STATS.find((s) => s.key === c.roll.stat).label} 판정</span>` : ''}
+            ${locked && c.disabledText ? `<span class="choice-note">${c.disabledText}</span>` : ''}
+          </span>
+          ${choiceBarsHtml(c)}
+        </button>`;
+      }).join('')}
+    </div>
+  `, 'daycard', { photo: d.image, cap: 0.42 });
+  setScenePhoto(d.image, d.imageFocus);
+  $app.querySelectorAll('.choice:not(.locked)').forEach((btn) => {
+    btn.addEventListener('click', () => onCardChoose(choices[Number(btn.dataset.i)], btn));
+  });
+  if (state.panicPending) runPanic(choices, (c, btn) => onCardChoose(c, btn, true));
+}
+
+function onCardChoose(choice, btn, forced) {
+  if (state.locked || (state.panicking && !forced)) return;
+  state.locked = true;
+  updateJournalBtn();
+  btn.classList.add('picked');
+  $app.querySelectorAll('.choice').forEach((b) => {
+    b.disabled = true;
+    if (b !== btn) b.classList.add('dim');
+  });
+  applyEffects(choice.effects);
+  gainItems(choice.addItem);
+  state.answered += 1;
+
+  const finish = (outcome) => {
+    const text = outcome.result || '';
+    if (text || outcome.log) cardLog(outcome.log || text);
+    return text;
+  };
+
+  if (!choice.roll) {
+    const text = finish(choice);
+    showCardResult(text);
+    return;
+  }
+  // 판정: 기존 도박 연출 (아이콘이 흔들리다 결과)
+  const roll = choice.roll;
+  const stat = STATS.find((s) => s.key === roll.stat);
+  const ok = rand() < rollChance(roll);
+  const outcome = ok ? roll.success : roll.fail;
+  document.getElementById('choices').outerHTML = `
+    <div class="gamble waiting" id="gamble">
+      <div class="gamble-icon">${stat.emoji}</div>
+      <p class="gamble-wait">${stat.label} 판정...</p>
+    </div>`;
+  setTimeout(() => {
+    applyEffects(outcome.effects);
+    gainItems(outcome.addItem);
+    const text = finish(outcome);
+    const box = document.getElementById('gamble');
+    if (!box) return;
+    box.className = `gamble tone-${ok ? 'good' : 'bad'}`;
+    box.innerHTML = `
+      <div class="gamble-icon">${ok ? '✔️' : '✖️'}</div>
+      <p class="gamble-result" tabindex="-1"><b>${ok ? '성공' : '실패'}</b> ${esc(text)}</p>
+      <button class="btn" id="cardNext">${TEXT.next}</button>`;
+    box.querySelector('.gamble-result').focus({ preventScroll: true });
+    const b = document.getElementById('cardNext');
+    b.addEventListener('click', next);
+    revealButton(b);
+  }, REDUCED_MOTION ? 300 : ROLL.waitMs);
+}
+
+function showCardResult(text) {
+  showChoiceResult(esc(text || '하루가 지나갔다.'));
+  document.getElementById('choices').parentNode.insertAdjacentHTML('beforeend',
+    `<div class="actions"><button class="btn" id="cardNext">${TEXT.next}</button></div>`);
+  const b = document.getElementById('cardNext');
+  b.addEventListener('click', next);
+  b.focus({ preventScroll: true });
+  revealButton(b);
+}
+
+// 결과 버튼이 화면 아래(가방 바 뒤)에 가려지지 않게 가운데로 스크롤
+function revealButton(b) {
+  if (!b || !b.scrollIntoView) return;
+  const r = b.getBoundingClientRect();
+  const bagTop = $bag.hidden ? window.innerHeight : $bag.getBoundingClientRect().top;
+  if (r.bottom > bagTop - 8) b.scrollIntoView({ block: 'center', behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
+}
+
+// 강행군 (lateStart: 길 카드 1장 대신)
+function renderMarch(step) {
+  state.time = '';
+  setHud(3);
+  const d = deckInfo(MARCH.deck);
+  setMood(d.mood);
+  showScene(`
+    <div class="day-card">
+      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>${d.label}</span></p>
+      <p class="event-title march-title">${MARCH.title}</p>
+      <h2 class="q-text">${MARCH.text}</h2>
+    </div>
+    <div class="actions"><button class="btn" id="marchNext">${TEXT.next}</button></div>
+  `, 'daycard', { photo: d.image, cap: 0.42 });
+  setScenePhoto(d.image, d.imageFocus);
+  applyEffects(MARCH.effects);
+  cardLog(MARCH.text);
+  document.getElementById('marchNext').addEventListener('click', next);
+  revealButton(document.getElementById('marchNext'));
+}
+
+/* ---------- ❤️ 0: 사망 ---------- */
+
+function renderDeath() {
+  setHud(3);
+  setMood('lonely');
+  const cause = DEATH_CAUSES[state.deathCause];
+  state.history[state.day] = snapshotBars();
+  show(`
+    <div class="event event-bad death-card">
+      <p class="event-title">💀 ${esc(cause.name)}</p>
+      <div class="event-icon" aria-hidden="true">💀</div>
+      <p class="event-text">${esc(cause.finalText)}</p>
+    </div>
+    <div class="actions">
+      <button class="btn" id="deathNext">${TEXT.next}</button>
+    </div>
+  `);
+  desaturate();
+  document.getElementById('deathNext').addEventListener('click', endGame);
+  revealButton(document.getElementById('deathNext'));
+}
+
+/* ---------- 랜덤 이벤트 ---------- */
+
+function renderEvent() {
+  setHud(3);
+  setScenePhoto(null);
+
+  const isGood = rand() < EVENTS.goodChance;
+  const pool = isGood ? EVENTS.good : EVENTS.bad;
+  // 이미 나온 이벤트는 제외
+  const candidates = pool.items.filter((e) => !state.usedEvents.has(e.text));
+  const ev = candidates[randInt(0, candidates.length - 1)];
+  state.usedEvents.add(ev.text);
+
+  // 막아 주는 아이템이 있으면 효과 없음
+  const blocker = ev.negatedBy && state.items.includes(ev.negatedBy.item) ? ev.negatedBy : null;
+  if (!blocker) applyEffects(ev.effects);
+
+  show(`
+    <div class="event ${isGood ? 'event-good' : 'event-bad'}">
+      <p class="event-title">${pool.title}</p>
+      <div class="event-icon" aria-hidden="true">${ev.icon}</div>
+      <p class="event-text">${ev.text}</p>
+      ${blocker ? `<p class="event-note">${ITEMS[blocker.item].emoji} ${blocker.text}</p>` : ''}
+    </div>
+    <div class="actions">
+      <button class="btn" id="eventNext">${TEXT.next}</button>
+    </div>
+  `);
+  document.getElementById('eventNext').addEventListener('click', next);
+  revealButton(document.getElementById('eventNext'));
+  gainItems(ev.addItem);
+}

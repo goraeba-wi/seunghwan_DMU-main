@@ -1,0 +1,28 @@
+// Z-DAY · 화면 문구
+// (일반 script 태그로 index.html 의 순서대로 로드. 최상위 const · function 은 모든 파일이 함께 씀)
+'use strict';
+
+// 화면 문구
+const TEXT = {
+  startAlert: '⚠ EMERGENCY ALERT',
+  startTitle: 'Z-DAY',
+  startSub: '좀비 사태 발생. 20일 뒤, 구조 헬기가 온다.<br><strong>헬기에 오를 수 있을까?</strong>',
+  startButton: '생존 테스트 시작',
+  startButtonFriend: '나도 해보기',
+  startMeta: '약 10분 · 무료 · 회원가입 없음',
+  disclaimer: '※ 엔터테인먼트용 가상 테스트입니다.',
+  friendLabel: '친구의 결과',
+  next: '계속',
+  resultLabel: 'SURVIVAL REPORT',
+  statsTitle: '생존 스탯',
+  inventoryTitle: '남은 소지품',
+  inventoryEmpty: '남은 소지품이 없습니다.',
+  strengthTitle: '장점',
+  weaknessTitle: '약점',
+  shareButton: '친구에게 공유',
+  retryButton: '다시 하기',
+  copied: '복사됐습니다!',
+  copyFailed: '복사에 실패했습니다. 직접 복사해주세요.',
+  shareTitle: '🧟 나의 좀비 생존 결과',
+  shareAsk: '너는 며칠이나 버틸 수 있음?',
+};

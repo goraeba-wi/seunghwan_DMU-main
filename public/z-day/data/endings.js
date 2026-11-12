@@ -1,0 +1,142 @@
+// Z-DAY · 피날레(체육관 문 · 옥상 · ⑨ 헬기) · 엔딩 15개 · 에필로그 · 운명을 바꾼 순간
+// (일반 script 태그로 index.html 의 순서대로 로드. 최상위 const · function 은 모든 파일이 함께 씀)
+'use strict';
+
+/* ---------- 피날레 (11월 23일, D+20) ---------- */
+
+const RESCUE_DAY = 20; // 구조 헬기가 오는 날 (11월 23일)
+
+// 닫히는 체육관 문 (⑧ 생존 직후. ⑧ 에서 하린이 지하 통로를 골랐으면 건너뜀)
+const GYM_DOOR = {
+  time: '오전 10시', image: 'gym', place: 'gym', mood: 'chase', moodFx: { intensity: 'max' },
+  text: '체육관 문이 닫히고 있다! 안에서 누군가 외친다. "빨리!"',
+  radioText: '조명탄을 본 구조대원들이 문 앞으로 뛰쳐나와 엄호했다.',
+  success: '문이 닫히기 직전, 굴러 들어갔다.',
+  fail: { effects: { health: -10 }, addStatus: 'scratched', text: '닫히는 문틈으로 몸을 비틀어 넣었다. 팔이 화끈거렸다.' },
+  check: { stat: 'stamina', target: 50 }, // ⚙️ 시간 제한 끄기면 미니게임 대신 이 판정
+};
+
+// 달리기 미니게임 설정 (다른 장면에서도 runRunGame 으로 재사용)
+//  한 번에 가는 거리 = baseStep + 숨겨진 체력 × perStat (❤️ 건강이 lowHealthAt 이하면 × lowHealthMul)
+const RUN_GAME = {
+  seconds: 6, goal: 100, baseStep: 2.2, perStat: 0.022,
+  lowHealthAt: 30, lowHealthMul: 0.8,
+  batBoost: 15,  // 🏏 밀쳐내기 1회: 이만큼 앞으로
+  introMs: 1000, // 시작 전 안내
+  verdictMs: 900,
+};
+
+// 옥상으로 (연결 장면, 선택지 없음)
+const ROOF = {
+  time: '오전 11시', image: 'gym', place: 'gym', mood: 'warm',
+  text: '옥상 문을 열자 바람이 쏟아졌다. 하늘에서 헬기 소리가 내려온다.',
+};
+
+// ⑨ 헬기 (시간 제한 10초). ending: 고른 선택이 어느 엔딩으로 가는지 (endingFor 참고)
+const HELI = {
+  day: RESCUE_DAY, time: '오전 11시', image: 'heli', place: 'roof', mood: 'warm',
+  text: [
+    '체육관 옥상, 헬기가 내려앉았다. 프로펠러 바람에 눈을 뜰 수 없다.',
+    '조종사가 외친다. "한 명만 더 탈 수 있습니다! 10초 안에 정하세요!"',
+    '다리를 다친 민재가 당신을 본다.',
+  ],
+  variants: [{
+    when: { flags: ['leftFriend'] },
+    text: [
+      '체육관 옥상, 헬기가 내려앉았다. 프로펠러 바람에 눈을 뜰 수 없다.',
+      '조종사가 외친다. "한 명만 더 탈 수 있습니다! 10초 안에 정하세요!"',
+      '당신 주변엔 아무도 없다. 옆에서 낯선 아이가 울고 있다.',
+    ],
+  }],
+  timeLimit: { seconds: 10, effects: {}, resultText: '망설이는 사이, 헬기는 떠났다.', ending: 'timeout' },
+  choices: [
+    { text: '내가 탄다', ending: 'board' },
+    {
+      text: '민재에게 자리를 양보한다', ending: 'yield',
+      variants: [{ when: { flags: ['leftFriend'] }, text: '울고 있는 아이에게 자리를 양보한다' }],
+    },
+    { text: '강 사장과 남아 체육관을 지킨다', ending: 'stay', requires: { flags: ['joinedGroup'], atLeast: { coop: 60 } } },
+  ],
+};
+
+/* ---------- 엔딩 15개 ----------
+ *  result: rescued(구조 성공) · survived(생존) · dead(사망)   stars: 희귀도 ⭐1~5
+ *  사망 엔딩 8개는 사인(DEATH_CAUSES)과 같은 id · 이름 · 마지막 문구 · 힌트
+ */
+const ENDING_RESULTS = {
+  rescued:  { label: '구조 성공', badge: '🚁 구조 성공' },
+  survived: { label: '생존',     badge: '🕯️ 생존' },
+  dead:     { label: '사망',     badge: '💀 사망' },
+};
+
+const ENDINGS = {
+  nextHeli:   { name: '다음 헬기',        emoji: '🌅', result: 'survived', stars: 5,
+    text: '다음 날 아침, 헬기 세 대가 왔다. 맨 앞 헬기에서 내린 간호사가 하린이의 이름을 불렀다.' },
+  catAndMe:   { name: '고양이와 나',      emoji: '🐱', result: 'rescued', stars: 4,
+    text: '헬기가 떠오르자 가방 속에서 작게 야옹, 소리가 났다. 처음부터 끝까지, 혼자가 아니었다.' },
+  republic:   { name: '체육관 공화국',    emoji: '🏰', result: 'survived', stars: 3,
+    text: '6개월 뒤, 체육관은 작은 마을이 되었다. 당신은 이장이다.' },
+  lone:       { name: '혼자 남은 생존자', emoji: '🐺', result: 'rescued', stars: 3,
+    text: '살았다. 축하해 줄 사람은 없었다.' },
+  leftFirst:  { name: '먼저 떠난 사람',   emoji: '🚁', result: 'rescued', stars: 2,
+    text: '창밖으로 민재가 손을 흔들었다. 웃고 있었는지는 모르겠다.' },
+  leftBehind: { name: '남겨진 사람들',    emoji: '🕯️', result: 'survived', stars: 2,
+    text: '헬기 소리가 멀어졌다. 체육관의 밤은 길었다. 그래도, 살아 있었다.' },
+  quarantine: { name: '검역',             emoji: '🧟', result: 'dead', stars: 4,
+    text: '헬기 앞 검역관이 당신의 팔을 보고 멈췄다. {when}의 그 상처였다.',
+    hint: '상처는 작을 때 치료해야 한다.' },
+};
+// 사망 엔딩 8개: 기존 사인을 그대로 엔딩으로
+const DEATH_ENDING_EMOJI = {
+  neighbor: '🚪', curiosity: '✋', darkness: '🌑', chase: '🏃', starvation: '🍽️', exhaustion: '🛌', loyalty: '🎗️', unfit: '🫁',
+};
+Object.entries(DEATH_CAUSES).forEach(([id, c]) => {
+  ENDINGS[id] = { name: c.name, emoji: DEATH_ENDING_EMOJI[id] || '💀', result: 'dead', stars: 1, text: c.finalText, hint: c.hint };
+});
+// 도감 순서 (희귀도 높은 순 → 사망)
+const ENDING_ORDER = ['nextHeli', 'catAndMe', 'quarantine', 'republic', 'lone', 'leftFirst', 'leftBehind',
+  'neighbor', 'curiosity', 'darkness', 'chase', 'starvation', 'exhaustion', 'loyalty', 'unfit'];
+
+// 검역 엔딩 문구의 {when}: 상처가 생긴 때
+const SCRATCH_WHEN = { door: '11월 6일 새벽', gym: '체육관 문 앞' };
+
+// 일지 마지막 장 · 도장
+const FINAL_JOURNAL = {
+  survivedLine: '살아남았다.',
+  quarantineLine: '펜을 내려놓는다.',
+  stamps: { rescued: '구조 성공', survived: '생존', dead: '사망' },
+};
+
+// "그 후…" (rescued · survived 만. 맞는 것만 이 순서로 최대 4줄)
+const EPILOGUE_MAX = 4;
+function epilogueLines() {
+  const id = state.endingId;
+  const has = (f) => state.flags.includes(f);
+  const out = [];
+  // 민재
+  if (has('leftFriend')) out.push('먼저 간다던 민재의 이름은, 다른 대피소 명단에 있었다.');
+  else if (id === 'republic') out.push('민재는 체육관 공화국의 첫 번째 의사가 되었다.');
+  else if (state.heliChoice === 'yield') out.push('민재는 그날의 헬기를 평생 잊지 못했다. 자리를 양보한 사람의 얼굴도.');
+  else if (state.heliChoice === 'board') out.push('민재의 소식은 그 뒤로 들리지 않았다.');
+  // 하린
+  if (has('helpedKid') && id !== 'nextHeli') out.push('하린이는 1301호 가족과 함께 다음 헬기를 기다렸다.');
+  else if (has('ignoredKid')) out.push('그 문 너머의 아이가 어떻게 되었는지, 끝내 알지 못했다.');
+  // 강 사장
+  if (has('joinedGroup')) out.push('강 사장은 체육관에 매점을 열었다. 외상은 안 된다고 했다.');
+  // 1402호
+  if (has('reporter')) out.push('1402호 아주머니는 끝까지 당신을 용서하지 않았다.');
+  // 고양이
+  if (state.items.includes('cat') && ENDINGS[id].result === 'rescued') out.push('고양이는 헬기 안에서 내내 잤다.');
+  else if (state.lostItems.includes('cat')) out.push('골목으로 사라진 고양이를 가끔 꿈에서 본다.');
+  return out.slice(0, EPILOGUE_MAX);
+}
+
+// 운명을 바꾼 순간: 이 플래그를 만든 선택을 기록
+const MOMENT_FLAGS = ['helpedKid', 'ignoredKid', 'reporter', 'joinedGroup', 'leftFriend', 'radioCall', 'barricade', 'lateStart', 'harinTunnel'];
+// 엔딩마다 특히 중요한 순간 (점수를 더 줌)
+const ENDING_KEYS = {
+  nextHeli: ['helpedKid', 'joinedGroup'], republic: ['joinedGroup'], lone: ['leftFriend'],
+  catAndMe: ['cat'], quarantine: ['scratch'], leftFirst: ['radioCall'], leftBehind: ['helpedKid'],
+};
+
+const DEX_KEY = 'zday-endings'; // 엔딩 도감 · 최고 기록 (localStorage)

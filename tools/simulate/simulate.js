@@ -9,6 +9,7 @@
 // 사용:
 //   node tools/simulate/simulate.js                          → 50판
 //   node tools/simulate/simulate.js public/z-day/index.html 500  → 500판 (최대 500)
+//   (index.html 이 불러오는 /z-day/css · data · js 파일은 public/ 폴더에서 읽음)
 //
 // 출력 (JSON):
 //   stuck       끝까지 못 간 판 수 (0 이어야 함)
@@ -26,11 +27,22 @@
 //       같은 방식끼리 비교하는 용도로 쓸 것. 500판은 약 2~3분.
 
 const fs = require('fs');
-const { JSDOM, VirtualConsole } = require('jsdom');
+const { JSDOM, VirtualConsole, ResourceLoader } = require('jsdom');
 
 const path = require('path');
 const FILE = process.argv[2] || path.join(__dirname, '..', '..', 'public', 'z-day', 'index.html');
 const HTML = fs.readFileSync(FILE, 'utf8');
+const PUBLIC = path.resolve(path.dirname(FILE), '..'); // public/
+
+// 게임이 css/ · data/ · js/ 로 나뉘어 있어서, /z-day/... 요청은 public/ 폴더의 파일로 읽어 줌 (외부 글꼴 등은 건너뜀)
+class LocalLoader extends ResourceLoader {
+  fetch(url) {
+    const u = new URL(url);
+    if (u.hostname !== 'www.zombisurvival.com' || !/\.(js|css)$/.test(u.pathname)) return null;
+    const file = path.join(PUBLIC, decodeURIComponent(u.pathname));
+    return fs.existsSync(file) ? Promise.resolve(fs.readFileSync(file)) : null;
+  }
+}
 const N = Math.min(500, Number(process.argv[3] || 50));
 const tick = () => new Promise((r) => setImmediate(r));
 const IGNORE = /Not implemented: HTMLCanvasElement|Not implemented: window.scrollTo/;
@@ -44,6 +56,7 @@ async function playOne() {
   const dom = new JSDOM(HTML, {
     url: 'https://www.zombisurvival.com/z-day/index.html',
     runScripts: 'dangerously',
+    resources: new LocalLoader(),
     pretendToBeVisual: true,
     virtualConsole: vc,
     beforeParse(win) {

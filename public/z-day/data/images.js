@@ -1,0 +1,24 @@
+// Z-DAY · 장면 사진 목록
+// (일반 script 태그로 index.html 의 순서대로 로드. 최상위 const · function 은 모든 파일이 함께 씀)
+'use strict';
+
+// 장면 이미지 (public/z-day/scenes/ 에 파일을 넣으면 자동으로 보임. 없거나 못 불러오면 영역을 숨김)
+//  장면 데이터의 image(키) 로 연결. 일지에는 바로 다음 장면의 이미지가 폴라로이드로 붙음
+const SCENE_IMG_BASE = '/z-day/scenes/';
+const SCENE_IMAGES = {
+  p1:      { file: 'p1-office.webp',    alt: '발표 직전의 회의실' },
+  p2:      { file: 'p2-alley.webp',     alt: '사이렌이 울리는 밤 골목' },
+  p3:      { file: 'p3-stairs.webp',    alt: '점검 중인 엘리베이터와 깜빡이는 계단' },
+  p4:      { file: 'p4-bedroom.webp',   alt: '자정의 침실과 TV 뉴스' },
+  alert:   { file: 'alert.webp',        alt: '재난문자가 뜬 휴대폰과 창밖의 연기' },
+  packing: { file: 'day0-packing.webp', alt: '어질러진 거실과 열린 가방' },
+  gate:    { file: 'day0-gate.webp',    alt: '군인들이 막은 아파트 정문' },
+  chat:    { file: 'day1-chat.webp',    alt: '어둠 속 휴대폰 불빛' },
+  door:    { file: 'day2-door.webp',    alt: '현관문 아래 작은 그림자' },
+  handle:  { file: 'day3-handle.webp',  alt: '새벽의 현관 손잡이' },
+  escape:  { file: 'day5-escape.webp',  alt: '멈춘 차들이 늘어선 큰길과 지하철 입구' },
+  store:   { file: 'day8-store.webp',   alt: '셔터가 반쯤 내려간 편의점' },
+  cough:   { file: 'day12-cough.webp',  alt: '촛불 하나 켜진 빈 사무실' },
+  gym:     { file: 'day20-gym.webp',    alt: '멀리 보이는 체육관과 골목의 그림자들' },
+  heli:    { file: 'day20-heli.webp',   alt: '체육관 옥상에 내려앉는 헬기' },
+};
