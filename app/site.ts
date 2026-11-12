@@ -33,7 +33,7 @@ export const contentPages = [
     description: "Z-DAY 처음 하는 사람을 위한 안내. 20일 뒤 구조 헬기까지 버티는 목표, 일지와 장면 선택, 생존 막대, 하루 카드와 판정, 초보자 팁 5가지를 정리했다.",
     blurb: "20일을 버티는 법, 생존 막대와 판정, 초보자 팁",
     icon: "🧭",
-    updated: "2026-11-13T12:00:00+09:00",
+    updated: "2026-11-12T22:36:00+09:00",
   },
   {
     path: "/items",
@@ -42,7 +42,7 @@ export const contentPages = [
     description: "15초 짐 싸기에서 챙길 수 있는 Z-DAY 아이템 11가지의 칸 수, 특징, 쓰임새 힌트. 라면 박스부터 반려묘, 게임기까지.",
     blurb: "가방 5칸에 무엇을 넣을까. 아이템 11가지",
     icon: "🎒",
-    updated: "2026-11-13T12:00:00+09:00",
+    updated: "2026-11-12T22:36:00+09:00",
   },
   {
     path: "/story",
@@ -51,7 +51,7 @@ export const contentPages = [
     description: "2026년 11월, 서울의 오래된 아파트에서 시작되는 Z-DAY의 배경과 주인공, 민재, 하린이, 1402호 아저씨, 강 사장 이야기.",
     blurb: "2026년 11월, 15층 아파트와 그 이웃들",
     icon: "🏢",
-    updated: "2026-11-13T12:00:00+09:00",
+    updated: "2026-11-12T22:36:00+09:00",
   },
   {
     path: "/survival-tips",
@@ -60,7 +60,7 @@ export const contentPages = [
     description: "게임은 좀비지만 실제 재난은 지진·화재·정전·단수로 온다. 비상용품 꾸러미, 정전·단수 때 할 일, 아파트 화재 대피 요령, 재난문자를 받았을 때.",
     blurb: "정전·단수·화재, 진짜 재난에 대비하는 법",
     icon: "🔦",
-    updated: "2026-11-13T12:00:00+09:00",
+    updated: "2026-11-12T22:36:00+09:00",
   },
   {
     path: "/devlog",
@@ -69,7 +69,7 @@ export const contentPages = [
     description: "Z-DAY가 생존 테스트에서 20일짜리 스토리 게임이 되기까지의 업데이트 기록과 앞으로의 계획.",
     blurb: "업데이트 기록과 다음 계획",
     icon: "🛠️",
-    updated: "2026-11-13T12:00:00+09:00",
+    updated: "2026-11-12T22:36:00+09:00",
   },
   {
     path: "/about",
@@ -78,7 +78,7 @@ export const contentPages = [
     description: "Z-DAY : 좀비 사태 생존 게임은 어떤 사이트이고, 누가 왜 만들었는지 소개한다.",
     blurb: "누가, 왜 이 게임을 만들었나",
     icon: "✉️",
-    updated: "2026-11-13T12:00:00+09:00",
+    updated: "2026-11-12T22:36:00+09:00",
   },
 ];
 
@@ -88,13 +88,13 @@ export const extraPages = [
     path: "/contact",
     title: "문의",
     description: "Z-DAY에 대한 문의, 버그 제보, 제안을 보내는 방법.",
-    updated: "2026-11-13T12:00:00+09:00",
+    updated: "2026-11-12T22:36:00+09:00",
   },
   {
     path: "/terms",
     title: "이용약관",
     description: "Z-DAY : 좀비 사태 생존 게임 이용약관. 서비스 이용 조건, 게임 내용이 허구라는 안내, 저작권, 면책.",
-    updated: "2026-11-13T12:00:00+09:00",
+    updated: "2026-11-12T22:36:00+09:00",
   },
 ];
 
@@ -104,7 +104,7 @@ export const pages = [
     path: "/",
     title: siteTitle,
     description: siteDescription,
-    updated: "2026-11-13T12:00:00+09:00",
+    updated: "2026-11-12T22:36:00+09:00",
     priority: 1,
   },
   {

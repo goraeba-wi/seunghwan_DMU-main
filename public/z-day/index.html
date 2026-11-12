@@ -1294,6 +1294,7 @@
     animation: jr-ink 0.35s ease forwards;
   }
   .jr-text.all .jr-line { animation: none; opacity: 1; }
+  .jr-right:has(.jr-final-stamp) { padding-bottom: 86px; }
   @keyframes jr-ink {
     from { opacity: 0; transform: translateY(3px); }
     to { opacity: 1; transform: none; }
@@ -2375,6 +2376,194 @@
   .chart-table th[scope="row"], .chart-table thead th:first-child { text-align: left; }
   .chart-table > div, .chart-table { overflow-x: auto; }
 
+  /* ---------- 구조 카운트다운 (HUD) ---------- */
+  .hud-rescue {
+    margin-left: 8px;
+    color: var(--red);
+    font-size: 13px;
+    font-weight: 900;
+    text-shadow: 0 0 8px rgba(255, 51, 68, 0.45);
+  }
+  .hud-rescue.arrive { animation: rescue-arrive 0.8s steps(1) 1; }
+  @keyframes rescue-arrive {
+    0%, 50% { opacity: 1; color: #fff; text-shadow: 0 0 14px var(--red), 0 0 4px var(--red); }
+    25%, 75% { opacity: 0.25; }
+    100% { opacity: 1; }
+  }
+
+  /* ---------- 달리기 미니게임 ---------- */
+  .run-game { margin-top: 10px; text-align: center; }
+  .run-intro { margin: 0 0 10px; color: var(--amber); font-size: 15px; font-weight: 800; }
+  .run-track { display: grid; gap: 6px; margin-bottom: 8px; text-align: left; }
+  .run-label { color: var(--muted); font-size: 13px; font-weight: 700; }
+  .run-bar {
+    height: 14px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    background: #1d1012;
+  }
+  .run-bar i {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: linear-gradient(90deg, var(--amber), #5ee08a);
+    box-shadow: 0 0 10px rgba(94, 224, 138, 0.6);
+    transition: width 0.08s linear;
+  }
+  .run-time { margin: 0 0 10px; font-family: ui-monospace, Consolas, monospace; font-size: 22px; font-weight: 900; }
+  .run-time.low { color: var(--red); }
+  .run-pads { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .run-pad {
+    min-height: 84px;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.08);
+    font-size: 20px;
+    font-weight: 900;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: pointer;
+  }
+  .run-pad:disabled { opacity: 0.4; }
+  .run-pad.hit { background: rgba(94, 224, 138, 0.25); border-color: #5ee08a; }
+  .run-pad.miss { background: rgba(255, 51, 68, 0.25); border-color: var(--red); }
+  .run-bat {
+    width: 100%;
+    min-height: 46px;
+    margin-top: 10px;
+    border: 1px solid #ffcf4a;
+    border-radius: 12px;
+    background: rgba(255, 207, 74, 0.12);
+    color: #ffcf4a;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .run-bat:disabled { opacity: 0.35; }
+  .run-verdict { margin: 12px 0 0; font-size: 28px; font-weight: 900; animation: pop 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+  .run-verdict.ok { color: #5ee08a; text-shadow: 0 0 16px rgba(94, 224, 138, 0.7); }
+  .run-verdict.fail { color: var(--red); text-shadow: 0 0 16px rgba(255, 51, 68, 0.7); }
+  .gym-result { margin: 12px 0 0; font-size: 16px; font-weight: 700; line-height: 1.55; }
+
+  /* ---------- 엔딩 전환 ---------- */
+  #endFx {
+    position: fixed;
+    inset: 0;
+    z-index: 56;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+  }
+  #endFx.on { opacity: 1; }
+  #endFx.end-rescued { background: radial-gradient(circle at 50% 45%, #fff 0%, rgba(255, 255, 255, 0.92) 40%, rgba(230, 240, 255, 0.85) 100%); }
+  #endFx.end-rescued.on { animation: end-bloom 1.6s ease both; }
+  @keyframes end-bloom { from { filter: blur(30px); transform: scale(0.6); } to { filter: none; transform: none; } }
+  #endFx.end-survived { background: radial-gradient(circle at 50% 60%, rgba(255, 190, 110, 0.95), rgba(150, 70, 20, 0.92) 55%, #1a0d06 100%); }
+  #endFx.end-dead { background: #000; }
+  .ecg { width: min(80vw, 420px); height: 90px; }
+  .ecg path { fill: none; stroke: #ff3344; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px #ff3344); }
+  .ecg .beat { stroke-dasharray: 640; stroke-dashoffset: 640; animation: ecg-draw 1.3s linear forwards; }
+  .ecg .flat { stroke-dasharray: 220; stroke-dashoffset: 220; animation: ecg-draw 0.5s 1.3s linear forwards, ecg-fade 0.6s 1.9s ease forwards; }
+  @keyframes ecg-draw { to { stroke-dashoffset: 0; } }
+  @keyframes ecg-fade { to { opacity: 0; } }
+
+  /* 일지 마지막 장: 끊긴 문장 · 결과 도장 */
+  .jr-cut { position: relative; }
+  .jr-cut .ink {
+    display: inline-block;
+    width: 34px;
+    height: 22px;
+    margin-left: 2px;
+    vertical-align: middle;
+    border-radius: 50% 40% 55% 45%;
+    background: radial-gradient(circle at 40% 45%, rgba(35, 40, 58, 0.9) 0 30%, rgba(35, 40, 58, 0.55) 48%, rgba(35, 40, 58, 0) 72%);
+    filter: blur(1px);
+    transform: scale(0.2);
+    transform-origin: left center;
+    animation: ink-bleed 1.6s 0.4s ease-out forwards;
+  }
+  @keyframes ink-bleed { to { transform: scale(1.6, 1.3); } }
+  .jr-final-stamp {
+    position: absolute;
+    left: 58%;
+    bottom: 0;
+    z-index: 5;
+    padding: 6px 18px;
+    border: 5px solid currentColor;
+    border-radius: 10px;
+    font-family: var(--font-display, "Black Han Sans"), "Black Han Sans", sans-serif;
+    font-size: 40px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    opacity: 0;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    transform: translate(-50%, 0) rotate(-12deg);
+    animation: stamp-slam 0.45s var(--stamp-delay, 0.6s) cubic-bezier(0.3, 1.5, 0.5, 1) forwards;
+  }
+  .jr-final-stamp.tone-rescued { color: #1f8a4c; }
+  .jr-final-stamp.tone-survived { color: #c97a00; }
+  .jr-final-stamp.tone-dead { color: #c3242f; }
+  @keyframes stamp-slam {
+    0% { opacity: 0; transform: translate(-50%, 0) rotate(-40deg) scale(2.6); }
+    70% { opacity: 0.95; transform: translate(-50%, 0) rotate(-10deg) scale(0.92); }
+    100% { opacity: 0.88; transform: translate(-50%, 0) rotate(-12deg) scale(1); }
+  }
+  .jr-book.final-shake { animation: quake 0.3s linear 1; animation-delay: calc(var(--stamp-delay, 0.6s) + 0.3s); }
+
+  /* ---------- 그 후… (에필로그) ---------- */
+  .screen.epilogue-screen { justify-content: center; min-height: 80vh; }
+  body.epilogue-on { background: #000; }
+  body.epilogue-on #stage, body.epilogue-on #moodTint, body.epilogue-on #moodOver { opacity: 0; }
+  .epilogue { display: grid; gap: 18px; padding: 20px 4px; }
+  .epi-title { margin: 0 0 8px; color: var(--muted); font-size: 15px; font-weight: 800; letter-spacing: 0.1em; }
+  .epi-line { margin: 0; font-size: 18px; line-height: 1.7; word-break: keep-all; opacity: 0; animation: epi-in 1s ease forwards; }
+  @keyframes epi-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .epilogue .actions { opacity: 0; animation: epi-in 0.6s ease forwards; }
+
+  /* ---------- 결과 화면 ---------- */
+  .res-head { margin-top: 8px; padding: 22px 16px 18px; border: 1px solid var(--line); border-radius: var(--radius); text-align: center; }
+  .res-head.res-rescued { border-color: rgba(94, 224, 138, 0.55); background: radial-gradient(ellipse at 50% 0%, rgba(94, 224, 138, 0.16), transparent 70%); }
+  .res-head.res-survived { border-color: rgba(255, 176, 32, 0.55); background: radial-gradient(ellipse at 50% 0%, rgba(255, 176, 32, 0.16), transparent 70%); }
+  .res-head.res-dead { border-color: rgba(255, 51, 68, 0.55); background: radial-gradient(ellipse at 50% 0%, rgba(255, 51, 68, 0.16), transparent 70%); }
+  .res-badge { display: inline-block; margin: 0; padding: 4px 14px; border-radius: 99px; font-size: 14px; font-weight: 900; }
+  .res-rescued .res-badge { background: rgba(94, 224, 138, 0.18); color: #5ee08a; }
+  .res-survived .res-badge { background: rgba(255, 176, 32, 0.18); color: var(--amber); }
+  .res-dead .res-badge { background: rgba(255, 51, 68, 0.18); color: var(--red); }
+  .res-emoji { margin: 12px 0 2px; font-size: 64px; line-height: 1.1; animation: pop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+  .res-name { margin: 0; font-size: 28px; font-weight: 900; }
+  .res-stars { margin: 4px 0 0; font-size: 16px; letter-spacing: 2px; }
+  .res-new { margin: 10px 0 0; color: var(--amber); font-size: 15px; font-weight: 900; animation: blink 1s steps(1) 3; }
+  .res-death { margin: 0; color: #ffd6da; font-size: 15px; font-weight: 700; text-align: center; }
+  .res-hint { margin: 6px 0 0; color: var(--muted); font-size: 14px; text-align: center; opacity: 0.7; }
+  .moments ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .moments li { padding: 10px 12px; border-left: 3px solid var(--amber); border-radius: 0 10px 10px 0; background: rgba(0, 0, 0, 0.25); font-size: 15px; line-height: 1.5; word-break: keep-all; }
+  .moments li small { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
+  .style-line { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .style-line b { font-size: 18px; }
+  .style-line span:first-child { font-size: 34px; }
+  .style-desc { margin: -4px 0 14px; color: var(--muted); font-size: 14px; }
+  .dex-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .dex-head small { color: var(--muted); font-size: 13px; font-weight: 700; }
+  .dex-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .dex-cell { display: grid; place-items: center; gap: 2px; min-height: 74px; padding: 6px 4px; border: 1px solid var(--line); border-radius: 10px; background: rgba(0, 0, 0, 0.25); text-align: center; }
+  .dex-cell b { font-size: 12px; line-height: 1.25; word-break: keep-all; }
+  .dex-cell i { font-size: 22px; font-style: normal; line-height: 1; }
+  .dex-cell small { font-size: 9px; letter-spacing: -1px; }
+  .dex-cell.unknown b { color: var(--muted); }
+  .dex-cell.unknown i { opacity: 0.35; filter: grayscale(1); }
+  .dex-cell.r-rescued { border-color: rgba(94, 224, 138, 0.45); }
+  .dex-cell.r-survived { border-color: rgba(255, 176, 32, 0.45); }
+  .dex-cell.r-dead { border-color: rgba(255, 51, 68, 0.4); }
+  .dex-cell.mine { box-shadow: 0 0 0 2px var(--amber); }
+  @media (min-width: 520px) { .dex-grid { grid-template-columns: repeat(5, 1fr); } }
+  .result .actions .btn-retry { min-height: 66px; font-size: 21px; }
+
   /* 움직임 줄이기 설정 존중 */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -2406,7 +2595,7 @@
   <div class="wrap">
     <header id="hud" hidden>
       <div class="hud-row">
-        <span class="hud-day" id="hudDay"></span>
+        <span class="hud-day"><span id="hudDay"></span><span class="hud-rescue" id="hudRescue" hidden></span></span>
         <span class="hud-right">
           <button type="button" class="hud-journal" id="hudJournal" aria-label="생존 일지 보기">📓<i class="hud-dot" id="hudDot" hidden></i></button>
           <button type="button" class="hud-journal" id="hudSettings" aria-label="설정">⚙️</button>
@@ -2430,6 +2619,7 @@
   </div>
 
   <div id="panic" class="panic-msg" role="alert" hidden></div>
+  <div id="endFx" aria-hidden="true"></div>
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="memory" role="status" aria-live="polite"></div>
   <div id="jrNotice" class="jr-notice" role="status" aria-live="polite"></div>
@@ -2685,6 +2875,7 @@ const NEWS = {
   lines: [
     '창밖에서 연기가 오르고 있다. 사이렌이 끊이지 않는다.',
     '어젯밤 그 발소리가 떠오른다.',
+    '정부는 20일 안에 구조 작전을 완료하겠다고 밝혔다.',
   ],
 };
 
@@ -3006,7 +3197,7 @@ const STEP3_SITUATIONS = [
       {
         text: '📻 라디오로 구조 요청', effects: { judgment: 10 },
         requires: { items: ['radio'] }, setsFlag: 'radioCall',
-        resultText: '"체육관 앞 생존자 있음!" 잠시 뒤, 옥상에서 조명탄이 올라갔다.',
+        resultText: "'체육관 앞 생존자 있음!' 잠시 뒤, 옥상에서 조명탄이 올라갔다.",
       },
       {
         text: '🏏 맞서 싸운다', effects: { stamina: 10 },
@@ -3015,7 +3206,7 @@ const STEP3_SITUATIONS = [
       },
       {
         text: '🚩 건너편 창문에서 누군가 손짓한다', effects: { coop: 10 },
-        requires: { flags: ['helpedKid'] },
+        requires: { flags: ['helpedKid'] }, setsFlag: 'harinTunnel',
         resultText: '하린이였다. 하린이가 알려준 지하주차장 통로로, 1301호 가족이 문을 열어줬다.',
       },
     ],
@@ -3558,7 +3749,148 @@ const FLAGS = {
   radioCall:   '라디오 구조 요청',
   barricade:   '현관 바리케이드',
   lateStart:   '이틀 더 버팀',
+  harinTunnel: '하린이의 지하 통로 (체육관 문 장면 건너뜀)',
 };
+
+
+/* ---------- 피날레 (11월 23일, D+20) ---------- */
+
+const RESCUE_DAY = 20; // 구조 헬기가 오는 날 (11월 23일)
+
+// 닫히는 체육관 문 (⑧ 생존 직후. ⑧ 에서 하린이 지하 통로를 골랐으면 건너뜀)
+const GYM_DOOR = {
+  time: '오전 10시', image: 'gym', place: 'gym', mood: 'chase', moodFx: { intensity: 'max' },
+  text: '체육관 문이 닫히고 있다! 안에서 누군가 외친다. "빨리!"',
+  radioText: '조명탄을 본 구조대원들이 문 앞으로 뛰쳐나와 엄호했다.',
+  success: '문이 닫히기 직전, 굴러 들어갔다.',
+  fail: { effects: { health: -10 }, addStatus: 'scratched', text: '닫히는 문틈으로 몸을 비틀어 넣었다. 팔이 화끈거렸다.' },
+  check: { stat: 'stamina', target: 50 }, // ⚙️ 시간 제한 끄기면 미니게임 대신 이 판정
+};
+
+// 달리기 미니게임 설정 (다른 장면에서도 runRunGame 으로 재사용)
+//  한 번에 가는 거리 = baseStep + 숨겨진 체력 × perStat (❤️ 건강이 lowHealthAt 이하면 × lowHealthMul)
+const RUN_GAME = {
+  seconds: 6, goal: 100, baseStep: 2.2, perStat: 0.022,
+  lowHealthAt: 30, lowHealthMul: 0.8,
+  batBoost: 15,  // 🏏 밀쳐내기 1회: 이만큼 앞으로
+  introMs: 1000, // 시작 전 안내
+  verdictMs: 900,
+};
+
+// 옥상으로 (연결 장면, 선택지 없음)
+const ROOF = {
+  time: '오전 11시', image: 'gym', place: 'gym', mood: 'warm',
+  text: '옥상 문을 열자 바람이 쏟아졌다. 하늘에서 헬기 소리가 내려온다.',
+};
+
+// ⑨ 헬기 (시간 제한 10초). ending: 고른 선택이 어느 엔딩으로 가는지 (endingFor 참고)
+const HELI = {
+  day: RESCUE_DAY, time: '오전 11시', image: 'heli', place: 'roof', mood: 'warm',
+  text: [
+    '체육관 옥상, 헬기가 내려앉았다. 프로펠러 바람에 눈을 뜰 수 없다.',
+    '조종사가 외친다. "한 명만 더 탈 수 있습니다! 10초 안에 정하세요!"',
+    '다리를 다친 민재가 당신을 본다.',
+  ],
+  variants: [{
+    when: { flags: ['leftFriend'] },
+    text: [
+      '체육관 옥상, 헬기가 내려앉았다. 프로펠러 바람에 눈을 뜰 수 없다.',
+      '조종사가 외친다. "한 명만 더 탈 수 있습니다! 10초 안에 정하세요!"',
+      '당신 주변엔 아무도 없다. 옆에서 낯선 아이가 울고 있다.',
+    ],
+  }],
+  timeLimit: { seconds: 10, effects: {}, resultText: '망설이는 사이, 헬기는 떠났다.', ending: 'timeout' },
+  choices: [
+    { text: '내가 탄다', ending: 'board' },
+    {
+      text: '민재에게 자리를 양보한다', ending: 'yield',
+      variants: [{ when: { flags: ['leftFriend'] }, text: '울고 있는 아이에게 자리를 양보한다' }],
+    },
+    { text: '강 사장과 남아 체육관을 지킨다', ending: 'stay', requires: { flags: ['joinedGroup'] } },
+  ],
+};
+
+/* ---------- 엔딩 15개 ----------
+ *  result: rescued(구조 성공) · survived(생존) · dead(사망)   stars: 희귀도 ⭐1~5
+ *  사망 엔딩 8개는 사인(DEATH_CAUSES)과 같은 id · 이름 · 마지막 문구 · 힌트
+ */
+const ENDING_RESULTS = {
+  rescued:  { label: '구조 성공', badge: '🚁 구조 성공' },
+  survived: { label: '생존',     badge: '🫂 생존' },
+  dead:     { label: '사망',     badge: '💀 사망' },
+};
+
+const ENDINGS = {
+  nextHeli:   { name: '다음 헬기',        emoji: '🌅', result: 'survived', stars: 5,
+    text: '다음 날 아침, 헬기 세 대가 왔다. 맨 앞 헬기에서 내린 간호사가 하린이의 이름을 불렀다.' },
+  catAndMe:   { name: '고양이와 나',      emoji: '🐱', result: 'rescued', stars: 4,
+    text: '헬기가 떠오르자 가방 속에서 작게 야옹, 소리가 났다. 처음부터 끝까지, 혼자가 아니었다.' },
+  republic:   { name: '체육관 공화국',    emoji: '🏰', result: 'survived', stars: 3,
+    text: '6개월 뒤, 체육관은 작은 마을이 되었다. 당신은 이장이다.' },
+  lone:       { name: '혼자 남은 생존자', emoji: '🐺', result: 'rescued', stars: 3,
+    text: '살았다. 축하해 줄 사람은 없었다.' },
+  leftFirst:  { name: '먼저 떠난 사람',   emoji: '🚁', result: 'rescued', stars: 2,
+    text: '창밖으로 민재가 손을 흔들었다. 웃고 있었는지는 모르겠다.' },
+  leftBehind: { name: '남겨진 사람들',    emoji: '🫂', result: 'survived', stars: 2,
+    text: '헬기 소리가 멀어졌다. 체육관의 밤은 길었다. 그래도, 살아 있었다.' },
+  quarantine: { name: '검역',             emoji: '🧟', result: 'dead', stars: 4,
+    text: '헬기 앞 검역관이 당신의 팔을 보고 멈췄다. {when}의 그 상처였다.',
+    hint: '상처는 작을 때 치료해야 한다.' },
+};
+// 사망 엔딩 8개: 기존 사인을 그대로 엔딩으로
+const DEATH_ENDING_EMOJI = {
+  neighbor: '🚪', curiosity: '✋', darkness: '🌑', chase: '🏃', starvation: '🍽️', exhaustion: '🛌', loyalty: '🎗️', unfit: '🫁',
+};
+Object.entries(DEATH_CAUSES).forEach(([id, c]) => {
+  ENDINGS[id] = { name: c.name, emoji: DEATH_ENDING_EMOJI[id] || '💀', result: 'dead', stars: 1, text: c.finalText, hint: c.hint };
+});
+// 도감 순서 (희귀도 높은 순 → 사망)
+const ENDING_ORDER = ['nextHeli', 'catAndMe', 'quarantine', 'republic', 'lone', 'leftFirst', 'leftBehind',
+  'neighbor', 'curiosity', 'darkness', 'chase', 'starvation', 'exhaustion', 'loyalty', 'unfit'];
+
+// 검역 엔딩 문구의 {when}: 상처가 생긴 때
+const SCRATCH_WHEN = { door: '11월 6일 새벽', gym: '체육관 문 앞' };
+
+// 일지 마지막 장 · 도장
+const FINAL_JOURNAL = {
+  survivedLine: '살아남았다.',
+  quarantineLine: '펜을 내려놓는다.',
+  stamps: { rescued: '구조 성공', survived: '생존', dead: '사망' },
+};
+
+// "그 후…" (rescued · survived 만. 맞는 것만 이 순서로 최대 4줄)
+const EPILOGUE_MAX = 4;
+function epilogueLines() {
+  const id = state.endingId;
+  const has = (f) => state.flags.includes(f);
+  const out = [];
+  // 민재
+  if (has('leftFriend')) out.push('먼저 간다던 민재의 이름은, 다른 대피소 명단에 있었다.');
+  else if (id === 'republic') out.push('민재는 체육관 공화국의 첫 번째 의사가 되었다.');
+  else if (state.heliChoice === 'yield') out.push('민재는 그날의 헬기를 평생 잊지 못했다. 자리를 양보한 사람의 얼굴도.');
+  else if (state.heliChoice === 'board') out.push('민재의 소식은 그 뒤로 들리지 않았다.');
+  // 하린
+  if (has('helpedKid') && id !== 'nextHeli') out.push('하린이는 1301호 가족과 함께 다음 헬기를 기다렸다.');
+  else if (has('ignoredKid')) out.push('그 문 너머의 아이가 어떻게 되었는지, 끝내 알지 못했다.');
+  // 강 사장
+  if (has('joinedGroup')) out.push('강 사장은 체육관에 매점을 열었다. 외상은 안 된다고 했다.');
+  // 1402호
+  if (has('reporter')) out.push('1402호 아주머니는 끝까지 당신을 용서하지 않았다.');
+  // 고양이
+  if (state.items.includes('cat') && ENDINGS[id].result === 'rescued') out.push('고양이는 헬기 안에서 내내 잤다.');
+  else if (state.lostItems.includes('cat')) out.push('골목으로 사라진 고양이를 가끔 꿈에서 본다.');
+  return out.slice(0, EPILOGUE_MAX);
+}
+
+// 운명을 바꾼 순간: 이 플래그를 만든 선택을 기록
+const MOMENT_FLAGS = ['helpedKid', 'ignoredKid', 'reporter', 'joinedGroup', 'leftFriend', 'radioCall', 'barricade', 'lateStart', 'harinTunnel'];
+// 엔딩마다 특히 중요한 순간 (점수를 더 줌)
+const ENDING_KEYS = {
+  nextHeli: ['helpedKid', 'joinedGroup'], republic: ['joinedGroup'], lone: ['leftFriend'],
+  catAndMe: ['cat'], quarantine: ['scratch'], leftFirst: ['radioCall'], leftBehind: ['helpedKid'],
+};
+
+const DEX_KEY = 'zday-endings'; // 엔딩 도감 · 최고 기록 (localStorage)
 
 // 장면 이미지 (public/z-day/scenes/ 에 파일을 넣으면 자동으로 보임. 없거나 못 불러오면 영역을 숨김)
 //  장면 데이터의 image(키) 로 연결. 일지에는 바로 다음 장면의 이미지가 폴라로이드로 붙음
@@ -3578,7 +3910,7 @@ const SCENE_IMAGES = {
   store:   { file: 'day8-store.webp',   alt: '셔터가 반쯤 내려간 편의점' },
   cough:   { file: 'day12-cough.webp',  alt: '촛불 하나 켜진 빈 사무실' },
   gym:     { file: 'day20-gym.webp',    alt: '멀리 보이는 체육관과 골목의 그림자들' },
-  heli:    { file: 'day20-heli.webp',   alt: '체육관 옥상에 내려앉는 헬기' }, // ⑨ 다음 단계용 (아직 화면에서 안 씀)
+  heli:    { file: 'day20-heli.webp',   alt: '체육관 옥상에 내려앉는 헬기' },
 };
 
 // 생존 일지 (각 장면 바로 앞에 열림)
@@ -3719,10 +4051,10 @@ const JOURNAL_NOTICE = '📓 새 일지가 추가되었습니다';
 const TEXT = {
   startAlert: '⚠ EMERGENCY ALERT',
   startTitle: 'Z-DAY',
-  startSub: '좀비가 나타났습니다.<br><strong>당신은 얼마나 오래 살아남을 수 있을까요?</strong>',
+  startSub: '좀비 사태 발생. 20일 뒤, 구조 헬기가 온다.<br><strong>헬기에 오를 수 있을까?</strong>',
   startButton: '생존 테스트 시작',
   startButtonFriend: '나도 해보기',
-  startMeta: '질문 12개 · 약 5분',
+  startMeta: '약 10분 · 무료 · 회원가입 없음',
   disclaimer: '※ 엔터테인먼트용 가상 테스트입니다.',
   friendLabel: '친구의 결과',
   next: '계속',
@@ -3751,6 +4083,7 @@ const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').mat
 const $app = document.getElementById('app');
 const $hud = document.getElementById('hud');
 const $hudDay = document.getElementById('hudDay');
+const $hudRescue = document.getElementById('hudRescue');
 const $hudBars = document.getElementById('hudBars');
 const $panic = document.getElementById('panic');
 const $toast = document.getElementById('toast');
@@ -3770,7 +4103,7 @@ const $jrSr = document.getElementById('jrSr');
 const $jrNotice = document.getElementById('jrNotice');
 
 let state = null;
-let friend = readFriendResult();
+let friend = null; // 공유 링크로 들어온 친구 결과 (맨 아래에서 읽음: 필요한 상수가 모두 정해진 뒤)
 
 /* ---------- 유틸 ---------- */
 
@@ -3873,6 +4206,15 @@ function newState() {
     journal: [],          // 보여준 일지 기록 [{ date, weather, dday, lines, pen, image }]
     journalUnread: false, // HUD 📓 빨간 점
     packing: false,       // 짐 싸기 타이머 중 (📓 비활성화)
+    countdownOn: false,   // 긴급속보 이후 HUD 🚁 구조까지 D-n
+    rescueArrive: false,  // 이번 화면에서 "🚁 구조까지 D-20" 등장 연출
+    ending: null,         // ⑨ 에서 정해진 엔딩 id (사망이면 deathCause)
+    endingId: null,
+    heliChoice: null,     // board | yield | stay | timeout
+    scratchFrom: null,    // 긁힌 상처가 생긴 때: door(④) | gym(체육관 문)
+    lostItems: [],        // 잃어버린 아이템 (⑤ 고양이 등)
+    moments: [],          // 운명을 바꾼 순간 후보 [{ day, seq, text, tags }]
+    dexResult: null,
   };
 }
 
@@ -3908,6 +4250,11 @@ function buildSteps() {
     if (EVENTS.afterSituations.includes(no)) add({ kind: 'event' });
     addCards(`s${no}`);
   });
+  add({ kind: 'gymdoor', key: 'gymdoor', when: { not: { flags: ['harinTunnel'] } } });
+  add({ kind: 'roof', key: 'roof' });
+  add({ kind: 'question', key: 'heli', stage: 3, tag: `상황 ${CIRCLED[8]}`, data: HELI });
+  add({ kind: 'ending', key: 'ending' });
+  add({ kind: 'epilogue', key: 'epilogue' });
   add({ kind: 'result' });
   return steps;
 }
@@ -3929,6 +4276,7 @@ function stepDay(step) {
     return d.day != null ? d.day : null;
   }
   if (step.kind === 'card' || step.kind === 'march') return step.day;
+  if (step.kind === 'gymdoor' || step.kind === 'roof') return RESCUE_DAY;
   if (step.kind === 'news') return NEWS.day;
   if (step.kind === 'packing' || step.kind === 'unpack') return PACKING.day;
   return null;
@@ -3947,6 +4295,8 @@ function stepImage(step) {
   if (step.kind === 'packing') return PACKING.image || null;
   if (step.kind === 'unpack') return UNPACK.image;
   if (step.kind === 'card' || step.kind === 'march') return deckInfo(step.deck || MARCH.deck).image;
+  if (step.kind === 'gymdoor') return GYM_DOOR.image;
+  if (step.kind === 'roof') return ROOF.image;
   return null;
 }
 
@@ -4075,7 +4425,12 @@ function addStatus(ids) {
     if (st && st.curedBy && state.items.includes(st.curedBy)) {
       useItem(st.curedBy, null);
       if (st.cureText) showMemory(st.cureText);
+      addMoment(`${info(ITEMS, st.curedBy).emoji} ${st.cureText}`, { item: true });
       return;
+    }
+    if (id === 'scratched' && !state.status.includes(id)) {
+      state.scratchFrom = state.day >= RESCUE_DAY ? 'gym' : 'door';
+      addMoment(state.scratchFrom === 'gym' ? '🩸 닫히는 체육관 문틈에 팔을 긁혔다' : `🩸 ${dateLabel(state.day)} 새벽 · 팔에 긁힌 상처가 남았다`, { scratch: true });
     }
     addTo(state.status, id);
   });
@@ -4114,20 +4469,6 @@ function die(cause) {
 function fullDate(day) {
   const d = new Date(2026, 10, 3 + day);
   return `2026년 11월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`;
-}
-
-// ❤️ 0 으로 쓰러진 날: 그날 날짜로 마지막 일지 한 장 (지난 카드 기록 + 마지막 문구)
-function writeDeathJournal() {
-  const logs = state.pendingLog.splice(0);
-  const last = DEATH_CAUSES[state.deathCause].finalText;
-  state.journal.push({
-    date: fullDate(state.day),
-    weather: '',
-    dday: `D+${state.day}`,
-    lines: [...logs, last],
-    kinds: [...logs.map(() => 'log'), 'warn'],
-    image: null,
-  });
 }
 
 // 본문 줄 배열 → 보여줄 줄. 조건 줄은 조건이 맞을 때만 넣고, 그때 effects 적용
@@ -4285,6 +4626,12 @@ function dayLabel(day) {
 // HUD 한 줄: "Z-DAY -1 · 오후 2시 55분" (소지품·상태는 하단 가방 바)
 function renderHudInv() {
   $hudDay.textContent = `${dayLabel(state.day)}${state.time ? ` · ${state.time}` : ''}`;
+  // 🚁 구조까지 남은 날 (긴급속보가 끝난 뒤부터)
+  $hudRescue.hidden = !state.countdownOn;
+  if (state.countdownOn) {
+    const left = Math.max(0, RESCUE_DAY - Math.max(0, state.day));
+    $hudRescue.textContent = state.rescueArrive ? `🚁 구조까지 D-${left}` : left ? `🚁 D-${left}` : '🚁 D-DAY';
+  }
   renderBag();
   renderBars();
 }
@@ -4299,9 +4646,9 @@ function next() {
   renderStep();
 }
 
-// 사망하면 남은 상황을 건너뛰고 결과로
+// 사망하면 남은 상황을 건너뛰고 엔딩 연출로
 function endGame() {
-  state.index = state.steps.length - 1;
+  state.index = state.steps.findIndex((s) => s.kind === 'ending');
   renderStep();
 }
 
@@ -4316,10 +4663,17 @@ function renderStep() {
   const step = state.steps[state.index];
   // 날짜가 지나면 하루마다 🥫 · ❤️ 변화. ❤️ 0 이면 사망
   if (!state.died && step.kind !== 'result') advanceTo(stepDay(step));
+  state.rescueArrive = false;
   if (!state.died && state.bars.health <= 0) {
     die(healthDeathCause());
-    writeDeathJournal();
+    addMoment(state.deathCause === 'starvation' ? '💀 먹을 것이 바닥난 채 버텼다' : '💀 쉬지 못하고 버텼다', { death: true });
     renderDeath();
+    return;
+  }
+  // ⑨ 검역: 긁힌 상처가 남아 있으면 헬기 없이 검역 엔딩
+  if (step.key === 'heli' && !state.died && state.status.includes('scratched')) {
+    die('quarantine');
+    endGame();
     return;
   }
   document.body.classList.toggle('in-game', step.kind !== 'result');
@@ -4332,6 +4686,10 @@ function renderStep() {
   else if (step.kind === 'unpack') renderUnpack();
   else if (step.kind === 'card') renderCard(step);
   else if (step.kind === 'march') renderMarch(step);
+  else if (step.kind === 'gymdoor') renderGymDoor();
+  else if (step.kind === 'roof') renderRoof();
+  else if (step.kind === 'ending') renderEnding();
+  else if (step.kind === 'epilogue') renderEpilogue();
   else if (step.kind === 'event') renderEvent();
   else renderResult();
 }
@@ -4514,6 +4872,7 @@ function stepPlace(step) {
   if (step.kind === 'packing') return PACKING.place || null;
   if (step.kind === 'unpack') return UNPACK.place;
   if (step.kind === 'card' || step.kind === 'march') return deckInfo(step.deck || MARCH.deck).place;
+  if (step.kind === 'gymdoor' || step.kind === 'roof') return 'gym';
   return null;
 }
 
@@ -4656,14 +5015,22 @@ function renderJournalPage(dir) {
     </div>
     <div class="jr-page jr-right">
       <div class="jr-text" aria-hidden="true">${e.lines.map((l, i) =>
-        `<p class="jr-line${e.kinds[i] ? ` jr-${e.kinds[i]}` : ''}" style="animation-delay:${i * JOURNAL_LINE_MS}ms">${jrFormat(l)}</p>`).join('')}</div>
+        `<p class="jr-line${e.kinds[i] ? ` jr-${e.kinds[i]}` : ''}" style="animation-delay:${i * JOURNAL_LINE_MS}ms">${jrFormat(l)}${e.kinds[i] === 'cut' ? '<span class="ink"></span>' : ''}</p>`).join('')}</div>
+      ${e.stamp ? `<div class="jr-final-stamp tone-${e.stamp.tone}" aria-hidden="true">${esc(e.stamp.text)}</div>` : ''}
     </div>`;
+  // 마지막 장: 문장이 다 나온 뒤 도장이 쾅 (화면 살짝 흔들림)
+  $jrBook.classList.remove('final-shake');
+  if (e.stamp) {
+    $jrBook.style.setProperty('--stamp-delay', `${e.lines.length * JOURNAL_LINE_MS + 700}ms`);
+    void $jrBook.offsetWidth;
+    if (!settings.calmFx) $jrBook.classList.add('final-shake');
+  }
   $jrPages.scrollTop = 0;
   $jrStamp.textContent = e.dday;
-  $jrCount.textContent = `일지 ${jv.page + 1} / ${JOURNALS.length}`;
+  $jrCount.textContent = `일지 ${jv.page + 1} / ${Math.max(JOURNALS.length, state.journal.length)}`;
   $jrPrev.disabled = jv.page === 0;
   // 스크린리더는 본문 전체를 한 번에 읽음
-  $jrSr.textContent = `${e.date}, ${e.weather}, ${e.dday}. ${e.lines.map(jrPlain).join(' ')}`;
+  $jrSr.textContent = `${e.date}, ${e.weather}, ${e.dday}. ${e.lines.map(jrPlain).join(' ')}${e.stamp ? ` 도장: ${e.stamp.text}` : ''}`;
 
   const fig = $jrPages.querySelector('[data-photo]');
   if (fig && fig.hidden) {
@@ -4943,6 +5310,7 @@ async function gainItem(id) {
     }
     drop.forEach(loseItem); // "분실" 연출
     state.discarded.push({ dropped: drop, took: id, day: state.day, time: state.time, text: discardText(drop, id) });
+    addMoment(discardText(drop, id), { discard: true });
   }
   state.items.push(id);
   bagIncoming[id] = (bagIncoming[id] || 0) + 1;
@@ -5099,6 +5467,7 @@ function useItem(id, target) {
 
 function loseItem(id) {
   if (!state.items.includes(id)) return;
+  state.lostItems.push(id);
   fxItem('lose', id);
   removeFrom(state.items, id);
   renderBag();
@@ -5519,6 +5888,7 @@ function onChoiceTimeout(tl, choices) {
     b.classList.add('dim');
   });
   applyEffects(tl.effects);
+  if (tl.ending) setEnding(tl.ending, tl.resultText);
   const fb = tl.fallback ? choices.find((c) => c.id === tl.fallback && meets(c.enabledIf)) : null;
   if (fb) applyChoice(resolve(fb));
   renderHudInv();
@@ -5529,6 +5899,368 @@ function onChoiceTimeout(tl, choices) {
 
 applySettings();
 
+/* ---------- 운명을 바꾼 순간 ---------- */
+
+// tags: { flag, item, cat, scratch, discard, death, heli }
+function addMoment(text, tags = {}) {
+  state.moments.push({ day: state.day, seq: state.moments.length, text, tags });
+}
+
+function momentScore(m, endingId) {
+  const t = m.tags;
+  const keys = ENDING_KEYS[endingId] || [];
+  if (t.death) return 10;
+  if (t.heli) return 9;
+  if ((t.flag && keys.includes(t.flag)) || (t.cat && keys.includes('cat')) || (t.scratch && keys.includes('scratch'))) return 6;
+  if (t.item) return 4;
+  if (t.discard) return 3;
+  return 2;
+}
+
+// 최대 3개, 시간순
+function pickMoments(endingId, max = 3) {
+  return state.moments
+    .map((m) => ({ ...m, score: momentScore(m, endingId) }))
+    .sort((a, b) => b.score - a.score || a.seq - b.seq)
+    .slice(0, max)
+    .sort((a, b) => a.seq - b.seq);
+}
+
+/* ---------- 엔딩 ---------- */
+
+// ⑨ 헬기 선택 → 엔딩
+function endingFor(rule) {
+  const has = (f) => state.flags.includes(f);
+  if (rule === 'board') {
+    if (state.items.includes('cat')) return 'catAndMe';
+    return has('leftFriend') ? 'lone' : 'leftFirst';
+  }
+  if (rule === 'yield') return has('helpedKid') && has('joinedGroup') ? 'nextHeli' : 'leftBehind';
+  if (rule === 'stay') return 'republic';
+  return 'leftBehind'; // 시간 초과
+}
+
+function setEnding(rule, label) {
+  state.heliChoice = rule;
+  state.ending = endingFor(rule);
+  addMoment(rule === 'timeout' ? '헬기 앞에서 망설였다' : label, { heli: true });
+}
+
+function endingId() {
+  if (state.died) return state.deathCause;
+  return state.ending || 'leftBehind';
+}
+
+function endingText(id) {
+  return ENDINGS[id].text.replace('{when}', SCRATCH_WHEN[state.scratchFrom] || SCRATCH_WHEN.door);
+}
+
+/* ---------- 달리기 미니게임 (재사용) ----------
+ *  host: 미니게임을 넣을 요소. opts: { seconds, goal, step(한 번에 가는 거리), bat(밀쳐내기 1회), goalLabel, intro }
+ *  좌우 버튼을 번갈아 눌러야 앞으로 감 (같은 쪽 연속은 무효). ←/→ 또는 A/D 키도 됨. 결과: Promise<boolean>
+ */
+function runRunGame(host, opts) {
+  return new Promise((resolve) => {
+    const total = (opts.seconds || RUN_GAME.seconds) * 1000;
+    const goal = opts.goal || RUN_GAME.goal;
+    let left = total;
+    let dist = 0;
+    let last = null;
+    let started = false;
+    let over = false;
+    let timer = null;
+    host.innerHTML = `
+      <div class="run-game" data-left="${total}">
+        <p class="run-intro">${esc(opts.intro || '좌우 버튼을 번갈아 눌러 달려라!')}</p>
+        <div class="run-track">
+          <span class="run-label">${esc(opts.goalLabel || '목표까지')}</span>
+          <div class="run-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+        </div>
+        <p class="run-time">${(total / 1000).toFixed(1)}초</p>
+        <div class="run-pads">
+          <button type="button" class="run-pad" data-side="L" disabled>◀ 왼발</button>
+          <button type="button" class="run-pad" data-side="R" disabled>오른발 ▶</button>
+        </div>
+        ${opts.bat ? '<button type="button" class="run-bat" disabled>🏏 배트로 밀쳐내기 (1회)</button>' : ''}
+      </div>`;
+    const game = host.querySelector('.run-game');
+    const bar = game.querySelector('.run-bar');
+    const time = game.querySelector('.run-time');
+    const pads = [...game.querySelectorAll('.run-pad')];
+    const bat = game.querySelector('.run-bat');
+    const draw = () => {
+      const pct = Math.min(100, (dist / goal) * 100);
+      bar.firstElementChild.style.width = `${pct}%`;
+      bar.setAttribute('aria-valuenow', String(Math.round(pct)));
+      time.textContent = `${Math.max(0, left / 1000).toFixed(1)}초`;
+      time.classList.toggle('low', left <= 2000);
+      game.dataset.left = String(left);
+    };
+    const finish = (ok) => {
+      if (over) return;
+      over = true;
+      clearInterval(timer);
+      document.removeEventListener('keydown', onKey);
+      pads.forEach((p) => { p.disabled = true; });
+      if (bat) bat.disabled = true;
+      if (!ok && navigator.vibrate) { try { navigator.vibrate(200); } catch (e) { /* 진동 없음 */ } }
+      game.insertAdjacentHTML('beforeend', `<p class="run-verdict ${ok ? 'ok' : 'fail'}" role="status">${ok ? '성공!' : '실패'}</p>`);
+      setTimeout(() => resolve(ok), REDUCED_MOTION ? 300 : RUN_GAME.verdictMs);
+    };
+    const step = (side) => {
+      if (!started || over) return;
+      const pad = pads.find((p) => p.dataset.side === side);
+      pad.classList.remove('hit', 'miss');
+      void pad.offsetWidth;
+      if (side === last) { // 같은 쪽 연속은 무효
+        pad.classList.add('miss');
+        return;
+      }
+      last = side;
+      pad.classList.add('hit');
+      dist += opts.step;
+      draw();
+      if (dist >= goal) finish(true);
+    };
+    const onKey = (e) => {
+      if (e.repeat) return;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); step('L'); }
+      else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); step('R'); }
+    };
+    pads.forEach((p) => {
+      p.addEventListener('pointerdown', (e) => { e.preventDefault(); step(p.dataset.side); });
+      // 키보드(Enter · Space) · 보조기기로 누른 경우 (마우스 클릭은 pointerdown 에서 이미 처리)
+      p.addEventListener('click', (e) => { if (e.detail === 0) step(p.dataset.side); });
+    });
+    if (bat) {
+      bat.addEventListener('click', () => {
+        if (!started || over || bat.disabled) return;
+        bat.disabled = true;
+        dist += RUN_GAME.batBoost;
+        draw();
+        if (dist >= goal) finish(true);
+      });
+    }
+    document.addEventListener('keydown', onKey);
+    draw();
+    // 1초 안내 → 시작
+    setTimeout(() => {
+      if (over) return;
+      started = true;
+      pads.forEach((p) => { p.disabled = false; });
+      if (bat) bat.disabled = false;
+      pads[0].focus({ preventScroll: true });
+      revealButton(game.querySelector('.run-pads'));
+      timer = setInterval(() => {
+        if (timerPaused()) return;
+        left -= TIMER_TICK_MS;
+        draw();
+        if (left <= 0) finish(false);
+      }, TIMER_TICK_MS);
+    }, REDUCED_MOTION ? 300 : RUN_GAME.introMs);
+  });
+}
+
+// 능력치 판정 (기존 판정 연출: 아이콘이 흔들리다 성공 / 실패)
+function rollStat(host, check) {
+  const stat = STATS.find((s) => s.key === check.stat);
+  const ok = rand() < rollChance(check);
+  host.innerHTML = `
+    <div class="gamble waiting">
+      <div class="gamble-icon">${stat.emoji}</div>
+      <p class="gamble-wait">${stat.label} 판정...</p>
+    </div>`;
+  return new Promise((resolve) => setTimeout(() => resolve(ok), REDUCED_MOTION ? 300 : ROLL.waitMs));
+}
+
+/* ---------- 닫히는 체육관 문 ---------- */
+
+function renderGymDoor() {
+  state.day = RESCUE_DAY;
+  state.time = GYM_DOOR.time;
+  setHud(3);
+  setMood(GYM_DOOR.mood, GYM_DOOR.moodFx);
+  showScene(`
+    <h2 class="q-text">${GYM_DOOR.text}</h2>
+    <div id="gymBox"></div>
+  `, '', { photo: GYM_DOOR.image, cap: 0.36 });
+  setScenePhoto(GYM_DOOR.image);
+  const box = document.getElementById('gymBox');
+  const done = (ok, text) => {
+    if (!box.isConnected) return;
+    box.insertAdjacentHTML('beforeend', `
+      <p class="gym-result" role="status">${esc(text)}</p>
+      <div class="actions"><button class="btn" id="gymNext">${TEXT.next}</button></div>`);
+    const b = document.getElementById('gymNext');
+    b.addEventListener('click', next);
+    revealButton(b);
+  };
+  const outcome = (ok) => {
+    if (ok) {
+      done(true, GYM_DOOR.success);
+      return;
+    }
+    applyEffects(GYM_DOOR.fail.effects);
+    addStatus(GYM_DOOR.fail.addStatus);
+    renderHudInv();
+    done(false, GYM_DOOR.fail.text);
+  };
+  if (state.flags.includes('radioCall')) {
+    done(true, GYM_DOOR.radioText);
+    return;
+  }
+  // 진행 중에는 일지 · 가방 · 설정을 열 수 없음
+  state.locked = true;
+  updateJournalBtn();
+  if (settings.noTimer) {
+    rollStat(box, GYM_DOOR.check).then((ok) => {
+      box.innerHTML = `<div class="gamble tone-${ok ? 'good' : 'bad'}"><div class="gamble-icon">${ok ? '✔️' : '✖️'}</div><p class="gamble-result"><b>${ok ? '성공' : '실패'}</b></p></div>`;
+      outcome(ok);
+    });
+    return;
+  }
+  const low = state.bars.health <= RUN_GAME.lowHealthAt;
+  const stepLen = (RUN_GAME.baseStep + state.stats.stamina * RUN_GAME.perStat) * (low ? RUN_GAME.lowHealthMul : 1);
+  runRunGame(box, {
+    seconds: RUN_GAME.seconds,
+    goal: RUN_GAME.goal,
+    step: stepLen,
+    bat: state.items.includes('bat'),
+    goalLabel: '🚪 체육관 문까지',
+    intro: '좌우 버튼을 번갈아 눌러 달려라!',
+  }).then(outcome);
+}
+
+/* ---------- 옥상으로 ---------- */
+
+function renderRoof() {
+  state.day = RESCUE_DAY;
+  state.time = ROOF.time;
+  setHud(3);
+  setMood(ROOF.mood);
+  showScene(`
+    <h2 class="q-text">${ROOF.text}</h2>
+    <div class="actions"><button class="btn" id="roofNext">${TEXT.next}</button></div>
+  `, '', { photo: ROOF.image, cap: 0.42 });
+  setScenePhoto(ROOF.image);
+  const b = document.getElementById('roofNext');
+  b.addEventListener('click', next);
+  revealButton(b);
+}
+
+/* ---------- 엔딩 연출: 전환 → 일지 마지막 장 + 도장 → 그 후… → 결과 ---------- */
+
+const $endFx = document.getElementById('endFx');
+
+function playEndFx(result) {
+  const ms = REDUCED_MOTION ? 300 : result === 'dead' ? 2600 : 1900;
+  $endFx.className = `end-${result}`;
+  $endFx.innerHTML = result === 'dead'
+    ? '<svg class="ecg" viewBox="0 0 420 90" aria-hidden="true"><path class="beat" d="M0 45 H90 L105 20 L120 70 L135 10 L150 80 L165 45 H230 L240 32 L250 58 L260 45"/><path class="flat" d="M260 45 H420"/></svg>'
+    : '';
+  void $endFx.offsetWidth;
+  $endFx.classList.add('on');
+  return new Promise((resolve) => setTimeout(() => {
+    resolve();
+    setTimeout(() => { $endFx.classList.remove('on'); }, 200);
+  }, ms));
+}
+
+// 사망 문구는 문장 중간에서 끊김
+function cutSentence(text) {
+  const at = text.indexOf(' ', Math.floor(text.length * 0.55));
+  return at === -1 ? text.slice(0, Math.ceil(text.length * 0.6)) : text.slice(0, at);
+}
+
+function renderEnding() {
+  const id = endingId();
+  const e = ENDINGS[id];
+  state.endingId = id;
+  stopChoiceTimer();
+  hideHud();
+  setMood(null);
+  setScenePhoto(null);
+  show('<p class="sr-only" role="status">이야기가 끝났다.</p>', 'ending-blank');
+  const text = endingText(id);
+  const logs = state.pendingLog.splice(0);
+  const dead = e.result === 'dead';
+  const lines = dead && id !== 'quarantine'
+    ? [cutSentence(text)]
+    : [text, id === 'quarantine' ? FINAL_JOURNAL.quarantineLine : FINAL_JOURNAL.survivedLine];
+  const kinds = dead && id !== 'quarantine' ? ['cut'] : ['', 'pen'];
+  const day = state.died ? state.day : RESCUE_DAY;
+  state.journal.push({
+    date: fullDate(day),
+    weather: state.died ? '' : '맑음',
+    dday: `D+${day}`,
+    lines: [...logs, ...lines],
+    kinds: [...logs.map(() => 'log'), ...kinds],
+    image: dead ? null : 'heli',
+    stamp: { text: FINAL_JOURNAL.stamps[e.result], tone: e.result },
+  });
+  playEndFx(e.result).then(() => openJournal(true));
+}
+
+function renderEpilogue() {
+  const e = ENDINGS[state.endingId];
+  const lines = e.result === 'dead' ? [] : epilogueLines();
+  if (!lines.length) {
+    next();
+    return;
+  }
+  document.body.classList.add('epilogue-on');
+  const step = REDUCED_MOTION ? 0.2 : 1.2;
+  show(`
+    <div class="epilogue">
+      <p class="epi-title">그 후…</p>
+      ${lines.map((l, i) => `<p class="epi-line" style="animation-delay:${(0.5 + i * step).toFixed(1)}s">${esc(l)}</p>`).join('')}
+      <div class="actions" style="animation-delay:${(0.5 + lines.length * step).toFixed(1)}s">
+        <button class="btn" id="epiNext">${TEXT.next}</button>
+      </div>
+    </div>
+  `, 'epilogue-screen');
+  document.getElementById('epiNext').addEventListener('click', () => {
+    document.body.classList.remove('epilogue-on');
+    next();
+  });
+}
+
+/* ---------- 엔딩 도감 (localStorage) ---------- */
+
+function loadDex() {
+  try {
+    const d = JSON.parse(window.localStorage.getItem(DEX_KEY) || 'null');
+    if (d && typeof d === 'object') return { found: d.found && typeof d.found === 'object' ? d.found : {}, best: Number(d.best) || 0 };
+  } catch (e) { /* 저장소를 못 쓰면 이번 판만 */ }
+  return { found: {}, best: 0 };
+}
+
+function saveDex(dex) {
+  try {
+    window.localStorage.setItem(DEX_KEY, JSON.stringify(dex));
+  } catch (e) { /* 저장 실패는 무시 */ }
+}
+
+// 이번 엔딩을 도감에 기록 (한 판에 한 번). { dex, isNew }
+function recordEnding(id, days) {
+  if (state.dexResult) return state.dexResult;
+  const dex = loadDex();
+  const isNew = !dex.found[id];
+  if (isNew) dex.found[id] = new Date().toISOString().slice(0, 10);
+  dex.best = Math.max(dex.best, days);
+  saveDex(dex);
+  state.dexResult = { dex, isNew };
+  return state.dexResult;
+}
+
+function foundCount(dex) {
+  return ENDING_ORDER.filter((id) => dex.found[id]).length;
+}
+
+function starText(n) {
+  return '⭐'.repeat(n);
+}
+
 /* ---------- 시작 화면 ---------- */
 
 function renderStart() {
@@ -5536,12 +6268,7 @@ function renderStart() {
   setMood(null);
   setScenePhoto(null);
   document.body.classList.remove('in-game');
-  const friendCard = friend ? `
-    <div class="friend">
-      <p class="friend-label">${TEXT.friendLabel}</p>
-      <p class="friend-value">${TYPES[friend.typeKey].emoji} ${esc(TYPES[friend.typeKey].name)} / ${esc(durationLabel(friend.duration))}</p>
-      <p class="friend-score">생존 점수 ${friend.score}점</p>
-    </div>` : '';
+  const friendCard = friend ? friendCardHtml(friend) : '';
 
   show(`
     ${friendCard}
@@ -5767,6 +6494,8 @@ function onChoose(choice, btn, forced) {
   applyChoice(picked, btn);
   extras.forEach((x) => toList(x.loseItem).forEach(loseItem)); // 잃는 것 먼저 (빈 칸이 생기면 그 자리에 받음)
   renderHudInv();
+  recordChoiceMoment(picked, dead);
+  if (picked.ending) setEnding(picked.ending, picked.text);
 
   if (dead) {
     die(picked.death.cause);
@@ -5799,6 +6528,18 @@ function onChoose(choice, btn, forced) {
     state.answered += 1;
     setTimeout(next, delay);
   })();
+}
+
+// 운명을 바꾼 순간 후보: 엔딩에 영향을 주는 플래그 · 아이템 덕분에 열린 선택 · 죽음을 부른 선택
+function recordChoiceMoment(c, dead) {
+  const label = c.text.replace(/^\S+\s/, (m) => (/^[\p{Extended_Pictographic}\uFE0F]+\s$/u.test(m) ? '' : m));
+  const when = dateLabel(state.day);
+  if (dead) addMoment(`💀 ${when} · ${label}`, { death: true });
+  else if (c.requires && toList(c.requires.items).length) {
+    const it = info(ITEMS, toList(c.requires.items)[0]);
+    addMoment(`${it.emoji} ${it.name} 덕분에: ${label}`, { item: true });
+  }
+  toList(c.setsFlag).filter((f) => MOMENT_FLAGS.includes(f)).forEach((f) => addMoment(`${when} · ${label}`, { flag: f }));
 }
 
 // 기본 확률 + 조건별 대박 보너스 (늘어난 만큼 zombie 에서 뺌)
@@ -5899,6 +6640,16 @@ function renderNews() {
     document.getElementById('newsLines').hidden = false;
     document.getElementById('newsActions').hidden = false;
     revealButton(document.getElementById('newsNext'));
+    // "🚁 구조까지 D-20" 이 붉게 깜빡이며 등장
+    if (!state.countdownOn) {
+      state.countdownOn = true;
+      state.rescueArrive = true;
+      renderHudInv();
+      $hudRescue.classList.remove('arrive');
+      void $hudRescue.offsetWidth;
+      $hudRescue.classList.add('arrive');
+      setTimeout(() => $hudRescue.classList.remove('arrive'), 800);
+    }
   });
   document.getElementById('alertCard').addEventListener('click', finish);
   document.getElementById('newsNext').addEventListener('click', next);
@@ -5980,6 +6731,7 @@ function renderPacking(step) {
     clearInterval(timer);
     state.packing = false;
     addTo(state.items, packed);
+    if (packed.includes('cat')) addMoment('🐱 15초 짐 싸기에서 반려묘를 가방에 넣었다', { cat: true });
     state.answered += 1;
     renderPackDone(packed);
   };
@@ -6292,15 +7044,19 @@ function renderResult() {
   hideHud();
   setMood(null);
   setScenePhoto(null);
+  document.body.classList.remove('epilogue-on');
   if (state.unpacked) state.history[state.day] = snapshotBars(); // 마지막 날 값
   const r = computeResult();
+  const id = state.endingId || endingId();
+  const e = ENDINGS[id];
+  const res = ENDING_RESULTS[e.result];
   const type = TYPES[r.typeKey];
-  const topInfo = STATS.find((s) => s.key === r.top);
-  const d = r.duration;
-
-  const daysHtml = d.died
-    ? `당신은 <b id="countDays">0</b>일을 버텼습니다.`
-    : `당신은 <b id="countDays">0</b>일을 생존했습니다.`;
+  const days = r.duration.count;
+  const { dex, isNew } = recordEnding(id, days);
+  const moments = pickMoments(id);
+  r.endingId = id;
+  r.moment = moments.length ? momentPlain(moments.find((m) => m.score === Math.max(...moments.map((x) => x.score))).text) : '';
+  r.found = foundCount(dex);
 
   const statRows = STATS.map((s, i) => {
     const v = r.stats[s.key];
@@ -6313,58 +7069,60 @@ function renderResult() {
       </div>`;
   }).join('');
 
-  const badgeHtml = r.badges.length
-    ? `<div class="badges">${r.badges.map((b) => `<span class="badge">${BADGES[b]}</span>`).join('')}</div>`
-    : '';
+  const deathHtml = e.result === 'dead' ? `
+    <p class="res-death">${dateLabel(state.day)} 사망 · 사인: ${esc(e.name)}</p>
+    ${e.hint ? `<p class="res-hint">💡 ${esc(e.hint)}</p>` : ''}` : '';
 
-  const invHtml = r.items.length
-    ? `<div class="inv-list">${r.items.map((id) => {
-      const it = info(ITEMS, id);
-      return `<span class="inv-item">${it.emoji} ${esc(it.name)}</span>`;
-    }).join('')}</div>`
-    : `<p class="inv-empty">${TEXT.inventoryEmpty}</p>`;
+  const momentsHtml = moments.length
+    ? `<ol>${moments.map((m) => `<li>${esc(m.text)}</li>`).join('')}</ol>`
+    : '<p class="inv-empty">특별한 순간 없이, 하루하루를 버텼다.</p>';
+
+  const dexHtml = ENDING_ORDER.map((eid) => {
+    const x = ENDINGS[eid];
+    const got = !!dex.found[eid];
+    return `<div class="dex-cell r-${x.result}${got ? '' : ' unknown'}${eid === id ? ' mine' : ''}">
+      <i aria-hidden="true">${got ? x.emoji : '❔'}</i><b>${got ? esc(x.name) : '???'}</b><small aria-label="희귀도 ${x.stars}">${starText(x.stars)}</small></div>`;
+  }).join('');
 
   show(`
-    <p class="result-label">${TEXT.resultLabel}</p>
-    <div class="type-emoji" aria-hidden="true">${type.emoji}</div>
-    <h1 class="type-name">${type.name}</h1>
-    <p class="days">${daysHtml}</p>
-    <p class="score">생존 점수 <b id="countScore">0</b> / 100</p>
+    <div class="res-head res-${e.result}">
+      <p class="res-badge">${res.badge}</p>
+      <div class="res-emoji" aria-hidden="true">${e.emoji}</div>
+      <h1 class="res-name">${esc(e.name)}</h1>
+      <p class="res-stars" aria-label="희귀도 ${e.stars}">${starText(e.stars)}</p>
+      ${isNew ? '<p class="res-new">🆕 새로운 엔딩 발견!</p>' : ''}
+    </div>
+    <p class="days"><b id="countDays">0</b>일 생존</p>
+    ${deathHtml}
+
+    <div class="card moments">
+      <p class="card-title">🔁 운명을 바꾼 순간</p>
+      ${momentsHtml}
+    </div>
 
     ${barChartHtml(r.history)}
 
     <div class="card">
-      <p class="card-title">${TEXT.statsTitle}</p>
+      <p class="card-title">생존 스타일</p>
+      <p class="style-line"><span aria-hidden="true">${type.emoji}</span><b>${type.name}</b></p>
+      <p class="style-desc">${type.desc}</p>
       ${statRows}
     </div>
 
+    <button class="btn btn-ghost" id="journalBtn">📓 생존 일지 다시 보기</button>
+
     <div class="card">
-      <p class="card-title">${TEXT.inventoryTitle}</p>
-      ${invHtml}
+      <p class="card-title dex-head">엔딩 도감 ${r.found}/${ENDING_ORDER.length} <small>최고 기록 ${dex.best}일</small></p>
+      <div class="dex-grid">${dexHtml}</div>
     </div>
-
-    <div class="card card-strength">
-      <p class="card-title">${TEXT.strengthTitle}</p>
-      <p class="lead">당신의 가장 큰 장점은 ${topInfo.emoji} ${topInfo.label}입니다.</p>
-      <p>${type.desc}</p>
-    </div>
-
-    <div class="card card-weakness">
-      <p class="card-title">${TEXT.weaknessTitle}</p>
-      <p>${WEAKNESSES[r.low]}</p>
-    </div>
-
-    ${badgeHtml}
 
     <div class="actions">
-      <button class="btn" id="shareBtn">${TEXT.shareButton}</button>
-      <button class="btn btn-ghost" id="retryBtn">${TEXT.retryButton}</button>
+      <button class="btn btn-retry btn-pulse" id="retryBtn">${TEXT.retryButton}</button>
+      <button class="btn btn-ghost" id="shareBtn">${TEXT.shareButton}</button>
     </div>
   `, 'result');
 
-  // 카운트업 & 막대 애니메이션
-  if (d.count != null) countUp(document.getElementById('countDays'), d.count, 1400);
-  countUp(document.getElementById('countScore'), r.score, 1200);
+  countUp(document.getElementById('countDays'), days, 1400);
   requestAnimationFrame(() => requestAnimationFrame(() => {
     $app.querySelectorAll('.stat-bar i').forEach((bar) => {
       bar.style.width = `${bar.dataset.w}%`;
@@ -6372,12 +7130,18 @@ function renderResult() {
   }));
 
   setupBarChart(r.history);
+  document.getElementById('journalBtn').addEventListener('click', () => openJournal(false));
   document.getElementById('shareBtn').addEventListener('click', () => shareResult(r));
   document.getElementById('retryBtn').addEventListener('click', () => {
     friend = null;
     state = null;
     renderStart();
   });
+}
+
+// 공유 문구용: 날짜 · 이모지 머리를 뺀 순간 문장
+function momentPlain(text) {
+  return text.replace(/^\d+월 \d+일 · /, '');
 }
 
 /* ---------- 결과 화면: 날짜별 ❤️🥫🧠 꺾은선 ---------- */
@@ -6476,16 +7240,26 @@ function baseUrl() {
 }
 
 function buildShareText(r) {
-  const type = TYPES[r.typeKey];
-  const url = `${baseUrl()}?type=${r.typeKey}&days=${encodeURIComponent(r.duration.code)}&score=${r.score}`;
-  const survived = `나는 좀비 사태에서 ${r.duration.count}일을 버텼다.`;
+  const e = ENDINGS[r.endingId];
+  const url = `${baseUrl()}?e=${r.endingId}&d=${r.duration.count}&n=${r.found}`;
+  const moment = r.moment ? `운명을 바꾼 순간: ${r.moment}` : null;
+  const dex = `엔딩 도감 ${r.found}/${ENDING_ORDER.length}.`;
+  if (e.result === 'dead') {
+    return [
+      `🧟 Z-DAY 생존 미션 — 💀 ${r.duration.count}일 생존 후 사망`,
+      `사인: ${e.name}`,
+      moment,
+      `${dex} 너는 며칠 버틸 수 있어?`,
+      url,
+    ].filter(Boolean).join('\n');
+  }
   return [
-    TEXT.shareTitle,
-    `${type.emoji} ${type.name} | 생존 점수 ${r.score}점`,
-    survived,
-    TEXT.shareAsk,
+    e.result === 'rescued' ? '🧟 Z-DAY 생존 미션 — 🚁 구조 성공!' : '🧟 Z-DAY 생존 미션 — 🫂 생존',
+    `엔딩: ${e.emoji} ${e.name} ${starText(e.stars)}`,
+    moment,
+    `${dex} 나는 살아남았다. 너는?`,
     url,
-  ].join('\n');
+  ].filter(Boolean).join('\n');
 }
 
 async function shareResult(r) {
@@ -6545,19 +7319,46 @@ function showMemory(msg) {
 
 function readFriendResult() {
   const p = new URLSearchParams(location.search);
+  // 새 형식: ?e=엔딩&d=생존일수&n=도감 수
+  const eid = p.get('e');
+  if (eid && hasOwn(ENDINGS, eid)) {
+    const d = p.get('d');
+    const n = p.get('n');
+    if (!/^\d{1,2}$/.test(d || '') || Number(d) > RESCUE_DAY) return null;
+    return { endingId: eid, days: Number(d), found: /^\d{1,2}$/.test(n || '') ? Math.min(Number(n), ENDING_ORDER.length) : null };
+  }
+  // 예전 형식: ?type=유형&days=일수&score=점수
   const typeKey = p.get('type');
   const duration = parseDuration(p.get('days'));
   const scoreStr = p.get('score');
-
   if (!typeKey || !hasOwn(TYPES, typeKey)) return null;
   if (!duration) return null;
   if (!/^\d{1,3}$/.test(scoreStr || '') || Number(scoreStr) > 100) return null;
-
   return { typeKey, duration, score: Number(scoreStr) };
+}
+
+function friendCardHtml(f) {
+  if (f.endingId) {
+    const e = ENDINGS[f.endingId];
+    const head = e.result === 'dead' ? `💀 ${f.days}일 생존 후 사망 · 사인: ${esc(e.name)}` : `${ENDING_RESULTS[e.result].badge} · ${f.days}일 생존`;
+    return `
+    <div class="friend">
+      <p class="friend-label">${TEXT.friendLabel}</p>
+      <p class="friend-value">${head}</p>
+      <p class="friend-score">엔딩: ${e.emoji} ${esc(e.name)} ${starText(e.stars)}${f.found != null ? ` · 엔딩 도감 ${f.found}/${ENDING_ORDER.length}` : ''}</p>
+    </div>`;
+  }
+  return `
+    <div class="friend">
+      <p class="friend-label">${TEXT.friendLabel}</p>
+      <p class="friend-value">${TYPES[f.typeKey].emoji} ${esc(TYPES[f.typeKey].name)} / ${esc(durationLabel(f.duration))}</p>
+      <p class="friend-score">생존 점수 ${f.score}점</p>
+    </div>`;
 }
 
 /* ---------- 시작 ---------- */
 
+friend = readFriendResult();
 renderStart();
 </script>
 </body>

@@ -19,6 +19,8 @@
 //   supplyZero  🥫 보급이 0이 된 적 있는 판 비율
 //   panic       패닉이 한 번 이상 일어난 판 비율
 //   late        떠날 결심에서 "이틀 더 버틴다"(lateStart) / "오늘 떠난다" 를 고른 판의 생존율
+//   endings     엔딩별 도달률 (사망 엔딩 포함), results 구조 성공 · 생존 · 사망 비율
+//   runGame     체육관 문 달리기 미니게임 성공률 (가상의 사람: 초당 4~8번 번갈아 탭)
 //
 // 주의: 선택을 무작위로 하므로 실제 사람(음식 선택지를 챙김)보다 생존율이 낮게 나온다.
 //       같은 방식끼리 비교하는 용도로 쓸 것. 500판은 약 2~3분.
@@ -32,7 +34,7 @@ const HTML = fs.readFileSync(FILE, 'utf8');
 const N = Math.min(500, Number(process.argv[3] || 50));
 const tick = () => new Promise((r) => setImmediate(r));
 const IGNORE = /Not implemented: HTMLCanvasElement|Not implemented: window.scrollTo/;
-const NEXT_IDS = ['gambleNext', 'newsNext', 'packNext', 'unpackNext', 'cardNext', 'marchNext', 'deathNext', 'eventNext', 'foodNext'];
+const NEXT_IDS = ['gambleNext', 'newsNext', 'packNext', 'unpackNext', 'cardNext', 'marchNext', 'deathNext', 'eventNext', 'foodNext', 'gymNext', 'roofNext', 'epiNext'];
 
 async function playOne() {
   const errors = [];
@@ -61,6 +63,12 @@ async function playOne() {
   const visible = (el) => el && !el.closest('[hidden]') && !el.disabled;
   let finished = false;
   let minMind = 100;
+  // 달리기 미니게임: 게임 시간 100ms 마다 tapsPerSec/10 번 번갈아 탭
+  const tapsPerSec = 4 + Math.random() * 4;
+  let runLeft = null;
+  let runCredit = 0;
+  let runSide = 'L';
+  let runResult = null;
   for (let guard = 0; guard < 40000; guard += 1) {
     await tick();
     if (errors.length) break;
@@ -77,6 +85,24 @@ async function playOne() {
     if (d.querySelector('.wrap').hasAttribute('inert')) continue;
     if ($('shareBtn')) { finished = true; break; }
     if ($('startBtn')) { click($('startBtn')); continue; }
+    const run = d.querySelector('#app .run-game');
+    if (run) {
+      const verdict = run.querySelector('.run-verdict');
+      if (verdict) { runResult = verdict.classList.contains('ok'); }
+      else {
+        const left = run.dataset.left;
+        if (left !== runLeft) { runLeft = left; runCredit += tapsPerSec / 10; }
+        const pad = run.querySelector(`.run-pad[data-side="${runSide}"]`);
+        if (runCredit >= 1 && pad && !pad.disabled) {
+          runCredit -= 1;
+          click(pad);
+          runSide = runSide === 'L' ? 'R' : 'L';
+          const bat = run.querySelector('.run-bat');
+          if (bat && !bat.disabled && Math.random() < 0.3) click(bat);
+        }
+        continue;
+      }
+    }
     const staged = d.querySelector('#app .panel.staged.reading');
     if (staged) { click(staged.querySelector('.tap-hint')); continue; }
     if ($('packGo')) {
@@ -94,6 +120,7 @@ async function playOne() {
     died: st.died, cause: st.deathCause, day: st.day,
     zero: !!st.supplyHitZero, panics: st.panics || 0,
     late: st.flags.includes('lateStart'), minMind,
+    ending: st.endingId, runResult,
   };
   win.close();
   return r;
@@ -124,6 +151,9 @@ async function playOne() {
     supplyZero: pct(runs.filter((r) => r.zero).length, N),
     panic: pct(runs.filter((r) => r.panics > 0).length, N),
     late: `${pct(late.filter((r) => !r.died).length, late.length)} (${late.length}판) / 바로 출발 ${pct(now.filter((r) => !r.died).length, now.length)} (${now.length}판)`,
+    endings: Object.entries(runs.reduce((m, r) => { m[r.ending] = (m[r.ending] || 0) + 1; return m; }, {}))
+      .sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${pct(v, N)}`).join(', '),
+    runGame: (() => { const g = runs.filter((r) => r.runResult != null); return `${pct(g.filter((r) => r.runResult).length, g.length)} (${g.length}판)`; })(),
   };
   console.log('\n' + JSON.stringify(out, null, 1));
 })();

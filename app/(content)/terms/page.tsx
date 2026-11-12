@@ -11,7 +11,7 @@ export default function TermsPage() {
         path="/terms"
         lead={`이 약관은 ${siteTitle}(이하 "사이트")를 이용할 때의 기본 조건을 정한다. 개인이 운영하는 무료 사이트이며, 사이트를 이용하면 이 약관에 동의한 것으로 본다.`}
       />
-      <p className="doc-meta">시행일: 2026년 11월 13일</p>
+      <p className="doc-meta">시행일: 2026년 11월 12일</p>
 
       <h2>제1조 (목적)</h2>
       <p>
