@@ -303,9 +303,9 @@ function renderEvent() {
   const isGood = rand() < EVENTS.goodChance;
   const pool = isGood ? EVENTS.good : EVENTS.bad;
   // 이미 나온 이벤트는 제외
-  const candidates = pool.items.filter((e) => !state.usedEvents.has(e.text));
+  const candidates = pool.items.filter((e) => !state.usedEvents.includes(e.text));
   const ev = candidates[randInt(0, candidates.length - 1)];
-  state.usedEvents.add(ev.text);
+  state.usedEvents.push(ev.text);
 
   // 막아 주는 아이템이 있으면 효과 없음
   const blocker = ev.negatedBy && state.items.includes(ev.negatedBy.item) ? ev.negatedBy : null;

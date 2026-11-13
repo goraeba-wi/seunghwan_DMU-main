@@ -162,6 +162,7 @@ function renderEnding() {
   const id = endingId();
   const e = ENDINGS[id];
   state.endingId = id;
+  clearSave(); // 엔딩(사망 포함)에 도달하면 이어하기 저장 삭제 (도감 · 최고 기록 · 설정 · 프롤로그 선택은 유지)
   stopChoiceTimer();
   hideHud();
   setMood(null);
@@ -241,6 +242,16 @@ function recordEnding(id, days) {
 
 function foundCount(dex) {
   return ENDING_ORDER.filter((id) => dex.found[id]).length;
+}
+
+// 엔딩 도감 칸 15개 (못 찾은 엔딩은 ??? · 희귀도 · 결과 색). mine: 이번 판 엔딩
+function dexGridHtml(dex, mine) {
+  return ENDING_ORDER.map((eid) => {
+    const x = ENDINGS[eid];
+    const got = !!dex.found[eid];
+    return `<div class="dex-cell r-${x.result}${got ? '' : ' unknown'}${eid === mine ? ' mine' : ''}">
+      <i aria-hidden="true">${got ? x.emoji : '❔'}</i><b>${got ? esc(x.name) : '???'}</b><small aria-label="희귀도 ${x.stars}">${starText(x.stars)}</small></div>`;
+  }).join('');
 }
 
 function starText(n) {

@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&display=swap">
-<link rel="stylesheet" href="/z-day/css/game.css?v=20261113">
+<link rel="stylesheet" href="/z-day/css/game.css?v=20261114">
 </head>
 <body>
   <div id="stage" aria-hidden="true">
@@ -112,6 +112,16 @@
     </div>
   </div>
 
+  <div id="dexPanel" class="sheet" role="dialog" aria-modal="true" aria-labelledby="dexTitle" hidden>
+    <div class="sheet-box">
+      <h2 class="sheet-title" id="dexTitle">📖 엔딩 도감 <small id="dexCap"></small></h2>
+      <div class="dex-grid" id="dexGrid"></div>
+      <button type="button" class="btn btn-ghost sheet-close" data-close>닫기</button>
+    </div>
+  </div>
+
+  <button type="button" class="skip-prologue" id="skipPrologue" hidden>프롤로그 건너뛰기 ▶▶</button>
+
   <div id="settingsPanel" class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle" hidden>
     <div class="sheet-box">
       <h2 class="sheet-title" id="setTitle">⚙️ 설정</h2>
@@ -125,22 +135,23 @@
   <p id="itemSr" class="sr-only" aria-live="polite"></p>
 
 <!-- 게임 스크립트: 데이터(data/) → 엔진·화면(js/) 순서로 로드. 순서를 바꾸면 안 됨 -->
-<script src="/z-day/data/core.js?v=20261113"></script>
-<script src="/z-day/data/scenes.js?v=20261113"></script>
-<script src="/z-day/data/cards.js?v=20261113"></script>
-<script src="/z-day/data/events.js?v=20261113"></script>
-<script src="/z-day/data/items.js?v=20261113"></script>
-<script src="/z-day/data/endings.js?v=20261113"></script>
-<script src="/z-day/data/images.js?v=20261113"></script>
-<script src="/z-day/data/journals.js?v=20261113"></script>
-<script src="/z-day/data/text.js?v=20261113"></script>
-<script src="/z-day/js/engine.js?v=20261113"></script>
-<script src="/z-day/js/survival.js?v=20261113"></script>
-<script src="/z-day/js/ui.js?v=20261113"></script>
-<script src="/z-day/js/scenes.js?v=20261113"></script>
-<script src="/z-day/js/minigames.js?v=20261113"></script>
-<script src="/z-day/js/endings.js?v=20261113"></script>
-<script src="/z-day/js/result.js?v=20261113"></script>
-<script src="/z-day/js/main.js?v=20261113"></script>
+<script src="/z-day/data/core.js?v=20261114"></script>
+<script src="/z-day/data/scenes.js?v=20261114"></script>
+<script src="/z-day/data/cards.js?v=20261114"></script>
+<script src="/z-day/data/events.js?v=20261114"></script>
+<script src="/z-day/data/items.js?v=20261114"></script>
+<script src="/z-day/data/endings.js?v=20261114"></script>
+<script src="/z-day/data/images.js?v=20261114"></script>
+<script src="/z-day/data/journals.js?v=20261114"></script>
+<script src="/z-day/data/text.js?v=20261114"></script>
+<script src="/z-day/js/engine.js?v=20261114"></script>
+<script src="/z-day/js/survival.js?v=20261114"></script>
+<script src="/z-day/js/ui.js?v=20261114"></script>
+<script src="/z-day/js/scenes.js?v=20261114"></script>
+<script src="/z-day/js/minigames.js?v=20261114"></script>
+<script src="/z-day/js/endings.js?v=20261114"></script>
+<script src="/z-day/js/save.js?v=20261114"></script>
+<script src="/z-day/js/result.js?v=20261114"></script>
+<script src="/z-day/js/main.js?v=20261114"></script>
 </body>
 </html>

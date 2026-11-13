@@ -9,7 +9,20 @@ function renderStart() {
   setMood(null);
   setScenePhoto(null);
   document.body.classList.remove('in-game');
+  $skipPrologue.hidden = true;
   const friendCard = friend ? friendCardHtml(friend) : '';
+  const save = loadSave();
+  const dex = loadDex();
+
+  const mainButtons = save ? `
+      ${continueButtonHtml(save.state)}
+      <button type="button" class="start-new" id="newBtn">${TEXT.newButton}</button>
+      <div class="confirm-new" id="confirmNew" hidden>
+        <p>${TEXT.newConfirm}</p>
+        <button type="button" class="btn btn-ghost" id="confirmYes">${TEXT.newConfirmYes}</button>
+        <button type="button" class="start-new" id="confirmNo">취소</button>
+      </div>`
+    : `<button class="btn btn-pulse" id="startBtn">${friend ? TEXT.startButtonFriend : TEXT.startButton}</button>`;
 
   show(`
     ${friendCard}
@@ -17,18 +30,60 @@ function renderStart() {
     <div class="start-zombie" aria-hidden="true">🧟</div>
     <h1 class="glitch" data-text="${TEXT.startTitle}">${TEXT.startTitle}</h1>
     <p class="start-sub">${TEXT.startSub}</p>
+    <p class="start-big">${TEXT.startBig}</p>
     <div class="actions">
-      <button class="btn btn-pulse" id="startBtn">${friend ? TEXT.startButtonFriend : TEXT.startButton}</button>
+      ${mainButtons}
       <p class="start-meta">${TEXT.startMeta}</p>
+      <div class="start-dex">
+        <button type="button" class="start-dex-btn" id="dexBtn">${TEXT.dexButton} ${foundCount(dex)}/${ENDING_ORDER.length}</button>
+        ${dex.best ? `<span>최고 ${dex.best}일 생존</span>` : ''}
+      </div>
       <p class="disclaimer">${TEXT.disclaimer}</p>
     </div>
   `, 'start');
 
-  document.getElementById('startBtn').addEventListener('click', () => {
+  // 새 게임: 저장 삭제 → 콜드 오픈 → 일지 1
+  const startNew = () => {
+    clearSave();
     state = newState();
-    renderStep();
+    runColdOpen(() => renderStep());
+  };
+  if (save) {
+    document.getElementById('continueBtn').addEventListener('click', () => {
+      if (!resumeGame()) renderStart();
+    });
+    document.getElementById('newBtn').addEventListener('click', () => {
+      document.getElementById('confirmNew').hidden = false;
+      document.getElementById('newBtn').hidden = true;
+      document.getElementById('confirmYes').focus({ preventScroll: true });
+    });
+    document.getElementById('confirmNo').addEventListener('click', () => {
+      document.getElementById('confirmNew').hidden = true;
+      document.getElementById('newBtn').hidden = false;
+    });
+    document.getElementById('confirmYes').addEventListener('click', startNew);
+  } else {
+    document.getElementById('startBtn').addEventListener('click', startNew);
+  }
+  document.getElementById('dexBtn').addEventListener('click', () => {
+    const d = loadDex();
+    document.getElementById('dexCap').textContent = `${foundCount(d)}/${ENDING_ORDER.length}${d.best ? ` · 최고 ${d.best}일 생존` : ''}`;
+    document.getElementById('dexGrid').innerHTML = dexGridHtml(d, null);
+    openSheet(document.getElementById('dexPanel'));
   });
+  loadImage(COLD_OPEN.image);
   loadImage(STEP1_QUESTIONS[0].image);
+}
+
+// [이어하기 · 🚁 D-15 · 11월 8일 · ❤️🥫🧠 작은 막대]
+function continueButtonHtml(s) {
+  const where = s.day < 0 ? `프롤로그 · ${dateLabel(-1)}` : `🚁 D-${Math.max(0, RESCUE_DAY - s.day)} · ${dateLabel(s.day)}`;
+  const bars = BARS.map((b) => `<span class="cb"><i aria-hidden="true">${b.emoji}</i><span class="cb-track"><span style="width:${Math.max(0, Math.min(100, s.bars[b.key]))}%"></span></span></span>`).join('');
+  return `<button class="btn btn-pulse continue-btn" id="continueBtn" aria-label="${TEXT.continueButton}: ${where}">
+        <b>${TEXT.continueButton}</b>
+        <span class="cont-meta">${where}</span>
+        ${s.day >= 0 ? `<span class="cont-bars">${bars}</span>` : ''}
+      </button>`;
 }
 
 /* ---------- 질문 화면 ---------- */
@@ -218,6 +273,7 @@ function onChoose(choice, btn, forced) {
   if (state.locked || (state.panicking && !forced)) return;
   state.locked = true;
   stopChoiceTimer();
+  recordProloguePick(state.steps[state.index], choice);
 
   updateJournalBtn();
   btn.classList.add('picked');

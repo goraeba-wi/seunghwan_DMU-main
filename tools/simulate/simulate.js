@@ -97,6 +97,7 @@ async function playOne() {
     }
     if (d.querySelector('.wrap').hasAttribute('inert')) continue;
     if ($('shareBtn')) { finished = true; break; }
+    if ($('coldOpen')) { click($('coldOpen')); continue; } // 콜드 오픈: 탭해서 빨리 넘김
     if ($('startBtn')) { click($('startBtn')); continue; }
     const run = d.querySelector('#app .run-game');
     if (run) {

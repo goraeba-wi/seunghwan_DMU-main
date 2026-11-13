@@ -41,12 +41,7 @@ function renderResult() {
     ? `<ol>${moments.map((m) => `<li>${esc(m.text)}</li>`).join('')}</ol>`
     : '<p class="inv-empty">특별한 순간 없이, 하루하루를 버텼다.</p>';
 
-  const dexHtml = ENDING_ORDER.map((eid) => {
-    const x = ENDINGS[eid];
-    const got = !!dex.found[eid];
-    return `<div class="dex-cell r-${x.result}${got ? '' : ' unknown'}${eid === id ? ' mine' : ''}">
-      <i aria-hidden="true">${got ? x.emoji : '❔'}</i><b>${got ? esc(x.name) : '???'}</b><small aria-label="희귀도 ${x.stars}">${starText(x.stars)}</small></div>`;
-  }).join('');
+  const dexHtml = dexGridHtml(dex, id);
 
   show(`
     <div class="res-head res-${e.result}">

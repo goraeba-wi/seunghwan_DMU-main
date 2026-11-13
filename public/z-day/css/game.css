@@ -2556,3 +2556,80 @@
     }
     .fx-flicker { display: none; }
   }
+
+/* ---------- 시작 화면 (이어하기 · 엔딩 도감) ---------- */
+.start-big { margin: 14px 0 0; font-size: 30px; font-weight: 900; letter-spacing: 0.04em; text-shadow: 0 0 18px rgba(255, 51, 68, 0.55); }
+.continue-btn { display: grid; gap: 4px; justify-items: center; padding: 12px 18px; }
+.continue-btn b { font-size: 20px; }
+.cont-meta { font-size: 14px; font-weight: 700; opacity: 0.92; }
+.cont-bars { display: flex; justify-content: center; gap: 10px; }
+.cb { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
+.cb i { font-style: normal; }
+.cb-track { display: inline-block; width: 38px; height: 6px; overflow: hidden; border-radius: 99px; background: rgba(0, 0, 0, 0.35); }
+.cb-track span { display: block; height: 100%; background: #fff; }
+.start-new {
+  justify-self: center;
+  padding: 8px 14px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.confirm-new { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); text-align: center; }
+.confirm-new p { margin: 0; color: #ffd6da; font-size: 14px; font-weight: 700; }
+.start-dex { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; }
+.start-dex-btn { padding: 8px 14px; border: 1px solid var(--line); border-radius: 99px; background: var(--panel); font-size: 14px; font-weight: 800; cursor: pointer; }
+.start-dex span { color: var(--amber); font-size: 13px; font-weight: 800; }
+
+/* ---------- 프롤로그 건너뛰기 ---------- */
+.skip-prologue {
+  position: fixed;
+  top: calc(64px + env(safe-area-inset-top));
+  right: 12px;
+  z-index: 60;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* ---------- 콜드 오픈 ---------- */
+.cold-open {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  cursor: pointer;
+}
+.co-photo {
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
+  opacity: 0;
+  filter: brightness(0.55) contrast(1.15);
+  transition: opacity 3.5s ease;
+}
+.cold-open.on .co-photo { opacity: 0.85; }
+.co-beat { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 35%, rgba(120, 0, 10, 0.85)); animation: vig-pulse 1.2s ease-in-out infinite; }
+.co-lines { position: relative; display: grid; gap: 14px; padding: 0 24px; text-align: center; }
+.co-line { margin: 0; min-height: 1.4em; font-size: clamp(20px, 6vw, 30px); font-weight: 800; text-shadow: 0 2px 12px #000; }
+.co-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.cold-open.flash .co-flash { animation: co-flash 0.2s linear forwards; }
+@keyframes co-flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+.cold-open.dark .co-photo, .cold-open.dark .co-lines, .cold-open.dark .co-beat, .cold-open.dark .co-hint { display: none; }
+.co-flashback { position: absolute; margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 0.08em; animation: epi-in 0.8s ease both; }
+.co-skip { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 14px; padding: 8px 14px; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 99px; background: rgba(0, 0, 0, 0.5); color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; }
+.co-hint { position: absolute; bottom: calc(24px + env(safe-area-inset-bottom)); margin: 0; color: rgba(255, 255, 255, 0.45); font-size: 12px; }
+.start-sub { word-break: keep-all; }

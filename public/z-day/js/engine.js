@@ -119,7 +119,8 @@ function newState() {
     steps: buildSteps(),
     index: 0,
     answered: 0,
-    usedEvents: new Set(),
+    usedEvents: [],       // 이미 나온 랜덤 이벤트 (저장되도록 배열)
+    prologuePicks: [],    // 프롤로그에서 고른 선택지 [{ key, i }]
     badges: [],
     locked: false,
     items: [],   // 가진 아이템 ID
@@ -538,6 +539,10 @@ function renderStep() {
   // 조건이 안 맞는 단계(lateStart 분기)는 건너뜀
   while (state.steps[state.index].kind !== 'result' && stepSkipped(state.steps[state.index])) state.index += 1;
   const step = state.steps[state.index];
+  // 자동 저장: 이 단계가 시작되기 직전 상태 (새로고침 → 이어하기로 같은 장면을 같은 난수로 다시 시작)
+  autoSave(step);
+  if (step.kind === 'news') saveProloguePicks();
+  updateSkipPrologue();
   // 날짜가 지나면 하루마다 🥫 · ❤️ 변화. ❤️ 0 이면 사망
   if (!state.died && step.kind !== 'result') advanceTo(stepDay(step));
   state.rescueArrive = false;
