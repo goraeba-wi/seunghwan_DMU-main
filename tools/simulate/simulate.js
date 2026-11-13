@@ -22,6 +22,7 @@
 //   late        떠날 결심에서 "이틀 더 버틴다"(lateStart) / "오늘 떠난다" 를 고른 판의 생존율
 //   endings     엔딩별 도달률 (사망 엔딩 포함), results 구조 성공 · 생존 · 사망 비율
 //   runGame     체육관 문 달리기 미니게임 성공률 (가상의 사람: 초당 4~8번 번갈아 탭)
+//   minigames   미니게임 타입별 성공률 (timing · run · swipe · mash · hold)
 //
 // 주의: 선택을 무작위로 하므로 실제 사람(음식 선택지를 챙김)보다 생존율이 낮게 나온다.
 //       같은 방식끼리 비교하는 용도로 쓸 것. 500판은 약 2~3분.
@@ -46,7 +47,7 @@ class LocalLoader extends ResourceLoader {
 const N = Math.min(500, Number(process.argv[3] || 50));
 const tick = () => new Promise((r) => setImmediate(r));
 const IGNORE = /Not implemented: HTMLCanvasElement|Not implemented: window.scrollTo/;
-const NEXT_IDS = ['gambleNext', 'newsNext', 'packNext', 'unpackNext', 'cardNext', 'marchNext', 'deathNext', 'eventNext', 'foodNext', 'gymNext', 'roofNext', 'epiNext'];
+const NEXT_IDS = ['sceneNext', 'gambleNext', 'newsNext', 'packNext', 'unpackNext', 'cardNext', 'marchNext', 'deathNext', 'eventNext', 'foodNext', 'gymNext', 'roofNext', 'epiNext'];
 
 async function playOne() {
   const errors = [];
@@ -82,6 +83,7 @@ async function playOne() {
   let runCredit = 0;
   let runSide = 'L';
   let runResult = null;
+  const mgStats = {};
   for (let guard = 0; guard < 40000; guard += 1) {
     await tick();
     if (errors.length) break;
@@ -99,23 +101,48 @@ async function playOne() {
     if ($('shareBtn')) { finished = true; break; }
     if ($('coldOpen')) { click($('coldOpen')); continue; } // 콜드 오픈: 탭해서 빨리 넘김
     if ($('startBtn')) { click($('startBtn')); continue; }
-    const run = d.querySelector('#app .run-game');
-    if (run) {
-      const verdict = run.querySelector('.run-verdict');
-      if (verdict) { runResult = verdict.classList.contains('ok'); }
-      else {
-        const left = run.dataset.left;
-        if (left !== runLeft) { runLeft = left; runCredit += tapsPerSec / 10; }
-        const pad = run.querySelector(`.run-pad[data-side="${runSide}"]`);
+    // 미니게임 (js/minigames.js): 게임 시간 100ms(data-left 가 바뀔 때)마다 가상의 사람이 입력
+    const mg = d.querySelector('#app .mg');
+    if (mg && mg.querySelector('.run-verdict')) {
+      if (!mg.dataset.counted) {
+        mg.dataset.counted = '1';
+        const ok = mg.querySelector('.run-verdict').classList.contains('ok');
+        (mgStats[mg.dataset.type] = mgStats[mg.dataset.type] || []).push(ok);
+        if (mg.dataset.type === 'run' && st.steps[st.index].kind === 'gymdoor') runResult = ok;
+      }
+    } else if (mg) {
+      if (!mg.classList.contains('live')) continue;
+      const type = mg.dataset.type;
+      const fresh = mg.dataset.left !== runLeft;
+      if (fresh) runLeft = mg.dataset.left;
+      if (type === 'run') {
+        if (fresh) runCredit += tapsPerSec / 10;
+        const pad = mg.querySelector(`.run-pad[data-side="${runSide}"]`);
         if (runCredit >= 1 && pad && !pad.disabled) {
           runCredit -= 1;
           click(pad);
           runSide = runSide === 'L' ? 'R' : 'L';
-          const bat = run.querySelector('.run-bat');
+          const bat = mg.querySelector('.run-bat');
           if (bat && !bat.disabled && Math.random() < 0.3) click(bat);
         }
-        continue;
+      } else if (type === 'timing') {
+        if (fresh && Math.random() < (mg.dataset.inzone === '1' ? 0.5 : 0.04)) click(mg.querySelector('.mg-btn'));
+      } else if (type === 'mash') {
+        if (fresh) { runCredit += (tapsPerSec * 1.4) / 10; while (runCredit >= 1) { runCredit -= 1; click(mg.querySelector('.mg-btn')); } }
+      } else if (type === 'swipe') {
+        if (fresh) { runCredit += (tapsPerSec * 0.5) / 10; if (runCredit >= 1) { runCredit -= 1; click(mg.querySelector('.mg-swipe')); } }
+      } else if (type === 'hold') {
+        const b = mg.querySelector('.mg-hold');
+        if (!b.classList.contains('down')) b.dispatchEvent(new win.Event('pointerdown', { bubbles: true, cancelable: true }));
       }
+      continue;
+    }
+    // 옥상 보급 상자: 카드 하나 (20% 는 그냥 둠)
+    const supply = [...d.querySelectorAll('#app .supply-card:not(:disabled)')];
+    if (supply.length) {
+      if (Math.random() < 0.2) click($('supplySkip'));
+      else click(supply[Math.floor(Math.random() * supply.length)]);
+      continue;
     }
     const staged = d.querySelector('#app .panel.staged.reading');
     if (staged) { click(staged.querySelector('.tap-hint')); continue; }
@@ -128,13 +155,14 @@ async function playOne() {
     if (choices.length) { click(choices[Math.floor(Math.random() * choices.length)]); continue; }
     for (const id of NEXT_IDS) if (visible($(id))) { click($(id)); break; }
   }
-  const st = win.eval('state');
+  const st = win.eval('state') || { flags: [], died: true, deathCause: 'error' };
+  if (errors.length && process.env.SHOW_ERR) console.error(errors[0]);
   const r = {
     finished, errors,
     died: st.died, cause: st.deathCause, day: st.day,
     zero: !!st.supplyHitZero, panics: st.panics || 0,
     late: st.flags.includes('lateStart'), minMind,
-    ending: st.endingId, runResult,
+    ending: st.endingId, runResult, mgStats,
   };
   win.close();
   return r;
@@ -167,6 +195,11 @@ async function playOne() {
     late: `${pct(late.filter((r) => !r.died).length, late.length)} (${late.length}판) / 바로 출발 ${pct(now.filter((r) => !r.died).length, now.length)} (${now.length}판)`,
     endings: Object.entries(runs.reduce((m, r) => { m[r.ending] = (m[r.ending] || 0) + 1; return m; }, {}))
       .sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${pct(v, N)}`).join(', '),
+    minigames: (() => {
+      const all = {};
+      runs.forEach((r) => Object.entries(r.mgStats).forEach(([t, list]) => { all[t] = (all[t] || []).concat(list); }));
+      return Object.entries(all).map(([t, list]) => `${t} ${pct(list.filter(Boolean).length, list.length)} (${list.length})`).join(', ');
+    })(),
     runGame: (() => { const g = runs.filter((r) => r.runResult != null); return `${pct(g.filter((r) => r.runResult).length, g.length)} (${g.length}판)`; })(),
   };
   console.log('\n' + JSON.stringify(out, null, 1));

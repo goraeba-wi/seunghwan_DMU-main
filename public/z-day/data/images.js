@@ -13,6 +13,7 @@ const SCENE_IMAGES = {
   alert:   { file: 'alert.webp',        alt: '재난문자가 뜬 휴대폰과 창밖의 연기' },
   packing: { file: 'day0-packing.webp', alt: '어질러진 거실과 열린 가방' },
   gate:    { file: 'day0-gate.webp',    alt: '군인들이 막은 아파트 정문' },
+  supply:  { file: 'day1-supply.webp',  alt: '옥상 난간에 걸린 낙하산 보급 상자' },
   chat:    { file: 'day1-chat.webp',    alt: '어둠 속 휴대폰 불빛' },
   door:    { file: 'day2-door.webp',    alt: '현관문 아래 작은 그림자' },
   handle:  { file: 'day3-handle.webp',  alt: '새벽의 현관 손잡이' },

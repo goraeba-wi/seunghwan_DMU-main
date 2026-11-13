@@ -45,8 +45,8 @@ const STEP1_QUESTIONS = [
         resultText: '한참을 헤맸는데, 기적처럼 버스 정류장이 나타났다.',
       },
       {
-        text: '지나가는 사람에게 길을 묻는다', effects: { coop: 10 },
-        resultText: '편의점 알바생이 친절하게 지도를 그려줬다. 그는 손등에 붕대를 감고 있었다.',
+        text: '지나가는 사람에게 길을 묻는다', effects: { coop: 10 }, setsFlag: 'hasClue',
+        resultText: '편의점 알바생이 영수증 뒷면에 지도를 그려줬다. 지도 구석에 숫자 {code1}{이} 적혀 있었다. 그는 손등에 붕대를 감고 있었다.',
       },
       {
         text: '왔던 길을 기억해서 되짚어 간다', effects: { judgment: 15 },
@@ -68,7 +68,7 @@ const STEP1_QUESTIONS = [
     ],
     choices: [
       {
-        text: '1층 편의점에서 컵라면 먹으며 점검이 끝나길 기다린다', effects: { stamina: -15, calm: 5 },
+        text: '1층 편의점에서 컵라면 먹으며 점검이 끝나길 기다린다', effects: { stamina: -15, calm: 5 }, setsFlag: 'cupRamen',
         resultText: '점검은 새벽 1시에 끝났다. 컵라면은 세 개째다.',
       },
       {
@@ -130,8 +130,7 @@ const NEWS = {
 const PACKING = {
   day: 0, time: '오전 7시',
   image: 'packing', imageFocus: '50% 55%', place: 'home',          // 짐 싸기 화면
-  mood: 'unease',       // 짐 싸기 · 짐 싸기 후 문구 모두
-  afterImage: 'gate', afterImageFocus: '50% 45%', afterPlace: 'gate', // 짐 싸기 후 문구 (정문)
+  mood: 'unease',       // 짐 싸기 (다음 장면은 정문 봉쇄: data/early.js 의 GATE)
   text: [
     '관리실 방송이 울린다.',
     '"주민 여러분, 정문 앞에서 대피 버스가 곧 출발합니다! 지금 바로 내려오십시오!"',
@@ -142,15 +141,9 @@ const PACKING = {
   slots: 5,
   items: ['ramen', 'water', 'flashlight', 'radio', 'toolbox', 'firstAid', 'powerbank', 'bat', 'cat', 'gameConsole'],
   goButton: '출발',
-  doneTitle: '🎒 챙긴 것',
-  emptyText: '허둥지둥하다 빈손으로 나왔습니다',
-  afterText: [
-    '1층에 내려갔을 때, 버스는 이미 떠난 뒤였다. 정문은 군인들이 막고 있었다.',
-    '당신은 가방을 멘 채 15층 계단을 다시 올랐다.',
-  ],
 };
 
-// 짐 풀기 (15층 계단 직후): 가방 속 음식 → 🥫 보급 (값은 FOOD_SUPPLY, HOME_SUPPLY)
+// 짐 풀기 (15층 계단 직후, 계단은 data/early.js 의 STAIRS): 가방 속 음식 → 🥫 보급 (값은 FOOD_SUPPLY, HOME_SUPPLY)
 const UNPACK = {
   day: 0, time: '오전 8시', image: 'packing', imageFocus: '50% 55%', place: 'home', mood: 'unease',
   title: '부엌에 짐을 풀었다.',

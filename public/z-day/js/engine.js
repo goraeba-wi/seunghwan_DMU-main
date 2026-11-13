@@ -120,6 +120,9 @@ function newState() {
     index: 0,
     answered: 0,
     usedEvents: [],       // 이미 나온 랜덤 이벤트 (저장되도록 배열)
+    lockCode: makeLockCode(), // 창고 비번: 서로 다른 숫자 3개 (시드)
+    mgDone: {},           // 장면 키 → 본문 뒤 미니게임을 끝냈는지 (P1 USB)
+    supplyItem: '',       // 옥상 보급 상자에서 챙긴 것 (일지)
     prologuePicks: [],    // 프롤로그에서 고른 선택지 [{ key, i }]
     badges: [],
     locked: false,
@@ -170,9 +173,12 @@ function buildSteps() {
   });
   add({ kind: 'news', key: 'news' });
   add({ kind: 'packing', key: 'packing', stage: 3, tag: `상황 ${CIRCLED[0]}`, num: ++num });
+  add({ kind: 'question', key: 'gate', stage: 3, data: GATE });
+  add({ kind: 'stairs', key: 'stairs', stage: 3 });
   add({ kind: 'unpack', key: 'unpack', stage: 3 });
   STEP3_SITUATIONS.forEach((q, i) => {
     const no = FIRST_SITUATION_NO + i;
+    if (no === 2) add({ kind: 'supply', key: 'supply', stage: 3 }); // 옥상 보급 상자 (일지 7 과 ② 사이)
     if (no === 5) { // 떠날 결심 (일지 10 과 ⑤ 사이)
       add({ kind: 'question', key: 'decision', stage: 3, data: DECISION });
       addCards('decision');
@@ -210,6 +216,8 @@ function stepDay(step) {
   if (step.kind === 'gymdoor' || step.kind === 'roof') return RESCUE_DAY;
   if (step.kind === 'news') return NEWS.day;
   if (step.kind === 'packing' || step.kind === 'unpack') return PACKING.day;
+  if (step.kind === 'stairs') return STAIRS.day;
+  if (step.kind === 'supply') return SUPPLY_BOX.day;
   return null;
 }
 
@@ -228,6 +236,8 @@ function stepImage(step) {
   if (step.kind === 'card' || step.kind === 'march') return deckInfo(step.deck || MARCH.deck).image;
   if (step.kind === 'gymdoor') return GYM_DOOR.image;
   if (step.kind === 'roof') return ROOF.image;
+  if (step.kind === 'stairs') return STAIRS.image;
+  if (step.kind === 'supply') return SUPPLY_BOX.image;
   return null;
 }
 
@@ -238,7 +248,7 @@ function upcomingImage(from) {
     if (stepSkipped(step)) continue;
     const img = stepImage(step);
     if (img) return img;
-    if (['question', 'card', 'march', 'unpack', 'result'].includes(step.kind)) return null;
+    if (['question', 'card', 'march', 'unpack', 'stairs', 'supply', 'result'].includes(step.kind)) return null;
   }
   return null;
 }
@@ -559,6 +569,7 @@ function renderStep() {
     return;
   }
   document.body.classList.toggle('in-game', step.kind !== 'result');
+  document.body.classList.toggle('photo-red', step.kind === 'stairs'); // 15층 계단: 어둡고 붉은 사진
   moveTo(upcomingPlace(state.index)); // 장소가 바뀌면 걷는 연출 (일지 알림이 뜨는 동안)
   preloadAhead();
   if (step.kind === 'journal') renderJournal(step);
@@ -570,6 +581,8 @@ function renderStep() {
   else if (step.kind === 'march') renderMarch(step);
   else if (step.kind === 'gymdoor') renderGymDoor();
   else if (step.kind === 'roof') renderRoof();
+  else if (step.kind === 'stairs') renderStairs();
+  else if (step.kind === 'supply') renderSupply();
   else if (step.kind === 'ending') renderEnding();
   else if (step.kind === 'epilogue') renderEpilogue();
   else if (step.kind === 'event') renderEvent();
@@ -605,9 +618,8 @@ function preloadAhead(count = 2) {
   let found = 0;
   for (let i = state.index; i < state.steps.length && found < count; i += 1) {
     const step = state.steps[i];
-    [stepImage(step), step.kind === 'packing' ? PACKING.afterImage : null].forEach((key) => {
-      if (key) { loadImage(key); found += 1; }
-    });
+    const key = stepImage(step);
+    if (key) { loadImage(key); found += 1; }
   }
 }
 
@@ -755,6 +767,8 @@ function stepPlace(step) {
   if (step.kind === 'unpack') return UNPACK.place;
   if (step.kind === 'card' || step.kind === 'march') return deckInfo(step.deck || MARCH.deck).place;
   if (step.kind === 'gymdoor' || step.kind === 'roof') return 'gym';
+  if (step.kind === 'stairs') return STAIRS.place;
+  if (step.kind === 'supply') return SUPPLY_BOX.place;
   return null;
 }
 
@@ -765,7 +779,7 @@ function upcomingPlace(from) {
     if (stepSkipped(step)) continue;
     const place = stepPlace(step);
     if (place) return place;
-    if (['question', 'news', 'packing', 'unpack', 'card', 'march', 'result'].includes(step.kind)) return null;
+    if (['question', 'news', 'packing', 'unpack', 'stairs', 'supply', 'card', 'march', 'result'].includes(step.kind)) return null;
   }
   return null;
 }
@@ -824,7 +838,7 @@ function renderJournal(step) {
     date: j.date,
     weather: j.weather,
     dday: j.dday,
-    lines: [...logs, ...shown.map((l) => (typeof l === 'string' ? l : l.text)), ...warns],
+    lines: [...logs, ...shown.map((l) => fillText(typeof l === 'string' ? l : l.text)), ...warns],
     // 줄 종류: '' 기본 · pen 조건 줄(파란 펜) · log 카드 기록 · warn 막대 경고
     kinds: [...logs.map(() => 'log'), ...shown.map((l) => (typeof l === 'string' ? '' : 'pen')), ...warns.map(() => 'warn')],
     image: upcomingImage(state.index + 1),

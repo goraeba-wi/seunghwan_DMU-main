@@ -16,7 +16,7 @@ const GYM_DOOR = {
   check: { stat: 'stamina', target: 50 }, // ⚙️ 시간 제한 끄기면 미니게임 대신 이 판정
 };
 
-// 달리기 미니게임 설정 (다른 장면에서도 runRunGame 으로 재사용)
+// 달리기 미니게임 설정 (미니게임 엔진의 run 타입: js/minigames.js)
 //  한 번에 가는 거리 = baseStep + 숨겨진 체력 × perStat (❤️ 건강이 lowHealthAt 이하면 × lowHealthMul)
 const RUN_GAME = {
   seconds: 6, goal: 100, baseStep: 2.2, perStat: 0.022,

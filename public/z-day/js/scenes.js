@@ -126,6 +126,11 @@ function renderQuestion(step) {
   state.situation = q;
   const fx = q.moodFx || {};
   setMood(q.mood, fx);
+  // 본문 뒤 미니게임 (P1 USB): 끝나면 같은 장면을 선택지와 함께 다시 그림
+  if (q.minigame && !(state.mgDone || (state.mgDone = {}))[step.key]) {
+    renderQuestionGame(step, q);
+    return;
+  }
   const choices = q.choices.filter((c) => meets(c.requires)).map(resolve);
   // 세로 화면: 본문이 한 줄씩 나타난 뒤 "탭하여 선택 ▼" (2단계). 가로 화면은 shakeOn 장면만 한 줄씩
   // shakeOn 문장이 나올 때 화면을 흔듦
@@ -134,8 +139,13 @@ function renderQuestion(step) {
   const staged = isPortrait();
   const reveal = staged || !!fx.shakeOn;
   const lineStart = staged && q.chat ? q.chat.length * 0.35 + 0.15 : 0; // 말풍선이 먼저 나옴
-  const textHtml = lines.map((l, i) =>
-    `<span class="q-line" style="animation-delay:${(lineStart + i * LINE_S).toFixed(2)}s">${l}</span>`).join('');
+  const textHtml = lines.map((l, i) => {
+    const delay = `animation-delay:${(lineStart + i * LINE_S).toFixed(2)}s`;
+    const mega = /^\[확성기\]\s*/.exec(l);
+    return mega
+      ? `<span class="q-line megaphone" style="${delay}"><i aria-hidden="true">📢</i><span><span class="sr-only">확성기: </span>${l.slice(mega[0].length)}</span></span>`
+      : `<span class="q-line" style="${delay}">${fillText(l)}</span>`;
+  }).join('');
   const stagedHtml = staged ? `
     <button type="button" class="tap-hint">탭하여 선택 ▼</button>
     <div class="story-mini">
@@ -168,7 +178,7 @@ function renderQuestion(step) {
             ${c.tag ? `<span class="choice-tag">${c.tag}</span>` : ''}
             ${locked && c.disabledText ? `<span class="choice-note">${c.disabledText}</span>` : ''}
           </span>
-          ${choiceBarsHtml(c)}
+          ${choiceBarsHtml(c)}${checkIconHtml(c.check && c.check.stat)}
         </button>`;
       }).join('')}
     </div>
@@ -284,6 +294,11 @@ function onChoose(choice, btn, forced) {
 
   // 고르기 직전 상태로 variant 와 사망 여부를 정한 뒤 결과 적용 (스탯 변화는 화면에 보여주지 않음)
   const picked = resolve(choice);
+  // 판정(check): 선택 효과 적용 전 능력치로 굴림 (시드)
+  const check = picked.check || null;
+  const checkOk = check ? rollCheck(check) : null;
+  // 사망 조건이 걸린 선택: 확률이면 🍀 운 판정, 아니면 조건의 능력치 판정으로 연출
+  const risky = !!picked.death && meets(picked.death.when);
   const dead = rollDeath(picked.death);
   // 살아남으면 조건·확률이 맞는 extras 적용 (고르기 직전 상태로 판단)
   const extras = dead ? [] : toList(picked.extras)
@@ -294,10 +309,17 @@ function onChoose(choice, btn, forced) {
   recordChoiceMoment(picked, dead);
   if (picked.ending) setEnding(picked.ending, picked.text);
 
+  const judgeStat = check ? check.stat
+    : risky ? ((picked.death.chance != null && picked.death.chance < 1) ? 'luck' : Object.keys(picked.death.when.below || {})[0] || 'luck')
+      : null;
+  const judged = judgeStat ? judgeBelowChoices(judgeStat, check ? checkOk : !dead) : Promise.resolve();
+
   if (dead) {
     die(picked.death.cause);
-    showChoiceResult(`💀 ${DEATH_CAUSES[picked.death.cause].finalText}`, 'death');
-    setTimeout(endGame, DEATH_TEXT_MS);
+    judged.then(() => {
+      showChoiceResult(`💀 ${DEATH_CAUSES[picked.death.cause].finalText}`, 'death');
+      setTimeout(endGame, DEATH_TEXT_MS);
+    });
     return;
   }
 
@@ -310,14 +332,24 @@ function onChoose(choice, btn, forced) {
 
   // 얻는 것: 가방이 차면 버릴 아이템을 고를 때까지 기다림 → resultText 를 보여주고 잠시 뒤 넘어감
   (async () => {
+    await judged;
     const texts = [];
+    let checkText = '';
+    if (check) {
+      const out = (checkOk ? check.success : check.fail) || {};
+      applyEffects(out.effects);
+      if (out.addItem) await gainItems(out.addItem);
+      addTo(state.flags, out.setsFlag);
+      renderHudInv();
+      checkText = `<b class="judge-tag ${checkOk ? 'ok' : 'fail'}">${checkOk ? '성공' : '실패'}</b> ${out.resultText || ''}`;
+    }
     for (const x of extras) {
       const got = x.addItem ? (await gainItems(x.addItem)).every(Boolean) : true;
       const text = got ? x.text : (x.textDeclined || x.text);
       if (text) texts.push(text);
     }
     let delay = 420;
-    const resultText = [picked.resultText, ...texts].filter(Boolean).join(' ');
+    const resultText = fillText([checkText, picked.resultText, ...texts].filter(Boolean).join(' '));
     if (resultText) {
       showChoiceResult(resultText);
       delay = RESULT_TEXT_MS;
@@ -530,7 +562,8 @@ function renderPacking(step) {
     addTo(state.items, packed);
     if (packed.includes('cat')) addMoment('🐱 15초 짐 싸기에서 반려묘를 가방에 넣었다', { cat: true });
     state.answered += 1;
-    renderPackDone(packed);
+    renderHudInv();
+    next(); // 정문 봉쇄
   };
   const timer = setInterval(() => {
     const sec = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
@@ -541,24 +574,3 @@ function renderPacking(step) {
   document.getElementById('packGo').addEventListener('click', finish);
 }
 
-function renderPackDone(packed) {
-  moveTo(PACKING.afterPlace); // 집 → 정문: 걷는 연출
-  renderHudInv();
-  updateJournalBtn();
-  const body = packed.length
-    ? `<div class="inv-list">${packed.map((id) => `<span class="inv-item">${ITEMS[id].emoji} ${esc(ITEMS[id].name)}</span>`).join('')}</div>`
-    : `<p class="event-text">${PACKING.emptyText}</p>`;
-  showScene(`
-    <div class="event pack-done">
-      <p class="event-title">${PACKING.doneTitle}</p>
-      ${body}
-    </div>
-    <h2 class="q-text">${storyText(PACKING.afterText)}</h2>
-    <div class="actions">
-      <button class="btn" id="packNext">${TEXT.next}</button>
-    </div>
-  `, '', { photo: PACKING.afterImage, cap: 0.42 });
-  setScenePhoto(PACKING.afterImage, PACKING.afterImageFocus);
-  document.getElementById('packNext').addEventListener('click', next);
-  revealButton(document.getElementById('packNext'));
-}

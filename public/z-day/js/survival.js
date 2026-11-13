@@ -166,10 +166,9 @@ function renderCard(step) {
           <span class="choice-key" aria-hidden="true">${locked ? '🔒' : String.fromCharCode(65 + i)}</span>
           <span class="choice-body">
             <span>${c.text}</span>
-            ${c.roll ? `<span class="choice-tag">${STATS.find((s) => s.key === c.roll.stat).emoji} ${STATS.find((s) => s.key === c.roll.stat).label} 판정</span>` : ''}
             ${locked && c.disabledText ? `<span class="choice-note">${c.disabledText}</span>` : ''}
           </span>
-          ${choiceBarsHtml(c)}
+          ${choiceBarsHtml(c)}${checkIconHtml(c.roll && c.roll.stat)}
         </button>`;
       }).join('')}
     </div>
@@ -205,36 +204,21 @@ function onCardChoose(choice, btn, forced) {
     showCardResult(text);
     return;
   }
-  // 판정: 기존 도박 연출 (아이콘이 흔들리다 결과)
+  // 판정: "💪 체력 판정…" → 성공 / 실패 → 결과 글
   const roll = choice.roll;
-  const stat = STATS.find((s) => s.key === roll.stat);
-  const ok = rand() < rollChance(roll);
+  const ok = rollCheck(roll);
   const outcome = ok ? roll.success : roll.fail;
-  document.getElementById('choices').outerHTML = `
-    <div class="gamble waiting" id="gamble">
-      <div class="gamble-icon">${stat.emoji}</div>
-      <p class="gamble-wait">${stat.label} 판정...</p>
-    </div>`;
-  setTimeout(() => {
+  judgeBelowChoices(roll.stat, ok).then(() => {
     applyEffects(outcome.effects);
     gainItems(outcome.addItem);
     const text = finish(outcome);
-    const box = document.getElementById('gamble');
-    if (!box) return;
-    box.className = `gamble tone-${ok ? 'good' : 'bad'}`;
-    box.innerHTML = `
-      <div class="gamble-icon">${ok ? '✔️' : '✖️'}</div>
-      <p class="gamble-result" tabindex="-1"><b>${ok ? '성공' : '실패'}</b> ${esc(text)}</p>
-      <button class="btn" id="cardNext">${TEXT.next}</button>`;
-    box.querySelector('.gamble-result').focus({ preventScroll: true });
-    const b = document.getElementById('cardNext');
-    b.addEventListener('click', next);
-    revealButton(b);
-  }, REDUCED_MOTION ? 300 : ROLL.waitMs);
+    if (!document.getElementById('choices')) return;
+    showCardResult(text, ok);
+  });
 }
 
-function showCardResult(text) {
-  showChoiceResult(esc(text || '하루가 지나갔다.'));
+function showCardResult(text, ok) {
+  showChoiceResult(`${ok == null ? '' : `<b class="judge-tag ${ok ? 'ok' : 'fail'}">${ok ? '성공' : '실패'}</b> `}${esc(text || '하루가 지나갔다.')}`);
   document.getElementById('choices').parentNode.insertAdjacentHTML('beforeend',
     `<div class="actions"><button class="btn" id="cardNext">${TEXT.next}</button></div>`);
   const b = document.getElementById('cardNext');

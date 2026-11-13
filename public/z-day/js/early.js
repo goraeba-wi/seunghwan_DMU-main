@@ -1,0 +1,194 @@
+// Z-DAY · 앞부분 이벤트 화면: 본문 뒤 미니게임(P1 USB) · 15층 계단 · 옥상 보급 상자 · 글 자리표시
+// (일반 script 태그로 index.html 의 순서대로 로드. 최상위 const · function 은 모든 파일이 함께 씀)
+'use strict';
+
+/* ---------- 창고 비번 · 글 자리표시 ---------- */
+
+// 서로 다른 숫자 3개 (시드)
+function makeLockCode() {
+  const digits = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+  const code = [];
+  while (code.length < 3) code.push(digits.splice(Math.floor(rand() * digits.length), 1)[0]);
+  return code.join('');
+}
+
+// 숫자를 읽었을 때 받침이 있는지 (영 일 삼 육 칠 팔)
+const DIGIT_BATCHIM = '013678';
+function hasBatchim(word) {
+  const ch = String(word).slice(-1);
+  if (/\d/.test(ch)) return DIGIT_BATCHIM.includes(ch);
+  const c = ch.charCodeAt(0);
+  return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 !== 0;
+}
+
+// {code1} {supplyItem} {item} → 값, 바로 뒤 {을} {이} → 받침에 맞는 조사
+function fillText(text, vars = {}) {
+  if (!text || !text.includes('{')) return text;
+  const values = {
+    code1: state && state.lockCode ? state.lockCode[0] : '',
+    supplyItem: state ? state.supplyItem : '',
+    ...vars,
+  };
+  return text.replace(/\{(\w+)\}(?:\{(을|이)\})?/g, (m, key, josa) => {
+    if (!(key in values)) return m;
+    const v = String(values[key]);
+    if (!josa) return v;
+    const b = hasBatchim(v);
+    return v + (josa === '을' ? (b ? '을' : '를') : (b ? '이' : '가'));
+  });
+}
+
+/* ---------- 공통: 본문 + 미니게임 자리 ---------- */
+
+// 사진은 그대로 두고, 글 영역 자리에 본문과 미니게임
+function showGameScene(data, extra = '') {
+  state.day = data.day;
+  state.time = data.time || '';
+  setHud(3);
+  setMood(data.mood);
+  const lines = storyLines(data.text);
+  showScene(`
+    <h2 class="q-text">${lines.map((l) => `<span class="q-line">${fillText(l)}</span>`).join('')}</h2>
+    <div class="mg-host" id="mgHost"></div>
+    ${extra}
+  `, 'mg-scene', { photo: data.image, cap: 0.42 });
+  setScenePhoto(data.image, data.imageFocus);
+  return document.getElementById('mgHost');
+}
+
+// 결과 문구 + [다음]
+function showSceneNext(host, text, ok) {
+  const tag = ok == null ? '' : `<b class="judge-tag ${ok ? 'ok' : 'fail'}">${ok ? '성공' : '실패'}</b> `;
+  host.insertAdjacentHTML('afterend', `
+    <p class="choice-result" role="status">${tag}${esc(text)}</p>
+    <div class="actions"><button class="btn" id="sceneNext">${TEXT.next}</button></div>`);
+  const b = document.getElementById('sceneNext');
+  b.addEventListener('click', next);
+  b.focus({ preventScroll: true });
+  revealButton(b);
+}
+
+/* ---------- 본문 뒤 미니게임 (P1 USB) ---------- */
+
+function renderQuestionGame(step, q) {
+  const host = showGameScene({ ...q, day: state.day });
+  setHud(step.stage);
+  runMinigame(host, q.minigame).then((ok) => {
+    if (ok && q.minigame.success) applyEffects(q.minigame.success.effects);
+    if (!ok && q.minigame.fail) applyEffects(q.minigame.fail.effects);
+    state.mgDone[step.key] = true;
+    state.locked = false;
+    renderQuestion(step);
+  });
+}
+
+/* ---------- 🏃 15층 계단 ---------- */
+
+function heavyItems() {
+  return state.items.filter((id) => itemSize(id) >= 2);
+}
+
+function renderStairs() {
+  const host = showGameScene(STAIRS);
+  const heavy = heavyItems().length;
+  const s = STAIRS;
+  runMinigame(host, {
+    ...s.game,
+    penalty: Math.max(0.2, 1 - heavy * s.heavyPenalty),
+    goalLabel: `🏢 15층까지 ${s.floors}층 남음`,
+    label: (pct) => {
+      const left = Math.max(0, Math.ceil(s.floors * (1 - pct / 100)));
+      return left ? `🏢 15층까지 ${left}층 남음` : '🏢 15층 도착';
+    },
+    fallback: () => state.stats.stamina - heavy * s.fallbackPerHeavy >= s.fallbackMin,
+    fallbackStat: 'stamina',
+  }).then((ok) => {
+    if (ok) {
+      showSceneNext(host, s.success, true);
+      return;
+    }
+    applyEffects(s.fail.effects);
+    // 가장 무거운 것 (2칸 우선, 없으면 반려묘를 뺀 한 칸짜리)
+    const lost = heavyItems()[0] || state.items.find((id) => id !== 'cat');
+    let text = s.fail.textEmpty;
+    if (lost) {
+      const it = info(ITEMS, lost);
+      text = fillText(s.fail.text, { item: `${it.emoji} ${it.name}` });
+      loseItem(lost);
+    }
+    renderHudInv();
+    showSceneNext(host, text, false);
+  });
+}
+
+/* ---------- 📦 옥상 보급 상자 ---------- */
+
+// 후보: 가지고 있지 않은 도구 + 음식 → 시드로 섞어서 n장
+function supplyCandidates(n) {
+  const b = SUPPLY_BOX;
+  const pool = [
+    ...Object.keys(b.tools).filter((id) => !state.items.includes(id))
+      .map((id) => ({ key: id, emoji: ITEMS[id].emoji, name: ITEMS[id].name, can: b.tools[id] })),
+    ...Object.entries(b.foods).map(([key, f]) => ({ key, emoji: f.emoji, name: f.name, can: `🥫 +${f.supply}`, supply: f.supply })),
+  ];
+  const out = [];
+  while (out.length < n && pool.length) out.push(pool.splice(Math.floor(rand() * pool.length), 1)[0]);
+  return out;
+}
+
+function renderSupply() {
+  const b = SUPPLY_BOX;
+  const host = showGameScene(b);
+  runMinigame(host, b.game).then((ok) => {
+    const cards = supplyCandidates(ok ? 3 : 1);
+    state.locked = false;
+    updateJournalBtn();
+    host.insertAdjacentHTML('afterend', `
+      ${ok ? '' : `<p class="choice-result" role="status"><b class="judge-tag fail">실패</b> ${esc(b.spillText)}</p>`}
+      <p class="supply-title">${ok ? b.pickTitle : b.spillTitle}</p>
+      <div class="supply-cards" id="supplyCards">
+        ${cards.map((c, i) => `
+          <button type="button" class="supply-card" data-i="${i}">
+            <span class="supply-emoji" aria-hidden="true">${c.emoji}</span>
+            <b>${esc(c.name)}</b>
+            <span class="supply-can"><small>할 수 있는 것</small>${esc(c.can)}</span>
+          </button>`).join('')}
+      </div>
+      <div class="actions"><button type="button" class="btn btn-ghost" id="supplySkip">${b.skip}</button></div>`);
+    const $cards = document.getElementById('supplyCards');
+    const skip = document.getElementById('supplySkip');
+    revealButton(skip);
+    let done = false;
+    const finish = (text) => {
+      $cards.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+      skip.closest('.actions').remove();
+      renderHudInv();
+      showSceneNext($cards, text);
+    };
+    const take = async (c, btn) => {
+      if (done || state.locked) return;
+      done = true;
+      state.locked = true;
+      updateJournalBtn();
+      btn.classList.add('picked');
+      let got = true;
+      if (c.supply) gainSupply(c.emoji, c.name, c.supply);
+      else got = (await gainItems(c.key)).every(Boolean); // 가방이 차 있으면 버리기 흐름
+      state.locked = false;
+      updateJournalBtn();
+      if (!got) {
+        finish(b.skipText);
+        return;
+      }
+      addTo(state.flags, 'tookSupply');
+      state.supplyItem = `${c.emoji} ${c.name}`;
+      finish(fillText(b.tookText, { item: state.supplyItem }));
+    };
+    $cards.querySelectorAll('.supply-card').forEach((x) => x.addEventListener('click', () => take(cards[Number(x.dataset.i)], x)));
+    skip.addEventListener('click', () => {
+      if (done || state.locked) return;
+      done = true;
+      finish(b.skipText);
+    });
+  });
+}

@@ -95,25 +95,13 @@ function renderGymDoor() {
     done(true, GYM_DOOR.radioText);
     return;
   }
-  // 진행 중에는 일지 · 가방 · 설정을 열 수 없음
-  state.locked = true;
-  updateJournalBtn();
-  if (settings.noTimer) {
-    rollStat(box, GYM_DOOR.check).then((ok) => {
-      box.innerHTML = `<div class="gamble tone-${ok ? 'good' : 'bad'}"><div class="gamble-icon">${ok ? '✔️' : '✖️'}</div><p class="gamble-result"><b>${ok ? '성공' : '실패'}</b></p></div>`;
-      outcome(ok);
-    });
-    return;
-  }
-  const low = state.bars.health <= RUN_GAME.lowHealthAt;
-  const stepLen = (RUN_GAME.baseStep + state.stats.stamina * RUN_GAME.perStat) * (low ? RUN_GAME.lowHealthMul : 1);
-  runRunGame(box, {
-    seconds: RUN_GAME.seconds,
-    goal: RUN_GAME.goal,
-    step: stepLen,
+  // 달리기 미니게임 (⚙️ 시간 제한 끄기면 💪 체력 판정)
+  runMinigame(box, {
+    type: 'run', stat: 'stamina',
     bat: state.items.includes('bat'),
     goalLabel: '🚪 체육관 문까지',
     intro: '좌우 버튼을 번갈아 눌러 달려라!',
+    fallback: GYM_DOOR.check,
   }).then(outcome);
 }
 
