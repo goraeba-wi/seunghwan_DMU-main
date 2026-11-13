@@ -78,6 +78,7 @@ const JOURNALS = [
     before: 's3', date: '2026년 11월 5일 목요일', weather: '흐림', dday: 'D+2',
     lines: [
       { when: { flags: ['tookSupply'] }, text: '옥상의 보급 상자에서 {supplyItem}{을} 챙겼다. 다음 보급은 없었다.' },
+      { when: { flags: ['knowsGym'] }, text: '라디오에서 들은 주소를 손바닥에 적었다. ○○고등학교 체육관.' },
       '어젯밤 1402호 쪽에서 무언가 쿵 넘어지는 소리가 났다.',
       '아무도 단톡방에 그 얘기를 하지 않았다.',
       { when: { flags: ['reporter'] }, text: '1402호 아주머니는 그 뒤로 단톡방에 한 번도 들어오지 않았다.' },
@@ -101,6 +102,7 @@ const JOURNALS = [
       '어제 저녁, 전기가 끊겼다. 오늘 아침엔 수도꼭지에서 물이 나오지 않았다.',
       { when: { status: ['scratched'] }, text: '팔의 긁힌 자국이 욱신거린다. 별일 아닐 거라고 생각하기로 했다.' },
       { when: { flags: ['barricade'] }, text: '현관을 막아 둔 신발장 덕분에 이틀은 푹 잤다.' },
+      { when: { flags: ['chased'] }, text: '이제 현관문을 잠가도 잠이 오지 않는다.' },
       '밤사이 정문의 군인들이 사라졌다. 철조망만 남았다.',
       '마지막 재난문자가 왔다. 체육관까지 4km. 더는 여기 있을 수 없다.',
     ],

@@ -22,7 +22,7 @@
 //   late        떠날 결심에서 "이틀 더 버틴다"(lateStart) / "오늘 떠난다" 를 고른 판의 생존율
 //   endings     엔딩별 도달률 (사망 엔딩 포함), results 구조 성공 · 생존 · 사망 비율
 //   runGame     체육관 문 달리기 미니게임 성공률 (가상의 사람: 초당 4~8번 번갈아 탭)
-//   minigames   미니게임 타입별 성공률 (timing · run · swipe · mash · hold)
+//   minigames   미니게임 타입별 성공률 (timing · run · swipe · mash · hold · dial · drag · trace · hidden)
 //
 // 주의: 선택을 무작위로 하므로 실제 사람(음식 선택지를 챙김)보다 생존율이 낮게 나온다.
 //       같은 방식끼리 비교하는 용도로 쓸 것. 500판은 약 2~3분.
@@ -47,7 +47,7 @@ class LocalLoader extends ResourceLoader {
 const N = Math.min(500, Number(process.argv[3] || 50));
 const tick = () => new Promise((r) => setImmediate(r));
 const IGNORE = /Not implemented: HTMLCanvasElement|Not implemented: window.scrollTo/;
-const NEXT_IDS = ['sceneNext', 'gambleNext', 'newsNext', 'packNext', 'unpackNext', 'cardNext', 'marchNext', 'deathNext', 'eventNext', 'foodNext', 'gymNext', 'roofNext', 'epiNext'];
+const NEXT_IDS = ['sceneNext', 'chaseNext', 'aidNext', 'gambleNext', 'newsNext', 'packNext', 'unpackNext', 'cardNext', 'marchNext', 'deathNext', 'eventNext', 'foodNext', 'gymNext', 'roofNext', 'epiNext'];
 
 async function playOne() {
   const errors = [];
@@ -74,6 +74,7 @@ async function playOne() {
   const d = win.document;
   const $ = (id) => d.getElementById(id);
   const click = (el) => el.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+  const key = (k) => d.dispatchEvent(new win.KeyboardEvent('keydown', { key: k, bubbles: true }));
   const visible = (el) => el && !el.closest('[hidden]') && !el.disabled;
   let finished = false;
   let minMind = 100;
@@ -134,6 +135,17 @@ async function playOne() {
       } else if (type === 'hold') {
         const b = mg.querySelector('.mg-hold');
         if (!b.classList.contains('down')) b.dispatchEvent(new win.Event('pointerdown', { bubbles: true, cancelable: true }));
+      } else if (type === 'dial') {
+        // 목표 쪽으로 다이얼을 돌리다가 가까우면 멈춤 (가끔 손이 늦음)
+        const off = Number(mg.dataset.off);
+        if (fresh && Math.abs(off) > 2 && Math.random() < 0.7) key(off > 0 ? 'ArrowLeft' : 'ArrowRight');
+      } else if (type === 'drag') {
+        if (fresh) { runCredit += (tapsPerSec * 0.12) / 10; const it = mg.querySelector('.dg-item:not(.placed)'); if (runCredit >= 1 && it) { runCredit -= 1; click(it); } }
+      } else if (type === 'trace') {
+        if (fresh) { key('ArrowRight'); if (Math.random() < tapsPerSec * 0.06) key('ArrowRight'); }
+      } else if (type === 'hidden') {
+        const sp = mg.querySelector('.spot:not(.found)');
+        if (fresh && sp && Math.random() < 0.3) click(sp);
       }
       continue;
     }
@@ -146,6 +158,12 @@ async function playOne() {
     }
     const staged = d.querySelector('#app .panel.staged.reading');
     if (staged) { click(staged.querySelector('.tap-hint')); continue; }
+    if ($('packGo') && d.querySelector('#app .pk2')) { // 사진 속 짐 싸기: 핫스팟을 무작위로 탭 (가끔 목록 보기)
+      if (Math.random() < 0.1) { click($('packList')); continue; }
+      [...d.querySelectorAll('#app .spot')].sort(() => Math.random() - 0.5).slice(0, 4 + Math.floor(Math.random() * 5)).forEach((b) => click(b));
+      click($('packGo'));
+      continue;
+    }
     if ($('packGo')) {
       [...d.querySelectorAll('.pack-item')].sort(() => Math.random() - 0.5).forEach((b) => { if (!b.disabled) click(b); });
       click($('packGo'));

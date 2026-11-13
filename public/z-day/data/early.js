@@ -111,3 +111,107 @@ const SUPPLY_BOX = {
   tookText: '{item}{을} 챙겼다.',
   skipText: '상자를 그대로 두고 내려왔다.',
 };
+
+/* ---------- 집 안 파트 미니게임 ---------- */
+
+// 사진 속 짐 싸기: day0-packing 사진 기준 핫스팟 [x%, y%] (반경 SPOT_R = 사진 폭의 7%)
+//  🥫 통조림은 왼쪽 가장자리의 숨은 보너스 (목록 보기에는 없음)
+PACKING.spots = {
+  water: [15, 46], ramen: [38, 40], radio: [66, 43], toolbox: [90, 46], firstAid: [80, 55],
+  powerbank: [87, 61], gameConsole: [89, 68], bat: [25, 53], flashlight: [12, 65], cat: [77, 23], can: [3, 52],
+};
+PACKING.photoLine = '사진 속 물건을 탭해서 챙겨라!';
+PACKING.fullLine = '가방에 자리가 없다!';
+PACKING.listButton = '목록으로 보기';
+PACKING.hintMs = 3000; // 아직 안 챙긴 물건 하나가 살짝 반짝임
+
+// 📻 라디오 주파수 (라디오가 있을 때만, 보급 상자 다음 · ② 앞)
+const RADIO = {
+  day: 1, time: '오후 6시', image: 'chat', place: 'home', mood: 'unease',
+  text: ['전기가 끊기기 전에 라디오를 켜 봤다. 잡음뿐이다. 어딘가에 누군가 있다면…'],
+  game: { type: 'dial', stat: 'judgment', intro: '다이얼을 돌려 신호를 찾아라!', fallback: { stat: '판단', min: 50 } },
+  powerbankSeconds: 4,
+  powerbankText: '🔋 보조배터리를 연결했다',
+  success: { effects: { judgment: 5, mind: 10 }, setsFlag: 'knowsGym', text: '[치직] …○○고등학교 체육관… 대피소… 11월 23일… 구조 헬기…' },
+  fail: { effects: { mind: -3 }, text: '잡음 속에서 \'체육관\'이라는 단어만 겨우 들렸다.' },
+};
+
+// ④ 새벽 현관
+const DOOR_SCENE = STEP3_SITUATIONS.find((q) => q.image === 'handle');
+// 모두에게: 본문 뒤, 선택지 전에 🤫 숨죽이기
+DOOR_SCENE.minigame = {
+  type: 'hold', stat: 'calm',
+  intro: '손잡이가 다시 돈다. 숨을 죽여라.',
+  fallback: { stat: '침착', min: 50 },
+  success: { text: '숨을 참았다. 손잡이가 멈췄다.' },
+  fail: { effects: { mind: -10 }, text: '숨이 터져 나왔다. 문 밖의 무언가가 멈칫했다.' },
+};
+// [공구함] 바리케이드 → 🪑 바리케이드 쌓기 (성공하면 선택지 원래 효과 · 결과 + success)
+DOOR_SCENE.choices.find((c) => c.setsFlag === 'barricade').minigame = {
+  type: 'drag', stat: 'prep', seconds: 8,
+  intro: '현관문 앞으로 끌어다 놓아라!',
+  items: [{ emoji: '🍽️', name: '식탁' }, { emoji: '👟', name: '신발장' }, { emoji: '🪑', name: '의자' }],
+  zone: { emoji: '🚪', label: '현관문' },
+  fallback: { stat: '준비', min: 50 },
+  success: { effects: { mind: 10 } },
+  fail: { effects: { mind: 3 }, resultText: '다 막기도 전에 소리가 멈췄다. 어설픈 바리케이드였다.' },
+};
+
+// "문을 열어본다" 에서 좀비가 나왔을 때 (대박 · 아무것도 없음은 GAMBLE 그대로)
+//  image: 앞에서부터 불러지는 사진을 씀
+const ZOMBIE_CHASE = {
+  deathBelow: 40, // 뿌리치기 실패 + 선택 전 숨겨진 체력이 이 값 미만이면 사망 (호기심)
+  deathCause: 'curiosity',
+  grab: {
+    image: ['zombie', 'handle'], mood: 'dread', moodFx: { intensity: 'max', pulse: 'strong' },
+    text: '문틈으로 손이 들어왔다. 1402호 아저씨였다. 아니, 아저씨였던 무언가였다.',
+    game: { type: 'mash', stat: 'stamina', intro: '뿌리쳐라! 빠르게 연타', fallback: { stat: '체력', min: 55 } },
+    success: { effects: { mind: -8 }, text: '있는 힘껏 밀쳐냈다. 그것이 비틀거리며 현관 안으로 쓰러졌다.' },
+    fail: { effects: { health: -10, mind: -10 }, addStatus: 'scratched', text: '팔을 긁히며 간신히 밀쳐냈다.' },
+  },
+  run: {
+    image: ['corridor', 'door'], mood: 'chase',
+    text: '그것이 집 안에서 일어선다. 남은 길은 하나, 문 밖이다.',
+    game: { type: 'run', stat: 'stamina', goalLabel: '🏃 복도 끝까지', intro: '좌우 버튼을 번갈아 눌러 달려라!', fallback: { stat: '체력', min: 50 } },
+    success: { text: '복도 끝까지 달렸다. 등 뒤에서 발소리가 따라온다.' },
+    fail: { effects: { health: -10 }, text: '어깨를 붙잡혔다가 간신히 뿌리쳤다.' },
+  },
+  escape: {
+    image: ['corridor', 'door'], mood: 'chase',
+    text: '어디로 도망칠까?',
+    seconds: 3, // 넘기면 첫 번째(계단 아래로)
+    choices: [
+      { text: '계단 아래로', check: { stat: '운', min: 45 }, success: { text: '계단을 몇 칸씩 건너뛰며 내려갔다.' }, fail: { effects: { health: -5 }, text: '계단에서 발을 헛디뎌 굴렀다.' } },
+      { text: '옥상으로', check: { stat: '운', min: 50 }, success: { text: '옥상 문이 열려 있었다.' }, fail: { effects: { health: -5 }, text: '옥상 문이 잠겨 있다!' } },
+      {
+        text: '🚩 13층 1301호로', requires: { flags: ['helpedKid'] }, safe: true, effects: { coop: 5, mind: 10 },
+        success: { text: '문을 두드리기도 전에 문이 열렸다. 하린이였다. \'아까부터 소리 들었어요. 빨리요!\'' },
+      },
+    ],
+  },
+  hide: {
+    image: ['hide'], mood: 'dread',
+    text: '발소리가 계단을 내려온다. 한 칸, 또 한 칸.',
+    game: { type: 'hold', stat: 'calm', intro: '숨을 죽여라! 꾹 누르고 버텨라', fallback: { stat: '침착', min: 50 } },
+    success: { text: '발소리가 아래층으로 멀어졌다.' },
+    fail: { effects: { health: -10, mind: -10 }, text: '들켰다! 다시 달려 다른 층 복도로 숨었다.' },
+  },
+  end: '해가 뜰 무렵 집으로 돌아왔다. 현관문은 활짝 열려 있었고, 집 안엔 아무도 없었다.',
+  flag: 'chased',
+};
+
+// 🩹 응급처치: 긁힌 상처가 생겼을 때 💊 가 있으면 (게임 전체 공통)
+const FIRST_AID = {
+  text: '팔에 긁힌 상처가 났다. 구급상자를 열었다.',
+  tries: 2,
+  retryText: '붕대가 풀렸다. 한 번 더!',
+  game: {
+    type: 'trace', stat: 'calm', seconds: 6,
+    intro: '붕대를 감아라! 점선을 따라 그려',
+    fallback: { stat: '침착', min: 45 },
+    path: [[8, 31], [22, 19], [36, 43], [50, 19], [64, 43], [78, 19], [92, 31]],
+    art: '<rect class="tr-arm" x="1" y="14" width="98" height="34" rx="17"/><path class="tr-wound" d="M34 33 L40 27 L46 34 L52 27 L58 33 L64 28"/>',
+  },
+  success: { effects: { health: 5 }, text: '상처를 소독하고 단단히 감았다.' },
+  fail: { text: '손이 떨려 제대로 감지 못했다. 붕대 아래가 욱신거린다.' },
+};

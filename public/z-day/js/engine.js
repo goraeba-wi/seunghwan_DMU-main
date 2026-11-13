@@ -123,6 +123,7 @@ function newState() {
     lockCode: makeLockCode(), // 창고 비번: 서로 다른 숫자 3개 (시드)
     mgDone: {},           // 장면 키 → 본문 뒤 미니게임을 끝냈는지 (P1 USB)
     supplyItem: '',       // 옥상 보급 상자에서 챙긴 것 (일지)
+    firstAidPending: false, // 긁힌 상처 + 💊 → 다음 단계 전에 응급처치
     prologuePicks: [],    // 프롤로그에서 고른 선택지 [{ key, i }]
     badges: [],
     locked: false,
@@ -178,7 +179,10 @@ function buildSteps() {
   add({ kind: 'unpack', key: 'unpack', stage: 3 });
   STEP3_SITUATIONS.forEach((q, i) => {
     const no = FIRST_SITUATION_NO + i;
-    if (no === 2) add({ kind: 'supply', key: 'supply', stage: 3 }); // 옥상 보급 상자 (일지 7 과 ② 사이)
+    if (no === 2) {
+      add({ kind: 'supply', key: 'supply', stage: 3 }); // 옥상 보급 상자 (일지 7 과 ② 사이)
+      add({ kind: 'radio', key: 'radio', stage: 3, when: { items: ['radio'] } }); // 📻 라디오 주파수
+    }
     if (no === 5) { // 떠날 결심 (일지 10 과 ⑤ 사이)
       add({ kind: 'question', key: 'decision', stage: 3, data: DECISION });
       addCards('decision');
@@ -218,6 +222,7 @@ function stepDay(step) {
   if (step.kind === 'packing' || step.kind === 'unpack') return PACKING.day;
   if (step.kind === 'stairs') return STAIRS.day;
   if (step.kind === 'supply') return SUPPLY_BOX.day;
+  if (step.kind === 'radio') return RADIO.day;
   return null;
 }
 
@@ -238,6 +243,7 @@ function stepImage(step) {
   if (step.kind === 'roof') return ROOF.image;
   if (step.kind === 'stairs') return STAIRS.image;
   if (step.kind === 'supply') return SUPPLY_BOX.image;
+  if (step.kind === 'radio') return RADIO.image;
   return null;
 }
 
@@ -248,7 +254,7 @@ function upcomingImage(from) {
     if (stepSkipped(step)) continue;
     const img = stepImage(step);
     if (img) return img;
-    if (['question', 'card', 'march', 'unpack', 'stairs', 'supply', 'result'].includes(step.kind)) return null;
+    if (['question', 'card', 'march', 'unpack', 'stairs', 'supply', 'radio', 'result'].includes(step.kind)) return null;
   }
   return null;
 }
@@ -310,6 +316,13 @@ function addStatus(ids) {
       return;
     }
     const st = STATUSES[id];
+    // 긁힌 상처 + 💊: 자동으로 쓰지 않고 다음 단계 전에 🩹 응급처치 미니게임 (js/home.js)
+    if (id === 'scratched' && state.items.includes('firstAid') && !state.status.includes(id)) {
+      state.scratchFrom = state.day >= RESCUE_DAY ? 'gym' : 'door';
+      addTo(state.status, id);
+      state.firstAidPending = true;
+      return;
+    }
     if (st && st.curedBy && state.items.includes(st.curedBy)) {
       useItem(st.curedBy, null);
       if (st.cureText) showMemory(st.cureText);
@@ -551,6 +564,14 @@ function renderStep() {
   const step = state.steps[state.index];
   // 자동 저장: 이 단계가 시작되기 직전 상태 (새로고침 → 이어하기로 같은 장면을 같은 난수로 다시 시작)
   autoSave(step);
+  // 🩹 긁힌 상처 + 💊 → 이 단계로 넘어가기 전에 응급처치 (끝나면 renderStep 을 다시 부름)
+  if (state.firstAidPending && !state.died) {
+    if (state.items.includes('firstAid') && state.status.includes('scratched')) {
+      renderFirstAid();
+      return;
+    }
+    state.firstAidPending = false;
+  }
   if (step.kind === 'news') saveProloguePicks();
   updateSkipPrologue();
   // 날짜가 지나면 하루마다 🥫 · ❤️ 변화. ❤️ 0 이면 사망
@@ -583,6 +604,7 @@ function renderStep() {
   else if (step.kind === 'roof') renderRoof();
   else if (step.kind === 'stairs') renderStairs();
   else if (step.kind === 'supply') renderSupply();
+  else if (step.kind === 'radio') renderRadio();
   else if (step.kind === 'ending') renderEnding();
   else if (step.kind === 'epilogue') renderEpilogue();
   else if (step.kind === 'event') renderEvent();
@@ -769,6 +791,7 @@ function stepPlace(step) {
   if (step.kind === 'gymdoor' || step.kind === 'roof') return 'gym';
   if (step.kind === 'stairs') return STAIRS.place;
   if (step.kind === 'supply') return SUPPLY_BOX.place;
+  if (step.kind === 'radio') return RADIO.place;
   return null;
 }
 
@@ -779,7 +802,7 @@ function upcomingPlace(from) {
     if (stepSkipped(step)) continue;
     const place = stepPlace(step);
     if (place) return place;
-    if (['question', 'news', 'packing', 'unpack', 'stairs', 'supply', 'card', 'march', 'result'].includes(step.kind)) return null;
+    if (['question', 'news', 'packing', 'unpack', 'stairs', 'supply', 'radio', 'card', 'march', 'result'].includes(step.kind)) return null;
   }
   return null;
 }
@@ -804,6 +827,9 @@ function walkTransition() {
 /* ---------- 생존 일지 ---------- */
 
 // 일지 보기 상태 (auto: 장면 앞에서 자동으로 열림 → 닫으면 다음 장면으로)
+// 짐 싸기 중 가방 바의 아이템을 누르면 빼는 함수 (짐 싸기 때만)
+let packBagRemove = null;
+
 const jv = { open: false, auto: false, page: 0, hudWasHidden: true, returnFocus: null };
 let jrNoticeTimer = null;
 
@@ -813,7 +839,7 @@ function updateJournalBtn() {
   $hudDot.hidden = !state.journalUnread;
   // 선택 직후 넘어가는 중이거나 짐 싸기 타이머 중에는 설정·가방 패널을 열 수 없음
   $hudSettings.disabled = state.packing || state.locked;
-  $bagBtn.disabled = state.packing || state.locked;
+  $bagBtn.disabled = (state.packing && !packBagRemove) || state.locked;
 }
 
 // ~~글자~~ → 손으로 그은 취소선

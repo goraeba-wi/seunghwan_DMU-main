@@ -74,11 +74,19 @@ function renderQuestionGame(step, q) {
   const host = showGameScene({ ...q, day: state.day });
   setHud(step.stage);
   runMinigame(host, q.minigame).then((ok) => {
-    if (ok && q.minigame.success) applyEffects(q.minigame.success.effects);
-    if (!ok && q.minigame.fail) applyEffects(q.minigame.fail.effects);
+    const out = (ok ? q.minigame.success : q.minigame.fail) || {};
+    applyEffects(out.effects);
+    renderHudInv();
     state.mgDone[step.key] = true;
-    state.locked = false;
-    renderQuestion(step);
+    const go = () => {
+      if (!host.isConnected) return;
+      state.locked = false;
+      renderQuestion(step);
+    };
+    if (!out.text) { go(); return; }
+    // 결과 한 줄을 잠깐 보여준 뒤 선택지로
+    host.insertAdjacentHTML('afterend', `<p class="choice-result" role="status"><b class="judge-tag ${ok ? 'ok' : 'fail'}">${ok ? '성공' : '실패'}</b> ${esc(out.text)}</p>`);
+    setTimeout(go, REDUCED_MOTION ? 1200 : 1800);
   });
 }
 

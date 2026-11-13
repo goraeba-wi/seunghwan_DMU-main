@@ -17,6 +17,8 @@ const SCENE_IMAGES = {
   chat:    { file: 'day1-chat.webp',    alt: '어둠 속 휴대폰 불빛' },
   door:    { file: 'day2-door.webp',    alt: '현관문 아래 작은 그림자' },
   handle:  { file: 'day3-handle.webp',  alt: '새벽의 현관 손잡이' },
+  zombie:  { file: 'day3-zombie.webp',  alt: '문틈으로 들어온 손' },
+  hide:    { file: 'day3-hide.webp',    alt: '상자 뒤에 숨어 복도를 지켜본다' },
   escape:  { file: 'day5-escape.webp',  alt: '멈춘 차들이 늘어선 큰길과 지하철 입구' },
   store:   { file: 'day8-store.webp',   alt: '셔터가 반쯤 내려간 편의점' },
   cough:   { file: 'day12-cough.webp',  alt: '촛불 하나 켜진 빈 사무실' },

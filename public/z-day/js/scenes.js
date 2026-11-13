@@ -294,6 +294,11 @@ function onChoose(choice, btn, forced) {
 
   // 고르기 직전 상태로 variant 와 사망 여부를 정한 뒤 결과 적용 (스탯 변화는 화면에 보여주지 않음)
   const picked = resolve(choice);
+  // 선택지 미니게임 (바리케이드 쌓기 등): 결과에 따라 효과 적용 (js/home.js)
+  if (picked.minigame) {
+    runChoiceMinigame(picked, btn);
+    return;
+  }
   // 판정(check): 선택 효과 적용 전 능력치로 굴림 (시드)
   const check = picked.check || null;
   const checkOk = check ? rollCheck(check) : null;
@@ -384,7 +389,19 @@ function gambleOdds() {
 
 function runGamble() {
   // 문을 연 시점의 상태로 확률과 사망 여부 결정
-  const outcome = GAMBLE.outcomes[pickWeighted(gambleOdds())];
+  const outKey = pickWeighted(gambleOdds());
+  const outcome = GAMBLE.outcomes[outKey];
+  // 좀비: 뿌리치기 → 달리기 → 도망칠 곳 → 숨죽이기 (js/home.js). 사망 여부는 선택 전 숨겨진 체력으로
+  if (outKey === 'zombie') {
+    const staminaBefore = state.stats.stamina;
+    document.getElementById('choices').outerHTML = `
+      <div class="gamble waiting" id="gamble">
+        <div class="gamble-icon">🚪</div>
+        <p class="gamble-wait">${GAMBLE.waitText}</p>
+      </div>`;
+    setTimeout(() => runZombieChase(staminaBefore), GAMBLE.waitMs);
+    return;
+  }
   const dead = rollDeath(outcome.death);
 
   document.getElementById('choices').outerHTML = `
@@ -486,91 +503,5 @@ function renderNews() {
 
 /* ---------- 짐 싸기 (상황 ①) ---------- */
 
-function renderPacking(step) {
-  state.day = PACKING.day;
-  state.time = PACKING.time;
-  state.packing = true; // 타이머 중엔 📓 비활성화
-  setHud(step.stage);
-  setMood(PACKING.mood);
-
-  const packed = [];
-  const usedSlots = () => packed.reduce((sum, id) => sum + ITEMS[id].size, 0);
-
-  showScene(`
-    <h2 class="q-text">${storyText(PACKING.text)}</h2>
-    <p class="pack-urge">${PACKING.urge}</p>
-    <div class="pack-bar">
-      <div class="pack-timer" id="packTimer"><b id="packSec">${PACKING.seconds}</b>초</div>
-      <div class="pack-slots">
-        <span class="pack-slot-row" id="packSlotRow" aria-hidden="true"></span>
-        <span id="packSlotText"></span>
-      </div>
-    </div>
-    <div class="pack-grid" id="packGrid">
-      ${PACKING.items.map((id) => {
-        const it = ITEMS[id];
-        return `
-        <button type="button" class="pack-item" data-id="${id}" aria-pressed="false">
-          <span class="pack-emoji" aria-hidden="true">${it.emoji}</span>
-          <span class="pack-info">
-            <span class="pack-name">${esc(it.name)} <small>${it.size}칸</small></span>
-            <span class="pack-desc">${esc(it.desc)}</span>
-          </span>
-        </button>`;
-      }).join('')}
-    </div>
-    <div class="actions">
-      <button class="btn" id="packGo">${PACKING.goButton}</button>
-    </div>
-  `, 'packing', { photo: PACKING.image, cap: 0.28 });
-  setScenePhoto(PACKING.image, PACKING.imageFocus);
-
-  const $grid = document.getElementById('packGrid');
-  const refresh = () => {
-    const used = usedSlots();
-    const left = PACKING.slots - used;
-    document.getElementById('packSlotRow').innerHTML =
-      Array.from({ length: PACKING.slots }, (_, i) => `<i class="${i < used ? 'full' : ''}"></i>`).join('');
-    document.getElementById('packSlotText').textContent = `남은 칸 ${left}`;
-    $grid.querySelectorAll('.pack-item').forEach((card) => {
-      const id = card.dataset.id;
-      const isIn = packed.includes(id);
-      card.setAttribute('aria-pressed', String(isIn));
-      card.disabled = !isIn && ITEMS[id].size > left;
-    });
-    renderBag(packed); // 하단 가방 바에 미리보기
-  };
-  refresh();
-
-  $grid.addEventListener('click', (e) => {
-    const card = e.target.closest('.pack-item');
-    if (!card || card.disabled) return;
-    const id = card.dataset.id;
-    if (packed.includes(id)) removeFrom(packed, id);
-    else packed.push(id);
-    refresh();
-  });
-
-  // 시간이 끝나거나 [출발] 을 누르면 진행
-  const endAt = Date.now() + PACKING.seconds * 1000;
-  let finished = false;
-  const finish = () => {
-    if (finished) return;
-    finished = true;
-    clearInterval(timer);
-    state.packing = false;
-    addTo(state.items, packed);
-    if (packed.includes('cat')) addMoment('🐱 15초 짐 싸기에서 반려묘를 가방에 넣었다', { cat: true });
-    state.answered += 1;
-    renderHudInv();
-    next(); // 정문 봉쇄
-  };
-  const timer = setInterval(() => {
-    const sec = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
-    document.getElementById('packSec').textContent = sec;
-    document.getElementById('packTimer').classList.toggle('warn', sec <= PACKING.warnAt);
-    if (sec <= 0) finish();
-  }, 200);
-  document.getElementById('packGo').addEventListener('click', finish);
-}
+// 짐 싸기: js/home.js 의 renderPacking (사진 속 물건 탭 · 목록 보기)
 

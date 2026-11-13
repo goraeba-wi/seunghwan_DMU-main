@@ -172,8 +172,15 @@ function openBag() {
   openSheet($bagPanel);
 }
 
-$bagBtn.addEventListener('click', () => {
-  if (!$bagBtn.disabled) openBag();
+$bagBtn.addEventListener('click', (e) => {
+  if ($bagBtn.disabled) return;
+  // 짐 싸기 중: 누른 아이템을 가방에서 뺌
+  if (packBagRemove) {
+    const slot = e.target.closest('.slot.filled');
+    if (slot) packBagRemove(slot.dataset.id);
+    return;
+  }
+  openBag();
 });
 
 // 획득. 가방이 가득 차면 버릴 아이템을 고르게 함. 아이템마다 받았는지(true/false) 배열로 돌려줌
