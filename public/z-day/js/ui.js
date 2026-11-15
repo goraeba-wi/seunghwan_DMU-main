@@ -45,6 +45,11 @@ function applySettings() {
   if (typeof Sound !== 'undefined') Sound.applyVolume();
 }
 
+document.getElementById('setTutReset').addEventListener('click', () => {
+  resetSeen();
+  toast('다음 미니게임부터 설명 카드가 다시 나옵니다.');
+});
+
 const $hudSound = document.getElementById('hudSound');
 const $setVolume = document.getElementById('setVolume');
 const $setVolumeVal = document.getElementById('setVolumeVal');
@@ -326,7 +331,7 @@ function pickDiscard(newId) {
   });
 }
 
-// 🥫 보급 획득: 카드가 떠올라 HUD 🥫 막대로 날아감 (값은 바로, 깜빡임은 닿을 때)
+// 🥫 식량 획득: 카드가 떠올라 HUD 🥫 막대로 날아감 (값은 바로, 깜빡임은 닿을 때)
 function gainSupply(emoji, name, amount) {
   Sound.sfx('gain');
   const landed = fxToBar({ emoji, name }, 'supply', null);

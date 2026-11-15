@@ -140,3 +140,55 @@ const ENDING_KEYS = {
 };
 
 const DEX_KEY = 'zday-endings'; // 엔딩 도감 · 최고 기록 (localStorage)
+
+/* ---------- ⑨ 헬기 작별 장면 (고른 직후 · 시간 초과면 없음) ----------
+ *  pick(state) 로 어느 장면인지 고름. lines 는 조건 줄 가능 (when). 한 줄씩 천천히 나타나고 마지막에 버튼 하나
+ */
+const FAREWELLS = {
+  yieldMinjae: {
+    lines: [
+      '"같이 가자." 민재가 손을 잡아끈다. 당신은 고개를 젓고, 민재를 헬기 쪽으로 민다.',
+      { when: { flags: ['gaveMeds'] }, text: '"그때 그 약… 이 빚은 갚을 수가 없겠다."' },
+      '"…꼭 다음 헬기 타. 약속해."',
+    ],
+    button: '손을 놓는다',
+  },
+  yieldChild: {
+    lines: ['아이가 헬기 창문에 작은 손바닥을 댄다. 이름도 모르는 아이였다.'],
+    button: '손을 흔든다',
+  },
+  boardCat: {
+    lines: ['가방 속에서 고양이가 몸을 웅크린다. 창밖으로 남겨진 사람들이 점점 작아진다.'],
+    button: '고양이를 안는다',
+  },
+  boardMinjae: {
+    lines: [
+      '민재가 목발을 짚은 채 손을 흔든다. "가. 뒤돌아보지 말고."',
+      { when: { flags: ['sosMinjae'] }, text: '"발표 날 노트북, 이걸로 퉁 치자."' },
+      '헬기 문이 닫히기 직전, 민재가 웃었다.',
+    ],
+    button: '창밖을 본다',
+  },
+  boardAlone: {
+    lines: ['창밖으로 체육관 옥상이 작아진다. 손을 흔들어 줄 사람은 없었다.'],
+    button: '눈을 감는다',
+  },
+  stay: {
+    lines: [
+      { when: { not: { flags: ['leftFriend'] } }, text: '민재를 헬기에 태워 보내자, 강 사장이 어깨를 툭 친다. "잘했어. 여기도 누군가는 지켜야지."' },
+      { when: { flags: ['leftFriend'] }, text: '헬기가 떠오르자, 강 사장이 어깨를 툭 친다. "잘했어. 여기도 누군가는 지켜야지."' },
+    ],
+    button: '헬기를 올려다본다',
+  },
+};
+function farewellKey() {
+  const c = state.heliChoice;
+  const alone = state.flags.includes('leftFriend');
+  if (c === 'yield') return alone ? 'yieldChild' : 'yieldMinjae';
+  if (c === 'stay') return 'stay';
+  if (c === 'board') {
+    if (state.items.includes('cat')) return 'boardCat';
+    return alone ? 'boardAlone' : 'boardMinjae';
+  }
+  return null; // 시간 초과 · 사망
+}

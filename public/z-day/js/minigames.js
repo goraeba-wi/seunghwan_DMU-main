@@ -75,7 +75,7 @@ function checkIconHtml(stat) {
  *  공통: 1초 안내 → 진행 → "성공!"/"실패" → 결과. ❤️ 30 이하면 어려워짐(시간 -10% · 효율 -15%), 🧠 30 이하면 살짝 떨림
  *  진행 중에는 일지 · 가방 · 설정을 열 수 없음 (state.locked). 일지 · 시트가 열리면 시간이 멈춤 (timerPaused)
  */
-const MG = { introMs: 1000, verdictMs: 900, tickMs: 100, hardTime: 0.9, hardGain: 0.85, hardAt: 30, shakyAt: 30 };
+const MG = { hintMs: 1500, introMs: 700, verdictMs: 900, tickMs: 100, hardTime: 0.9, hardGain: 0.85, hardAt: 30, shakyAt: 30 };
 
 function runMinigame(host, def) {
   state.locked = true;
@@ -85,7 +85,14 @@ function runMinigame(host, def) {
     const ok = fn ? def.fallback() : rollCheck(def.fallback);
     return playJudge(host, fn ? (def.fallbackStat || def.stat) : def.fallback.stat, ok).then(() => ok);
   }
+  // 처음 만나는 타입이면 설명 카드 → [알겠어] 를 눌러야 시작 (본 적 있으면 위쪽에 한 줄 힌트 1.5초)
+  return mgTutorial(def.type).then((seen) => runMinigameNow(host, def, seen));
+}
+
+function runMinigameNow(host, def, seen) {
+  if (!host.isConnected) return new Promise(() => {}); // 카드를 보는 사이 화면이 바뀜
   const type = MINIGAME_TYPES[def.type];
+  const guide = MG_GUIDE[def.type];
   const ctx = {
     hard: state.bars.health <= MG.hardAt,
     stat: val(statKey(def.stat || 'luck')),
@@ -110,7 +117,7 @@ function runMinigame(host, def) {
   return new Promise((resolve) => {
     host.innerHTML = `
       <div class="mg mg-${def.type}${type.photo ? ' mg-photo' : ''}${shaky ? ' mg-shaky' : ''}${ctx.hard ? ' mg-hard' : ''}" data-type="${def.type}" data-stat="${statKey(def.stat || 'luck')}" data-left="">
-        <p class="mg-intro">${esc(def.intro || type.intro)}</p>
+        <p class="mg-intro">${esc(seen && guide ? `${guide.emoji} ${guide.goal}` : (def.intro || type.intro))}</p>
         <div class="mg-body"></div>
         ${DEBUG ? '<div class="mg-debug"><button type="button" data-force="1">강제 성공</button><button type="button" data-force="0">강제 실패</button></div>' : ''}
       </div>`;
@@ -176,7 +183,7 @@ function runMinigame(host, def) {
       const btns = game.querySelectorAll('.mg-body button');
       revealButton(btns.length ? btns[btns.length - 1] : body); // 마지막 버튼까지 보이게 (가방 바 뒤에 가리지 않게)
       start();
-    }, REDUCED_MOTION ? 300 : MG.introMs);
+    }, REDUCED_MOTION ? 300 : (seen ? MG.hintMs : MG.introMs));
   });
 }
 
@@ -1069,3 +1076,91 @@ Object.assign(MINIGAME_TYPES, {
   },
 });
 MINIGAME_TYPES.hidden.photo = true;
+
+/* ---------- 미니게임 설명 카드 ----------
+ *  타입마다 처음 한 번 (본 기록은 localStorage, 새 판에도 유지). ⚙️ [미니게임 설명 다시 보기] 로 지움
+ *  demo: 카드 안 작은 시범 (손가락이 어떻게 누르는지, CSS 애니메이션)
+ */
+const TUT_KEY = 'zday-mg-seen';
+const MG_GUIDE = {
+  timing: { emoji: '⏱️', title: '타이밍', goal: '움직이는 표시가 초록 구간에 왔을 때 탭!', how: '3번 중 2번 성공하면 통과 · PC는 스페이스바', demo: 'timing' },
+  mash: { emoji: '👊', title: '연타', goal: '3초 안에 화면을 빠르게 연타해 게이지를 끝까지 채워라', how: '버튼을 빠르게 연타 · PC는 스페이스바', demo: 'mash' },
+  run: { emoji: '🏃', title: '달리기', goal: '왼쪽·오른쪽 버튼을 번갈아 눌러 달려라', how: '같은 쪽을 연달아 누르면 안 된다 · PC는 ← →', demo: 'run' },
+  hold: { emoji: '🤫', title: '숨죽이기', goal: '화면을 꾹 누른 채 버텨라', how: '손을 떼는 순간 들킨다 · PC는 스페이스바를 누른 채', demo: 'hold' },
+  swipe: { emoji: '🪢', title: '줄 당기기', goal: '화면을 아래로 계속 쓸어내려 줄을 끌어올려라', how: '아래로 쓸어내리기 · PC는 ↓', demo: 'swipe' },
+  hidden: { emoji: '📸', title: '짐 싸기', goal: '사진 속 물건을 탭해 가방에 넣어라. 다시 누르면 뺀다', how: '가방은 5칸, 큰 물건은 2칸', demo: 'hidden' },
+  dial: { emoji: '📻', title: '주파수', goal: '다이얼을 좌우로 움직여 잡음이 사라지는 곳을 찾고, 그곳에서 잠시 멈춰라', how: '다이얼이나 주파수 띠를 끌기 · PC는 ← →', demo: 'dial' },
+  drag: { emoji: '🪑', title: '바리케이드', goal: '가구를 끌어서 현관문 앞 표시된 곳에 놓아라', how: '끌어다 놓기 · PC는 가구에서 Enter', demo: 'drag' },
+  trace: { emoji: '🩹', title: '응급처치', goal: '점선을 따라 손가락으로 붕대를 감아라', how: '선을 벗어나면 멈춘다 · 멈춘 곳에서 다시 이어 그리기', demo: 'trace' },
+  light: { emoji: '🔦', title: '어둠 속 찾기', goal: '화면을 문질러 비추며 초록 비상구 표시를 찾아 탭하라', how: 'PC는 마우스로 비추거나 방향키, Enter 로 탭', demo: 'light' },
+  stealth: { emoji: '🚦', title: '무궁화 꽃', goal: '[전진]을 누르는 동안 앞으로 간다', how: '좀비가 움찔하면 곧 돌아본다, 바로 손을 떼라 · PC는 스페이스바', demo: 'stealth' },
+  balance: { emoji: '⚖️', title: '판자 건너기', goal: '기우는 표시를 좌우로 끌어 가운데 초록 구간에 붙잡아 둬라', how: '좌우로 끌기 · PC는 ← →', demo: 'balance' },
+  memory: { emoji: '🧠', title: '경로 기억', goal: '나타나는 화살표 순서를 기억했다가 똑같이 눌러라', how: '화살표 버튼 · PC는 방향키', demo: 'memory' },
+  code: { emoji: '🔐', title: '자물쇠', goal: '숫자 3자리를 맞혀라. 기회는 5번', how: '🟩 숫자와 자리 모두 맞음 · 🟨 숫자는 있지만 자리가 다름 · ⬛ 없는 숫자', demo: 'code' },
+  whack: { emoji: '🌙', title: '그림자 쫓기', goal: '창문에 그림자가 나타나면 바로 탭해서 쫓아내라', how: '4번 놓치면 실패', demo: 'whack' },
+};
+
+function loadSeen() {
+  try { const s = JSON.parse(window.localStorage.getItem(TUT_KEY) || 'null'); if (s && typeof s === 'object') return s; } catch (e) { /* 저장소 없음 */ }
+  return {};
+}
+function markSeen(type) {
+  const s = loadSeen();
+  s[type] = 1;
+  try { window.localStorage.setItem(TUT_KEY, JSON.stringify(s)); } catch (e) { /* 저장 실패는 무시 */ }
+}
+function resetSeen() {
+  try { window.localStorage.removeItem(TUT_KEY); } catch (e) { /* 무시 */ }
+}
+
+// 시범 그림 (손가락 👆 이 어떻게 누르는지)
+function demoHtml(kind) {
+  const finger = '<i class="dm-finger" aria-hidden="true">👆</i>';
+  const parts = {
+    timing: '<span class="dm-bar"><i class="dm-zone"></i><i class="dm-mark"></i></span>',
+    mash: '<span class="dm-gauge"><i></i></span>',
+    run: '<span class="dm-pads"><b>◀</b><b>▶</b></span>',
+    hold: '<span class="dm-gauge dm-slow"><i></i></span>',
+    swipe: '<span class="dm-rope"></span>',
+    hidden: '<span class="dm-photo"><i>💧</i><i>📻</i><i>🔦</i></span>',
+    dial: '<span class="dm-knob"><i></i></span>',
+    drag: '<span class="dm-drag"><i>🪑</i><b>🚪</b></span>',
+    trace: '<svg class="dm-zig" viewBox="0 0 100 40"><polyline points="5,20 20,6 35,34 50,6 65,34 80,6 95,20"/></svg>',
+    light: '<span class="dm-dark"><i class="dm-exit">🟩</i></span>',
+    stealth: '<span class="dm-st"><i>🧟</i><b>🏃</b></span>',
+    balance: '<span class="dm-plank"><i>🧍</i></span>',
+    memory: '<span class="dm-arrows"><i>⬆️</i><i>➡️</i><i>⬇️</i></span>',
+    code: '<span class="dm-code"><span>비번 <b>3 7 1</b></span><span>입력 <b>1 7 5</b> → 🟨🟩⬛</span></span>',
+    whack: '<span class="dm-wins"><i></i><i class="on"></i><i></i><i></i></span>',
+  };
+  return `<div class="mg-tut-demo demo-${kind}" aria-hidden="true">${parts[kind] || ''}${kind === 'code' ? '' : finger}</div>`;
+}
+
+// 처음이면 카드를 띄우고 [알겠어] 를 기다림 → Promise<seen(본 적 있었는지)>
+function mgTutorial(type) {
+  const g = MG_GUIDE[type];
+  if (!g || loadSeen()[type]) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const box = document.createElement('div');
+    box.className = 'mg-tut';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-labelledby', 'mgTutTitle');
+    box.innerHTML = `
+      <div class="mg-tut-box">
+        <h2 id="mgTutTitle"><span aria-hidden="true">${g.emoji}</span> ${esc(g.title)}</h2>
+        ${demoHtml(g.demo)}
+        <p class="mg-tut-goal">${esc(g.goal)}</p>
+        <p class="mg-tut-how">${esc(g.how)}</p>
+        <button type="button" class="btn" id="mgTutOk">알겠어</button>
+      </div>`;
+    document.body.appendChild(box);
+    const ok = box.querySelector('#mgTutOk');
+    ok.focus({ preventScroll: true });
+    ok.addEventListener('click', () => {
+      markSeen(type);
+      box.remove();
+      resolve(false);
+    }, { once: true });
+  });
+}

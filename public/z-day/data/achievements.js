@@ -11,7 +11,7 @@ const ACHIEVEMENTS = [
   { id: 'safeCracker', emoji: '🔐', name: '금고털이', desc: '창고 자물쇠를 두 번 안에 열었다', hint: '숫자는 처음부터 곁에 있었다' },
   { id: 'withCat', emoji: '🐱', name: '끝까지 함께', desc: '고양이와 함께 구조됐다', hint: '가방 속 작은 동행' },
   { id: 'harinDebt', emoji: '🚩', name: '은혜 갚은 아이', desc: '하린이에게 두 번 이상 도움을 받았다', hint: '베푼 것은 돌아온다' },
-  { id: 'wellFed', emoji: '🥫', name: '배부른 생존자', desc: '🥫 보급이 한 번도 바닥나지 않고 20일에 닿았다', hint: '찬장을 비우지 마라' },
+  { id: 'wellFed', emoji: '🥫', name: '배부른 생존자', desc: '🥫 식량이 한 번도 바닥나지 않고 20일에 닿았다', hint: '찬장을 비우지 마라' },
   { id: 'afterPanic', emoji: '🧠', name: '무너진 뒤에', desc: '패닉을 겪고도 구조됐다', hint: '한 번 무너져도 끝은 아니다' },
   { id: 'porter', emoji: '🧰', name: '짐꾼', desc: '2칸 아이템 두 개를 들고 15층 계단을 쉬지 않고 올랐다', hint: '무거운 가방, 가벼운 다리' },
   { id: 'firstSupply', emoji: '🪂', name: '첫 보급', desc: '옥상 보급 상자의 줄을 끝까지 당겼다', hint: '하늘에서 내려온 것' },

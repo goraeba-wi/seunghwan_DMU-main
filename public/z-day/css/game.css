@@ -3047,3 +3047,94 @@ button:focus-visible, [role="slider"]:focus-visible, a:focus-visible { outline: 
 .vol { display: grid; grid-template-columns: auto 1fr 3.2em; gap: 10px; align-items: center; margin: 4px 0 14px; font-weight: 700; }
 .vol input { width: 100%; accent-color: var(--amber); }
 .vol b { color: var(--muted); font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ⑨ 헬기 작별: 한 줄씩 천천히 */
+.farewell { display: grid; gap: 14px; }
+.fw-line { margin: 0; font-size: 18px; line-height: 1.7; word-break: keep-all; opacity: 0; animation: fw-in 1.4s ease forwards; }
+.fw-actions { opacity: 0; animation: fw-in 1s ease forwards; }
+@keyframes fw-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.door-break { color: var(--red); font-size: 20px; font-weight: 900; }
+
+/* ---------- 미니게임 설명 카드 ---------- */
+.mg-tut { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px; background: rgba(5, 2, 3, 0.78); animation: screen-in 0.3s ease both; }
+.mg-tut-box { width: min(380px, 100%); padding: 20px 20px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel-strong); text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); }
+.mg-tut-box h2 { margin: 0 0 12px; font-family: var(--font-display); font-size: 28px; font-weight: 400; letter-spacing: 0.02em; }
+.mg-tut-goal { margin: 12px 0 6px; font-size: 16px; font-weight: 800; line-height: 1.5; word-break: keep-all; }
+.mg-tut-how { margin: 0 0 16px; color: var(--muted); font-size: 13.5px; line-height: 1.5; word-break: keep-all; }
+.mg .mg-intro { transition: opacity 0.4s ease; }
+.mg.live .mg-intro { opacity: 0.55; }
+/* 시범 그림 */
+.mg-tut-demo { position: relative; height: 92px; margin: 0 auto; width: 220px; border-radius: 12px; background: rgba(0, 0, 0, 0.3); overflow: hidden; }
+.dm-finger { position: absolute; left: 50%; top: 52px; font-style: normal; font-size: 30px; transform: translateX(-50%); }
+.dm-bar { position: absolute; left: 20px; right: 20px; top: 20px; height: 18px; border-radius: 6px; background: var(--track); }
+.dm-zone { position: absolute; left: 40%; width: 20%; top: 0; bottom: 0; background: rgba(94, 224, 138, 0.5); }
+.dm-mark { position: absolute; top: -3px; bottom: -3px; width: 4px; background: #fff; animation: dm-mark 2s ease-in-out infinite alternate; }
+@keyframes dm-mark { from { left: 2%; } to { left: 96%; } }
+.demo-timing .dm-finger { animation: dm-tap 2s steps(1) infinite; }
+@keyframes dm-tap { 0%, 45%, 60%, 100% { transform: translateX(-50%) scale(1); } 48%, 56% { transform: translateX(-50%) scale(0.8); } }
+.dm-gauge { position: absolute; left: 30px; right: 30px; top: 20px; height: 14px; border-radius: 99px; background: var(--track); overflow: hidden; }
+.dm-gauge i { display: block; height: 100%; background: linear-gradient(90deg, var(--amber), var(--green)); animation: dm-fill 2.2s ease-in infinite; }
+.dm-slow i { animation-duration: 4s; animation-timing-function: linear; }
+@keyframes dm-fill { from { width: 0; } to { width: 100%; } }
+.demo-mash .dm-finger { animation: dm-mash 0.22s ease-in-out infinite alternate; }
+@keyframes dm-mash { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(0.75); } }
+.dm-pads { position: absolute; left: 30px; right: 30px; top: 14px; display: flex; justify-content: space-between; }
+.dm-pads b { display: grid; place-items: center; width: 60px; height: 32px; border: 2px solid rgba(255, 255, 255, 0.5); border-radius: 10px; }
+.demo-run .dm-finger { animation: dm-alt 0.8s steps(1) infinite; }
+@keyframes dm-alt { 0% { left: 30%; } 50% { left: 70%; } }
+.demo-hold .dm-finger { animation: dm-hold 4s ease infinite; }
+@keyframes dm-hold { 0%, 5% { transform: translateX(-50%) scale(1); } 10%, 95% { transform: translateX(-50%) scale(0.8); } }
+.dm-rope { position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: repeating-linear-gradient(transparent 0 6px, #b98a52 6px 12px); animation: dm-rope 0.7s linear infinite; }
+@keyframes dm-rope { from { background-position: 0 0; } to { background-position: 0 24px; } }
+.demo-swipe .dm-finger { animation: dm-swipe 0.9s ease-in infinite; left: 62%; }
+@keyframes dm-swipe { from { top: 6px; opacity: 1; } 80% { top: 56px; opacity: 1; } to { top: 60px; opacity: 0; } }
+.dm-photo { position: absolute; inset: 8px 30px 30px; display: flex; justify-content: space-around; align-items: center; border-radius: 8px; background: #3a2c26; font-size: 22px; }
+.dm-photo i { font-style: normal; }
+.demo-hidden .dm-finger { animation: dm-hid 3s steps(1) infinite; }
+@keyframes dm-hid { 0% { left: 28%; } 33% { left: 50%; } 66% { left: 72%; } }
+.dm-knob { position: absolute; left: 50%; top: 8px; width: 46px; height: 46px; margin-left: -23px; border: 3px solid rgba(255, 255, 255, 0.5); border-radius: 50%; animation: dm-rot 2.4s ease-in-out infinite alternate; }
+.dm-knob i { position: absolute; left: 50%; top: 4px; width: 4px; height: 14px; margin-left: -2px; background: var(--amber); border-radius: 2px; }
+@keyframes dm-rot { from { transform: rotate(-80deg); } to { transform: rotate(60deg); } }
+.demo-dial .dm-finger { animation: dm-sway 2.4s ease-in-out infinite alternate; }
+@keyframes dm-sway { from { left: 38%; } to { left: 62%; } }
+.dm-drag { position: absolute; inset: 10px 24px auto; display: flex; justify-content: space-between; font-size: 26px; }
+.dm-drag i { font-style: normal; animation: dm-carry 2.2s ease-in-out infinite; }
+.dm-drag-finger, .dm-drag .dm-finger { }
+.dm-drag ~ .dm-finger { animation: dm-carry-f 2.2s ease-in-out infinite; }
+@keyframes dm-carry { 0%, 15% { transform: translateX(0); } 70%, 100% { transform: translateX(120px); } }
+@keyframes dm-carry-f { 0%, 15% { left: 22%; } 70%, 100% { left: 76%; } }
+.dm-zig { position: absolute; left: 10px; right: 10px; top: 6px; width: 200px; height: 40px; }
+.dm-zig polyline { fill: none; stroke: rgba(255, 255, 255, 0.8); stroke-width: 2; stroke-dasharray: 4 3; }
+.demo-trace .dm-finger { animation: dm-zigf 2.6s linear infinite; }
+@keyframes dm-zigf { 0% { left: 6%; top: 20px; } 16% { left: 20%; top: 6px; } 33% { left: 35%; top: 34px; } 50% { left: 50%; top: 6px; } 66% { left: 65%; top: 34px; } 83% { left: 80%; top: 6px; } 100% { left: 94%; top: 20px; } }
+.dm-dark { position: absolute; inset: 0; background: radial-gradient(circle 26px at var(--dx, 30%) 50%, rgba(255, 240, 200, 0.25), rgba(0, 0, 0, 0.95) 30px); animation: dm-dark 2.6s ease-in-out infinite alternate; }
+.dm-exit { position: absolute; left: 70%; top: 30%; font-style: normal; font-size: 16px; }
+@property --dx { syntax: '<percentage>'; inherits: false; initial-value: 30%; }
+@keyframes dm-dark { from { --dx: 20%; } to { --dx: 72%; } }
+.demo-light .dm-finger { animation: dm-lightf 2.6s ease-in-out infinite alternate; }
+@keyframes dm-lightf { from { left: 20%; } to { left: 72%; } }
+.dm-st { position: absolute; inset: 10px 26px auto; display: flex; justify-content: space-between; font-size: 26px; }
+.dm-st i { font-style: normal; animation: dm-turn 3s steps(1) infinite; }
+.dm-st b { animation: dm-walk 3s linear infinite; }
+@keyframes dm-turn { 0%, 55% { transform: scaleX(1); } 60%, 85% { transform: scaleX(-1); filter: drop-shadow(0 0 6px var(--red)); } }
+@keyframes dm-walk { 0% { transform: translateX(0); } 55%, 100% { transform: translateX(60px); } }
+.demo-stealth .dm-finger { animation: dm-hold 3s ease infinite; }
+.dm-plank { position: absolute; left: 24px; right: 24px; top: 40px; height: 8px; border-radius: 3px; background: #8a6a48; }
+.dm-plank i { position: absolute; bottom: 4px; left: 50%; font-style: normal; font-size: 26px; animation: dm-sway2 1.6s ease-in-out infinite alternate; }
+@keyframes dm-sway2 { from { transform: translateX(-90%); } to { transform: translateX(-10%); } }
+.demo-balance .dm-finger { animation: dm-sway 1.6s ease-in-out infinite alternate-reverse; }
+.dm-arrows { position: absolute; inset: 8px 40px auto; display: flex; justify-content: space-around; font-size: 24px; }
+.dm-arrows i { font-style: normal; opacity: 0; animation: dm-flash 3s steps(1) infinite; }
+.dm-arrows i:nth-child(2) { animation-delay: 0.6s; }
+.dm-arrows i:nth-child(3) { animation-delay: 1.2s; }
+@keyframes dm-flash { 0%, 18% { opacity: 1; } 20%, 100% { opacity: 0; } }
+.demo-memory .dm-finger { animation: dm-tap 1s steps(1) infinite 2s; }
+.dm-code { position: absolute; inset: 14px 10px; display: grid; gap: 6px; place-content: center; font-size: 15px; }
+.dm-code b { font-family: var(--font-mono); letter-spacing: 2px; }
+.dm-wins { position: absolute; inset: 10px 24px auto; display: flex; justify-content: space-between; }
+.dm-wins i { width: 34px; height: 40px; border: 2px solid rgba(120, 160, 220, 0.6); border-radius: 3px; background: #142235; }
+.dm-wins i.on { background: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 32%), linear-gradient(transparent 45%, #000 46%), #142235; animation: dm-shadow 1.8s steps(1) infinite; }
+@keyframes dm-shadow { 0%, 60% { opacity: 1; } 61%, 100% { opacity: 0.3; } }
+.demo-whack .dm-finger { left: 40%; animation: dm-tap 1.8s steps(1) infinite; }
+body.calm-fx .mg-tut-demo * { animation-duration: 3s !important; }
+.set-tut { margin: 4px 0 12px; }

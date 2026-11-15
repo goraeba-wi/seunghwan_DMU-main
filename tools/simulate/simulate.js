@@ -51,7 +51,7 @@ class LocalLoader extends ResourceLoader {
 const N = Math.min(500, Number(ARGS[1] || 50));
 const tick = () => new Promise((r) => setImmediate(r));
 const IGNORE = /Not implemented: HTMLCanvasElement|Not implemented: window.scrollTo/;
-const NEXT_IDS = ['sceneNext', 'chaseNext', 'aidNext', 'gambleNext', 'newsNext', 'packNext', 'unpackNext', 'cardNext', 'marchNext', 'deathNext', 'eventNext', 'foodNext', 'gymNext', 'roofNext', 'epiNext'];
+const NEXT_IDS = ['sceneNext', 'chaseNext', 'aidNext', 'fwNext', 'gambleNext', 'newsNext', 'packNext', 'unpackNext', 'cardNext', 'marchNext', 'deathNext', 'eventNext', 'foodNext', 'gymNext', 'roofNext', 'epiNext'];
 
 async function playOne() {
   const errors = [];
@@ -105,6 +105,7 @@ async function playOne() {
     if (d.querySelector('.wrap').hasAttribute('inert')) continue;
     if ($('shareBtn')) { finished = true; break; }
     if ($('coldOpen')) { click($('coldOpen')); continue; } // 콜드 오픈: 탭해서 빨리 넘김
+    if ($('mgTutOk')) { click($('mgTutOk')); continue; } // 미니게임 설명 카드: [알겠어]
     if ($('startBtn')) { click($('startBtn')); continue; }
     // 미니게임 (js/minigames.js): 게임 시간 100ms(data-left 가 바뀔 때)마다 가상의 사람이 입력
     const mg = d.querySelector('#app .mg');
@@ -187,7 +188,7 @@ async function calibrate(per) {
       let ok = 0;
       for (let i = 0; i < per; i += 1) {
         const player = createPlayer({ win, d });
-        win.eval(`state = newState(); Object.keys(state.stats).forEach((k) => { state.stats[k] = ${s}; }); state.bars.health = 80; state.bars.mind = 60;
+        win.eval(`localStorage.setItem(TUT_KEY, JSON.stringify(Object.fromEntries(Object.keys(MG_GUIDE).map((k) => [k, 1])))); state = newState(); Object.keys(state.stats).forEach((k) => { state.stats[k] = ${s}; }); state.bars.health = 80; state.bars.mind = 60;
           window.__r = undefined; document.getElementById('app').innerHTML = '<div id="h"></div>';
           runMinigame(document.getElementById('h'), ${def}).then((r) => { window.__r = r; });`);
         for (let g = 0; g < 200000 && win.__r === undefined; g += 1) {

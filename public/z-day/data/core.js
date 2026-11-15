@@ -1,4 +1,4 @@
-// Z-DAY · 능력치 · 생존 막대(건강·보급·정신력) · 음식 보급 수치
+// Z-DAY · 능력치 · 생존 막대(건강·식량·정신력) · 음식 → 식량 수치
 // (일반 script 태그로 index.html 의 순서대로 로드. 최상위 const · function 은 모든 파일이 함께 씀)
 'use strict';
 
@@ -36,7 +36,7 @@ const SCORE_WEIGHTS = {
 //  color: 결과 화면 꺾은선 색 (어두운 배경에서 색약 구분 검증을 통과한 3색)
 const BARS = [
   { key: 'health', label: '건강',   emoji: '❤️', start: 80, color: '#ec4f8c' },
-  { key: 'supply', label: '보급',   emoji: '🥫', start: 0,  color: '#b08a12' },
+  { key: 'supply', label: '식량',   emoji: '🥫', start: 0,  color: '#b08a12', desc: '먹을 것과 마실 것' },
   { key: 'mind',   label: '정신력', emoji: '🧠', start: 70, color: '#3a9cd2' },
 ];
 const BAR_KEYS = BARS.map((b) => b.key);
@@ -61,7 +61,7 @@ const SURVIVAL = {
   },
 };
 
-// 음식 아이템 → 🥫 보급 (짐 풀기 이후 얻는 음식은 가방 대신 바로 🥫)
+// 음식 아이템 → 🥫 식량 (짐 풀기 이후 얻는 음식은 가방 대신 바로 🥫)
 const FOOD_SUPPLY = { ramen: 30, water: 20, can: 12 };
 const HOME_SUPPLY = 20; // 집에 원래 있던 것
 

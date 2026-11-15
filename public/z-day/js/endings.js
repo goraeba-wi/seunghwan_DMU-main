@@ -38,7 +38,7 @@ function endingFor(rule) {
     if (state.items.includes('cat')) return 'catAndMe';
     return has('leftFriend') ? 'lone' : 'leftFirst';
   }
-  // 진엔딩: 하린이를 도왔고 무리에 합류했고, ⑨ 시점 🧠 정신력이 40 이상
+  // 진엔딩: 하린이를 도왔고 무리에 합류했고, ⑨ 시점 🧠 정신력이 50 이상
   if (rule === 'yield') return has('helpedKid') && has('joinedGroup') && state.bars.mind >= 50 ? 'nextHeli' : 'leftBehind';
   if (rule === 'stay') return 'republic';
   return 'leftBehind'; // 시간 초과
@@ -244,4 +244,29 @@ function dexGridHtml(dex, mine) {
 
 function starText(n) {
   return '⭐'.repeat(n);
+}
+
+/* ---------- ⑨ 헬기 작별 장면 ---------- */
+// 사진 day20-heli · 프로펠러 소리는 멀어지고 따뜻한 배경음이 커짐 · 한 줄씩 천천히 · 마지막에 버튼 하나
+function renderFarewell() {
+  const key = state.died ? null : farewellKey();
+  if (!key) { next(); return; }
+  const f = FAREWELLS[key];
+  const lines = storyLines(f.lines);
+  state.time = HELI.time;
+  setHud(3);
+  setMood('warm', { heli: true }); // 아직 프로펠러
+  setTimeout(() => { if (document.querySelector('#app .farewell')) setMood('warm'); }, 900); // 1초 교차 페이드로 멀어짐
+  const step = REDUCED_MOTION ? 0.3 : 1.6;
+  showScene(`
+    <div class="farewell">
+      ${lines.map((l, i) => `<p class="fw-line" style="animation-delay:${(0.6 + i * step).toFixed(1)}s">${esc(l)}</p>`).join('')}
+      <div class="actions fw-actions" style="animation-delay:${(0.6 + lines.length * step).toFixed(1)}s">
+        <button class="btn" id="fwNext">${esc(f.button)}</button>
+      </div>
+    </div>
+  `, 'farewell-screen', { photo: 'heli', cap: 0.5 });
+  setScenePhoto('heli');
+  const b = document.getElementById('fwNext');
+  b.addEventListener('click', next, { once: true });
 }

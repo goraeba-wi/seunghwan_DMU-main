@@ -107,7 +107,7 @@ function newState() {
   return {
     seed,
     stats,
-    bars,         // ❤️ 건강 · 🥫 보급 · 🧠 정신력
+    bars,         // ❤️ 건강 · 🥫 식량 · 🧠 정신력
     unpacked: false,      // 부엌에 짐을 풀었는지 (이후 음식은 바로 🥫)
     history: {},          // 날짜 → { health, supply, mind } (결과 화면 그래프)
     pendingLog: [],       // 다음 일지에 붙을 카드 결과 줄
@@ -198,6 +198,7 @@ function buildSteps() {
   add({ kind: 'gymdoor', key: 'gymdoor', when: { not: { flags: ['harinTunnel'] } } });
   add({ kind: 'roof', key: 'roof' });
   add({ kind: 'question', key: 'heli', stage: 3, tag: `상황 ${CIRCLED[8]}`, data: HELI });
+  add({ kind: 'farewell', key: 'farewell' }); // 헬기 작별 (고른 직후, 시간 초과면 건너뜀)
   add({ kind: 'ending', key: 'ending' });
   add({ kind: 'epilogue', key: 'epilogue' });
   add({ kind: 'result' });
@@ -221,7 +222,7 @@ function stepDay(step) {
     return d.day != null ? d.day : null;
   }
   if (step.kind === 'card' || step.kind === 'march') return step.day;
-  if (step.kind === 'gymdoor' || step.kind === 'roof') return RESCUE_DAY;
+  if (step.kind === 'gymdoor' || step.kind === 'roof' || step.kind === 'farewell') return RESCUE_DAY;
   if (step.kind === 'news') return NEWS.day;
   if (step.kind === 'packing' || step.kind === 'unpack') return PACKING.day;
   if (step.kind === 'stairs') return STAIRS.day;
@@ -511,7 +512,7 @@ function renderBars(flash = {}) {
     const el = $hudBars.querySelector(`[data-bar="${b.key}"]`);
     const v = state.bars[b.key];
     el.querySelector('.bar-fill').style.width = `${v}%`;
-    // 보급은 짐을 풀기 전엔 비어 있는 게 정상이라 경고하지 않음
+    // 식량은 짐을 풀기 전엔 비어 있는 게 정상이라 경고하지 않음
     const low = v <= SURVIVAL.lowAt && (b.key !== 'supply' || state.unpacked);
     if (low && !el.classList.contains('low') && flash[b.key] === 'down') Sound.sfx('warn');
     el.classList.toggle('low', low);
@@ -617,6 +618,7 @@ function renderStep() {
   else if (step.kind === 'supply') renderSupply();
   else if (step.kind === 'radio') renderRadio();
   else if (step.kind === 'storeroom') renderStoreroom();
+  else if (step.kind === 'farewell') renderFarewell();
   else if (step.kind === 'watch') renderWatch();
   else if (step.kind === 'ending') renderEnding();
   else if (step.kind === 'epilogue') renderEpilogue();

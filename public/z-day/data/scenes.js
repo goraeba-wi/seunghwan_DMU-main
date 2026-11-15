@@ -19,7 +19,7 @@ const STEP1_QUESTIONS = [
         resultText: '본부장님이 시계를 봤다. 그 3초가 30분 같았다.',
       },
       {
-        text: '민재에게 SOS를 친다', effects: { coop: 10, calm: -5 },
+        text: '민재에게 SOS를 친다', effects: { coop: 10, calm: -5 }, setsFlag: 'sosMinjae',
         resultText: '민재가 말없이 자기 노트북을 내밀었다. 빚이 하나 생겼다.',
       },
       {
@@ -143,13 +143,13 @@ const PACKING = {
   goButton: '출발',
 };
 
-// 짐 풀기 (15층 계단 직후, 계단은 data/early.js 의 STAIRS): 가방 속 음식 → 🥫 보급 (값은 FOOD_SUPPLY, HOME_SUPPLY)
+// 짐 풀기 (15층 계단 직후, 계단은 data/early.js 의 STAIRS): 가방 속 음식 → 🥫 식량 (값은 FOOD_SUPPLY, HOME_SUPPLY)
 const UNPACK = {
   day: 0, time: '오전 8시', image: 'packing', imageFocus: '50% 55%', place: 'home', mood: 'unease',
   title: '부엌에 짐을 풀었다.',
   homeLabel: '집에 원래 있던 것',
-  note: '가방 속 먹을 것을 찬장에 옮겨 담았다. 이제 먹을 것은 🥫 막대로 관리한다.',
-  noteEmpty: '챙겨 온 먹을 것이 없다. 찬장에 남은 것뿐이다. 이제 먹을 것은 🥫 막대로 관리한다.',
+  note: '가방 속 먹을 것을 찬장에 옮겨 담았다. 이제 먹을 것은 🥫 식량 막대로 관리한다.',
+  noteEmpty: '챙겨 온 먹을 것이 없다. 찬장에 남은 것뿐이다. 이제 먹을 것은 🥫 식량 막대로 관리한다.',
 };
 
 // STEP 3: 상황 선택 (상황 ② 부터. ① 은 짐 싸기)
@@ -380,7 +380,7 @@ const STEP3_SITUATIONS = [
       },
       {
         text: '💊 내 약을 나눠준다', effects: { coop: 10, prep: -10, mind: 8 },
-        requires: { items: ['firstAid'] }, removeItem: 'firstAid',
+        requires: { items: ['firstAid'] }, removeItem: 'firstAid', setsFlag: 'gaveMeds',
         resultText: '이틀 뒤 기침이 멎었다. 민재가 말했다. "이 빚은 꼭 갚을게."',
       },
     ],

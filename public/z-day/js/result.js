@@ -139,7 +139,7 @@ function barChartHtml(history) {
       <p class="card-title">날짜별 생존 막대</p>
       <div class="chart-legend">${BARS.map((b) => `<span><i style="background:${b.color}"></i>${b.emoji} ${b.label}</span>`).join('')}</div>
       <div class="chart-box" id="chartBox">
-        <svg viewBox="0 0 ${w} ${h}" class="chart-svg" role="img" aria-label="날짜별 건강, 보급, 정신력 변화. 아래 표에 값이 있습니다.">
+        <svg viewBox="0 0 ${w} ${h}" class="chart-svg" role="img" aria-label="날짜별 건강, 식량, 정신력 변화. 아래 표에 값이 있습니다.">
           ${grid}${xTicks}${lines}
           <line class="ch-cross" id="chCross" y1="${padT}" y2="${h - padB}" x1="0" x2="0" hidden/>
         </svg>

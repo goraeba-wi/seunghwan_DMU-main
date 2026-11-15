@@ -16,7 +16,8 @@ function renderPacking(step) {
   const ids = Object.keys(PACKING.spots);
   const spots = ids.map((id) => ({ x: PACKING.spots[id][0], y: PACKING.spots[id][1], label: `${ITEMS[id].name} (${ITEMS[id].size}칸)` }));
   const packed = [];
-  const endAt = Date.now() + PACKING.seconds * 1000;
+  let endAt = Date.now() + PACKING.seconds * 1000;
+  let started = false; // 설명 카드를 닫아야 15초가 흐름
   let view = 'photo';
   let finished = false;
   let lineTimer = null;
@@ -58,7 +59,7 @@ function renderPacking(step) {
 
   // 챙기기 / 빼기. from: 날아가기 시작할 요소 (사진 속 핫스팟)
   const toggle = (id, from) => {
-    if (finished) return;
+    if (finished || !started) return;
     if (packed.includes(id)) {
       removeFrom(packed, id);
       sync();
@@ -147,7 +148,7 @@ function renderPacking(step) {
 
   // 3초마다 아직 안 챙긴 물건 하나가 살짝 반짝임 (연출용 난수)
   const hint = setInterval(() => {
-    if (view !== 'photo' || finished) return;
+    if (view !== 'photo' || finished || !started) return;
     const rest = [...$app.querySelectorAll('.spot:not(.packed)')];
     if (!rest.length) return;
     const b = rest[Math.floor(Math.random() * rest.length)];
@@ -157,6 +158,7 @@ function renderPacking(step) {
   }, PACKING.hintMs);
 
   const timer = setInterval(() => {
+    if (!started) return;
     const sec = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
     const s = $('packSec');
     if (s) s.textContent = sec;
@@ -183,6 +185,10 @@ function renderPacking(step) {
 
   window.addEventListener('resize', layoutPack);
   renderPhoto();
+  mgTutorial('hidden').then(() => {
+    started = true;
+    endAt = Date.now() + PACKING.seconds * 1000;
+  });
 }
 
 // 사진 크기: 세로 화면은 화면 폭에 맞춤 (가로 스크롤 없이 사진 전체, 남는 높이를 넘으면 그만큼 줄임), 가로 화면은 남는 높이 전부
@@ -282,13 +288,21 @@ function applyOut(out) {
   renderHudInv();
 }
 
-async function runZombieChase(staminaBefore) {
+// opts.fromRun: ④ 숨죽이기에 실패해 문이 부서진 경우 → 뿌리치기 없이 달리기부터
+async function runZombieChase(staminaBefore, opts = {}) {
   const z = ZOMBIE_CHASE;
   state.locked = true;
   updateJournalBtn();
+  addTo(state.flags, z.flag); // ④ 추격을 겪었음 (일지 10)
+  let host;
+  let ok;
+  if (opts.fromRun) {
+    await chaseRunAndAfter(z);
+    return;
+  }
   // 1. 뿌리치기
-  let host = chasePhase(z.grab);
-  let ok = await runMinigame(host, z.grab.game);
+  host = chasePhase(z.grab);
+  ok = await runMinigame(host, z.grab.game);
   if (!ok && staminaBefore < z.deathBelow) {
     applyEffects(z.grab.fail.effects);
     die(z.deathCause);
@@ -300,9 +314,13 @@ async function runZombieChase(staminaBefore) {
   }
   applyOut(ok ? z.grab.success : z.grab.fail);
   await chaseResult(host, (ok ? z.grab.success : z.grab.fail).text, ok);
-  addTo(state.flags, z.flag);
-  // 2. 달리기
-  host = chasePhase(z.run);
+  await chaseRunAndAfter(z);
+}
+
+// 2. 달리기 → 3. 도망칠 곳 → 4. 숨죽이기 → 5. 집으로
+async function chaseRunAndAfter(z) {
+  let host = chasePhase(z.run);
+  let ok;
   ok = await runMinigame(host, z.run.game);
   applyOut(ok ? z.run.success : z.run.fail);
   await chaseResult(host, (ok ? z.run.success : z.run.fail).text, ok);

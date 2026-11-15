@@ -96,7 +96,7 @@ const SUPPLY_BOX = {
   pickTitle: '상자 안에서 하나만 챙길 수 있다.',
   spillTitle: '쏟아진 것 중에 건진 건 하나뿐이다.',
   skip: '아무것도 가져가지 않는다',
-  // 후보: 가지고 있지 않은 도구 + 음식 (음식은 바로 🥫 보급)
+  // 후보: 가지고 있지 않은 도구 + 음식 (음식은 바로 🥫 식량)
   tools: {
     flashlight: '어두운 길에서도 길을 잃지 않는다',
     firstAid: '상처가 덧나기 전에 치료한다',
@@ -144,7 +144,11 @@ DOOR_SCENE.minigame = {
   intro: '손잡이가 다시 돈다. 숨을 죽여라.',
   fallback: { stat: '침착', min: 50 },
   success: { text: '숨을 참았다. 손잡이가 멈췄다.' },
-  fail: { effects: { mind: -10 }, text: '숨이 터져 나왔다. 문 밖의 무언가가 멈칫했다.' },
+  fail: {
+    effects: { mind: -10 }, chase: true, // 실패하면 ④ 선택지 없이 추격 (달리기부터, js/home.js)
+    text: '숨이 터져 나왔다. 문 밖의 무언가가 멈칫하더니, 문에 몸을 부딪치기 시작했다.',
+    breakText: '쾅! 현관문이 부서지며 열렸다.',
+  },
 };
 // [공구함] 바리케이드 → 🪑 바리케이드 쌓기 (성공하면 선택지 원래 효과 · 결과 + success)
 DOOR_SCENE.choices.find((c) => c.setsFlag === 'barricade').minigame = {

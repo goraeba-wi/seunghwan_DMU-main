@@ -90,6 +90,16 @@ function renderQuestionGame(step, q) {
     if (!out.text) { go(); return; }
     // 결과 한 줄을 잠깐 보여준 뒤 선택지로
     host.insertAdjacentHTML('afterend', `<p class="choice-result" role="status"><b class="judge-tag ${ok ? 'ok' : 'fail'}">${ok ? '성공' : '실패'}</b> ${esc(out.text)}</p>`);
+    if (!ok && out.chase) { // 문이 부서지고 추격 (이 장면의 선택지는 건너뜀)
+      setTimeout(() => {
+        if (!host.isConnected) return;
+        host.parentNode.insertAdjacentHTML('beforeend', `<p class="choice-result door-break" role="status">${esc(out.breakText)}</p>`);
+        Sound.sfx('stamp');
+        shakeScreen(0);
+        setTimeout(() => { if (host.isConnected) runZombieChase(null, { fromRun: true }); }, REDUCED_MOTION ? 900 : 1600);
+      }, REDUCED_MOTION ? 1000 : 1800);
+      return;
+    }
     setTimeout(go, REDUCED_MOTION ? 1200 : 1800);
   });
 }
