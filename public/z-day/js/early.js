@@ -72,6 +72,10 @@ function showSceneNext(host, text, ok) {
 
 function renderQuestionGame(step, q) {
   const host = showGameScene({ ...q, day: state.day });
+  if (q.image === 'handle') { // ④ 새벽 현관: 손잡이 · 노크 · 문 긁는 소리
+    setTimeout(() => Sound.sfx('knock'), 300);
+    setTimeout(() => Sound.sfx('scratch'), 1500);
+  }
   setHud(step.stage);
   runMinigame(host, q.minigame).then((ok) => {
     const out = (ok ? q.minigame.success : q.minigame.fail) || {};

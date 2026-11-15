@@ -166,6 +166,7 @@ function runColdOpen(onDone) {
     <p class="co-hint">화면을 탭하면 빨리 넘어갑니다</p>`;
   document.body.appendChild(box);
   hideHud();
+  Sound.heart('cold', 84);
   if (navigator.vibrate) { try { navigator.vibrate([90, 140, 90]); } catch (e) { /* 진동 없음 */ } }
 
   const lineEls = [...box.querySelectorAll('.co-line')];
@@ -181,6 +182,7 @@ function runColdOpen(onDone) {
     if (phase === 'done') return;
     phase = 'done';
     clear();
+    Sound.heart('cold', 0);
     storageSet(INTRO_KEY, 1);
     box.remove();
     onDone();

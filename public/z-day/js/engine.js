@@ -513,6 +513,7 @@ function renderBars(flash = {}) {
     el.querySelector('.bar-fill').style.width = `${v}%`;
     // 보급은 짐을 풀기 전엔 비어 있는 게 정상이라 경고하지 않음
     const low = v <= SURVIVAL.lowAt && (b.key !== 'supply' || state.unpacked);
+    if (low && !el.classList.contains('low') && flash[b.key] === 'down') Sound.sfx('warn');
     el.classList.toggle('low', low);
     el.setAttribute('aria-label', `${b.label} ${v <= SURVIVAL.lowAt ? '위험' : v < 60 ? '보통' : '좋음'}`);
     if (!flash[b.key]) return;
@@ -940,6 +941,7 @@ function closeJournal(silent) {
 
 function renderJournalPage(dir) {
   const e = state.journal[jv.page];
+  Sound.sfx('page');
   const im = e.image && SCENE_IMAGES[e.image];
   const photo = im && imgOk[e.image] !== false
     ? `<figure class="jr-photo" data-photo="${e.image}"${imgOk[e.image] ? '' : ' hidden'}>` +
@@ -960,6 +962,8 @@ function renderJournalPage(dir) {
   $jrBook.classList.remove('final-shake');
   if (e.stamp) {
     $jrBook.style.setProperty('--stamp-delay', `${e.lines.length * JOURNAL_LINE_MS + 700}ms`);
+    const page = jv.page;
+    setTimeout(() => { if (jv.open && jv.page === page) Sound.sfx('stamp'); }, e.lines.length * JOURNAL_LINE_MS + 700);
     void $jrBook.offsetWidth;
     if (!settings.calmFx) $jrBook.classList.add('final-shake');
   }

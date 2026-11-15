@@ -36,6 +36,7 @@ function playJudge(host, stat, ok) {
       if (!box.isConnected) return; // 화면이 바뀌었으면 멈춤
       box.classList.add(ok ? 'ok' : 'fail');
       achNoteJudge(ok); // 도전 과제: 판정 실패 횟수
+      Sound.sfx(ok ? 'ok' : 'fail');
       box.querySelector('.judge-text').textContent = ok ? '성공!' : '실패';
       if (!ok) vibrate(120);
       setTimeout(resolve, REDUCED_MOTION ? 250 : JUDGE.showMs);
@@ -157,6 +158,7 @@ function runMinigame(host, def) {
         game.classList.add('done');
         game.querySelectorAll('button').forEach((b) => { b.disabled = true; });
         achNoteMinigame(ok); // 도전 과제: 이번 판 미니게임 성공 · 실패
+        Sound.sfx(ok ? 'ok' : 'fail');
         if (!ok) vibrate(200);
         game.insertAdjacentHTML('beforeend', `<p class="run-verdict ${ok ? 'ok' : 'fail'}" role="status">${ok ? '성공!' : '실패'}</p>`);
         setTimeout(() => { if (game.isConnected) { restorePhoto(); resolve(ok); } }, REDUCED_MOTION ? 300 : MG.verdictMs);
@@ -343,7 +345,7 @@ const MINIGAME_TYPES = {
       btn.addEventListener('pointerleave', release);
       btn.addEventListener('pointercancel', release);
       api.keys((k) => { if (k === ' ') { press(); return true; } return false; }, (k) => { if (k === ' ') { release(); return true; } return false; });
-      api.onCleanup(() => { document.body.classList.remove('mg-holding'); document.body.style.removeProperty('--hold'); });
+      api.onCleanup(() => { document.body.classList.remove('mg-holding'); document.body.style.removeProperty('--hold'); Sound.heart('hold', 0); });
       return () => {
         let idle = 0;
         const id = setInterval(() => {
@@ -354,6 +356,7 @@ const MINIGAME_TYPES = {
           fill.style.width = `${Math.min(100, t * 100)}%`;
           document.body.classList.add('mg-holding');
           document.body.style.setProperty('--hold', t.toFixed(2));
+          Sound.heart('hold', 70 + t * 80);
           api.setLeft(need - held);
           if (!shook && t >= 0.5) { shook = true; shakeScreen(0); }
           if (held >= need) api.finish(true);
@@ -489,6 +492,7 @@ Object.assign(MINIGAME_TYPES, {
         const n = noise();
         api.game.style.setProperty('--noise', n.toFixed(2));
         document.body.style.setProperty('--noise', n.toFixed(2));
+        Sound.static(Math.max(0.05, n));
         api.game.dataset.off = String(Math.round(v - target));
         bars.forEach((b) => { b.style.height = `${8 + Math.random() * 92 * n}%`; });
       };
@@ -522,7 +526,7 @@ Object.assign(MINIGAME_TYPES, {
         return false;
       }, null, { repeat: true });
       document.body.classList.add('mg-static');
-      api.onCleanup(() => { document.body.classList.remove('mg-static'); document.body.style.removeProperty('--noise'); });
+      api.onCleanup(() => { document.body.classList.remove('mg-static'); document.body.style.removeProperty('--noise'); Sound.static(0); });
       draw();
       return () => {
         api.countdown(((def.seconds || 8) + (def.extraSeconds || 0)) * 1000 * (ctx.hard ? MG.hardTime : 1), (left) => {
@@ -777,7 +781,7 @@ Object.assign(MINIGAME_TYPES, {
       btn.addEventListener('pointerdown', (e) => { e.preventDefault(); press(); });
       ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => btn.addEventListener(t, release));
       api.keys((k) => { if (k === ' ' || k === 'ArrowUp') { press(); return true; } return false; }, (k) => { if (k === ' ' || k === 'ArrowUp') { release(); return true; } return false; });
-      const setPhase = (p) => { phase = p; pic.dataset.phase = p; api.game.dataset.phase = p; };
+      const setPhase = (p) => { if (p === 'look') Sound.sfx('whoosh'); phase = p; pic.dataset.phase = p; api.game.dataset.phase = p; };
       setPhase('back');
       return () => {
         const id = setInterval(() => {

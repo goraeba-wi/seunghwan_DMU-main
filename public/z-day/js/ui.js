@@ -14,11 +14,13 @@ const $setNoTimer = document.getElementById('setNoTimer');
 const settings = loadSettings();
 
 function loadSettings() {
-  const s = { calmFx: REDUCED_MOTION, noTimer: false };
+  const s = { calmFx: REDUCED_MOTION, noTimer: false, sound: true, volume: 0.4 };
   try {
     const saved = JSON.parse(window.localStorage.getItem(SETTINGS_KEY) || 'null');
     if (saved && typeof saved.calmFx === 'boolean') s.calmFx = saved.calmFx;
     if (saved && typeof saved.noTimer === 'boolean') s.noTimer = saved.noTimer;
+    if (saved && typeof saved.sound === 'boolean') s.sound = saved.sound;
+    if (saved && typeof saved.volume === 'number' && saved.volume >= 0 && saved.volume <= 1) s.volume = saved.volume;
   } catch (e) { /* 저장소를 못 써도 기본값으로 진행 */ }
   return s;
 }
@@ -34,7 +36,30 @@ function applySettings() {
   $setCalm.checked = settings.calmFx;
   $setNoTimer.checked = settings.noTimer;
   if (settings.noTimer) stopChoiceTimer();
+  // 소리: HUD 🔊/🔇 · 볼륨 슬라이더
+  $setVolume.value = String(Math.round(settings.volume * 100));
+  $setVolumeVal.textContent = `${Math.round(settings.volume * 100)}%`;
+  $hudSound.textContent = settings.sound ? '🔊' : '🔇';
+  $hudSound.setAttribute('aria-label', settings.sound ? '소리 끄기' : '소리 켜기');
+  $hudSound.setAttribute('aria-pressed', String(!settings.sound));
+  if (typeof Sound !== 'undefined') Sound.applyVolume();
 }
+
+const $hudSound = document.getElementById('hudSound');
+const $setVolume = document.getElementById('setVolume');
+const $setVolumeVal = document.getElementById('setVolumeVal');
+$hudSound.addEventListener('click', () => {
+  settings.sound = !settings.sound;
+  if (settings.sound) Sound.unlock();
+  saveSettings();
+  applySettings();
+});
+$setVolume.addEventListener('input', () => {
+  settings.volume = Number($setVolume.value) / 100;
+  if (settings.volume > 0 && !settings.sound) settings.sound = true;
+  saveSettings();
+  applySettings();
+});
 
 $setCalm.addEventListener('change', () => {
   settings.calmFx = $setCalm.checked;
@@ -46,6 +71,9 @@ $setNoTimer.addEventListener('change', () => {
   saveSettings();
   applySettings();
 });
+
+// 버튼 탭: 짧은 클릭 소리
+document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('button')) Sound.sfx('click'); }, true);
 
 /* ---------- 하단 시트 (가방 패널 · 설정) ---------- */
 
@@ -300,6 +328,7 @@ function pickDiscard(newId) {
 
 // 🥫 보급 획득: 카드가 떠올라 HUD 🥫 막대로 날아감 (값은 바로, 깜빡임은 닿을 때)
 function gainSupply(emoji, name, amount) {
+  Sound.sfx('gain');
   const landed = fxToBar({ emoji, name }, 'supply', null);
   changeBar('supply', amount, { delay: landed });
   return landed;
@@ -411,6 +440,7 @@ function landSlot(id) {
 // kind: gain | use | lose | full. 연출은 순서대로 하나씩
 function fxItem(kind, id, target) {
   const it = info(ITEMS, id);
+  if (kind === 'gain' || kind === 'lose') Sound.sfx(kind);
   const from = kind === 'use' ? slotRect(id) : null; // 사라지기 전 슬롯 위치
   $itemSr.textContent = `${it.name} ${FX_LABELS[kind]}`;
   fxChain = fxChain.then(() => playFx(kind, id, it, from, target)).catch(() => {});
@@ -522,6 +552,7 @@ function setMood(mood, fx = {}) {
   b.classList.toggle('fx-ambulance', !!fx.ambulance);
   const want = (MOOD_PARTICLES[mood] || []).concat(fx.rain ? ['rain'] : []);
   moodParticles.set(want, fx.intensity === 'max' ? 1.8 : 1);
+  Sound.scene(mood, ['rain', 'snow', 'heli'].filter((k) => fx[k])); // 배경음 (비 · 눈 · 헬기 겹침)
 }
 
 // 장면 본문의 특정 문장이 나올 때 화면을 0.3초 흔듦
@@ -740,6 +771,7 @@ function startChoiceTimer(ms, onTimeout) {
 
 function drawTimer() {
   const frac = Math.max(0, ct.left / ct.total);
+  if (ct.active) Sound.heart('timer', 75 + (1 - frac) * 75);
   $choiceTimerBar.style.width = `${frac * 100}%`;
   $choiceTimer.classList.toggle('low', ct.left <= TIMER_LOW_MS);
   $timerEdge.style.setProperty('--sq', (1 - frac).toFixed(3));
@@ -766,6 +798,7 @@ function drawTunnel(frac) {
 }
 
 function stopChoiceTimer() {
+  Sound.heart('timer', 0);
   clearInterval(ct.id);
   ct.active = false;
   ct.onTimeout = null;

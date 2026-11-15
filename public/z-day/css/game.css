@@ -3042,3 +3042,8 @@ button:focus-visible, [role="slider"]:focus-visible, a:focus-visible { outline: 
 .ach-new { border-color: var(--gold); box-shadow: 0 0 18px rgba(255, 207, 74, 0.25); }
 .ach-new .card-title { color: var(--gold); }
 .ach-new .ach-row { background: transparent; border: 0; padding: 4px 0; }
+
+/* 설정: 소리 크기 */
+.vol { display: grid; grid-template-columns: auto 1fr 3.2em; gap: 10px; align-items: center; margin: 4px 0 14px; font-weight: 700; }
+.vol input { width: 100%; accent-color: var(--amber); }
+.vol b { color: var(--muted); font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }

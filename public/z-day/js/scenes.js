@@ -45,12 +45,14 @@ function renderStart() {
 
   // 새 게임: 저장 삭제 → 콜드 오픈 → 일지 1
   const startNew = () => {
+    Sound.unlock(); // 모바일 자동재생 제한: 누르는 순간 오디오 시작
     clearSave();
     state = newState();
     runColdOpen(() => renderStep());
   };
   if (save) {
     document.getElementById('continueBtn').addEventListener('click', () => {
+      Sound.unlock();
       if (!resumeGame()) renderStart();
     });
     document.getElementById('newBtn').addEventListener('click', () => {
