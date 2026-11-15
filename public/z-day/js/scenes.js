@@ -177,6 +177,7 @@ function renderQuestion(step) {
             <span>${label}</span>
             ${c.tag ? `<span class="choice-tag">${c.tag}</span>` : ''}
             ${locked && c.disabledText ? `<span class="choice-note">${c.disabledText}</span>` : ''}
+            ${c.warn && meets(c.warn.when) ? `<span class="choice-warn">${c.warn.text}</span>` : ''}
           </span>
           ${choiceBarsHtml(c)}${checkIconHtml(c.check && c.check.stat)}
         </button>`;

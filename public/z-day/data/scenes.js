@@ -467,6 +467,8 @@ const DECISION = {
     { text: '오늘 떠난다', resultText: '가방 끈을 조였다. 오늘 간다.' },
     {
       text: '이틀 더 버틴다', effects: { mind: 10 }, setsFlag: 'lateStart',
+      // ❤️ 40 이하면 붉은 경고 (8일차 강행군)
+      warn: { when: { below: { health: 41 } }, text: '⚠ 지금 몸 상태로는 강행군이 위험하다' },
       resultText: '문을 다시 잠갔다. 이틀만 더 숨을 고르자. 물 없이 버틴 이틀이었다.',
     },
   ],

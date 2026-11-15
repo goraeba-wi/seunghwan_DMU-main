@@ -307,7 +307,7 @@ const CARDS = [
 const MARCH = {
   day: 8, deck: 'road', title: '🥾 강행군',
   text: '쉬지 않고 걸었다. 발바닥이 터졌다.',
-  effects: { health: -23 },
+  effects: { health: -12 },
 };
 
 // 카드 일정. after: 이 장면 뒤에 들어감 (s4 = 상황 ④, decision = 떠날 결심, s6 뒤는 이벤트 다음)

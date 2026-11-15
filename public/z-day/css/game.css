@@ -2992,3 +2992,5 @@ body.portrait .cd-now { font-size: 24px; line-height: 1.2; }
 /* 사진 위 미니게임 중: 배경 사진 자리로 비워 둔 공간을 접음 (가로 화면) */
 body.mg-photo-on:not(.portrait) .scene-space { flex: 0 0 8px; }
 body.mg-photo-on:not(.portrait) .mg .mg-pic { width: min(100%, calc(52vh * var(--ar, 0.747))); }
+/* 선택지 경고 (예: ❤️ 가 낮을 때 강행군) */
+.choice-warn { display: block; margin-top: 3px; color: var(--red); font-size: 12.5px; font-weight: 800; text-shadow: 0 0 8px rgba(255, 51, 68, 0.35); }
