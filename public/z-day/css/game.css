@@ -2828,8 +2828,7 @@ body.photo-red .stage-fill { filter: blur(90px) sepia(0.7) saturate(2.6) hue-rot
 /* 사진 속 짐 싸기: 사진이 주인공 (세로 화면 70% 이상), 글 영역은 타이머와 안내 한 줄 */
 .screen.packing2 { padding-top: 0; }
 .pk2 { position: relative; display: flex; flex-direction: column; }
-.pk2-photo { position: relative; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
-.pk2-photo::-webkit-scrollbar { display: none; }
+.pk2-photo { position: relative; overflow: hidden; }
 body.portrait .pk2-photo { margin: 0 -18px; }
 .pk2-list {
   position: absolute;
@@ -2929,3 +2928,67 @@ body.calm-fx .dg-door { animation: none; }
     radial-gradient(circle at 100% 100%, rgba(4, 2, 3, 0.85) 0, rgba(4, 2, 3, 0.55) 18%, rgba(4, 2, 3, 0) 34%),
     linear-gradient(to bottom, transparent 82%, rgba(11, 7, 8, 0.85));
 }
+
+/* ---------- 탈출 파트 미니게임 ---------- */
+/* 사진 위에서 하는 미니게임: 배경 사진 대신 미니게임 안에 사진 전체 (잘리지 않음) */
+.mg .mg-pic { width: min(100%, calc(56vh * var(--ar, 0.747))); border-radius: 10px; overflow: hidden; cursor: default; }
+body.portrait .mg .mg-pic { width: min(100%, calc(46dvh * var(--ar, 0.747))); }
+/* light: 어둠 속 불빛 */
+.lt-exit { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; font-size: 15px; line-height: 1; }
+.lt-exit b { color: #6dff9a; font-size: 9px; letter-spacing: 0.08em; text-shadow: 0 0 6px #2bff6a; }
+.lt-dark {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--lx, 50%) var(--ly, 50%), rgba(0, 0, 0, 0.05) 0, rgba(0, 0, 0, 0.25) calc(var(--lr, 40px) * 0.7), rgba(2, 1, 1, 0.985) var(--lr, 40px));
+  pointer-events: none;
+}
+.lt-lighter { animation: lighter 0.9s steps(4) infinite; }
+@keyframes lighter { 0%, 100% { opacity: 1; } 30% { opacity: 0.93; } 55% { opacity: 1; } 70% { opacity: 0.9; } }
+body.calm-fx .lt-lighter { animation: none; }
+/* stealth: 무궁화 꽃이 피었습니다 */
+.st-zombie { position: absolute; width: 13%; aspect-ratio: 0.45; transform: translate(-50%, -50%); border-radius: 40% 40% 10% 10%; transition: box-shadow 0.1s; }
+.mg-pic[data-phase="twitch"] .st-zombie { animation: st-twitch 0.12s linear 3; }
+.mg-pic[data-phase="look"] .st-zombie { box-shadow: 0 0 0 3px rgba(255, 51, 68, 0.9), 0 0 26px 8px rgba(255, 51, 68, 0.6); }
+.mg-pic[data-phase="look"] .st-zombie::after { content: "👀"; position: absolute; top: -6%; left: 50%; transform: translateX(-50%); font-size: 18px; }
+@keyframes st-twitch { 0%, 100% { transform: translate(-50%, -50%); } 50% { transform: translate(-46%, -50%) rotate(3deg); } }
+.st-track { position: absolute; left: 6%; right: 6%; bottom: 8%; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.35); }
+.st-track::after { content: "🏁"; position: absolute; right: -14px; top: -14px; font-size: 18px; }
+.st-me { position: absolute; left: 0; top: -14px; font-style: normal; font-size: 22px; transform: translateX(-50%) scaleX(-1); transition: left 0.1s linear; }
+.st-alert { position: absolute; left: 0; right: 0; top: 6%; margin: 0; color: #ffd0d4; font-weight: 800; text-shadow: 0 1px 4px #000; }
+.st-go.down { background: rgba(94, 224, 138, 0.2); border-color: var(--green); }
+/* balance: 판자 */
+.bl-board { position: relative; height: 70px; border-bottom: 10px solid #8a6a48; border-radius: 4px; background: linear-gradient(transparent 60%, rgba(0, 0, 0, 0.4)); touch-action: none; cursor: ew-resize; }
+.bl-zone { position: absolute; left: 29.75%; right: 29.75%; bottom: -10px; height: 10px; background: rgba(94, 224, 138, 0.55); }
+.bl-me { position: absolute; bottom: 0; font-style: normal; font-size: 40px; line-height: 1; transform: translateX(-50%); }
+.bl-board.off .bl-me { filter: drop-shadow(0 0 8px var(--red)); }
+.bl-board.off { border-bottom-color: var(--red); }
+/* memory */
+.mm-show { display: grid; place-items: center; height: 72px; font-size: 52px; }
+.mm-show.flash { animation: pop 0.3s ease-out; }
+.mm-pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.mm-pad .mg-btn { min-height: 56px; font-size: 26px; }
+/* code: 자물쇠 */
+.cd-rows { display: grid; gap: 4px; justify-content: center; }
+.cd-row { display: flex; gap: 6px; align-items: center; min-height: 26px; font-family: ui-monospace, Consolas, monospace; font-size: 18px; }
+.cd-row span { display: inline-grid; place-items: center; width: 24px; }
+.cd-row b { margin-left: 8px; font-size: 16px; letter-spacing: 2px; }
+.cd-now { display: flex; gap: 10px; justify-content: center; font-family: ui-monospace, Consolas, monospace; font-size: 34px; font-weight: 900; }
+.cd-now .fixed { color: var(--green); }
+.cd-pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.cd-pad .mg-btn { min-height: 46px; font-size: 20px; }
+/* whack: 창문의 그림자 */
+.wh-win { position: absolute; padding: 0; border: 0; border-radius: 4px; background: transparent; cursor: pointer; }
+.wh-win i { position: absolute; inset: 12% 22% 0; border-radius: 45% 45% 8% 8%; background: radial-gradient(ellipse at 50% 22%, #050304 22%, transparent 23%), linear-gradient(transparent 30%, #050304 31%); opacity: 0; transform: translateY(30%); transition: opacity 0.15s, transform 0.15s; }
+.wh-win.on i { opacity: 0.92; transform: none; }
+.wh-win.on { box-shadow: inset 0 0 0 2px rgba(255, 51, 68, 0.6); }
+.wh-win.hit { animation: wh-hit 0.3s ease-out; }
+@keyframes wh-hit { 0% { box-shadow: inset 0 0 0 3px var(--green), 0 0 18px var(--green); } 100% { box-shadow: none; } }
+.cd-row:not([data-fb]) { display: none; } /* 아직 안 쓴 기회 줄은 숨김 (남은 기회는 글로) */
+.cd-left { margin: 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+body.portrait .cd-pad .mg-btn { min-height: 36px; }
+body.portrait .mg-code .mg-body { gap: 5px; }
+body.portrait .mg-code .mg-intro { margin-bottom: 4px; }
+body.portrait .cd-now { font-size: 24px; line-height: 1.2; }
+/* 사진 위 미니게임 중: 배경 사진 자리로 비워 둔 공간을 접음 (가로 화면) */
+body.mg-photo-on:not(.portrait) .scene-space { flex: 0 0 8px; }
+body.mg-photo-on:not(.portrait) .mg .mg-pic { width: min(100%, calc(52vh * var(--ar, 0.747))); }

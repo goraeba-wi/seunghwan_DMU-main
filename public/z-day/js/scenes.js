@@ -294,11 +294,16 @@ function onChoose(choice, btn, forced) {
 
   // 고르기 직전 상태로 variant 와 사망 여부를 정한 뒤 결과 적용 (스탯 변화는 화면에 보여주지 않음)
   const picked = resolve(choice);
-  // 선택지 미니게임 (바리케이드 쌓기 등): 결과에 따라 효과 적용 (js/home.js)
+  // 선택지 미니게임 (바리케이드 · 탈출 경로 · 편의점 합류): 결과를 선택지에 덮어쓴 뒤 평소처럼 처리 (js/escape.js)
   if (picked.minigame) {
-    runChoiceMinigame(picked, btn);
+    playChoiceMinigame(picked).then((r) => resolveChoice(r.picked, btn, r.ok));
     return;
   }
+  resolveChoice(picked, btn, null);
+}
+
+// 고른 선택지의 결과 처리 (판정 · 사망 · extras · 결과 문구). mgOk: 선택지 미니게임 결과 (없으면 null)
+function resolveChoice(picked, btn, mgOk) {
   // 판정(check): 선택 효과 적용 전 능력치로 굴림 (시드)
   const check = picked.check || null;
   const checkOk = check ? rollCheck(check) : null;
@@ -354,7 +359,8 @@ function onChoose(choice, btn, forced) {
       if (text) texts.push(text);
     }
     let delay = 420;
-    const resultText = fillText([checkText, picked.resultText, ...texts].filter(Boolean).join(' '));
+    const mgText = mgOk == null ? '' : `<b class="judge-tag ${mgOk ? 'ok' : 'fail'}">${mgOk ? '성공' : '실패'}</b>`;
+    const resultText = fillText([mgText, checkText, picked.resultText, ...texts].filter(Boolean).join(' '));
     if (resultText) {
       showChoiceResult(resultText);
       delay = RESULT_TEXT_MS;

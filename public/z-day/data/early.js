@@ -153,8 +153,8 @@ DOOR_SCENE.choices.find((c) => c.setsFlag === 'barricade').minigame = {
   items: [{ emoji: '🍽️', name: '식탁' }, { emoji: '👟', name: '신발장' }, { emoji: '🪑', name: '의자' }],
   zone: { emoji: '🚪', label: '현관문' },
   fallback: { stat: '준비', min: 50 },
-  success: { effects: { mind: 10 } },
-  fail: { effects: { mind: 3 }, resultText: '다 막기도 전에 소리가 멈췄다. 어설픈 바리케이드였다.' },
+  success: { plus: { mind: 10 } },
+  fail: { effects: { mind: 3 }, setsFlag: null, resultText: '다 막기도 전에 소리가 멈췄다. 어설픈 바리케이드였다.' },
 };
 
 // "문을 열어본다" 에서 좀비가 나왔을 때 (대박 · 아무것도 없음은 GAMBLE 그대로)

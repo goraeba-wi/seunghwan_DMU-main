@@ -119,8 +119,9 @@ const JOURNALS = [
     ],
   },
   {
-    before: 's7', date: '2026년 11월 15일 일요일', weather: '첫눈', dday: 'D+12',
+    before: 'watch', date: '2026년 11월 15일 일요일', weather: '첫눈', dday: 'D+12',
     lines: [
+      { when: { flags: ['openedStore'] }, text: '창고에서 나온 통조림으로 사흘을 버텼다.' },
       { when: { flags: ['joinedGroup'] }, text: '편의점 무리와 지낸 지 나흘. 강 사장은 무뚝뚝하지만 밥은 꼬박꼬박 챙겨줬다.' },
       { when: { not: { flags: ['joinedGroup'] } }, text: '민재와 둘이 빈 사무실 건물에 숨어든 지 나흘째다.' },
       '창밖으로 첫눈이 내렸다. 이런 때에도 눈은 예쁘다.',

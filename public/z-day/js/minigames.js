@@ -1,4 +1,4 @@
-// Z-DAY · 판정 연출 · 미니게임 엔진 (timing · mash · run · hold · swipe · hidden · dial · drag · trace). 새 미니게임 타입은 MINIGAME_TYPES 에 추가
+// Z-DAY · 판정 연출 · 미니게임 엔진 (timing · mash · run · hold · swipe · hidden · dial · drag · trace · light · stealth · balance · memory · code · whack). 새 미니게임 타입은 MINIGAME_TYPES 에 추가
 // (일반 script 태그로 index.html 의 순서대로 로드. 최상위 const · function 은 모든 파일이 함께 씀)
 'use strict';
 
@@ -78,7 +78,7 @@ const MG = { introMs: 1000, verdictMs: 900, tickMs: 100, hardTime: 0.9, hardGain
 function runMinigame(host, def) {
   state.locked = true;
   updateJournalBtn();
-  if (settings.noTimer) {
+  if (settings.noTimer && !def.untimed) { // untimed(자물쇠 등 시간 제한 없는 것)는 그대로 진행
     const fn = typeof def.fallback === 'function';
     const ok = fn ? def.fallback() : rollCheck(def.fallback);
     return playJudge(host, fn ? (def.fallbackStat || def.stat) : def.fallback.stat, ok).then(() => ok);
@@ -87,11 +87,27 @@ function runMinigame(host, def) {
   const ctx = {
     hard: state.bars.health <= MG.hardAt,
     stat: val(statKey(def.stat || 'luck')),
+    harder: def.harder || 1, // 1.2 → 한 단계 어렵게 (lateStart 등)
+  };
+  // 사진과 상호작용하는 타입: 진행 중에는 배경 사진 대신 미니게임 안의 사진을 씀 (끝나면 되돌림)
+  const photoKey = type.photo ? (curScene.key || bgPhoto.key) : null;
+  if (type.photo) {
+    curScene.key = null;
+    clearScenePhoto();
+    document.body.classList.add('mg-photo-on'); // 배경 사진 자리(빈 공간)를 접음
+    fitPortrait();
+  }
+  const restorePhoto = () => {
+    document.body.classList.remove('mg-photo-on');
+    if (!photoKey) return;
+    curScene.key = photoKey;
+    setScenePhoto(photoKey);
+    fitPortrait();
   };
   const shaky = state.bars.mind <= MG.shakyAt && !settings.calmFx;
   return new Promise((resolve) => {
     host.innerHTML = `
-      <div class="mg mg-${def.type}${shaky ? ' mg-shaky' : ''}${ctx.hard ? ' mg-hard' : ''}" data-type="${def.type}" data-left="">
+      <div class="mg mg-${def.type}${type.photo ? ' mg-photo' : ''}${shaky ? ' mg-shaky' : ''}${ctx.hard ? ' mg-hard' : ''}" data-type="${def.type}" data-left="">
         <p class="mg-intro">${esc(def.intro || type.intro)}</p>
         <div class="mg-body"></div>
         ${DEBUG ? '<div class="mg-debug"><button type="button" data-force="1">강제 성공</button><button type="button" data-force="0">강제 실패</button></div>' : ''}
@@ -104,7 +120,7 @@ function runMinigame(host, def) {
     // 화면이 바뀌어 미니게임이 사라졌으면 조용히 멈춤 (결과를 돌려주지 않음)
     const gone = () => {
       if (game.isConnected) return false;
-      if (!over) { over = true; cleanups.forEach((fn) => fn()); }
+      if (!over) { over = true; cleanups.forEach((fn) => fn()); document.body.classList.remove('mg-photo-on'); }
       return true;
     };
     const api = {
@@ -141,7 +157,7 @@ function runMinigame(host, def) {
         game.querySelectorAll('button').forEach((b) => { b.disabled = true; });
         if (!ok) vibrate(200);
         game.insertAdjacentHTML('beforeend', `<p class="run-verdict ${ok ? 'ok' : 'fail'}" role="status">${ok ? '성공!' : '실패'}</p>`);
-        setTimeout(() => { if (game.isConnected) resolve(ok); }, REDUCED_MOTION ? 300 : MG.verdictMs);
+        setTimeout(() => { if (game.isConnected) { restorePhoto(); resolve(ok); } }, REDUCED_MOTION ? 300 : MG.verdictMs);
       },
     };
     game.querySelectorAll('[data-force]').forEach((b) => b.addEventListener('click', () => api.finish(b.dataset.force === '1')));
@@ -153,7 +169,8 @@ function runMinigame(host, def) {
       game.querySelectorAll('.mg-body button').forEach((b) => { b.disabled = false; });
       const first = game.querySelector('.mg-body button');
       if (first) first.focus({ preventScroll: true });
-      revealButton(body);
+      const btns = game.querySelectorAll('.mg-body button');
+      revealButton(btns.length ? btns[btns.length - 1] : body); // 마지막 버튼까지 보이게 (가방 바 뒤에 가리지 않게)
       start();
     }, REDUCED_MOTION ? 300 : MG.introMs);
   });
@@ -655,3 +672,394 @@ Object.assign(MINIGAME_TYPES, {
     },
   },
 });
+
+/* ---------- 미니게임 타입 10~15 (탈출 파트) ---------- */
+
+// 사진 + 위에 얹는 요소 (사진 기준 %)
+function mgPhotoHtml(imageKey, inner) {
+  const im = SCENE_IMAGES[imageKey];
+  return `<div class="spot-pic mg-pic" style="--ar:${imgRatio[imageKey] || 0.747}"><img src="${SCENE_IMG_BASE + im.file}" alt="${esc(im.alt)}" draggable="false">${inner}</div>`;
+}
+
+Object.assign(MINIGAME_TYPES, {
+  // 거의 검은 사진에서 손가락(마우스) 위치만 원형으로 밝음. 숨겨진 초록 비상구 표시를 찾아 탭
+  //  def.bigLight: 🔦 손전등 (불빛 크게), 없으면 작은 라이터 불빛이 깜빡임. 목표 위치는 시드 난수
+  light: {
+    intro: '어둠 속에서 초록 비상구 표시를 찾아 탭!',
+    photo: true,
+    setup(body, def, ctx, api) {
+      const tx = 12 + rand() * 76;
+      const ty = 15 + rand() * 65;
+      const r = (def.bigLight ? 22 : 11) / ctx.harder * (ctx.hard ? MG.hardGain : 1); // 사진 폭 기준 %
+      body.innerHTML = mgPhotoHtml(def.image, `
+        <span class="lt-exit" style="left:${tx}%;top:${ty}%" aria-hidden="true">🟩<b>EXIT</b></span>
+        <div class="lt-dark${def.bigLight ? '' : ' lt-lighter'}"></div>`) + '<p class="run-time"></p>';
+      const pic = body.querySelector('.mg-pic');
+      const dark = body.querySelector('.lt-dark');
+      const time = body.querySelector('.run-time');
+      let lx = 50;
+      let ly = 50;
+      api.game.dataset.tx = tx.toFixed(1);
+      api.game.dataset.ty = ty.toFixed(1);
+      const draw = () => {
+        dark.style.setProperty('--lx', `${lx}%`);
+        dark.style.setProperty('--ly', `${ly}%`);
+        dark.style.setProperty('--lr', `${(r * pic.clientWidth) / 100 || r * 3}px`);
+        api.game.dataset.lx = lx.toFixed(1);
+        api.game.dataset.ly = ly.toFixed(1);
+      };
+      // 비상구 표시가 불빛 안에 있고, 탭한 곳이 표시 가까이면 성공
+      const tryTap = () => {
+        if (!api.isLive()) return;
+        const ar = pic.clientWidth && pic.clientHeight ? pic.clientHeight / pic.clientWidth : 1 / 0.747;
+        const near = Math.hypot(lx - tx, (ly - ty) * ar);
+        if (near <= Math.max(6, r * 0.6)) api.finish(true);
+      };
+      const at = (e) => {
+        const b = pic.getBoundingClientRect();
+        if (!b.width) return;
+        lx = Math.max(0, Math.min(100, ((e.clientX - b.left) / b.width) * 100));
+        ly = Math.max(0, Math.min(100, ((e.clientY - b.top) / b.height) * 100));
+        draw();
+      };
+      pic.style.touchAction = 'none';
+      pic.addEventListener('pointermove', (e) => { if (api.isLive()) at(e); });
+      pic.addEventListener('pointerdown', (e) => { if (api.isLive()) { e.preventDefault(); at(e); } });
+      pic.addEventListener('pointerup', (e) => { if (api.isLive()) { at(e); tryTap(); } });
+      api.keys((k) => {
+        const step = 4;
+        if (k === 'ArrowLeft') lx = Math.max(0, lx - step);
+        else if (k === 'ArrowRight') lx = Math.min(100, lx + step);
+        else if (k === 'ArrowUp') ly = Math.max(0, ly - step);
+        else if (k === 'ArrowDown') ly = Math.min(100, ly + step);
+        else if (k === 'Enter' || k === ' ') { tryTap(); return true; }
+        else return false;
+        draw();
+        return true;
+      }, null, { repeat: true });
+      draw();
+      return () => api.countdown((def.seconds || 8) * 1000 * (ctx.hard ? MG.hardTime : 1), (left) => {
+        time.textContent = `${(left / 1000).toFixed(1)}초`;
+      }, () => api.finish(false));
+    },
+  },
+
+  // 무궁화 꽃이 피었습니다: [전진] 을 누르는 동안 전진. 좀비가 1~3초 간격으로 "휙" 돌아봄 (0.4초 전에 움찔)
+  //  돌아본 순간 누르고 있으면 들킴: 1번은 경고, 2번째에 실패. 제한 시간 안에 끝까지 가면 성공
+  stealth: {
+    intro: '좀비가 돌아볼 때는 멈춰라! [전진]을 누르고 있으면 앞으로',
+    photo: true,
+    setup(body, def, ctx, api) {
+      const zs = def.zombies || [];
+      body.innerHTML = mgPhotoHtml(def.image, `
+        ${zs.map((z) => `<span class="st-zombie" style="left:${z[0]}%;top:${z[1]}%"></span>`).join('')}
+        <div class="st-track"><i class="st-me">🏃</i></div>
+        <p class="st-alert" aria-live="assertive"></p>`) + `
+        <p class="run-time"></p>
+        <button type="button" class="mg-btn mg-big st-go" disabled>전진 (꾹)</button>`;
+      const pic = body.querySelector('.mg-pic');
+      const me = body.querySelector('.st-me');
+      const alertEl = body.querySelector('.st-alert');
+      const time = body.querySelector('.run-time');
+      const btn = body.querySelector('.st-go');
+      const per = (100 / (def.moveSeconds || 3.6)) * (MG.tickMs / 1000) * (ctx.hard ? MG.hardGain : 1);
+      let pos = 0;
+      let down = false;
+      let caught = 0;
+      let phase = 'back';
+      const turnIn = () => (1000 + Math.random() * 2000) / ctx.harder; // 돌아보기까지 (연출용 난수)
+      let wait = turnIn();
+      let look = 0;
+      const press = () => { if (api.isLive()) { down = true; btn.classList.add('down'); } };
+      const release = () => { down = false; btn.classList.remove('down'); };
+      btn.addEventListener('pointerdown', (e) => { e.preventDefault(); press(); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => btn.addEventListener(t, release));
+      api.keys((k) => { if (k === ' ' || k === 'ArrowUp') { press(); return true; } return false; }, (k) => { if (k === ' ' || k === 'ArrowUp') { release(); return true; } return false; });
+      const setPhase = (p) => { phase = p; pic.dataset.phase = p; api.game.dataset.phase = p; };
+      setPhase('back');
+      return () => {
+        const id = setInterval(() => {
+          if (!api.isLive() || timerPaused()) return;
+          if (phase === 'look') {
+            look -= MG.tickMs;
+            if (down) { // 들킴
+              caught += 1;
+              release();
+              if (caught >= 2) { api.finish(false); return; }
+              alertEl.textContent = '들킬 뻔했다! 한 번 더 걸리면 끝이다';
+              vibrate(120);
+              look = 0;
+            }
+            if (look <= 0) { setPhase('back'); wait = turnIn(); }
+            return;
+          }
+          wait -= MG.tickMs;
+          if (wait <= 400 && phase === 'back') setPhase('twitch');
+          if (wait <= 0) { setPhase('look'); look = 900; return; }
+          if (down) {
+            pos = Math.min(100, pos + per);
+            me.style.left = `${pos}%`;
+            api.game.dataset.pos = String(Math.round(pos));
+            if (pos >= 100) api.finish(true);
+          }
+        }, MG.tickMs);
+        api.onCleanup(() => clearInterval(id));
+        api.countdown((def.seconds || 8) * 1000 * (ctx.hard ? MG.hardTime : 1), (left) => {
+          time.textContent = `${(left / 1000).toFixed(1)}초`;
+        }, () => api.finish(pos >= 100));
+      };
+    },
+  },
+
+  // 판자 위 표시가 좌우로 흘러감. 손가락을 좌우로 끌어 가운데 유지. 정해진 시간 버티면 성공, 1초 이상 벗어나면 실패
+  //  숨겨진 기준 능력치(침착)가 높을수록 느림. def.slow: 0.7 → 30% 느리게
+  balance: {
+    intro: '좌우로 끌어서 중심을 잡아라!',
+    setup(body, def, ctx, api) {
+      const speed = (1.35 - ctx.stat / 160) * (def.slow || 1) * ctx.harder * (ctx.hard ? 1 / MG.hardGain : 1);
+      body.innerHTML = `
+        <div class="bl-board"><i class="bl-zone"></i><i class="bl-me">🧍</i></div>
+        <div class="mg-gauge"><i></i></div>
+        <p class="run-time"></p>`;
+      const board = body.querySelector('.bl-board');
+      const me = body.querySelector('.bl-me');
+      const fill = body.querySelector('.mg-gauge i');
+      const time = body.querySelector('.run-time');
+      const SAFE = 0.45;
+      let pos = 0;
+      let vel = (Math.random() < 0.5 ? -1 : 1) * (0.25 + Math.random() * 0.15) * speed;
+      let out = 0;
+      let held = 0;
+      let lastX = null;
+      const draw = () => {
+        me.style.left = `${50 + pos * 45}%`;
+        board.classList.toggle('off', Math.abs(pos) > SAFE);
+        api.game.dataset.pos = pos.toFixed(2);
+      };
+      board.style.touchAction = 'none';
+      board.addEventListener('pointerdown', (e) => {
+        if (!api.isLive()) return;
+        e.preventDefault();
+        lastX = e.clientX;
+        if (board.setPointerCapture) { try { board.setPointerCapture(e.pointerId); } catch (x) { /* 없음 */ } }
+      });
+      board.addEventListener('pointermove', (e) => {
+        if (lastX == null || !api.isLive()) return;
+        const w = board.clientWidth || 300;
+        pos = Math.max(-1, Math.min(1, pos + ((e.clientX - lastX) / w) * 2.2));
+        lastX = e.clientX;
+        draw();
+      });
+      ['pointerup', 'pointercancel'].forEach((t) => board.addEventListener(t, () => { lastX = null; }));
+      api.keys((k) => {
+        if (k === 'ArrowLeft') { pos = Math.max(-1, pos - 0.08); draw(); return true; }
+        if (k === 'ArrowRight') { pos = Math.min(1, pos + 0.08); draw(); return true; }
+        return false;
+      }, null, { repeat: true });
+      draw();
+      const need = (def.seconds || 5) * 1000;
+      return () => {
+        const id = setInterval(() => {
+          if (!api.isLive() || timerPaused()) return;
+          const dt = MG.tickMs / 1000;
+          vel += (Math.random() - 0.5) * 0.9 * speed * dt * 4 + pos * 1.1 * speed * dt; // 바깥으로 갈수록 더 기울어짐
+          vel = Math.max(-0.8 * speed, Math.min(0.8 * speed, vel));
+          pos = Math.max(-1, Math.min(1, pos + vel * dt));
+          draw();
+          held += MG.tickMs;
+          if (Math.abs(pos) > SAFE) { out += MG.tickMs; if (out >= 1000) { api.finish(false); return; } } else out = 0;
+          fill.style.width = `${Math.min(100, (held / need) * 100)}%`;
+          api.setLeft(need - held);
+          time.textContent = `${(Math.max(0, need - held) / 1000).toFixed(1)}초`;
+          if (held >= need) api.finish(true);
+        }, MG.tickMs);
+        api.onCleanup(() => clearInterval(id));
+      };
+    },
+  },
+
+  // 화살표가 1초씩 보였다 사라짐 → 같은 순서로 입력. 기준 능력치(판단) 50 이상이면 4개, 아니면 5개
+  memory: {
+    intro: '화살표 순서를 기억해라!',
+    setup(body, def, ctx, api) {
+      const ARROWS = { U: '⬆️', D: '⬇️', L: '⬅️', R: '➡️' };
+      const KEYS = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R' };
+      const n = ctx.stat >= (def.easyAt || 50) ? 4 : 5;
+      const seq = Array.from({ length: n }, () => 'UDLR'[Math.floor(Math.random() * 4)]);
+      body.innerHTML = `
+        <div class="mm-show" aria-live="polite"></div>
+        <p class="mg-dots">${seq.map(() => '<i></i>').join('')}</p>
+        <div class="mm-pad">${Object.entries(ARROWS).map(([k, a]) => `<button type="button" class="mg-btn mm-key" data-k="${k}" disabled aria-label="${a}">${a}</button>`).join('')}</div>
+        <p class="run-time"></p>`;
+      const show = body.querySelector('.mm-show');
+      const dots = [...body.querySelectorAll('.mg-dots i')];
+      const keys = [...body.querySelectorAll('.mm-key')];
+      const time = body.querySelector('.run-time');
+      let input = false;
+      let at = 0;
+      api.game.dataset.seq = seq.join('');
+      const press = (k) => {
+        if (!api.isLive() || !input) return;
+        if (k !== seq[at]) { dots[at].className = 'miss'; api.finish(false); return; }
+        dots[at].className = 'hit';
+        at += 1;
+        if (at >= seq.length) api.finish(true);
+      };
+      keys.forEach((b) => b.addEventListener('click', () => press(b.dataset.k)));
+      api.keys((k) => { if (KEYS[k]) { press(KEYS[k]); return true; } return false; });
+      return () => {
+        keys.forEach((b) => { b.disabled = true; });
+        let i = 0;
+        const showNext = () => {
+          if (!api.isLive()) return;
+          if (i >= seq.length) {
+            show.textContent = '입력!';
+            input = true;
+            api.game.dataset.input = '1';
+            keys.forEach((b) => { b.disabled = false; });
+            api.countdown((def.seconds || 8) * 1000 * (ctx.hard ? MG.hardTime : 1), (left) => {
+              time.textContent = `${(left / 1000).toFixed(1)}초`;
+            }, () => api.finish(false));
+            return;
+          }
+          show.textContent = ARROWS[seq[i]];
+          show.classList.remove('flash');
+          void show.offsetWidth;
+          show.classList.add('flash');
+          i += 1;
+          const t1 = setTimeout(() => { show.textContent = ''; const t2 = setTimeout(showNext, 200); api.onCleanup(() => clearTimeout(t2)); }, 800);
+          api.onCleanup(() => clearTimeout(t1));
+        };
+        showNext();
+      };
+    },
+  },
+
+  // 자물쇠: 숫자 3자리, 5번 기회. 자리별 🟩 맞음 / 🟨 다른 자리에 있음 / ⬛ 없음. 시간 제한 없음
+  //  def.code: 정답, def.prefill: 첫 자리를 미리 채워서 시작 (고정)
+  code: {
+    intro: '숫자 3자리를 맞혀라! 기회는 5번',
+    setup(body, def, ctx, api) {
+      const code = String(def.code);
+      const tries = def.tries || 5;
+      const fixed = def.prefill ? code[0] : '';
+      body.innerHTML = `
+        <div class="cd-rows">${Array.from({ length: tries }, () => '<div class="cd-row"><span></span><span></span><span></span><b></b></div>').join('')}</div>
+        <div class="cd-now" aria-live="polite"></div>
+        <p class="cd-left">남은 기회 ${tries}번</p>
+        <div class="cd-pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0, '⌫', '확인'].map((k) => `<button type="button" class="mg-btn cd-key" data-k="${k}" disabled>${k}</button>`).join('')}</div>`;
+      const rows = [...body.querySelectorAll('.cd-row')];
+      const now = body.querySelector('.cd-now');
+      const left = body.querySelector('.cd-left');
+      const reveal = () => { if (api.isLive()) revealButton(body.querySelector('.cd-pad .mg-btn:last-child')); };
+      let cur = fixed;
+      let used = 0;
+      const draw = () => {
+        now.innerHTML = [0, 1, 2].map((i) => `<span class="${i === 0 && fixed ? 'fixed' : ''}">${cur[i] || '_'}</span>`).join('');
+      };
+      const submit = () => {
+        if (cur.length < 3) return;
+        const fb = [...cur].map((c, i) => (c === code[i] ? 'G' : code.includes(c) ? 'Y' : 'B'));
+        const row = rows[used];
+        [...cur].forEach((c, i) => { row.children[i].textContent = c; });
+        row.querySelector('b').textContent = fb.map((f) => ({ G: '🟩', Y: '🟨', B: '⬛' }[f])).join('');
+        row.dataset.guess = cur;
+        row.dataset.fb = fb.join('');
+        used += 1;
+        api.game.dataset.used = String(used);
+        left.textContent = `남은 기회 ${tries - used}번`;
+        if (cur === code) { api.finish(true); return; }
+        if (used >= tries) { api.finish(false); return; }
+        cur = fixed;
+        draw();
+        reveal(); // 결과 줄이 늘어나 키패드가 밀려 내려가면 다시 보이게
+      };
+      const press = (k) => {
+        if (!api.isLive()) return;
+        if (k === '확인' || k === 'Enter') submit();
+        else if (k === '⌫' || k === 'Backspace') { if (cur.length > fixed.length) cur = cur.slice(0, -1); }
+        else if (/^\d$/.test(k) && cur.length < 3) cur += k;
+        draw();
+      };
+      body.querySelectorAll('.cd-key').forEach((b) => b.addEventListener('click', () => press(String(b.dataset.k))));
+      api.keys((k) => { if (/^\d$/.test(k) || k === 'Enter' || k === 'Backspace') { press(k); return true; } return false; });
+      draw();
+      // 키패드 마지막 줄이 가방 바 뒤에 가리지 않게 (사진 높이가 정해진 뒤 한 번 더)
+      return () => {
+        const panel = body.closest('.panel');
+        if (panel && window.ResizeObserver) { // 사진 높이가 바뀌어 패널이 줄면 다시
+          const ro = new ResizeObserver(reveal);
+          ro.observe(panel);
+          api.onCleanup(() => ro.disconnect());
+        }
+      };
+    },
+  },
+
+  // 그림자 쫓기: 창문 4개에 그림자가 잠깐씩 나타남 → 탭해서 쫓아냄. 10초 동안 12번, 4번 놓치면 실패
+  //  기준 능력치(판단)가 높을수록 조금 더 오래 머묾. def.windows: [[x, y, w, h], ...] 사진 기준 %
+  whack: {
+    intro: '창문에 나타나는 그림자를 탭해서 쫓아내라!',
+    photo: true,
+    setup(body, def, ctx, api) {
+      const wins = def.windows;
+      const total = def.count || 12;
+      const maxMiss = def.misses || 4;
+      const stayMul = (0.85 + ctx.stat / 250) * (ctx.hard ? MG.hardTime : 1);
+      body.innerHTML = mgPhotoHtml(def.image, wins.map((w, i) => `<button type="button" class="wh-win" data-i="${i}" style="left:${w[0] - w[2] / 2}%;top:${w[1] - w[3] / 2}%;width:${w[2]}%;height:${w[3]}%" aria-label="창문 ${i + 1}" disabled><i></i></button>`).join('')) + `
+        <p class="run-time"></p>`;
+      const btns = [...body.querySelectorAll('.wh-win')];
+      const time = body.querySelector('.run-time');
+      const live = new Map(); // 창문 번호 → 남은 시간(ms)
+      let spawned = 0;
+      let hits = 0;
+      let misses = 0;
+      let nextIn = 300;
+      const gap = ((def.seconds || 10) * 1000 - 1400) / total;
+      const draw = () => {
+        btns.forEach((b, i) => b.classList.toggle('on', live.has(i)));
+        api.game.dataset.on = [...live.keys()].join(',');
+        time.textContent = `쫓아냄 ${hits} · 놓침 ${misses}/${maxMiss}`;
+      };
+      const check = () => {
+        if (misses >= maxMiss) api.finish(false);
+        else if (spawned >= total && live.size === 0) api.finish(true);
+      };
+      btns.forEach((b, i) => b.addEventListener('click', () => {
+        if (!api.isLive() || !live.has(i)) return;
+        live.delete(i);
+        hits += 1;
+        b.classList.remove('hit');
+        void b.offsetWidth;
+        b.classList.add('hit');
+        draw();
+        check();
+      }));
+      draw();
+      let elapsed = 0;
+      return () => {
+        const id = setInterval(() => {
+          if (!api.isLive() || timerPaused()) return;
+          elapsed += MG.tickMs;
+          api.setLeft((def.seconds || 10) * 1000 - elapsed);
+          live.forEach((t, i) => {
+            if (t - MG.tickMs <= 0) { live.delete(i); misses += 1; } else live.set(i, t - MG.tickMs);
+          });
+          nextIn -= MG.tickMs;
+          if (nextIn <= 0 && spawned < total) {
+            const free = wins.map((_, i) => i).filter((i) => !live.has(i));
+            if (free.length) {
+              live.set(free[Math.floor(Math.random() * free.length)], (800 + Math.random() * 400) * stayMul);
+              spawned += 1;
+            }
+            nextIn = gap;
+          }
+          draw();
+          check();
+        }, MG.tickMs);
+        api.onCleanup(() => clearInterval(id));
+      };
+    },
+  },
+});
+MINIGAME_TYPES.hidden.photo = true;

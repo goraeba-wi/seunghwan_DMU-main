@@ -187,7 +187,9 @@ function buildSteps() {
       add({ kind: 'question', key: 'decision', stage: 3, data: DECISION });
       addCards('decision');
     }
+    if (no === 7) add({ kind: 'watch', key: 'watch', stage: 3 }); // 야간 경계 (일지 12 와 ⑦ 사이)
     add({ kind: 'question', key: `s${no}`, stage: 3, tag: `상황 ${CIRCLED[no - 1]}`, num: ++num, data: q });
+    if (no === 6) add({ kind: 'storeroom', key: 'storeroom', stage: 3, when: { flags: ['joinedGroup'] } }); // 편의점 창고
     if (EVENTS.afterSituations.includes(no)) add({ kind: 'event' });
     addCards(`s${no}`);
   });
@@ -223,6 +225,8 @@ function stepDay(step) {
   if (step.kind === 'stairs') return STAIRS.day;
   if (step.kind === 'supply') return SUPPLY_BOX.day;
   if (step.kind === 'radio') return RADIO.day;
+  if (step.kind === 'storeroom') return STOREROOM.day;
+  if (step.kind === 'watch') return NIGHT_WATCH.day;
   return null;
 }
 
@@ -244,6 +248,8 @@ function stepImage(step) {
   if (step.kind === 'stairs') return STAIRS.image;
   if (step.kind === 'supply') return SUPPLY_BOX.image;
   if (step.kind === 'radio') return RADIO.image;
+  if (step.kind === 'storeroom') return STOREROOM.image;
+  if (step.kind === 'watch') return NIGHT_WATCH.image;
   return null;
 }
 
@@ -254,7 +260,7 @@ function upcomingImage(from) {
     if (stepSkipped(step)) continue;
     const img = stepImage(step);
     if (img) return img;
-    if (['question', 'card', 'march', 'unpack', 'stairs', 'supply', 'radio', 'result'].includes(step.kind)) return null;
+    if (['question', 'card', 'march', 'unpack', 'stairs', 'supply', 'radio', 'storeroom', 'watch', 'result'].includes(step.kind)) return null;
   }
   return null;
 }
@@ -357,7 +363,7 @@ function rollDeath(death) {
     if (meets(m.when)) chance *= m.times;
   });
   if (rand() < chance) return true;
-  applyEffects(DEATH_SURVIVED);
+  if (death.survivePenalty !== false) applyEffects(DEATH_SURVIVED);
   return false;
 }
 
@@ -605,6 +611,8 @@ function renderStep() {
   else if (step.kind === 'stairs') renderStairs();
   else if (step.kind === 'supply') renderSupply();
   else if (step.kind === 'radio') renderRadio();
+  else if (step.kind === 'storeroom') renderStoreroom();
+  else if (step.kind === 'watch') renderWatch();
   else if (step.kind === 'ending') renderEnding();
   else if (step.kind === 'epilogue') renderEpilogue();
   else if (step.kind === 'event') renderEvent();
@@ -708,6 +716,7 @@ function setScenePhoto(key, focus) {
 }
 
 function clearScenePhoto() {
+  bgPhoto.token += 1; // 불러오는 중인 사진이 나중에 다시 켜지지 않게
   bgPhoto.key = null;
   stageLayers.forEach((l) => l.classList.remove('on'));
   document.body.classList.remove('has-photo');
@@ -792,6 +801,8 @@ function stepPlace(step) {
   if (step.kind === 'stairs') return STAIRS.place;
   if (step.kind === 'supply') return SUPPLY_BOX.place;
   if (step.kind === 'radio') return RADIO.place;
+  if (step.kind === 'storeroom') return STOREROOM.place;
+  if (step.kind === 'watch') return NIGHT_WATCH.place;
   return null;
 }
 
@@ -802,7 +813,7 @@ function upcomingPlace(from) {
     if (stepSkipped(step)) continue;
     const place = stepPlace(step);
     if (place) return place;
-    if (['question', 'news', 'packing', 'unpack', 'stairs', 'supply', 'radio', 'card', 'march', 'result'].includes(step.kind)) return null;
+    if (['question', 'news', 'packing', 'unpack', 'stairs', 'supply', 'radio', 'storeroom', 'watch', 'card', 'march', 'result'].includes(step.kind)) return null;
   }
   return null;
 }

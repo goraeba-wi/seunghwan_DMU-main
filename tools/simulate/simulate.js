@@ -22,7 +22,7 @@
 //   late        떠날 결심에서 "이틀 더 버틴다"(lateStart) / "오늘 떠난다" 를 고른 판의 생존율
 //   endings     엔딩별 도달률 (사망 엔딩 포함), results 구조 성공 · 생존 · 사망 비율
 //   runGame     체육관 문 달리기 미니게임 성공률 (가상의 사람: 초당 4~8번 번갈아 탭)
-//   minigames   미니게임 타입별 성공률 (timing · run · swipe · mash · hold · dial · drag · trace · hidden)
+//   minigames   미니게임 타입별 성공률 (timing · run · swipe · mash · hold · dial · drag · trace · hidden · light · stealth · balance · memory · code · whack)
 //
 // 주의: 선택을 무작위로 하므로 실제 사람(음식 선택지를 챙김)보다 생존율이 낮게 나온다.
 //       같은 방식끼리 비교하는 용도로 쓸 것. 500판은 약 2~3분.
@@ -75,6 +75,7 @@ async function playOne() {
   const $ = (id) => d.getElementById(id);
   const click = (el) => el.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
   const key = (k) => d.dispatchEvent(new win.KeyboardEvent('keydown', { key: k, bubbles: true }));
+  const keyUp = (k) => d.dispatchEvent(new win.KeyboardEvent('keyup', { key: k, bubbles: true }));
   const visible = (el) => el && !el.closest('[hidden]') && !el.disabled;
   let finished = false;
   let minMind = 100;
@@ -111,6 +112,19 @@ async function playOne() {
         (mgStats[mg.dataset.type] = mgStats[mg.dataset.type] || []).push(ok);
         if (mg.dataset.type === 'run' && st.steps[st.index].kind === 'gymdoor') runResult = ok;
       }
+    } else if (mg && mg.dataset.type === 'code') {
+      if (mg.classList.contains('live')) {
+        const rows = [...mg.querySelectorAll('.cd-row[data-fb]')];
+        const fixed = mg.querySelector('.cd-now .fixed');
+        const all = [];
+        for (let n = 0; n < 1000; n += 1) { const c = String(n).padStart(3, '0'); if (new Set(c).size === 3) all.push(c); }
+        const ok = all.filter((c) => (!fixed || c[0] === fixed.textContent) && rows.every((r) => [...r.dataset.guess].map((g, i) => (g === c[i] ? 'G' : c.includes(g) ? 'Y' : 'B')).join('') === r.dataset.fb));
+        // 사람처럼 가끔은 후보 밖의 숫자를 고름
+        const guess = Math.random() < 0.35 ? all[Math.floor(Math.random() * all.length)] : ok[Math.floor(Math.random() * ok.length)];
+        [...guess].slice(fixed ? 1 : 0).forEach((ch) => key(ch));
+        key('Enter');
+      }
+      continue;
     } else if (mg) {
       if (!mg.classList.contains('live')) continue;
       const type = mg.dataset.type;
@@ -143,6 +157,36 @@ async function playOne() {
         if (fresh) { runCredit += (tapsPerSec * 0.12) / 10; const it = mg.querySelector('.dg-item:not(.placed)'); if (runCredit >= 1 && it) { runCredit -= 1; click(it); } }
       } else if (type === 'trace') {
         if (fresh) { key('ArrowRight'); if (Math.random() < tapsPerSec * 0.06) key('ArrowRight'); }
+      } else if (type === 'light') {
+        // 불빛이 비상구에 닿을 때까지 둘러보다가(손전등이면 빨리 찾음) 발견하면 그쪽으로 가서 탭
+        if (fresh && !mg.dataset.seen && Math.random() < (mg.querySelector('.lt-lighter') ? 0.07 : 0.16)) mg.dataset.seen = '1';
+        if (fresh && mg.dataset.seen) {
+          const dx = Number(mg.dataset.tx) - Number(mg.dataset.lx);
+          const dy = Number(mg.dataset.ty) - Number(mg.dataset.ly);
+          if (Math.abs(dx) > 3) key(dx > 0 ? 'ArrowRight' : 'ArrowLeft');
+          else if (Math.abs(dy) > 3) key(dy > 0 ? 'ArrowDown' : 'ArrowUp');
+          else key('Enter');
+        }
+      } else if (type === 'stealth') {
+        // 좀비가 등을 돌렸을 때만 전진 (반응이 늦을 때가 있음)
+        const go = mg.dataset.phase === 'back' || (mg.dataset.phase === 'twitch' && Math.random() < 0.12);
+        const holding = mg.querySelector('.st-go').classList.contains('down');
+        if (go && !holding) key(' ');
+        if (!go && holding && Math.random() < 0.8) keyUp(' ');
+      } else if (type === 'balance') {
+        const pos = Number(mg.dataset.pos);
+        if (fresh && Math.abs(pos) > 0.18 && Math.random() < 0.75) key(pos > 0 ? 'ArrowLeft' : 'ArrowRight');
+      } else if (type === 'memory') {
+        if (fresh && mg.dataset.input) {
+          const seq = mg.dataset.seq;
+          const at = mg.querySelectorAll('.mg-dots i.hit').length;
+          const map = { U: 'ArrowUp', D: 'ArrowDown', L: 'ArrowLeft', R: 'ArrowRight' };
+          const k = Math.random() < 0.06 ? 'UDLR'[Math.floor(Math.random() * 4)] : seq[at];
+          if (k) key(map[k]);
+        }
+      } else if (type === 'whack') {
+        const on = mg.querySelector('.wh-win.on');
+        if (fresh && on && Math.random() < 0.45) click(on);
       } else if (type === 'hidden') {
         const sp = mg.querySelector('.spot:not(.found)');
         if (fresh && sp && Math.random() < 0.3) click(sp);
@@ -173,7 +217,9 @@ async function playOne() {
     if (choices.length) { click(choices[Math.floor(Math.random() * choices.length)]); continue; }
     for (const id of NEXT_IDS) if (visible($(id))) { click($(id)); break; }
   }
-  const st = win.eval('state') || { flags: [], died: true, deathCause: 'error' };
+  let st = null;
+  try { st = win.eval('state'); } catch (e) { errors.push('state 없음: ' + e.message); }
+  st = st || { flags: [], died: true, deathCause: 'error' };
   if (errors.length && process.env.SHOW_ERR) console.error(errors[0]);
   const r = {
     finished, errors,

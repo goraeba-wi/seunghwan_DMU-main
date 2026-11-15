@@ -185,7 +185,7 @@ function renderPacking(step) {
   renderPhoto();
 }
 
-// 사진 크기: 세로 화면은 화면 높이의 70% 이상 (폭보다 넓으면 좌우로 밀어서 봄), 가로 화면은 남는 높이 전부
+// 사진 크기: 세로 화면은 화면 폭에 맞춤 (가로 스크롤 없이 사진 전체, 남는 높이를 넘으면 그만큼 줄임), 가로 화면은 남는 높이 전부
 function layoutPack() {
   const box = document.getElementById('pkPhoto');
   if (!box) return;
@@ -197,13 +197,12 @@ function layoutPack() {
   const bagH = $bag.hidden ? 0 : $bag.getBoundingClientRect().height;
   const avail = H - hudHeight() - bagH - (foot ? foot.offsetHeight : 0) - 6;
   let h;
-  if (isPortrait()) h = Math.min(avail, Math.max(H * 0.7, W / ar));
+  if (isPortrait()) h = Math.min(avail, (box.clientWidth || W) / ar);
   else h = Math.min(avail, (W * 0.9) / ar);
   h = Math.max(200, Math.round(h));
   pic.style.height = `${h}px`;
   pic.style.width = `${Math.round(h * ar)}px`;
   box.style.height = `${h}px`;
-  box.scrollLeft = Math.max(0, (box.scrollWidth - box.clientWidth) / 2);
 }
 
 // 탭한 물건이 빛나며 가방 바의 칸으로 날아감 (짐 싸기는 빨라야 해서 일반 획득 연출 대신)
@@ -241,36 +240,6 @@ function renderRadio() {
     addTo(state.flags, out.setsFlag);
     renderHudInv();
     showSceneNext(host, out.text, ok);
-  });
-}
-
-/* ---------- 선택지 미니게임 (예: [공구함] 바리케이드 쌓기) ----------
- *  성공: 선택지 원래 효과 · 플래그 · 결과 + minigame.success / 실패: minigame.fail 만 (플래그 없음)
- */
-function runChoiceMinigame(picked, btn) {
-  const mg = picked.minigame;
-  const choices = document.getElementById('choices');
-  choices.hidden = true;
-  choices.insertAdjacentHTML('afterend', '<div class="mg-host" id="mgHost"></div>');
-  const host = document.getElementById('mgHost');
-  revealButton(host);
-  runMinigame(host, mg).then((ok) => {
-    choices.hidden = false;
-    host.remove();
-    let text;
-    if (ok) {
-      applyChoice(picked, btn);
-      applyEffects(mg.success && mg.success.effects);
-      text = (mg.success && mg.success.resultText) || picked.resultText;
-    } else {
-      applyEffects(mg.fail && mg.fail.effects);
-      text = mg.fail && mg.fail.resultText;
-    }
-    renderHudInv();
-    recordChoiceMoment(ok ? picked : { ...picked, setsFlag: null }, false);
-    state.answered += 1;
-    showChoiceResult(`<b class="judge-tag ${ok ? 'ok' : 'fail'}">${ok ? '성공' : '실패'}</b> ${esc(text || '')}`);
-    setTimeout(next, RESULT_TEXT_MS);
   });
 }
 
