@@ -45,7 +45,7 @@ const GATE = {
           resultText: '틈을 비집고 나가 큰길을 내다봤다. 버스가 떠난 길 위로 무언가 비틀거리며 몰려오고 있었다. 스스로 돌아왔다.',
         },
         fail: {
-          effects: { health: -10 },
+          effects: { health: -20 },
           resultText: '철조망에 옷이 걸려 넘어졌다. 군인에게 팔을 붙들려 끌려왔다.',
         },
       },
@@ -77,7 +77,7 @@ const STAIRS = {
   fallbackMin: 50, // ⚙️ 시간 제한 끄기: 숨겨진 체력 - (2칸 아이템 수 × 10) 이 이 값 이상이면 성공
   fallbackPerHeavy: 10,
   success: '한 번도 쉬지 않고 15층까지 올랐다.',
-  fail: { effects: { health: -5 }, text: '11층에서 주저앉았다. 결국 {item}{을} 계단에 두고 왔다.', textEmpty: '11층에서 주저앉았다. 한참을 쉬고서야 다시 일어났다.' },
+  fail: { effects: { health: -10 }, text: '11층에서 주저앉았다. 결국 {item}{을} 계단에 두고 왔다.', textEmpty: '11층에서 주저앉았다. 한참을 쉬고서야 다시 일어났다.' },
 };
 
 // 📦 옥상 보급 상자 (D+1, 일지 7 다음 · ② 앞)
@@ -167,22 +167,22 @@ const ZOMBIE_CHASE = {
     text: '문틈으로 손이 들어왔다. 1402호 아저씨였다. 아니, 아저씨였던 무언가였다.',
     game: { type: 'mash', stat: 'stamina', intro: '뿌리쳐라! 빠르게 연타', fallback: { stat: '체력', min: 55 } },
     success: { effects: { mind: -8 }, text: '있는 힘껏 밀쳐냈다. 그것이 비틀거리며 현관 안으로 쓰러졌다.' },
-    fail: { effects: { health: -10, mind: -10 }, addStatus: 'scratched', text: '팔을 긁히며 간신히 밀쳐냈다.' },
+    fail: { effects: { health: -20, mind: -10 }, addStatus: 'scratched', text: '팔을 긁히며 간신히 밀쳐냈다.' },
   },
   run: {
     image: ['corridor', 'door'], mood: 'chase',
     text: '그것이 집 안에서 일어선다. 남은 길은 하나, 문 밖이다.',
     game: { type: 'run', stat: 'stamina', goalLabel: '🏃 복도 끝까지', intro: '좌우 버튼을 번갈아 눌러 달려라!', fallback: { stat: '체력', min: 50 } },
     success: { text: '복도 끝까지 달렸다. 등 뒤에서 발소리가 따라온다.' },
-    fail: { effects: { health: -10 }, text: '어깨를 붙잡혔다가 간신히 뿌리쳤다.' },
+    fail: { effects: { health: -20 }, text: '어깨를 붙잡혔다가 간신히 뿌리쳤다.' },
   },
   escape: {
     image: ['corridor', 'door'], mood: 'chase',
     text: '어디로 도망칠까?',
     seconds: 3, // 넘기면 첫 번째(계단 아래로)
     choices: [
-      { text: '계단 아래로', check: { stat: '운', min: 45 }, success: { text: '계단을 몇 칸씩 건너뛰며 내려갔다.' }, fail: { effects: { health: -5 }, text: '계단에서 발을 헛디뎌 굴렀다.' } },
-      { text: '옥상으로', check: { stat: '운', min: 50 }, success: { text: '옥상 문이 열려 있었다.' }, fail: { effects: { health: -5 }, text: '옥상 문이 잠겨 있다!' } },
+      { text: '계단 아래로', check: { stat: '운', min: 45 }, success: { text: '계단을 몇 칸씩 건너뛰며 내려갔다.' }, fail: { effects: { health: -10 }, text: '계단에서 발을 헛디뎌 굴렀다.' } },
+      { text: '옥상으로', check: { stat: '운', min: 50 }, success: { text: '옥상 문이 열려 있었다.' }, fail: { effects: { health: -10 }, text: '옥상 문이 잠겨 있다!' } },
       {
         text: '🚩 13층 1301호로', requires: { flags: ['helpedKid'] }, safe: true, effects: { coop: 5, mind: 10 },
         success: { text: '문을 두드리기도 전에 문이 열렸다. 하린이였다. \'아까부터 소리 들었어요. 빨리요!\'' },
@@ -194,7 +194,7 @@ const ZOMBIE_CHASE = {
     text: '발소리가 계단을 내려온다. 한 칸, 또 한 칸.',
     game: { type: 'hold', stat: 'calm', intro: '숨을 죽여라! 꾹 누르고 버텨라', fallback: { stat: '침착', min: 50 } },
     success: { text: '발소리가 아래층으로 멀어졌다.' },
-    fail: { effects: { health: -10, mind: -10 }, text: '들켰다! 다시 달려 다른 층 복도로 숨었다.' },
+    fail: { effects: { health: -20, mind: -10 }, text: '들켰다! 다시 달려 다른 층 복도로 숨었다.' },
   },
   end: '해가 뜰 무렵 집으로 돌아왔다. 현관문은 활짝 열려 있었고, 집 안엔 아무도 없었다.',
   flag: 'chased',

@@ -60,8 +60,7 @@ function renderWatch() {
   const w = NIGHT_WATCH;
   const host = showGameScene(w);
   runMinigame(host, w.game).then((ok) => {
-    const alone = state.flags.includes('leftFriend');
-    const out = ok ? w.success : alone ? w.failAlone : w.fail;
+    const out = ok ? w.success : w.fail;
     applyEffects(out.effects);
     addTo(state.flags, out.setsFlag);
     renderHudInv();

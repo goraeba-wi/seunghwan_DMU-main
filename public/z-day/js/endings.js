@@ -39,7 +39,7 @@ function endingFor(rule) {
     return has('leftFriend') ? 'lone' : 'leftFirst';
   }
   // 진엔딩: 하린이를 도왔고 무리에 합류했고, ⑨ 시점 🧠 정신력이 40 이상
-  if (rule === 'yield') return has('helpedKid') && has('joinedGroup') && state.bars.mind >= 40 ? 'nextHeli' : 'leftBehind';
+  if (rule === 'yield') return has('helpedKid') && has('joinedGroup') && state.bars.mind >= 50 ? 'nextHeli' : 'leftBehind';
   if (rule === 'stay') return 'republic';
   return 'leftBehind'; // 시간 초과
 }

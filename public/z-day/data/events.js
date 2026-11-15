@@ -73,7 +73,7 @@ const GAMBLE = {
     zombie: {
       icon: '✋', tone: 'bad',
       text: '1402호 아저씨였다. 아니, 아저씨였던 무언가였다. 간신히 문을 닫았다.',
-      effects: { judgment: -15, stamina: -10, health: -10, mind: -10 },
+      effects: { judgment: -15, stamina: -10, health: -15, mind: -10 },
       addStatus: 'scratched',
       death: { cause: 'curiosity', when: { below: { stamina: 40 } } },
     },
@@ -107,7 +107,7 @@ const EVENTS = {
         icon: '🪫', text: '휴대폰 배터리가 5% 남았습니다', effects: { judgment: -5 },
         negatedBy: { item: 'powerbank', text: '보조배터리로 충전했습니다' },
       },
-      { icon: '🦶', text: '발목을 삐끗했습니다', effects: { stamina: -10, health: -10 } },
+      { icon: '🦶', text: '발목을 삐끗했습니다', effects: { stamina: -10, health: -15 } },
       { icon: '💥', text: '깨진 유리 소리에 깜짝 놀랐습니다', effects: { calm: -5, mind: -5 } },
       { icon: '🎒', text: '가방 끈이 끊어졌습니다', effects: { prep: -10 } },
     ],

@@ -66,7 +66,7 @@ const FOOD_SUPPLY = { ramen: 30, water: 20, can: 12 };
 const HOME_SUPPLY = 20; // 집에 원래 있던 것
 
 // 기존 상태 → 막대 (예전 '부상' 상태는 ❤️ -10 으로 대체)
-const STATUS_TO_BAR = { injured: { health: -10 } };
+const STATUS_TO_BAR = { injured: { health: -15 } };
 
 
 // 본문(text) 은 줄 배열. 각 줄은 문자열 또는 { when: 조건, text, effects }

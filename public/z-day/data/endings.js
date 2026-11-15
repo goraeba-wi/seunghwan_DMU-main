@@ -12,7 +12,7 @@ const GYM_DOOR = {
   text: '체육관 문이 닫히고 있다! 안에서 누군가 외친다. "빨리!"',
   radioText: '조명탄을 본 구조대원들이 문 앞으로 뛰쳐나와 엄호했다.',
   success: '문이 닫히기 직전, 굴러 들어갔다.',
-  fail: { effects: { health: -10 }, addStatus: 'scratched', text: '닫히는 문틈으로 몸을 비틀어 넣었다. 팔이 화끈거렸다.' },
+  fail: { effects: { health: -20 }, addStatus: 'scratched', text: '닫히는 문틈으로 몸을 비틀어 넣었다. 팔이 화끈거렸다.' },
   check: { stat: 'stamina', target: 50 }, // ⚙️ 시간 제한 끄기면 미니게임 대신 이 판정
 };
 

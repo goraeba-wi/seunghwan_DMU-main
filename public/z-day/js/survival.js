@@ -38,6 +38,10 @@ function passDay() {
       changeBar('supply', -(group ? SURVIVAL.dailySupplyGroup : SURVIVAL.dailySupply));
     }
     changeBar('mind', -(group ? SURVIVAL.dailyMindGroup : SURVIVAL.dailyMind));
+    // 이틀 더 버틴 날: 물 없이 버틴 대가
+    if (state.flags.includes('lateStart') && DECISION.lateStay.days.includes(state.day)) {
+      Object.entries(DECISION.lateStay.effects).forEach(([k, v]) => changeBar(k, v));
+    }
   }
   state.history[state.day] = snapshotBars();
 }

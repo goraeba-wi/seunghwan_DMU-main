@@ -461,11 +461,13 @@ const DECISION = {
     '마지막 재난문자에는 체육관 대피소가 적혀 있다.',
     '언제 떠날까?',
   ],
+  // 이틀 더 버티면 그 이틀(D+6 · D+7) 동안 하루마다 추가로 깎임
+  lateStay: { days: [6, 7], effects: { health: -5, supply: -3 } },
   choices: [
     { text: '오늘 떠난다', resultText: '가방 끈을 조였다. 오늘 간다.' },
     {
-      text: '이틀 더 버틴다', effects: { health: 10, mind: 10 }, setsFlag: 'lateStart',
-      resultText: '문을 다시 잠갔다. 이틀만 더 숨을 고르자.',
+      text: '이틀 더 버틴다', effects: { mind: 10 }, setsFlag: 'lateStart',
+      resultText: '문을 다시 잠갔다. 이틀만 더 숨을 고르자. 물 없이 버틴 이틀이었다.',
     },
   ],
 };

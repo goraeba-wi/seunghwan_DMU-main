@@ -16,7 +16,7 @@ ESCAPE_SCENE.choices[0].minigame = {
   fallback: { stat: '판단', min: 50 },
   success: { death: null },
   // 실패: 기존 "어둠" 사망 판정. 손전등이 있으면 사망 없이 ❤️ -10
-  fail: { variants: [{ when: { items: ['flashlight'] }, death: null, plus: { health: -10 }, resultText: '넘어져 무릎을 깼다. 멈춰 선 열차 옆을 지나 다음 역 계단으로 빠져나왔다.' }] },
+  fail: { variants: [{ when: { items: ['flashlight'] }, death: null, plus: { health: -20 }, resultText: '넘어져 무릎을 깼다. 멈춰 선 열차 옆을 지나 다음 역 계단으로 빠져나왔다.' }] },
 };
 // ⑤ 큰길 → 무궁화 꽃이 피었습니다 (사진 속 좀비들 위에서)
 ESCAPE_SCENE.choices[1].minigame = {
@@ -24,7 +24,7 @@ ESCAPE_SCENE.choices[1].minigame = {
   fallback: { stat: '침착', min: 50 },
   success: { death: null },
   // 실패: 기존 "추격" 사망 판정, 살면 ❤️ -10 · 🧠 -10
-  fail: { death: { cause: 'chase', when: { below: { stamina: 35 } }, chance: 0.5, survivePenalty: false }, plus: { health: -10, mind: -10 } },
+  fail: { death: { cause: 'chase', when: { below: { stamina: 35 } }, chance: 0.5, survivePenalty: false }, plus: { health: -20, mind: -10 } },
 };
 // ⑤ 옥상 → 판자 건너기
 const ROOF_BALANCE = {
@@ -32,7 +32,7 @@ const ROOF_BALANCE = {
   intro: '판자를 건너라! 좌우로 끌어서 중심을 잡아라',
   fallback: { stat: '침착', min: 50 },
   success: {},
-  fail: { plus: { health: -10 }, resultText: '판자가 미끄러져 아래층 지붕으로 떨어졌다. 다행히 높지 않았다.' },
+  fail: { plus: { health: -20 }, resultText: '판자가 미끄러져 아래층 지붕으로 떨어졌다. 다행히 높지 않았다.' },
 };
 ESCAPE_SCENE.choices[2].minigame = ROOF_BALANCE;
 ESCAPE_SCENE.choices[2].variants = [{ when: { flags: ['knowsGym'] }, tag: '📻 라디오에서 들은 길', minigame: { ...ROOF_BALANCE, slow: 0.7 } }];
@@ -48,7 +48,7 @@ STORE_SCENE.choices.find((c) => c.text.startsWith('짐 나르기')).minigame = {
   type: 'mash', stat: 'stamina', intro: '생수 박스를 들어라! 빠르게 연타',
   fallback: { stat: '체력', min: 50 },
   success: { plus: { supply: 5 }, textAfter: '한 병은 수고비래.' },
-  fail: { plus: { coop: -5, health: -5 }, resultText: '박스를 떨어뜨렸다. 강 사장이 혀를 찼다.' },
+  fail: { plus: { coop: -5, health: -10 }, resultText: '박스를 떨어뜨렸다. 강 사장이 혀를 찼다.' },
 };
 STORE_SCENE.choices.find((c) => c.text.startsWith('탈출 계획')).minigame = {
   type: 'memory', stat: 'judgment', intro: '체육관 가는 길! 화살표 순서를 기억해라',
@@ -75,9 +75,8 @@ const STOREROOM = {
 const NIGHT_WATCH = {
   day: 12, time: '밤 10시', image: 'cough', place: 'hideout', mood: 'lonely',
   text: [
-    { when: { flags: ['joinedGroup'], not: { flags: ['leftFriend'] } }, text: '무리와 교대로 창가를 지키기로 했다. 오늘은 민재와 내 차례다.' },
-    { when: { not: { flags: ['joinedGroup', 'leftFriend'] } }, text: '민재와 교대로 창가를 지키기로 했다.' },
-    { when: { flags: ['leftFriend'] }, text: '혼자서 창가를 지키기로 했다.' },
+    { when: { flags: ['joinedGroup'] }, text: '무리와 교대로 창가를 지키기로 했다. 오늘은 민재와 내 차례다.' },
+    { when: { not: { flags: ['joinedGroup'] } }, text: '민재와 교대로 창가를 지키기로 했다.' },
     '창밖에서 무언가 움직인다.',
   ],
   game: {
@@ -87,10 +86,9 @@ const NIGHT_WATCH = {
   },
   success: { effects: { mind: 8 }, text: '새벽까지 아무것도 들어오지 못했다.' },
   fail: {
-    effects: { health: -5, mind: -10 }, setsFlag: 'minjaeWorse',
+    effects: { health: -10, mind: -10 }, setsFlag: 'minjaeWorse',
     text: '그림자 하나가 유리창을 두드렸다. 민재가 뛰쳐나가 쫓아냈다. 돌아온 민재는 한참을 기침했다.',
   },
-  failAlone: { effects: { health: -5, mind: -10 }, text: '그림자 하나가 유리창을 두드렸다. 날이 샐 때까지 떨었다.' },
 };
 
 // ⑦ 첫 줄: 야간 경계에서 민재가 무리했으면 바뀜
