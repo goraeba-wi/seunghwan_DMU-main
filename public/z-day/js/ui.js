@@ -9,15 +9,18 @@ const $hudSettings = document.getElementById('hudSettings');
 const $settingsPanel = document.getElementById('settingsPanel');
 const $setCalm = document.getElementById('setCalm');
 const $setNoTimer = document.getElementById('setNoTimer');
+const $setNoDepth = document.getElementById('setNoDepth');
 
 // 저장된 값이 없으면: 움직임 줄이기 설정이면 흔들림·깜빡임 끔
 const settings = loadSettings();
 
 function loadSettings() {
-  const s = { calmFx: REDUCED_MOTION, noTimer: false, sound: true, volume: 0.4 };
+  const s = { calmFx: REDUCED_MOTION, noDepth: REDUCED_MOTION, noTimer: false, sound: true, volume: 0.4 };
   try {
     const saved = JSON.parse(window.localStorage.getItem(SETTINGS_KEY) || 'null');
     if (saved && typeof saved.calmFx === 'boolean') s.calmFx = saved.calmFx;
+    s.noDepth = s.calmFx; // 입체 효과: 흔들림 끄기면 기본 꺼짐
+    if (saved && typeof saved.noDepth === 'boolean') s.noDepth = saved.noDepth;
     if (saved && typeof saved.noTimer === 'boolean') s.noTimer = saved.noTimer;
     if (saved && typeof saved.sound === 'boolean') s.sound = saved.sound;
     if (saved && typeof saved.volume === 'number' && saved.volume >= 0 && saved.volume <= 1) s.volume = saved.volume;
@@ -35,6 +38,7 @@ function applySettings() {
   document.body.classList.toggle('calm-fx', settings.calmFx);
   $setCalm.checked = settings.calmFx;
   $setNoTimer.checked = settings.noTimer;
+  $setNoDepth.checked = settings.noDepth;
   if (settings.noTimer) stopChoiceTimer();
   // 소리: HUD 🔊/🔇 · 볼륨 슬라이더
   $setVolume.value = String(Math.round(settings.volume * 100));
@@ -68,8 +72,16 @@ $setVolume.addEventListener('input', () => {
 
 $setCalm.addEventListener('change', () => {
   settings.calmFx = $setCalm.checked;
+  if (settings.calmFx) settings.noDepth = true; // 흔들림을 끄면 입체 효과도 꺼짐 (다시 켤 수 있음)
   saveSettings();
   applySettings();
+  if (typeof Depth !== 'undefined') Depth.refresh();
+});
+$setNoDepth.addEventListener('change', () => {
+  settings.noDepth = $setNoDepth.checked;
+  saveSettings();
+  applySettings();
+  Depth.refresh();
 });
 $setNoTimer.addEventListener('change', () => {
   settings.noTimer = $setNoTimer.checked;

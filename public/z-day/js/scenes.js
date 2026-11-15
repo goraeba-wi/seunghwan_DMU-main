@@ -46,6 +46,7 @@ function renderStart() {
   // 새 게임: 저장 삭제 → 콜드 오픈 → 일지 1
   const startNew = () => {
     Sound.unlock(); // 모바일 자동재생 제한: 누르는 순간 오디오 시작
+    Depth.unlock(); // 아이폰 기울기 권한 (거절하면 숨 쉬듯 저절로 흔들림)
     clearSave();
     state = newState();
     runColdOpen(() => renderStep());

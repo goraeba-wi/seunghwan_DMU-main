@@ -719,6 +719,7 @@ function setScenePhoto(key, focus) {
     bgPhoto.active = next;
     bgPhoto.key = key;
     document.body.classList.add('has-photo');
+    if (typeof Depth !== 'undefined') { Depth.show(next, key); Depth.loop(); } // 입체 사진 · 손전등 (js/depth.js)
     fitPortrait();
   });
 }
@@ -728,6 +729,7 @@ function clearScenePhoto() {
   bgPhoto.key = null;
   stageLayers.forEach((l) => l.classList.remove('on'));
   document.body.classList.remove('has-photo');
+  if (typeof Depth !== 'undefined') Depth.loop();
 }
 
 // 가로 화면: 화면 높이에 맞춰 가운데. 세로 화면: HUD 바로 아래, 폭에 맞추되 높이는 bgPhoto.space 이하
