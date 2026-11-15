@@ -36,6 +36,7 @@ function renderStart() {
       <p class="start-meta">${TEXT.startMeta}</p>
       <div class="start-dex">
         <button type="button" class="start-dex-btn" id="dexBtn">${TEXT.dexButton} ${foundCount(dex)}/${ENDING_ORDER.length}</button>
+        <button type="button" class="start-dex-btn" id="achBtn">${TEXT.achButton} ${achCount()}/${ACHIEVEMENTS.length}</button>
         ${dex.best ? `<span>최고 ${dex.best}일 생존</span>` : ''}
       </div>
       <p class="disclaimer">${TEXT.disclaimer}</p>
@@ -65,6 +66,7 @@ function renderStart() {
   } else {
     document.getElementById('startBtn').addEventListener('click', startNew);
   }
+  document.getElementById('achBtn').addEventListener('click', openAchPanel);
   document.getElementById('dexBtn').addEventListener('click', () => {
     const d = loadDex();
     document.getElementById('dexCap').textContent = `${foundCount(d)}/${ENDING_ORDER.length}${d.best ? ` · 최고 ${d.best}일 생존` : ''}`;

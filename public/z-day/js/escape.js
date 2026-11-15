@@ -17,6 +17,7 @@ function playChoiceMinigame(picked) {
     harder: mg.lateHarder && state.flags.includes('lateStart') ? LATE_HARDER : 1,
     bigLight: !!mg.lightItem && state.items.includes(mg.lightItem),
   };
+  if (def.type === 'light' && !def.bigLight) achState().darkTry = true; // 도전 과제: 손전등 없이 선로
   return runMinigame(host, def).then((ok) => {
     choices.hidden = false;
     host.remove();
@@ -44,6 +45,8 @@ function renderStoreroom() {
   runMinigame(host, { ...s.game, code: state.lockCode, prefill: state.flags.includes('hasClue') }).then(async (ok) => {
     state.locked = false;
     updateJournalBtn();
+    const mg = host.querySelector('.mg');
+    if (ok && mg && Number(mg.dataset.used) <= 2) unlockAch('safeCracker'); // 두 번 안에 열기
     const out = ok ? s.success : s.fail;
     applyEffects(out.effects);
     addTo(state.flags, out.setsFlag);

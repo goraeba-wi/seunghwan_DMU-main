@@ -35,6 +35,7 @@ function playJudge(host, stat, ok) {
     setTimeout(() => {
       if (!box.isConnected) return; // 화면이 바뀌었으면 멈춤
       box.classList.add(ok ? 'ok' : 'fail');
+      achNoteJudge(ok); // 도전 과제: 판정 실패 횟수
       box.querySelector('.judge-text').textContent = ok ? '성공!' : '실패';
       if (!ok) vibrate(120);
       setTimeout(resolve, REDUCED_MOTION ? 250 : JUDGE.showMs);
@@ -155,6 +156,7 @@ function runMinigame(host, def) {
         cleanups.forEach((fn) => fn());
         game.classList.add('done');
         game.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+        achNoteMinigame(ok); // 도전 과제: 이번 판 미니게임 성공 · 실패
         if (!ok) vibrate(200);
         game.insertAdjacentHTML('beforeend', `<p class="run-verdict ${ok ? 'ok' : 'fail'}" role="status">${ok ? '성공!' : '실패'}</p>`);
         setTimeout(() => { if (game.isConnected) { restorePhoto(); resolve(ok); } }, REDUCED_MOTION ? 300 : MG.verdictMs);

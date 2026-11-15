@@ -63,7 +63,7 @@ const STEP1_QUESTIONS = [
     day: -1, time: '밤 10시 40분', image: 'p3', imageFocus: '65% 27%', place: 'lobby', mood: 'unease', moodFx: { flicker: 'strong' },
     text: [
       '아파트에 도착했다. 엘리베이터 앞에 "긴급 점검 중" 종이가 붙어 있다.',
-      '집은 15층. 양손에는 장 본 봉지가 하나씩.',
+      '집은 15층. 양손에는 방금 마트에서 산 봉지가 하나씩.',
       '계단 비상등이 오늘따라 깜빡거리고, 위층 어딘가에서 누군가 천천히 내려오는 발소리가 들린다.',
     ],
     choices: [

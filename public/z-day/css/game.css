@@ -3028,3 +3028,17 @@ button:focus-visible, [role="slider"]:focus-visible, a:focus-visible { outline: 
   body.portrait .mg-intro { margin-bottom: 6px; font-size: 14px; }
 }
 .screen.no-anim { animation: none; }
+
+/* ---------- 도전 과제 ---------- */
+.ach-list { display: grid; gap: 6px; max-height: min(60vh, 520px); overflow-y: auto; }
+.ach-row { display: grid; grid-template-columns: 34px 1fr; column-gap: 8px; align-items: center; margin: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: rgba(0, 0, 0, 0.25); }
+.ach-row i { grid-row: span 2; font-style: normal; font-size: 24px; text-align: center; }
+.ach-row b { font-size: 15px; }
+.ach-row span { color: var(--muted); font-size: 13px; line-height: 1.4; }
+.ach-row:not(.got) b { color: var(--muted); }
+.ach-row:not(.got) span { opacity: 0.55; filter: blur(0.6px); font-style: italic; } /* 흐릿한 힌트 */
+.ach-row:not(.got) i { opacity: 0.5; }
+.ach-row.got { border-color: rgba(255, 207, 74, 0.45); }
+.ach-new { border-color: var(--gold); box-shadow: 0 0 18px rgba(255, 207, 74, 0.25); }
+.ach-new .card-title { color: var(--gold); }
+.ach-new .ach-row { background: transparent; border: 0; padding: 4px 0; }

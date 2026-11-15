@@ -112,6 +112,7 @@ function renderStairs() {
     fallbackStat: 'stamina',
   }).then((ok) => {
     if (ok) {
+      if (heavy >= 2) unlockAch('porter'); // 2칸 아이템 두 개를 들고 계단 성공
       showSceneNext(host, s.success, true);
       return;
     }
@@ -148,6 +149,7 @@ function renderSupply() {
   const b = SUPPLY_BOX;
   const host = showGameScene(b);
   runMinigame(host, b.game).then((ok) => {
+    if (ok) unlockAch('firstSupply');
     const cards = supplyCandidates(ok ? 3 : 1);
     state.locked = false;
     updateJournalBtn();

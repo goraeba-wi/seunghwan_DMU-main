@@ -124,6 +124,8 @@ function newState() {
     mgDone: {},           // 장면 키 → 본문 뒤 미니게임을 끝냈는지 (P1 USB)
     supplyItem: '',       // 옥상 보급 상자에서 챙긴 것 (일지)
     firstAidPending: false, // 긁힌 상처 + 💊 → 다음 단계 전에 응급처치
+    ach: newAchProgress(), // 도전 과제 진행 상태 (js/achievements.js)
+    lastPhoto: '',        // 마지막으로 본 장면 사진 (결과 이미지 배경)
     prologuePicks: [],    // 프롤로그에서 고른 선택지 [{ key, i }]
     badges: [],
     locked: false,
@@ -682,6 +684,7 @@ function parseFocus(f) {
 // 장면 사진을 배경으로 (0.8초 크로스페이드). 사진이 없거나 못 불러오면 무드 그라데이션만 보임
 function setScenePhoto(key, focus) {
   const token = ++bgPhoto.token;
+  if (key && state && SCENE_IMAGES[key]) state.lastPhoto = key;
   const im = key && SCENE_IMAGES[key];
   if (!im) {
     clearScenePhoto();

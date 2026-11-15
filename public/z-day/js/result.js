@@ -17,6 +17,7 @@ function renderResult() {
   const type = TYPES[r.typeKey];
   const days = r.duration.count;
   const { dex, isNew } = recordEnding(id, days);
+  checkEndAchievements(id, dex);
   const moments = pickMoments(id);
   r.endingId = id;
   r.moment = moments.length ? momentPlain(moments.find((m) => m.score === Math.max(...moments.map((x) => x.score))).text) : '';
@@ -53,6 +54,7 @@ function renderResult() {
     </div>
     <p class="days"><b id="countDays">0</b>일 생존</p>
     ${deathHtml}
+    ${newAchHtml()}
 
     <div class="card moments">
       <p class="card-title">🔁 운명을 바꾼 순간</p>
@@ -77,6 +79,7 @@ function renderResult() {
 
     <div class="actions">
       <button class="btn btn-retry btn-pulse" id="retryBtn">${TEXT.retryButton}</button>
+      <button class="btn btn-ghost" id="cardBtn">${TEXT.cardButton}</button>
       <button class="btn btn-ghost" id="shareBtn">${TEXT.shareButton}</button>
     </div>
   `, 'result');
@@ -91,6 +94,8 @@ function renderResult() {
   setupBarChart(r.history);
   document.getElementById('journalBtn').addEventListener('click', () => openJournal(false));
   document.getElementById('shareBtn').addEventListener('click', () => shareResult(r));
+  const cardBtn = document.getElementById('cardBtn');
+  cardBtn.addEventListener('click', () => saveResultCard(r, cardBtn));
   document.getElementById('retryBtn').addEventListener('click', () => {
     friend = null;
     state = null;
