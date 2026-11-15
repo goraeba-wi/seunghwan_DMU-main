@@ -9,6 +9,7 @@
 // 사용:
 //   node tools/simulate/simulate.js                          → 50판
 //   node tools/simulate/simulate.js public/z-day/index.html 500  → 500판 (최대 500)
+//   node tools/simulate/simulate.js --calibrate               → 미니게임 타입별 성공률 (가상 플레이어 실력 확인, players.js)
 //   (index.html 이 불러오는 /z-day/css · data · js 파일은 public/ 폴더에서 읽음)
 //
 // 출력 (JSON):
@@ -29,9 +30,12 @@
 
 const fs = require('fs');
 const { JSDOM, VirtualConsole, ResourceLoader } = require('jsdom');
+const { createPlayer, TARGET } = require('./players');
 
 const path = require('path');
-const FILE = process.argv[2] || path.join(__dirname, '..', '..', 'public', 'z-day', 'index.html');
+const CALIBRATE = process.argv.includes('--calibrate');
+const ARGS = process.argv.slice(2).filter((x) => !x.startsWith('--'));
+const FILE = ARGS[0] || path.join(__dirname, '..', '..', 'public', 'z-day', 'index.html');
 const HTML = fs.readFileSync(FILE, 'utf8');
 const PUBLIC = path.resolve(path.dirname(FILE), '..'); // public/
 
@@ -44,7 +48,7 @@ class LocalLoader extends ResourceLoader {
     return fs.existsSync(file) ? Promise.resolve(fs.readFileSync(file)) : null;
   }
 }
-const N = Math.min(500, Number(process.argv[3] || 50));
+const N = Math.min(500, Number(ARGS[1] || 50));
 const tick = () => new Promise((r) => setImmediate(r));
 const IGNORE = /Not implemented: HTMLCanvasElement|Not implemented: window.scrollTo/;
 const NEXT_IDS = ['sceneNext', 'chaseNext', 'aidNext', 'gambleNext', 'newsNext', 'packNext', 'unpackNext', 'cardNext', 'marchNext', 'deathNext', 'eventNext', 'foodNext', 'gymNext', 'roofNext', 'epiNext'];
@@ -74,8 +78,7 @@ async function playOne() {
   const d = win.document;
   const $ = (id) => d.getElementById(id);
   const click = (el) => el.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
-  const key = (k) => d.dispatchEvent(new win.KeyboardEvent('keydown', { key: k, bubbles: true }));
-  const keyUp = (k) => d.dispatchEvent(new win.KeyboardEvent('keyup', { key: k, bubbles: true }));
+  const player = createPlayer({ win, d });
   const visible = (el) => el && !el.closest('[hidden]') && !el.disabled;
   let finished = false;
   let minMind = 100;
@@ -112,85 +115,8 @@ async function playOne() {
         (mgStats[mg.dataset.type] = mgStats[mg.dataset.type] || []).push(ok);
         if (mg.dataset.type === 'run' && st.steps[st.index].kind === 'gymdoor') runResult = ok;
       }
-    } else if (mg && mg.dataset.type === 'code') {
-      if (mg.classList.contains('live')) {
-        const rows = [...mg.querySelectorAll('.cd-row[data-fb]')];
-        const fixed = mg.querySelector('.cd-now .fixed');
-        const all = [];
-        for (let n = 0; n < 1000; n += 1) { const c = String(n).padStart(3, '0'); if (new Set(c).size === 3) all.push(c); }
-        const ok = all.filter((c) => (!fixed || c[0] === fixed.textContent) && rows.every((r) => [...r.dataset.guess].map((g, i) => (g === c[i] ? 'G' : c.includes(g) ? 'Y' : 'B')).join('') === r.dataset.fb));
-        // 사람처럼 가끔은 후보 밖의 숫자를 고름
-        const guess = Math.random() < 0.35 ? all[Math.floor(Math.random() * all.length)] : ok[Math.floor(Math.random() * ok.length)];
-        [...guess].slice(fixed ? 1 : 0).forEach((ch) => key(ch));
-        key('Enter');
-      }
-      continue;
     } else if (mg) {
-      if (!mg.classList.contains('live')) continue;
-      const type = mg.dataset.type;
-      const fresh = mg.dataset.left !== runLeft;
-      if (fresh) runLeft = mg.dataset.left;
-      if (type === 'run') {
-        if (fresh) runCredit += tapsPerSec / 10;
-        const pad = mg.querySelector(`.run-pad[data-side="${runSide}"]`);
-        if (runCredit >= 1 && pad && !pad.disabled) {
-          runCredit -= 1;
-          click(pad);
-          runSide = runSide === 'L' ? 'R' : 'L';
-          const bat = mg.querySelector('.run-bat');
-          if (bat && !bat.disabled && Math.random() < 0.3) click(bat);
-        }
-      } else if (type === 'timing') {
-        if (fresh && Math.random() < (mg.dataset.inzone === '1' ? 0.5 : 0.04)) click(mg.querySelector('.mg-btn'));
-      } else if (type === 'mash') {
-        if (fresh) { runCredit += (tapsPerSec * 1.4) / 10; while (runCredit >= 1) { runCredit -= 1; click(mg.querySelector('.mg-btn')); } }
-      } else if (type === 'swipe') {
-        if (fresh) { runCredit += (tapsPerSec * 0.5) / 10; if (runCredit >= 1) { runCredit -= 1; click(mg.querySelector('.mg-swipe')); } }
-      } else if (type === 'hold') {
-        const b = mg.querySelector('.mg-hold');
-        if (!b.classList.contains('down')) b.dispatchEvent(new win.Event('pointerdown', { bubbles: true, cancelable: true }));
-      } else if (type === 'dial') {
-        // 목표 쪽으로 다이얼을 돌리다가 가까우면 멈춤 (가끔 손이 늦음)
-        const off = Number(mg.dataset.off);
-        if (fresh && Math.abs(off) > 2 && Math.random() < 0.7) key(off > 0 ? 'ArrowLeft' : 'ArrowRight');
-      } else if (type === 'drag') {
-        if (fresh) { runCredit += (tapsPerSec * 0.12) / 10; const it = mg.querySelector('.dg-item:not(.placed)'); if (runCredit >= 1 && it) { runCredit -= 1; click(it); } }
-      } else if (type === 'trace') {
-        if (fresh) { key('ArrowRight'); if (Math.random() < tapsPerSec * 0.06) key('ArrowRight'); }
-      } else if (type === 'light') {
-        // 불빛이 비상구에 닿을 때까지 둘러보다가(손전등이면 빨리 찾음) 발견하면 그쪽으로 가서 탭
-        if (fresh && !mg.dataset.seen && Math.random() < (mg.querySelector('.lt-lighter') ? 0.07 : 0.16)) mg.dataset.seen = '1';
-        if (fresh && mg.dataset.seen) {
-          const dx = Number(mg.dataset.tx) - Number(mg.dataset.lx);
-          const dy = Number(mg.dataset.ty) - Number(mg.dataset.ly);
-          if (Math.abs(dx) > 3) key(dx > 0 ? 'ArrowRight' : 'ArrowLeft');
-          else if (Math.abs(dy) > 3) key(dy > 0 ? 'ArrowDown' : 'ArrowUp');
-          else key('Enter');
-        }
-      } else if (type === 'stealth') {
-        // 좀비가 등을 돌렸을 때만 전진 (반응이 늦을 때가 있음)
-        const go = mg.dataset.phase === 'back' || (mg.dataset.phase === 'twitch' && Math.random() < 0.12);
-        const holding = mg.querySelector('.st-go').classList.contains('down');
-        if (go && !holding) key(' ');
-        if (!go && holding && Math.random() < 0.8) keyUp(' ');
-      } else if (type === 'balance') {
-        const pos = Number(mg.dataset.pos);
-        if (fresh && Math.abs(pos) > 0.18 && Math.random() < 0.75) key(pos > 0 ? 'ArrowLeft' : 'ArrowRight');
-      } else if (type === 'memory') {
-        if (fresh && mg.dataset.input) {
-          const seq = mg.dataset.seq;
-          const at = mg.querySelectorAll('.mg-dots i.hit').length;
-          const map = { U: 'ArrowUp', D: 'ArrowDown', L: 'ArrowLeft', R: 'ArrowRight' };
-          const k = Math.random() < 0.06 ? 'UDLR'[Math.floor(Math.random() * 4)] : seq[at];
-          if (k) key(map[k]);
-        }
-      } else if (type === 'whack') {
-        const on = mg.querySelector('.wh-win.on');
-        if (fresh && on && Math.random() < 0.45) click(on);
-      } else if (type === 'hidden') {
-        const sp = mg.querySelector('.spot:not(.found)');
-        if (fresh && sp && Math.random() < 0.3) click(sp);
-      }
+      if (mg.classList.contains('live')) player.step(mg); // 사람처럼 반응 · 실수 (players.js)
       continue;
     }
     // 옥상 보급 상자: 카드 하나 (20% 는 그냥 둠)
@@ -232,7 +158,56 @@ async function playOne() {
   return r;
 }
 
+// --calibrate: 실제 장면의 미니게임 설정으로 타입마다 여러 번 → 성공률 (능력치 30 · 50 · 70)
+const CAL_DEFS = {
+  timing: 'STEP1_QUESTIONS[0].minigame', mash: 'ZOMBIE_CHASE.grab.game', swipe: 'SUPPLY_BOX.game',
+  run: "({ type: 'run', stat: 'stamina' })", balance: 'ROOF_BALANCE', trace: 'FIRST_AID.game',
+  hold: 'DOOR_SCENE.minigame', stealth: 'ESCAPE_SCENE.choices[1].minigame', light: 'ESCAPE_SCENE.choices[0].minigame',
+  dial: 'RADIO.game', drag: "DOOR_SCENE.choices.find((c) => c.setsFlag === 'barricade').minigame",
+  whack: 'NIGHT_WATCH.game', memory: "STORE_SCENE.choices.find((c) => c.text.startsWith('탈출 계획')).minigame",
+  code: "({ ...STOREROOM.game, code: '583' })",
+};
+async function calibrate(per) {
+  const vc = new VirtualConsole();
+  const dom = new JSDOM(HTML, {
+    url: 'https://www.zombisurvival.com/z-day/index.html', runScripts: 'dangerously', resources: new LocalLoader(), pretendToBeVisual: true, virtualConsole: vc,
+    beforeParse(win) {
+      const st = win.setTimeout.bind(win); const si = win.setInterval.bind(win);
+      win.setTimeout = (f, ms, ...a) => st(f, 0, ...a); win.setInterval = (f, ms, ...a) => si(f, 1, ...a);
+      win.scrollTo = () => {}; win.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {} });
+    },
+  });
+  const win = dom.window;
+  const d = win.document;
+  for (let i = 0; i < 400 && !d.querySelector('#app .screen'); i += 1) await tick();
+  const rows = [];
+  for (const [type, def] of Object.entries(CAL_DEFS)) {
+    const rate = {};
+    for (const s of [30, 50, 70]) {
+      let ok = 0;
+      for (let i = 0; i < per; i += 1) {
+        const player = createPlayer({ win, d });
+        win.eval(`state = newState(); Object.keys(state.stats).forEach((k) => { state.stats[k] = ${s}; }); state.bars.health = 80; state.bars.mind = 60;
+          window.__r = undefined; document.getElementById('app').innerHTML = '<div id="h"></div>';
+          runMinigame(document.getElementById('h'), ${def}).then((r) => { window.__r = r; });`);
+        for (let g = 0; g < 200000 && win.__r === undefined; g += 1) {
+          await tick();
+          const mg = d.querySelector('#h .mg.live:not(.done)');
+          if (mg) player.step(mg);
+        }
+        if (win.__r) ok += 1;
+      }
+      rate[s] = Math.round((ok / per) * 100);
+    }
+    rows.push(`${type.padEnd(8)} 목표 ${String(TARGET[type]).padStart(2)}% · 능력치 30: ${rate[30]}% · 50: ${rate[50]}% · 70: ${rate[70]}%`);
+    process.stderr.write('.');
+  }
+  console.log('\n' + rows.join('\n'));
+  win.close();
+}
+
 (async () => {
+  if (CALIBRATE) { await calibrate(Number(ARGS[1] || 60)); return; }
   const runs = [];
   for (let i = 0; i < N; i += 1) {
     runs.push(await playOne());

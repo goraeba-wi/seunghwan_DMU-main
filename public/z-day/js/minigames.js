@@ -107,7 +107,7 @@ function runMinigame(host, def) {
   const shaky = state.bars.mind <= MG.shakyAt && !settings.calmFx;
   return new Promise((resolve) => {
     host.innerHTML = `
-      <div class="mg mg-${def.type}${type.photo ? ' mg-photo' : ''}${shaky ? ' mg-shaky' : ''}${ctx.hard ? ' mg-hard' : ''}" data-type="${def.type}" data-left="">
+      <div class="mg mg-${def.type}${type.photo ? ' mg-photo' : ''}${shaky ? ' mg-shaky' : ''}${ctx.hard ? ' mg-hard' : ''}" data-type="${def.type}" data-stat="${statKey(def.stat || 'luck')}" data-left="">
         <p class="mg-intro">${esc(def.intro || type.intro)}</p>
         <div class="mg-body"></div>
         ${DEBUG ? '<div class="mg-debug"><button type="button" data-force="1">강제 성공</button><button type="button" data-force="0">강제 실패</button></div>' : ''}

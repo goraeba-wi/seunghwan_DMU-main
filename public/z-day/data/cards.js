@@ -31,7 +31,7 @@ const CARDS = [
         roll: {
           stat: 'luck', target: 50,
           success: { effects: { supply: 15 }, result: '현관 앞에 식은 치킨이 놓여 있었다. 배달 기사는 없었다.' },
-          fail: { effects: { health: -10, mind: -8 }, result: '복도에 서 있던 건 배달 기사가 아니었다. 간신히 문을 닫았다.' },
+          fail: { effects: { health: -15, mind: -8 }, result: '복도에 서 있던 건 배달 기사가 아니었다. 간신히 문을 닫았다.' },
         },
       },
       { text: '무시한다', effects: { mind: -5 }, result: '밤새 치킨 냄새가 나는 것 같았다. 환청이다.' },
@@ -42,7 +42,7 @@ const CARDS = [
     text: ['윗집 천장에서 물이 샌다.', '깨끗한지는 모르겠다.'],
     choices: [
       { text: '양동이로 받아 끓인다', effects: { supply: 10, mind: -3 }, result: '물에서 쇠 맛이 났다. 그래도 물이다.' },
-      { text: '천장을 막는다', effects: { health: -3, mind: 5 }, result: '의자 위에서 손을 베었다. 그래도 물소리가 멎자 마음이 놓였다.' },
+      { text: '천장을 막는다', effects: { health: -5, mind: 5 }, result: '의자 위에서 손을 베었다. 그래도 물소리가 멎자 마음이 놓였다.' },
     ],
   },
   {
@@ -91,7 +91,7 @@ const CARDS = [
         roll: {
           stat: 'luck', target: 45,
           success: { result: '시큼했지만 무사히 넘어갔다.' },
-          fail: { effects: { health: -12 }, result: '밤새 배를 움켜쥐었다.', log: '상한 반찬을 먹었다. 밤새 배가 아팠다.' },
+          fail: { effects: { health: -18 }, result: '밤새 배를 움켜쥐었다.', log: '상한 반찬을 먹었다. 밤새 배가 아팠다.' },
         },
       },
     ],
@@ -115,7 +115,7 @@ const CARDS = [
         roll: {
           stat: 'luck', target: 50,
           success: { effects: { supply: 15 }, result: '선반 아래에서 컵라면 한 상자를 찾았다.' },
-          fail: { effects: { health: -12 }, result: '선반 뒤에 누가 있었다.', log: '동네 슈퍼에 들어갔다. 선반 뒤에 누가 있었다.' },
+          fail: { effects: { health: -18 }, result: '선반 뒤에 누가 있었다.', log: '동네 슈퍼에 들어갔다. 선반 뒤에 누가 있었다.' },
         },
       },
       { text: '지나친다', effects: { mind: -3 }, result: '돌아보니 셔터 안이 깜깜했다. 잘한 걸까.' },
@@ -125,13 +125,13 @@ const CARDS = [
     id: 'alarm', deck: 'road',
     text: ['옆 차의 경보가 갑자기 울린다.'],
     choices: [
-      { text: '반대쪽으로 뛴다', effects: { health: -5 }, result: '숨이 넘어가도록 뛰었다. 무릎이 까졌다.' },
+      { text: '반대쪽으로 뛴다', effects: { health: -8 }, result: '숨이 넘어가도록 뛰었다. 무릎이 까졌다.' },
       {
         text: '차 밑으로 숨는다',
         roll: {
           stat: 'calm', target: 50,
           success: { effects: { mind: 5 }, result: '숨을 참고 기다렸다. 발소리가 지나갔다.' },
-          fail: { effects: { health: -10, mind: -5 }, result: '숨소리가 새어 나갔다. 차 밑으로 손이 들어왔다.' },
+          fail: { effects: { health: -15, mind: -5 }, result: '숨소리가 새어 나갔다. 차 밑으로 손이 들어왔다.' },
         },
       },
     ],
@@ -145,7 +145,7 @@ const CARDS = [
         roll: {
           stat: 'stamina', target: 55,
           success: { addItem: 'firstAid', result: '셔터가 들렸다. 진열대에 구급상자가 하나 남아 있었다.' },
-          fail: { effects: { health: -5 }, result: '셔터는 꿈쩍도 안 했다. 손바닥만 찢어졌다.' },
+          fail: { effects: { health: -8 }, result: '셔터는 꿈쩍도 안 했다. 손바닥만 찢어졌다.' },
         },
       },
       { text: '포기한다', result: '약국 간판을 한 번 돌아보고 걸음을 옮겼다.' },
@@ -156,7 +156,7 @@ const CARDS = [
     text: ['벽에 붉은 글씨가 있다.', '\'체육관 → 3km 살아있음\''],
     choices: [
       { text: '화살표를 따라간다', effects: { mind: 8 }, result: '누군가 먼저 이 길을 갔다. 그것만으로 힘이 났다.' },
-      { text: '함정일 수 있다, 돌아간다', effects: { judgment: 5, health: -3 }, result: '골목 세 개를 돌아갔다. 다리가 무거웠다.' },
+      { text: '함정일 수 있다, 돌아간다', effects: { judgment: 5, health: -5 }, result: '골목 세 개를 돌아갔다. 다리가 무거웠다.' },
     ],
   },
   {
@@ -171,7 +171,7 @@ const CARDS = [
     id: 'shower', deck: 'road',
     text: ['갑자기 비가 쏟아진다.'],
     choices: [
-      { text: '빗물을 받는다', effects: { supply: 10, health: -5 }, result: '물통을 다 채웠다. 그날 밤 열이 났다.' },
+      { text: '빗물을 받는다', effects: { supply: 10, health: -8 }, result: '물통을 다 채웠다. 그날 밤 열이 났다.' },
       { text: '처마 밑에서 쉰다', effects: { health: 5, supply: -3 }, result: '빗소리를 들으며 오랜만에 깊이 잤다.' },
     ],
   },
@@ -202,7 +202,7 @@ const CARDS = [
           fail: { effects: { mind: -10 }, result: '밤새 창문을 긁는 소리가 났다.' },
         },
       },
-      { text: '계속 걷는다', effects: { health: -5 }, result: '밤새 걸었다. 발이 부었다.' },
+      { text: '계속 걷는다', effects: { health: -8 }, result: '밤새 걸었다. 발이 부었다.' },
     ],
   },
 
@@ -239,7 +239,7 @@ const CARDS = [
         roll: {
           stat: 'judgment', target: 55,
           success: { effects: { mind: 10 }, result: '형광등이 깜빡이며 켜졌다. 누군가 박수를 쳤다.' },
-          fail: { effects: { health: -5 }, result: '불꽃이 튀었다. 손등을 데었다.' },
+          fail: { effects: { health: -8 }, result: '불꽃이 튀었다. 손등을 데었다.' },
         },
       },
       { text: '그냥 둔다', result: '발전기는 구석에서 계속 녹슬었다.' },
@@ -254,7 +254,7 @@ const CARDS = [
         roll: {
           stat: 'stamina', target: 55,
           success: { effects: { supply: 20 }, result: '카트 두 대를 가득 채워 돌아왔다.' },
-          fail: { effects: { health: -15 }, result: '돌아오는 길에 넘어져 무릎이 찢어졌다.' },
+          fail: { effects: { health: -23 }, result: '돌아오는 길에 넘어져 무릎이 찢어졌다.' },
         },
       },
       { text: '남는다', effects: { mind: -5 }, result: '돌아오지 못한 사람이 한 명 있었다.' },
@@ -270,7 +270,7 @@ const CARDS = [
         roll: {
           stat: 'stamina', target: 50,
           success: { effects: { supply: 12 }, result: '유리가 깨지고 음료와 과자가 쏟아졌다.' },
-          fail: { effects: { health: -5, mind: -5 }, result: '소리가 너무 컸다.' },
+          fail: { effects: { health: -8, mind: -5 }, result: '소리가 너무 컸다.' },
         },
       },
       { text: '참는다', effects: { mind: -3 }, result: '자판기 불빛을 보며 잠들었다.' },
@@ -307,7 +307,7 @@ const CARDS = [
 const MARCH = {
   day: 8, deck: 'road', title: '🥾 강행군',
   text: '쉬지 않고 걸었다. 발바닥이 터졌다.',
-  effects: { health: -15 },
+  effects: { health: -23 },
 };
 
 // 카드 일정. after: 이 장면 뒤에 들어감 (s4 = 상황 ④, decision = 떠날 결심, s6 뒤는 이벤트 다음)
