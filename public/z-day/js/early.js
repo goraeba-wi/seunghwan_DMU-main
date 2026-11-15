@@ -94,8 +94,10 @@ function renderQuestionGame(step, q) {
       setTimeout(() => {
         if (!host.isConnected) return;
         host.parentNode.insertAdjacentHTML('beforeend', `<p class="choice-result door-break" role="status">${esc(out.breakText)}</p>`);
-        Sound.sfx('stamp');
-        shakeScreen(0);
+        revealButton(host.parentNode.querySelector('.door-break'));
+        setScenePhoto('zombie'); // 부서진 문 너머의 그것
+        Sound.sfx('doorBreak');
+        shakeScreen(0); // 0.3초 (#app.shake-now)
         setTimeout(() => { if (host.isConnected) runZombieChase(null, { fromRun: true }); }, REDUCED_MOTION ? 900 : 1600);
       }, REDUCED_MOTION ? 1000 : 1800);
       return;

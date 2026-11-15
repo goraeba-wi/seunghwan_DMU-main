@@ -2,7 +2,7 @@
 // (일반 script 태그로 index.html 의 순서대로 로드. 최상위 const · function 은 모든 파일이 함께 씀)
 //  [생존 시작] · [이어하기] 를 누를 때 Sound.unlock() (모바일 자동재생 제한)
 //  Sound.scene(mood, extras)  배경음 (1초 교차 페이드). extras: ['rain', 'snow', 'heli']
-//  Sound.sfx(name)            효과음: click ok fail gain lose warn page knock scratch whoosh stamp
+//  Sound.sfx(name)            효과음: click ok fail gain lose warn page knock scratch whoosh stamp doorBreak
 //  Sound.heart(owner, bpm)    심장박동 (여러 곳에서 켜면 가장 빠른 것). bpm 0 이면 그 owner 끔
 //  Sound.static(level)        라디오 잡음 (0~1, 0 이면 끔)
 //  볼륨 · 켜고 끄기는 settings.sound · settings.volume (⚙️ 설정과 HUD 🔊 버튼)
@@ -237,6 +237,12 @@ const Sound = (() => {
     knock() { [0, 0.2, 0.4].forEach((at) => { blip({ type: 'sine', f0: 150, f1: 90, dur: 0.12, vol: 0.2, at }); hiss({ dur: 0.06, vol: 0.06, type: 'bandpass', freq: 450, q: 2, at }); }); },
     scratch() { for (let i = 0; i < 7; i += 1) hiss({ dur: 0.12, vol: 0.07, type: 'bandpass', freq: 2600 + Math.random() * 1500, q: 3, at: i * 0.11 + Math.random() * 0.04, attack: 0.03 }); },
     whoosh() { hiss({ dur: 0.32, vol: 0.2, type: 'bandpass', freq: 400, freq1: 2400, q: 1.2, attack: 0.08 }); },
+    // 문이 부서짐: 묵직한 충격 + 나무 쪼개지는 소리
+    doorBreak() {
+      blip({ type: 'sine', f0: 90, f1: 38, dur: 0.5, vol: 0.4 });
+      hiss({ dur: 0.35, vol: 0.22, type: 'lowpass', freq: 700, attack: 0.003 });
+      for (let i = 0; i < 5; i += 1) hiss({ dur: 0.07, vol: 0.12, type: 'bandpass', freq: 1500 + Math.random() * 2000, q: 4, at: 0.04 + i * 0.05 + Math.random() * 0.03, attack: 0.002 });
+    },
     stamp() { blip({ type: 'sine', f0: 110, f1: 55, dur: 0.28, vol: 0.28 }); hiss({ dur: 0.12, vol: 0.12, type: 'lowpass', freq: 900 }); },
     heart() {
       blip({ type: 'sine', f0: 62, f1: 45, dur: 0.14, vol: 0.2 });
