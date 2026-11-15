@@ -28,11 +28,11 @@ const GATE = {
         stat: '협동', min: 55,
         success: {
           effects: { coop: 5 }, addItem: 'can',
-          resultText: '젊은 병사가 주위를 살피더니, 철조망 너머로 통조림 하나를 밀어줬다. \'꼭 버티세요.\'',
+          resultText: '젊은 병사가 주위를 살피더니, 철조망 너머로 통조림 하나를 밀어줬다. "꼭 버티세요."',
         },
         fail: {
           effects: { mind: -8, calm: -10 },
-          resultText: '\'물러나십시오!\' 총구가 이쪽을 향했다. 다리가 떨려 뒷걸음질 쳤다.',
+          resultText: '"물러나십시오!" 총구가 이쪽을 향했다. 다리가 떨려 뒷걸음질 쳤다.',
         },
       },
     },
@@ -185,7 +185,7 @@ const ZOMBIE_CHASE = {
       { text: '옥상으로', check: { stat: '운', min: 50 }, success: { text: '옥상 문이 열려 있었다.' }, fail: { effects: { health: -10 }, text: '옥상 문이 잠겨 있다!' } },
       {
         text: '🚩 13층 1301호로', requires: { flags: ['helpedKid'] }, safe: true, effects: { coop: 5, mind: 10 },
-        success: { text: '문을 두드리기도 전에 문이 열렸다. 하린이였다. \'아까부터 소리 들었어요. 빨리요!\'' },
+        success: { text: '문을 두드리기도 전에 문이 열렸다. 하린이였다. "아까부터 소리 들었어요. 빨리요!"' },
       },
     ],
   },

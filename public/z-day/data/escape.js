@@ -67,8 +67,8 @@ const STOREROOM = {
     { when: { flags: ['hasClue'] }, text: '영수증 지도 구석의 숫자가 떠오른다. {code1}.' },
   ],
   game: { type: 'code', stat: 'judgment', untimed: true, intro: '자물쇠 번호 3자리. 기회는 5번' },
-  success: { effects: { coop: 5, mind: 8 }, supply: 15, addItem: 'firstAid', setsFlag: 'openedStore', text: '철컥. 강 사장이 처음으로 웃었다.' },
-  fail: { text: '자물쇠는 끝내 열리지 않았다. 강 사장이 어깨를 툭 쳤다. \'됐어, 원래 내 것도 아닌데.\'' },
+  success: { effects: { coop: 5, mind: 8 }, supply: 15, addItem: 'firstAid', setsFlag: 'openedStore', text: '철컥. 강 사장이 피식 웃었다.' },
+  fail: { text: '자물쇠는 끝내 열리지 않았다. 강 사장이 어깨를 툭 쳤다. "됐어, 원래 내 것도 아닌데."' },
 };
 
 // 야간 경계 (D+12, 일지 12 다음 · ⑦ 앞): 창문에 나타나는 그림자 쫓기 (day12-cough 사진의 아래쪽 창문 4개)

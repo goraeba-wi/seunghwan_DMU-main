@@ -469,7 +469,9 @@ function computeResult() {
 /* ---------- 공통 렌더 ---------- */
 
 function show(html, extraClass = '') {
-  $app.innerHTML = `<section class="screen ${extraClass}">${html}</section>`;
+  // 미리 그려 둔 시작 화면(index.html)을 바꿀 때는 나타나는 연출을 다시 하지 않음 (깜빡임 방지)
+  const pre = !!$app.querySelector('.screen.pre');
+  $app.innerHTML = `<section class="screen ${extraClass}${pre ? ' no-anim' : ''}">${html}</section>`;
   document.body.classList.toggle('in-scene', /(^|\s)scene(\s|$)/.test(extraClass));
   window.scrollTo(0, 0);
   const focusTarget = $app.querySelector('h1, h2, .event-text, .alert-msg');

@@ -71,7 +71,7 @@ export default function Home() {
       <div aria-hidden className="home-vignette" />
 
       {/* 흐르는 경고 띠 */}
-      <div className="warning-strip" aria-label="긴급재난문자: 감염 확산, 실내에 머무르십시오. 구조까지 D-20">
+      <div className="warning-strip" role="marquee" aria-label="긴급재난문자: 감염 확산, 실내에 머무르십시오. 구조까지 D-20">
         <div aria-hidden className="marquee">
           <span>{warningText.repeat(4)}</span>
           <span>{warningText.repeat(4)}</span>

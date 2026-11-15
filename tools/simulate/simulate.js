@@ -179,7 +179,7 @@ async function calibrate(per) {
   });
   const win = dom.window;
   const d = win.document;
-  for (let i = 0; i < 400 && !d.querySelector('#app .screen'); i += 1) await tick();
+  for (let i = 0; i < 2000 && !d.getElementById('startBtn'); i += 1) await tick(); // 스크립트가 다 와서 시작 화면이 그려질 때까지
   const rows = [];
   for (const [type, def] of Object.entries(CAL_DEFS)) {
     const rate = {};

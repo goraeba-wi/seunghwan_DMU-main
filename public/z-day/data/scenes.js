@@ -11,7 +11,7 @@ const STEP1_QUESTIONS = [
     text: [
       '분기 보고 발표 5분 전. 팀장님에 본부장님까지 앉아 있다.',
       '노트북에 USB를 꽂자 뜨는 메시지. "파일이 손상되었습니다."',
-      '옆자리 민재가 콜록거리며 중얼거린다. "요즘 감기 진짜 독하다더라..."',
+      '옆자리 민재가 콜록거리며 중얼거린다. "요즘 감기 진짜 독하다더라…"',
     ],
     choices: [
       {
@@ -24,7 +24,7 @@ const STEP1_QUESTIONS = [
       },
       {
         text: '슬라이드 없이 말로 한다', effects: { calm: 15 },
-        resultText: '15분 동안 맨말로 버텼다. 끝나고 박수가 나왔다.',
+        resultText: '15분 동안 말로만 버텼다. 끝나고 박수가 나왔다.',
       },
       {
         text: '메일함에서 백업본을 찾는다', effects: { judgment: 10, prep: 10 },
@@ -182,8 +182,8 @@ const UNPACK = {
 //    (상황은 화면을 그릴 때, 선택지는 고르는 순간의 상태로 판단)
 // ⑥ 무리에 합류하면 강 사장이 주는 선물 (라디오가 없으면 📻, 있으면 💊)
 const GROUP_GIFT = [
-  { when: { not: { items: ['radio'] } }, addItem: 'radio', text: "강 사장이 무언가를 던져줬다. '신입 선물이야.'" },
-  { when: { items: ['radio'] }, addItem: 'firstAid', text: "강 사장이 무언가를 던져줬다. '신입 선물이야.'" },
+  { when: { not: { items: ['radio'] } }, addItem: 'radio', text: '강 사장이 무언가를 던져줬다. "신입 선물이야."' },
+  { when: { items: ['radio'] }, addItem: 'firstAid', text: '강 사장이 무언가를 던져줬다. "신입 선물이야."' },
 ];
 
 const STEP3_SITUATIONS = [
@@ -221,7 +221,7 @@ const STEP3_SITUATIONS = [
     day: 2, time: '오후 4시', image: 'door', imageFocus: '50% 45%', place: 'home', mood: 'dread', moodFx: { pulse: 'weak' },
     text: [
       '작게, 조심스럽게 문을 두드리는 소리. 1503호 하린이다.',
-      '"엄마가 병원에 간다고 했는데... 안 와요. 배고파요."',
+      '"엄마가 병원에 간다고 했는데… 안 와요. 배고파요."',
       '하린이 엄마는 대학병원 간호사다.',
       { when: { atLeast: { supply: 40 } }, text: '찬장에 아직 여유가 있다. 하지만 언제까지 버틸지 모른다.' },
       { when: { below: { supply: 40 } }, text: '찬장은 이미 텅 비어 가고 있다.' },
@@ -329,7 +329,7 @@ const STEP3_SITUATIONS = [
       '리더인 편의점 사장 강 씨가 팔짱을 낀다. "여긴 공짜 없어. 쓸모를 증명해."',
       '구석에서 낯익은 얼굴이 손을 든다. 민재다.',
       { when: { flags: ['reporter'] }, text: '무리 속에 1402호 아주머니가 있다. 당신을 똑바로 쳐다본다.', effects: { coop: -10 } },
-      { when: { flags: ['ignoredKid'] }, text: '강 사장이 눈을 가늘게 뜬다. "그 아파트에서 애 하나 문 안 열어줬다던데... 혹시 당신이야?"' },
+      { when: { flags: ['ignoredKid'] }, text: '강 사장이 눈을 가늘게 뜬다. "그 아파트에서 애 하나 문 안 열어줬다던데… 혹시 당신이야?"' },
     ],
     choices: [
       {
@@ -352,7 +352,7 @@ const STEP3_SITUATIONS = [
       {
         text: '🎮 게임기를 꺼내 보인다', effects: { coop: 15 }, setsFlag: 'joinedGroup', extras: GROUP_GIFT,
         requires: { items: ['gameConsole'] },
-        resultText: '강 사장의 눈이 반짝였다. "그거... 한정판이야?" 쓸모없을 줄 알았던 게임기가 입장권이 됐다.',
+        resultText: '강 사장의 눈이 반짝였다. "그거… 한정판이야?" 쓸모없을 줄 알았던 게임기가 입장권이 됐다.',
       },
     ],
   },
@@ -362,7 +362,7 @@ const STEP3_SITUATIONS = [
       '민재가 사흘째 기침을 한다. 열은 없어 보인다.',
       { when: { flags: ['joinedGroup'] }, text: '무리 사람들이 수군거리기 시작했다.' },
       { when: { not: { flags: ['joinedGroup'] } }, text: '둘뿐인 빈 사무실에, 기침 소리만 울린다.' },
-      '발표 전날 들었던 말이 떠오른다. "요즘 감기 진짜 독하다더라..."',
+      '발표 날 들었던 말이 떠오른다. "요즘 감기 진짜 독하다더라…"',
     ],
     choices: [
       {

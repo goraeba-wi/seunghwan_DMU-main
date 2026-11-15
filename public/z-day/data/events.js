@@ -12,7 +12,7 @@ const DEATH_CAUSES = {
   neighbor: {
     name: '이웃사랑',
     finalText: '아주머니가 문을 열어준 순간, 그 뒤에 아저씨가 서 있었다.',
-    hint: '몸이 조금만 더 튼튼했다면...',
+    hint: '몸이 조금만 더 튼튼했다면…',
   },
   curiosity: {
     name: '호기심',
@@ -22,7 +22,7 @@ const DEATH_CAUSES = {
   darkness: {
     name: '어둠',
     finalText: '어둠 속에서 무언가 발목을 붙잡았다. 끝까지, 아무것도 보이지 않았다.',
-    hint: '무언가 빛을 낼 만한 게 있었다면...',
+    hint: '무언가 빛을 낼 만한 게 있었다면…',
   },
   chase: {
     name: '추격',
@@ -54,7 +54,7 @@ const DEATH_CAUSES = {
 // 도박 선택지 (상황 ④ "문을 열어본다")
 //  결과(outcomes)는 선택지처럼 effects addItem addStatus death 를 가질 수 있음
 const GAMBLE = {
-  waitText: '문고리를 천천히 돌립니다...',
+  waitText: '문고리를 천천히 돌립니다…',
   waitMs: 1500,
   odds: { jackpot: 30, zombie: 50, nothing: 20 },
   // 조건이 맞을 때마다 대박 확률을 add 만큼 올리고, 그만큼 zombie 에서 뺌

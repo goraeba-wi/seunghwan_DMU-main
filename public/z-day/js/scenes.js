@@ -71,8 +71,10 @@ function renderStart() {
     document.getElementById('dexGrid').innerHTML = dexGridHtml(d, null);
     openSheet(document.getElementById('dexPanel'));
   });
-  loadImage(COLD_OPEN.image);
-  loadImage(STEP1_QUESTIONS[0].image);
+  // 다음에 볼 사진(콜드 오픈 · P1)은 첫 화면을 다 그린 뒤에 미리 불러옴
+  const warm = () => setTimeout(() => { loadImage(COLD_OPEN.image); loadImage(STEP1_QUESTIONS[0].image); }, 400);
+  if (document.readyState === 'complete') warm();
+  else window.addEventListener('load', warm, { once: true });
 }
 
 // [이어하기 · 🚁 D-15 · 11월 8일 · ❤️🥫🧠 작은 막대]
