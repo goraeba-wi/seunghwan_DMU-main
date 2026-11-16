@@ -621,3 +621,19 @@ body {
 .doc .doc-related a:hover { border-color: var(--accent); }
 .doc-related b { font-size: 1rem; }
 .doc-related span { color: var(--muted); font-size: 0.875rem; line-height: 1.5; }
+
+/* ---------- 읽을거리: 스포일러 안내 · 접기 · 글 목록 ---------- */
+.doc-warn { margin-top: 1.25rem; padding: 0.9rem 1rem; border: 1px solid var(--accent); border-radius: 0.6rem; background: rgba(229, 32, 51, 0.08); font-weight: 700; }
+.doc-spoiler { margin: 0.75rem 0 0; padding: 0.7rem 1rem; border: 1px dashed var(--border); border-radius: 0.6rem; background: var(--surface); }
+.doc-spoiler summary { cursor: pointer; color: #ff8a95; font-weight: 700; }
+.doc-spoiler[open] summary { margin-bottom: 0.4rem; }
+.doc-spoiler p:first-of-type { margin-top: 0.25rem; }
+.doc-articles { display: grid; gap: 0.8rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+.doc .doc-articles a {
+  display: flex; flex-direction: column; gap: 0.3rem; padding: 1rem 1.1rem;
+  border: 1px solid var(--border); border-radius: 0.6rem; background: var(--surface);
+  color: inherit; text-decoration: none;
+}
+.doc .doc-articles a:hover { border-color: var(--accent); }
+.doc-articles b { font-size: 1.0625rem; }
+.doc-articles span { color: var(--muted); font-size: 0.9375rem; line-height: 1.55; }

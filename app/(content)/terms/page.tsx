@@ -11,7 +11,7 @@ export default function TermsPage() {
         path="/terms"
         lead={`이 약관은 ${siteTitle}(이하 "사이트")를 이용할 때의 기본 조건을 정한다. 개인이 운영하는 무료 사이트이며, 사이트를 이용하면 이 약관에 동의한 것으로 본다.`}
       />
-      <p className="doc-meta">시행일: 2026년 11월 12일</p>
+      <p className="doc-meta">시행일: 2026년 11월 16일</p>
 
       <h2>제1조 (목적)</h2>
       <p>
@@ -67,8 +67,8 @@ export default function TermsPage() {
 
       <h2>제6조 (광고)</h2>
       <p>
-        사이트는 운영 비용을 위해 일부 글 페이지에 Google 애드센스 광고를 게재할 수 있다. 광고는 게임 화면에는 넣지 않는다. 광고 게재와
-        관련한 쿠키 사용 등은 개인정보처리방침에 안내되어 있다.
+        사이트는 운영 비용을 위해 일부 글 페이지에 Google 애드센스 광고를 게재할 수 있다. 광고는 메인 페이지, 게임 화면, 개인정보 관련 페이지에는
+        넣지 않는다. Google 등 제3자 광고 업체의 쿠키 사용과 맞춤 광고를 끄는 방법은 개인정보처리방침에 안내되어 있다.
       </p>
 
       <h2>제7조 (면책)</h2>
@@ -90,7 +90,7 @@ export default function TermsPage() {
       <h2>제9조 (문의)</h2>
       <p>
         약관과 서비스에 관한 문의는 <a href={`mailto:${creator.email}`}>{creator.email}</a>로 보내 주시면 된다. 자세한 방법은{" "}
-        <Link href="/contact">문의 페이지</Link>를, 개인정보에 관한 내용은 <Link href="/privacy">개인정보처리방침</Link>을 참고하면 된다.
+        <Link href="/contact">문의 페이지</Link>를, 개인정보에 관한 내용은 <a href="/privacy">개인정보처리방침</a>을 참고하면 된다.
       </p>
 
       <DocEnd related={["/about", "/contact"]} />

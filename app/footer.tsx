@@ -1,18 +1,18 @@
-import Link from "next/link";
 import { creator, policyLinks, siteTitle } from "./site";
 
 export default function Footer() {
   return (
     <footer className="relative z-10 w-full border-t border-border px-6 py-8 text-center text-sm text-muted">
-      <nav aria-label="정책" className="mb-3 flex justify-center gap-5">
+      {/* 광고가 있는 글 페이지 ↔ 광고 없는 정책 페이지를 오가므로 <a> 로 새로 불러옴 (광고 스크립트가 따라가지 않게) */}
+      <nav aria-label="사이트 정보" className="mb-3 flex flex-wrap justify-center gap-x-5 gap-y-2">
         {policyLinks.map((link) => (
-          <Link
+          <a
             key={link.href}
             href={link.href}
             className="font-semibold text-foreground transition-colors hover:text-accent"
           >
             {link.label}
-          </Link>
+          </a>
         ))}
       </nav>
       <p>

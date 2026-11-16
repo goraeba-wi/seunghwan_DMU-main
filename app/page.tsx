@@ -9,6 +9,7 @@ const HERO_IMAGE = "/z-day/scenes/day20-gym.webp";
 export const metadata: Metadata = {
   title: siteTitle,
   description: siteDescription,
+  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "ko_KR",
@@ -85,6 +86,7 @@ export default function Home() {
           alt="골목 끝에 헬기 착륙장이 그려진 체육관이 보인다"
           fill
           sizes="100vw"
+          quality={60}
           loading="eager"
           fetchPriority="high"
           className="hero-photo"

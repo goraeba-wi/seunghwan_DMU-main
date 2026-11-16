@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { contentPages, extraPages, siteTitle } from "../site";
+import { articles, contentPages, extraPages, siteTitle } from "../site";
 
-const allPages = [...contentPages, ...extraPages];
+const allPages = [...contentPages, ...extraPages, ...articles];
 
 // 글 페이지 메타데이터 (고유 title · description · og)
-export function docMetadata(path: string, image = "/z-day/scenes/day20-gym.webp"): Metadata {
+export function docMetadata(path: string, imageOverride?: string): Metadata {
   const p = allPages.find((x) => x.path === path)!;
+  const image: string = imageOverride ?? (p as { image?: string }).image ?? "/z-day/scenes/day20-gym.webp";
   const title = `${p.title} | ${siteTitle}`;
   return {
     title,
@@ -26,13 +27,14 @@ export function docMetadata(path: string, image = "/z-day/scenes/day20-gym.webp"
   };
 }
 
-// 글 머리: 제목 + 한 줄 요약
-export function DocHead({ path, lead }: { path: string; lead: string }) {
+// 글 머리: 제목 + 한 줄 요약 (+ 선택: 작성일)
+export function DocHead({ path, lead, meta }: { path: string; lead: string; meta?: string }) {
   const p = allPages.find((x) => x.path === path)!;
   return (
     <header className="doc-head">
       <h1>{p.title}</h1>
       <p className="doc-lead">{lead}</p>
+      {meta && <p className="doc-meta">{meta}</p>}
     </header>
   );
 }

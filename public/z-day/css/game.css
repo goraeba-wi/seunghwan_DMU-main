@@ -879,8 +879,9 @@
   }
   .site-footer nav {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
-    gap: 16px;
+    gap: 4px 16px;
     margin-bottom: 6px;
   }
   .site-footer nav a { color: var(--text); font-weight: 700; text-decoration: none; }
