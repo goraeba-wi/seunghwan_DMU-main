@@ -50,21 +50,29 @@ class LocalLoader extends ResourceLoader {
 }
 const N = Math.min(500, Number(ARGS[1] || 50));
 const tick = () => new Promise((r) => setImmediate(r));
+// --seed=123: 그 시드 한 판만 (게임 ?seed= 와 가상 플레이어의 무작위 선택을 함께 고정 → 같은 판 재현)
+const ONE_SEED = (process.argv.find((x) => x.startsWith('--seed=')) || '').slice(7);
+function mulberry32(a) {
+  return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const nativeRandom = Math.random;
 const IGNORE = /Not implemented: HTMLCanvasElement|Not implemented: window.scrollTo/;
 const NEXT_IDS = ['sceneNext', 'chaseNext', 'aidNext', 'fwNext', 'gambleNext', 'newsNext', 'packNext', 'unpackNext', 'cardNext', 'marchNext', 'deathNext', 'eventNext', 'foodNext', 'gymNext', 'roofNext', 'epiNext'];
 
-async function playOne() {
+async function playOne(seed) {
+  Math.random = mulberry32(seed); // 가상 플레이어 쪽 무작위
   const errors = [];
   const vc = new VirtualConsole();
   vc.on('jsdomError', (e) => { const m = e.stack || e.message; if (!IGNORE.test(m)) errors.push(m); });
   vc.on('error', (...a) => errors.push('console.error: ' + a.join(' ')));
   const dom = new JSDOM(HTML, {
-    url: 'https://www.zombisurvival.com/z-day/index.html',
+    url: `https://www.zombisurvival.com/z-day/index.html?seed=${seed}`,
     runScripts: 'dangerously',
     resources: new LocalLoader(),
     pretendToBeVisual: true,
     virtualConsole: vc,
     beforeParse(win) {
+      win.Math.random = mulberry32(seed ^ 0x9e3779b9); // 게임 화면 쪽 무작위 (연출 등)
       const st = win.setTimeout.bind(win);
       const si = win.setInterval.bind(win);
       win.setTimeout = (f, ms, ...a) => st(f, 0, ...a);
@@ -89,10 +97,21 @@ async function playOne() {
   let runSide = 'L';
   let runResult = null;
   const mgStats = {};
-  for (let guard = 0; guard < 40000; guard += 1) {
+  // 멈춤 판정: 반복 횟수는 PC 속도·부하에 따라 달라지므로(게임 타이머는 실제 시간 1ms 간격),
+  //  전체 횟수가 아니라 "화면이 바뀌지 않은 채 지난 횟수"로 판단한다. 전체 상한은 무한 반복 방지용.
+  let lastGuard = 0;
+  let lastSig = '';
+  let idle = 0;
+  const IDLE_LIMIT = 20000;
+  for (let guard = 0; guard < 2000000 && idle < IDLE_LIMIT; guard += 1) {
+    lastGuard = guard;
     await tick();
     if (errors.length) break;
     const st = win.eval('state');
+    const app = d.getElementById('app');
+    const mgNow = app && app.querySelector('.mg');
+    const sig = `${st && st.index}|${st && st.day}|${mgNow ? mgNow.dataset.left + mgNow.className : ''}|${app ? app.innerHTML.length : 0}|${$('journal') && $('journal').hidden}`;
+    if (sig === lastSig) idle += 1; else { idle = 0; lastSig = sig; }
     if (st && st.bars) minMind = Math.min(minMind, st.bars.mind);
     if (!$('journal').hidden) { click($('jrNext')); continue; }
     const dp = $('discardPanel');
@@ -144,12 +163,25 @@ async function playOne() {
     if (choices.length) { click(choices[Math.floor(Math.random() * choices.length)]); continue; }
     for (const id of NEXT_IDS) if (visible($(id))) { click($(id)); break; }
   }
+  // 끝까지 못 갔으면 멈춘 위치 기록 (단계 · 화면 · 누를 수 있는 버튼)
+  let where = null;
+  if (!finished && !errors.length) {
+    try {
+      where = win.eval(`(() => { const s = state.steps && state.steps[state.index];
+        const vis = (el) => !el.closest('[hidden]') && !el.disabled && !el.closest('[inert]');
+        return { step: s && (s.kind + (s.key ? ':' + s.key : '')), index: state.index, day: state.day,
+          mg: (document.querySelector('#app .mg') || {}).dataset ? { ...document.querySelector('#app .mg').dataset, cls: document.querySelector('#app .mg').className } : null,
+          inert: document.querySelector('.wrap').hasAttribute('inert'),
+          buttons: [...document.querySelectorAll('button, [role=button], .tap-hint')].filter(vis).map((b) => (b.id || b.className) + ' «' + b.textContent.trim().slice(0, 24) + '»'),
+          app: document.getElementById('app').textContent.replace(/\s+/g, ' ').slice(0, 160) }; })()`);
+    } catch (e) { where = { err: e.message }; }
+  }
   let st = null;
   try { st = win.eval('state'); } catch (e) { errors.push('state 없음: ' + e.message); }
   st = st || { flags: [], died: true, deathCause: 'error' };
   if (errors.length && process.env.SHOW_ERR) console.error(errors[0]);
   const r = {
-    finished, errors,
+    seed, finished, errors, where, guard: lastGuard,
     died: st.died, cause: st.deathCause, day: st.day,
     zero: !!st.supplyHitZero, panics: st.panics || 0,
     late: st.flags.includes('lateStart'), minMind,
@@ -210,8 +242,10 @@ async function calibrate(per) {
 (async () => {
   if (CALIBRATE) { await calibrate(Number(ARGS[1] || 60)); return; }
   const runs = [];
+  if (ONE_SEED) { const r = await playOne(Number(ONE_SEED)); console.log(JSON.stringify({ seed: r.seed, finished: r.finished, where: r.where, ending: r.ending, errors: r.errors.slice(0, 1) }, null, 1)); return; }
+  const base = Math.floor(nativeRandom() * 1e9);
   for (let i = 0; i < N; i += 1) {
-    runs.push(await playOne());
+    runs.push(await playOne(base + i));
     if ((i + 1) % 50 === 0) process.stderr.write(`[${i + 1}]`);
   }
   const pct = (a, b) => (b ? `${((a / b) * 100).toFixed(1)}%` : '-');
@@ -226,7 +260,9 @@ async function calibrate(per) {
   const late = runs.filter((r) => r.late);
   const now = runs.filter((r) => !r.late);
   const out = {
-    n: N, stuck, errors: errs.length, firstError: errs[0] && errs[0].errors[0].slice(0, 300),
+    n: N, stuck, stuckSeeds: runs.filter((r) => !r.finished).map((r) => r.seed).join(' '), errors: errs.length,
+    errorSeeds: errs.map((r) => r.seed).join(' '),
+    stuckAt: runs.filter((r) => !r.finished).map((r) => ({ seed: r.seed, ticks: r.guard, ...r.where })), firstError: errs[0] && errs[0].errors[0].slice(0, 300),
     reach20: pct(alive.length, N),
     causes: Object.entries(causes).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${pct(v, N)}`).join(', '),
     deathDays: Object.entries(days).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}일 ${v}`).join(', '),
