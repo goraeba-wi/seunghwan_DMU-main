@@ -1,15 +1,17 @@
 import { DocEnd, DocHead, Photo, docMetadata } from "../../ui";
 
-export const metadata = docMetadata("/articles/making-of");
+export const metadata = docMetadata("/articles/making-of-1");
 
 export default function MakingOfPage() {
   return (
     <article className="doc">
       <DocHead
-        path="/articles/making-of"
-        lead="Z-DAY는 처음에 질문 몇 개에 답하면 좀비 사태에서 며칠을 버틸지 알려 주는 1분짜리 테스트였다. 그것이 어떻게 20일짜리 스토리 게임이 되었는지, 장면 사진은 어떻게 만들었는지, 혼자서 밸런스를 어떻게 맞췄는지 적어 둔다."
-        meta="2026년 11월 16일 · 글쓴이: 이승환"
+        path="/articles/making-of-1"
+        lead="Z-DAY는 처음에 질문 몇 개에 답하면 좀비 사태에서 며칠을 버틸지 알려 주는 1분짜리 테스트였다. 지금까지 그것이 어떻게 20일짜리 스토리 게임이 되어 왔는지, 장면 사진은 어떻게 만들고 있는지, 혼자서 밸런스를 어떻게 맞추고 있는지 적어 둔다."
+        meta="2026년 11월 16일 · 글쓴이: 이승환 · 연재 1편"
       />
+
+      <p className="doc-note">이 글은 Z-DAY를 만들면서 쓰는 연재입니다. 2026년 11월 기준의 이야기입니다.</p>
 
       <h2>1분짜리 테스트에서 시작했다</h2>
       <p>
@@ -24,8 +26,8 @@ export default function MakingOfPage() {
       </p>
       <p>
         이야기가 길어지자 목표가 필요했다. &quot;며칠 버틸까&quot;는 끝이 없는 질문이라, &quot;20일 뒤 구조 헬기가 온다&quot;는 분명한 끝을
-        정했다. 화면 위에 구조까지 남은 날이 줄어드는 숫자가 생기자, 같은 하루 카드도 훨씬 긴장감 있게 읽혔다. 그리고 헬기의 마지막 한
-        자리를 두고 고르는 장면과 15가지 엔딩이 생겼다.
+        정했다. 화면 위에 구조까지 남은 날이 줄어드는 숫자가 생기자, 같은 하루 카드도 훨씬 긴장감 있게 읽혔다. 현재는 헬기의 마지막 한
+        자리를 두고 고르는 장면과 15가지 엔딩까지 들어가 있다.
       </p>
 
       <Photo
@@ -92,7 +94,7 @@ export default function MakingOfPage() {
         자주 나오게 바꿨다. 시뮬레이터가 &quot;얼마나&quot;를 알려 준다면, 사람의 피드백은 &quot;왜&quot;를 알려 준다.
       </p>
 
-      <h2>만들며 지킨 것</h2>
+      <h2>지금까지 만들며 지키고 있는 것</h2>
       <ul className="doc-list">
         <li>회원가입, 설치, 결제 없이 브라우저에서 바로 할 수 있게.</li>
         <li>게임 화면에는 광고를 넣지 않게.</li>
@@ -103,6 +105,11 @@ export default function MakingOfPage() {
       <p>
         앞으로는 플레이 통계로 난이도를 더 다듬고, 이웃과 동료의 이야기를 더 보여 줄 새 장면과 엔딩을 검토할 생각이다. 바뀌는 내용은 개발
         일지에 계속 기록한다. 게임을 해 보고 어디에서 헷갈렸는지, 어떤 장면에서 마음이 움직였는지 알려 주면 다음 업데이트에 큰 도움이 된다.
+      </p>
+
+      <h2>다음 편 예고</h2>
+      <p>
+        2편에서는 처음 만든 결과 화면이 왜 성적표처럼 허무했는지, 그걸 어떻게 바꾸고 있는지 쓸 예정이다.
       </p>
 
       <DocEnd related={["/devlog", "/about"]} />

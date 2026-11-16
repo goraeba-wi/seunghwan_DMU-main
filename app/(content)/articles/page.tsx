@@ -1,5 +1,9 @@
 import Link from "next/link";
-import { articles } from "../../site";
+import { articles, series } from "../../site";
+
+// 연재에 속한 글은 연재별로 묶고, 나머지는 한 편씩
+const seriesOf = (a: (typeof articles)[number]) => (a as { series?: string }).series;
+const singles = articles.filter((a) => !seriesOf(a));
 import { DocEnd, DocHead, Photo, docMetadata } from "../ui";
 
 export const metadata = docMetadata("/articles", "/z-day/scenes/day20-gym.webp");
@@ -26,7 +30,7 @@ export default function ArticlesPage() {
 
       <h2>글 목록</h2>
       <ul className="doc-articles">
-        {articles.map((a) => (
+        {singles.map((a) => (
           <li key={a.path}>
             <Link href={a.path}>
               <b>
@@ -38,6 +42,29 @@ export default function ArticlesPage() {
           </li>
         ))}
       </ul>
+
+      {series.map((s) => {
+        const eps = articles.filter((a) => seriesOf(a) === s.id);
+        return (
+          <section key={s.id} aria-labelledby={`series-${s.id}`}>
+            <h2 id={`series-${s.id}`}>
+              <span aria-hidden>{s.icon} </span>
+              {s.title} <span className="doc-badge">{s.status}</span>
+            </h2>
+            <p>{s.description}</p>
+            <ol className="doc-articles">
+              {eps.map((a) => (
+                <li key={a.path}>
+                  <Link href={a.path}>
+                    <b>{a.title}</b>
+                    <span>{a.description}</span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </section>
+        );
+      })}
 
       <Photo
         src="/z-day/scenes/day20-gym.webp"
@@ -68,10 +95,10 @@ export default function ArticlesPage() {
         엘리베이터 대신 계단, 낮은 자세, 젖은 천처럼 널리 알려진 대피 수칙과, 밖으로 나갈 수 없을 때 쓸 수 있는 경량 칸막이와 대피
         공간, 평소에 확인해 둘 것을 정리했다.
       </p>
-      <h3>🎬 Z-DAY 제작기</h3>
+      <h3>🎬 Z-DAY 제작기 (연재 중)</h3>
       <p>
-        1분짜리 생존 테스트가 20일짜리 스토리 게임이 되기까지의 과정, AI로 1인칭 장면 사진을 만들며 실패했던 사례들, 시뮬레이터로 수백
-        판을 돌리며 생존 루프의 난이도를 맞춘 이야기를 적었다.
+        게임을 만들면서 쓰는 연재다. 1편에서는 1분짜리 생존 테스트가 스토리 게임이 되어 온 과정, AI로 1인칭 장면 사진을 만들며 실패했던
+        사례들, 시뮬레이터로 수백 판을 돌리며 생존 루프의 난이도를 맞추고 있는 이야기를 적었다. 다음 편이 나오면 이 목록에 이어서 붙인다.
       </p>
 
       <h2>어떤 순서로 읽으면 좋을까</h2>

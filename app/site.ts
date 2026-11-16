@@ -128,6 +128,17 @@ export const policyPages = [
   },
 ];
 
+// 연재 (articles 의 series 와 같은 id). /articles 목록에서 편마다 묶어서 보여 줌
+export const series = [
+  {
+    id: "making-of",
+    title: "Z-DAY 제작기",
+    status: "연재 중",
+    icon: "🎬",
+    description: "Z-DAY를 만들면서 쓰는 연재. 1분짜리 테스트가 스토리 게임이 되어 가는 과정, 장면 사진과 밸런스 이야기.",
+  },
+];
+
 // 읽을거리 (/articles/...): 목록 페이지 · 메타데이터 · 관련 글 · sitemap · RSS 에 함께 쓰임
 export const articles = [
   {
@@ -167,9 +178,11 @@ export const articles = [
     updated: "2026-11-16T12:00:00+09:00",
   },
   {
-    path: "/articles/making-of",
-    title: "Z-DAY 제작기",
-    description: "1분짜리 생존 테스트가 20일짜리 스토리 게임이 되기까지. AI로 1인칭 장면 사진을 만들며 실패한 사례와 생존 루프 밸런스를 맞춘 이야기.",
+    path: "/articles/making-of-1",
+    title: "Z-DAY 제작기 1편: 1분짜리 테스트가 게임이 되기까지",
+    // 연재: 같은 series 끼리 /articles 목록에서 "연재 중"으로 묶임. 2편부터는 아래에 이어서 추가
+    series: "making-of",
+    description: "Z-DAY 제작 연재 1편. 1분짜리 생존 테스트가 20일짜리 스토리 게임이 되어 온 과정, AI로 1인칭 장면 사진을 만들며 실패한 사례, 생존 루프 밸런스를 맞추고 있는 이야기.",
     blurb: "테스트에서 스토리 게임까지, 장면 사진과 밸런스",
     icon: "🎬",
     image: "/z-day/scenes/p1-office.webp",

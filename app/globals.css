@@ -637,3 +637,5 @@ body {
 .doc .doc-articles a:hover { border-color: var(--accent); }
 .doc-articles b { font-size: 1.0625rem; }
 .doc-articles span { color: var(--muted); font-size: 0.9375rem; line-height: 1.55; }
+.doc-badge { display: inline-block; margin-left: 0.4rem; padding: 0.1rem 0.55rem; border: 1px solid var(--accent); border-radius: 999px; color: #ff8a95; font-family: var(--font-sans), sans-serif; font-size: 0.8125rem; font-weight: 700; vertical-align: middle; }
+.doc ol.doc-articles { list-style: none; }
