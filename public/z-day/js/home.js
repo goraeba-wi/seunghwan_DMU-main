@@ -177,7 +177,10 @@ function renderPacking(step) {
     window.removeEventListener('resize', layoutPack);
     state.packing = false;
     addTo(state.items, packed);
-    if (packed.includes('cat')) addMoment('🐱 15초 짐 싸기에서 반려묘를 가방에 넣었다', { cat: true });
+    if (packed.includes('cat')) {
+      addMoment('🐱 15초 짐 싸기에서 반려묘를 가방에 넣었다', { cat: true });
+      addMemory('15초 안에 고양이를 가방에 넣었다.', 6);
+    }
     state.answered += 1;
     renderHudInv();
     next(); // 정문 봉쇄
@@ -294,6 +297,7 @@ async function runZombieChase(staminaBefore, opts = {}) {
   state.locked = true;
   updateJournalBtn();
   addTo(state.flags, z.flag); // ④ 추격을 겪었음 (일지 10)
+  addMemory(opts.fromRun ? '문이 부서졌다. 맨발로 복도를 달렸다.' : '현관 안으로 들어온 그것을 밀쳐내고 달렸다.', 5);
   let host;
   let ok;
   if (opts.fromRun) {
@@ -307,6 +311,7 @@ async function runZombieChase(staminaBefore, opts = {}) {
     applyEffects(z.grab.fail.effects);
     die(z.deathCause);
     addMoment(`💀 ${dateLabel(state.day)} · 문을 열어본다`, { death: true });
+    addMemory('새벽에 현관문을 열었다.', 9);
     renderHudInv();
     host.insertAdjacentHTML('afterend', `<p class="choice-result death" role="status">💀 ${DEATH_CAUSES[z.deathCause].finalText}</p>`);
     setTimeout(endGame, DEATH_TEXT_MS);

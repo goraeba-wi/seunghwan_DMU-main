@@ -19,7 +19,7 @@ const STEP1_QUESTIONS = [
         resultText: '본부장님이 시계를 봤다. 그 3초가 30분 같았다.',
       },
       {
-        text: '민재에게 SOS를 친다', effects: { coop: 10, calm: -5 }, setsFlag: 'sosMinjae', rel: { minjae: 1 },
+        text: '민재에게 SOS를 친다', recall: '민재에게 SOS를 쳤다.', effects: { coop: 10, calm: -5 }, setsFlag: 'sosMinjae', rel: { minjae: 1 },
         resultText: '민재가 말없이 자기 노트북을 내밀었다. 빚이 하나 생겼다.',
       },
       {
@@ -92,7 +92,16 @@ const STEP1_QUESTIONS = [
       '뉴스 앵커가 말한다. "정부는 과도한 불안을 자제해 달라고 당부했습니다."',
       '아파트 단톡방에는 마스크를 어디서 샀냐는 얘기만 올라온다.',
       '당신의 가방에는 늘 이게 들어 있다.',
+      '휴대폰이 울렸다. 엄마였다. \'이번 주말엔 내려오니? 김치 보내놨다.\'',
     ],
+    // 선택지 앞 작은 선택 (js/scenes.js preChoice). 고른 뒤 본래 선택지
+    preChoice: {
+      after: '당신의 가방에는 늘 이게 들어 있다.',
+      choices: [
+        { text: '답장한다: "응, 주말에 갈게."', setsFlag: 'repliedMom', recall: '엄마에게 "응, 주말에 갈게."라고 답장했다.' },
+        { text: '내일 하지 뭐', recall: '엄마의 문자에 답장하지 않고 잠들었다.' },
+      ],
+    },
     choices: [
       {
         text: '휴대폰 하나면 충분하다', effects: { prep: -15 },
@@ -198,7 +207,7 @@ const STEP3_SITUATIONS = [
     text: ['어젯밤 계단에서 인사를 받지 않던 얼굴이 떠오른다.'],
     choices: [
       {
-        text: '격리하자고 투표를 올린다', effects: { judgment: 10, coop: -10 },
+        text: '격리하자고 투표를 올린다', recall: '1402호를 격리하자고 투표를 올렸다.', effects: { judgment: 10, coop: -10 },
         setsFlag: 'reporter', memoryText: '1402호가 이 일을 기억할 것입니다.',
         resultText: '찬성 11, 반대 3. 1402호 아주머니가 단톡방을 나갔다.',
       },
@@ -228,23 +237,23 @@ const STEP3_SITUATIONS = [
     ],
     choices: [
       {
-        text: '라면을 끓여 준다', effects: { coop: 15, prep: -10, supply: -15, mind: 8 }, rel: { harin: 1 },
+        text: '라면을 끓여 준다', recall: '하린이에게 라면을 끓여 줬다.', effects: { coop: 15, prep: -10, supply: -15, mind: 8 }, rel: { harin: 1 },
         enabledIf: { atLeast: { supply: 15 } }, disabledText: '내줄 먹을 게 없다',
         setsFlag: 'helpedKid', memoryText: '하린이가 이 일을 기억할 것입니다.',
         resultText: '하린이는 국물까지 다 마시고 "고맙습니다"를 세 번 했다.',
       },
       {
-        text: '반씩 나눠 먹는다', effects: { coop: 5, prep: -5, calm: 5, supply: -8, mind: 8 }, rel: { harin: 1 },
+        text: '반씩 나눠 먹는다', recall: '하린이와 라면을 반씩 나눠 먹었다.', effects: { coop: 5, prep: -5, calm: 5, supply: -8, mind: 8 }, rel: { harin: 1 },
         enabledIf: { atLeast: { supply: 15 } }, disabledText: '내줄 먹을 게 없다',
         resultText: '둘이 나눠 먹는 라면은 생각보다 맛있었다.',
       },
       {
-        text: '문을 열지 않는다', effects: { prep: 5, calm: -10, mind: -8 },
+        text: '문을 열지 않는다', recall: '문 두드리는 소리에 끝내 대답하지 않았다.', effects: { prep: 5, calm: -10, mind: -8 },
         setsFlag: 'ignoredKid', memoryText: '하린이가 이 일을 기억할 것입니다.',
         resultText: '문 두드리는 소리가 한참 이어지다 멈췄다.',
       },
       {
-        text: '집에 들여 같이 엄마를 기다린다', effects: { coop: 10, stamina: -5, mind: 8 }, rel: { harin: 2 },
+        text: '집에 들여 같이 엄마를 기다린다', recall: '하린이를 집에 들여 함께 엄마를 기다렸다.', effects: { coop: 10, stamina: -5, mind: 8 }, rel: { harin: 2 },
         setsFlag: 'helpedKid', memoryText: '하린이가 이 일을 기억할 것입니다.',
         resultText: '병원에 전화를 스무 통 걸었다. 연결은 안 됐지만, 하린이가 처음으로 웃었다.',
       },
@@ -276,7 +285,7 @@ const STEP3_SITUATIONS = [
         resultText: '옆집과의 경량 칸막이를 확인했다. 발로 차면 뚫린다.',
       },
       {
-        text: '🧰 문에 바리케이드를 친다', effects: { prep: 10, calm: 10, mind: 5 },
+        text: '🧰 문에 바리케이드를 친다', recall: '신발장으로 현관을 막았다.', effects: { prep: 10, calm: 10, mind: 5 },
         requires: { items: ['toolbox'] }, setsFlag: 'barricade',
         resultText: '식탁과 신발장으로 현관을 막았다. 그제야 잠이 왔다.',
       },
@@ -333,16 +342,16 @@ const STEP3_SITUATIONS = [
     ],
     choices: [
       {
-        text: '요리를 해 보인다', effects: { prep: 10, coop: 5, mind: 5 }, setsFlag: 'joinedGroup', extras: GROUP_GIFT,
+        text: '요리를 해 보인다', recall: '편의점 사람들에게 요리를 해 보였다.', effects: { prep: 10, coop: 5, mind: 5 }, setsFlag: 'joinedGroup', extras: GROUP_GIFT,
         enabledIf: { not: { flags: ['ignoredKid'] } }, disabledText: '강 사장이 당신 음식은 안 먹겠다고 한다',
         resultText: '유통기한 지난 재료로 부대찌개를 끓였다. 강 사장이 두 그릇을 비웠다.',
       },
       {
-        text: '짐 나르기를 자청한다', effects: { stamina: 10, health: -5 }, setsFlag: 'joinedGroup', extras: GROUP_GIFT,
+        text: '짐 나르기를 자청한다', recall: '편의점 무리의 짐을 날랐다.', effects: { stamina: 10, health: -5 }, setsFlag: 'joinedGroup', extras: GROUP_GIFT,
         resultText: '생수 서른 박스를 옮겼다. 다음 날 팔이 올라가지 않았다.',
       },
       {
-        text: '탈출 계획을 제안한다', effects: { judgment: 10, coop: -5 }, setsFlag: 'joinedGroup', extras: GROUP_GIFT,
+        text: '탈출 계획을 제안한다', recall: '강 사장에게 탈출 계획을 내밀었다.', effects: { judgment: 10, coop: -5 }, setsFlag: 'joinedGroup', extras: GROUP_GIFT,
         resultText: '지도를 펼쳐 체육관까지 경로를 짰다. 강 사장이 마지못해 고개를 끄덕였다.',
       },
       {
@@ -350,7 +359,7 @@ const STEP3_SITUATIONS = [
         resultText: '돌아서는데 민재가 따라 나왔다. "나도 갈게. 혼자는 무리야."',
       },
       {
-        text: '🎮 게임기를 꺼내 보인다', effects: { coop: 15 }, setsFlag: 'joinedGroup', extras: GROUP_GIFT,
+        text: '🎮 게임기를 꺼내 보인다', recall: '게임기 하나로 편의점 무리에 끼었다.', effects: { coop: 15 }, setsFlag: ['joinedGroup', 'consoleJoin'], extras: GROUP_GIFT,
         requires: { items: ['gameConsole'] },
         resultText: '강 사장의 눈이 반짝였다. "그거… 한정판이야?" 쓸모없을 줄 알았던 게임기가 입장권이 됐다.',
       },
@@ -370,16 +379,16 @@ const STEP3_SITUATIONS = [
         resultText: '그냥 감기였다. 아마도.',
       },
       {
-        text: '솔직하게 물어본다', effects: { coop: 10, calm: -5, mind: 8 }, rel: { minjae: 1 },
+        text: '솔직하게 물어본다', recall: '기침하는 민재에게 솔직하게 물었다.', effects: { coop: 10, calm: -5, mind: 8 }, rel: { minjae: 1 },
         resultText: '"물린 적 없어. 맹세해." 민재가 소매를 걷어 팔을 보여줬다.',
       },
       {
-        text: '몰래 거리를 둔다', effects: { judgment: 10, coop: -10, mind: -8 },
+        text: '몰래 거리를 둔다', recall: '기침하는 민재에게서 몰래 멀어졌다.', effects: { judgment: 10, coop: -10, mind: -8 },
         setsFlag: 'leftFriend', memoryText: '민재가 이 일을 눈치챘습니다.',
         resultText: '다음 날 아침, 민재의 자리가 비어 있었다. 쪽지 한 장. "먼저 갈게."',
       },
       {
-        text: '💊 내 약을 나눠준다', effects: { coop: 10, prep: -10, mind: 8 }, rel: { minjae: 2 },
+        text: '💊 내 약을 나눠준다', recall: '민재에게 내 약을 나눠 줬다.', effects: { coop: 10, prep: -10, mind: 8 }, rel: { minjae: 2 },
         requires: { items: ['firstAid'] }, removeItem: 'firstAid', setsFlag: 'gaveMeds',
         resultText: '이틀 뒤 기침이 멎었다. 민재가 말했다. "이 빚은 꼭 갚을게."',
       },
@@ -409,7 +418,7 @@ const STEP3_SITUATIONS = [
     deathChance: [{ when: { flags: ['joinedGroup'] }, times: 0.5 }],
     choices: [
       {
-        text: '민재를 업고 달린다', effects: { coop: 15, stamina: -10 }, rel: { minjae: 2 },
+        text: '민재를 업고 달린다', recall: '민재를 업고 달렸다.', effects: { coop: 15, stamina: -10 }, rel: { minjae: 2 },
         requires: { not: { flags: ['leftFriend'] } },
         resultText: '200m가 2km 같았다. 체육관 문이 닫히기 직전, 둘이 굴러 들어갔다.',
       },
@@ -419,13 +428,13 @@ const STEP3_SITUATIONS = [
         resultText: '버려진 버스 아래서 두 시간을 버텼다. 무리가 지나갔다.',
       },
       {
-        text: '내가 미끼가 된다', effects: { coop: 10, stamina: 10, luck: -10 }, rel: { minjae: 1 },
+        text: '내가 미끼가 된다', recall: '민재 대신 미끼가 되었다.', effects: { coop: 10, stamina: 10, luck: -10 }, rel: { minjae: 1 },
         requires: { not: { flags: ['leftFriend'] } },
         death: { cause: 'loyalty', when: { below: { stamina: 60 } }, chance: 0.5 },
         resultText: '소리를 지르며 반대편 골목으로 달렸다. 돌아왔을 때, 민재가 문 앞에서 기다리고 있었다.',
       },
       {
-        text: '혼자 달린다', effects: { stamina: 10, coop: -15 }, rel: { minjae: -2 },
+        text: '혼자 달린다', recall: '민재를 두고 혼자 달렸다.', effects: { stamina: 10, coop: -15 }, rel: { minjae: -2 },
         death: { cause: 'unfit', when: { below: { stamina: 50 } } },
         resultText: '뒤를 돌아보지 않았다. 한 번도.',
       },
@@ -435,7 +444,7 @@ const STEP3_SITUATIONS = [
         resultText: '버려진 버스 아래서 두 시간을 버텼다. 무리가 지나갔다.',
       },
       {
-        text: '📻 라디오로 구조 요청', effects: { judgment: 10 },
+        text: '📻 라디오로 구조 요청', recall: '라디오로 구조를 요청했다.', effects: { judgment: 10 },
         requires: { items: ['radio'] }, setsFlag: 'radioCall',
         resultText: "'체육관 앞 생존자 있음!' 잠시 뒤, 옥상에서 조명탄이 올라갔다.",
       },
@@ -445,7 +454,7 @@ const STEP3_SITUATIONS = [
         resultText: '배트가 부러질 때까지 길을 열었다. 사회인 야구 한 번 나간 보람이 있었다.',
       },
       {
-        text: '🚩 건너편 창문에서 누군가 손짓한다', effects: { coop: 10 }, rel: { harin: 1 },
+        text: '🚩 건너편 창문에서 누군가 손짓한다', recall: '하린이를 따라 지하 통로로 들어갔다.', effects: { coop: 10 }, rel: { harin: 1 },
         requires: { flags: ['helpedKid'] }, setsFlag: 'harinTunnel',
         resultText: '하린이였다. 하린이가 알려준 지하주차장 통로로, 1301호 가족이 문을 열어줬다.',
       },
@@ -466,7 +475,7 @@ const DECISION = {
   choices: [
     { text: '오늘 떠난다', resultText: '가방 끈을 조였다. 오늘 간다.' },
     {
-      text: '이틀 더 버틴다', effects: { mind: 10 }, setsFlag: 'lateStart',
+      text: '이틀 더 버틴다', recall: '이틀을 더 버텼다.', effects: { mind: 10 }, setsFlag: 'lateStart',
       // ❤️ 40 이하면 붉은 경고 (8일차 강행군)
       warn: { when: { below: { health: 41 } }, text: '⚠ 지금 몸 상태로는 강행군이 위험하다' },
       resultText: '문을 다시 잠갔다. 이틀만 더 숨을 고르자. 물 없이 버틴 이틀이었다.',

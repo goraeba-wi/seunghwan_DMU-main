@@ -164,6 +164,9 @@ const FAREWELLS = {
   boardCat: {
     lines: ['가방 속에서 고양이가 몸을 웅크린다. 창밖으로 남겨진 사람들이 점점 작아진다.'],
     button: '고양이를 안는다',
+    // 민재가 있을 때 (leftFriend 아님) 신뢰에 따라 맨 앞에 한 줄
+    high: { before: '민재가 가방 속 고양이를 보고 웃었다. "걔 잘 챙겨."' },
+    low: { before: '민재는 가방을 한 번 보고, 아무 말도 하지 않았다.' },
   },
   boardMinjae: {
     lines: [
@@ -203,8 +206,9 @@ function farewellKey() {
 function farewellOf(key) {
   const f = FAREWELLS[key];
   const tier = trustTier();
-  const v = tier === 'high' ? f.high : tier === 'low' ? f.low : null;
+  const v = state.flags.includes('leftFriend') ? null : tier === 'high' ? f.high : tier === 'low' ? f.low : null;
   const lines = [...((v && v.lines) || f.lines)];
+  if (v && v.before) lines.unshift(v.before);
   if (f.photo && state.flags.includes('heardPhoto')) lines.push(f.photo);
   if (v && v.add) lines.push(v.add);
   return { lines, button: (v && v.button) || f.button };
@@ -257,4 +261,57 @@ const ROADS_NOT_TAKEN = [
 function roadNotTaken(dex) {
   const r = ROADS_NOT_TAKEN.find((x) => x.when() && x.endings.some((id) => !dex.found[id]));
   return r ? r.text : null;
+}
+
+/* ---------- 부산의 엄마 (P4 답장 repliedMom) ----------
+ *  구조 · 생존: 일지 마지막 장, 도장 전에 (관계 줄 뒤, 마지막 문구 앞)
+ *  사망(검역 포함): 일지가 끊긴 뒤 검은 화면에 한 줄씩 (renderEpilogue)
+ */
+const MOM_ENDING = {
+  rescued: [
+    '헬기 안에서 처음으로 신호가 잡혔다. 떨리는 손으로 전화를 걸었다. \'…여보세요?\'',
+    { when: { flags: ['repliedMom'] }, text: '\'엄마, 주말에 간다고 했잖아. 좀 늦었어.\'' },
+    { when: { not: { flags: ['repliedMom'] } }, text: '그날 밤, 답장을 했어야 했다.' },
+  ],
+  survived: ['구조대 무전기를 빌려 부산 대피소에 짧은 메시지를 남겼다. \'살아 있어. 조금만 기다려.\''],
+  nextHeli: ['다음 날, 나도 헬기에 올랐다. 부산까지는 세 시간이 걸린다고 했다.'],
+  dead: [
+    '이 일지는 11월 30일, 구조대에게 발견되었다.',
+    { when: () => relOf('harin') >= 2, text: '일지를 주운 건 하린이였다. 하린이는 마지막 장까지 다 읽었다.' },
+    '한 달 뒤, 일지는 부산의 한 주소로 전해졌다.',
+    { when: { flags: ['repliedMom'] }, text: '마지막 장 사이에 \'주말에 갈게\'라는 메시지를 캡처한 사진이 끼워져 있었다.' },
+  ],
+};
+function momLines(endingId) {
+  const res = ENDINGS[endingId].result;
+  const list = endingId === 'nextHeli' ? MOM_ENDING.nextHeli : MOM_ENDING[res];
+  return list.filter((l) => typeof l === 'string' || (typeof l.when === 'function' ? l.when() : meets(l.when)))
+    .map((l) => (typeof l === 'string' ? l : l.text));
+}
+
+/* ---------- 생존자 칭호 (결과 화면 · 공유 · 결과 이미지 카드) ----------
+ *  이번 판 선택으로 정해지는 이름 하나. 위에서부터 먼저 맞는 것
+ */
+const SURVIVOR_TITLES = [
+  { when: (id) => id === 'catAndMe', title: '끝까지 고양이를 놓지 않은 사람' },
+  { when: (id) => id === 'nextHeli', title: '모두의 내일을 지킨 사람' },
+  { when: () => state.heliChoice === 'yield' && !state.flags.includes('leftFriend') && relOf('minjae') >= 4, title: '끝까지 손을 놓지 않은 사람' },
+  { when: () => relOf('harin') >= REL.harin.max, title: '라면을 나눈 사람' },
+  { when: (id) => id === 'lone', title: '혼자를 택한 사람' },
+  { when: (id) => id === 'republic', title: '체육관에 남아 마을을 세운 사람' },
+  { when: (id, dead) => !dead && state.flags.includes('consoleJoin'), title: '게임기로 살아남은 사람' },
+  { when: () => state.flags.includes('openedDelivery'), title: '치킨을 기다린 사람' },
+  { when: (id, dead) => !dead && state.flags.includes('lateStart'), title: '물 없이 이틀을 버틴 사람' },
+  { when: () => state.flags.includes('openedStore'), title: '자물쇠를 연 사람' },
+  { when: () => state.flags.includes('kongi'), title: '콩이와 함께 걸은 사람' },
+  { when: (id) => id === 'quarantine', title: '마지막 문 앞에서 멈춘 사람' },
+  { when: (id, dead) => dead && relOf('harin') >= 2, title: '기록을 남긴 사람' },
+  { when: (id, dead) => dead, title: () => `${dateLabel(state.day)}까지 버틴 사람` },
+  { when: () => state.flags.includes('repliedMom'), title: '약속을 지키러 가는 사람' },
+  { when: () => true, title: '20일을 버틴 사람' },
+];
+function survivorTitle(id) {
+  const dead = ENDINGS[id].result === 'dead';
+  const t = SURVIVOR_TITLES.find((x) => x.when(id, dead)).title;
+  return typeof t === 'function' ? t() : t;
 }

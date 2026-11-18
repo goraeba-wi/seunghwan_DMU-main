@@ -48,6 +48,7 @@ function renderStoreroom() {
     const mg = host.querySelector('.mg');
     if (ok && mg && Number(mg.dataset.used) <= 2) unlockAch('safeCracker'); // 두 번 안에 열기
     const out = ok ? s.success : s.fail;
+    addMemory(ok ? '편의점 창고 자물쇠를 열었다.' : '창고 자물쇠는 끝내 열리지 않았다.', ok ? 5 : 3);
     applyEffects(out.effects);
     addTo(state.flags, out.setsFlag);
     if (out.supply) gainSupply('🥫', '창고 통조림', out.supply);
@@ -64,6 +65,7 @@ function renderWatch() {
   const host = showGameScene(w);
   runMinigame(host, w.game).then((ok) => {
     const out = ok ? w.success : w.fail;
+    addMemory(ok ? '민재와 밤새 창가를 지켰다.' : '그림자를 놓쳤다. 민재가 대신 뛰쳐나갔다.', 4);
     applyEffects(out.effects);
     addTo(state.flags, out.setsFlag);
     addRel(out.rel);

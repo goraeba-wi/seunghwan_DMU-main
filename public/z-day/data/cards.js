@@ -32,7 +32,7 @@ const CARDS = [
     text: ['휴대폰에 \'주문하신 치킨이 배달 중입니다\' 알림이 떴다.', '사흘 전 주문이다.'],
     choices: [
       {
-        text: '문을 열고 확인한다',
+        text: '문을 열고 확인한다', recall: '사흘 전 시킨 치킨을 확인하러 문을 열었다.', setsFlag: 'openedDelivery',
         roll: {
           stat: 'luck', target: 50,
           success: { effects: { supply: 15 }, result: '현관 앞에 식어 빠진 치킨 상자가 놓여 있었다. 상자 위에 배달 기사의 헬멧이 얹혀 있었다. 기사는 어디에도 없었다.' },
@@ -196,7 +196,7 @@ const CARDS = [
     id: 'dog', deck: 'road',
     text: ['목줄을 단 개가 꼬리를 흔들며 따라온다.'],
     choices: [
-      { text: '데려간다', effects: { mind: 10, supply: -5 }, result: '통조림 반을 덜어 주자 개가 그릇 바닥까지 핥았다. 밤에는 내 발치에 몸을 말고 잤다. 목줄에 적힌 이름은 \'콩이\'였다.' },
+      { text: '데려간다', recall: '따라오던 개 콩이를 데려갔다.', setsFlag: 'kongi', effects: { mind: 10, supply: -5 }, result: '통조림 반을 덜어 주자 개가 그릇 바닥까지 핥았다. 밤에는 내 발치에 몸을 말고 잤다. 목줄에 적힌 이름은 \'콩이\'였다.' },
       { text: '쫓아 보낸다', effects: { mind: -8 }, result: '돌을 던지는 시늉을 하자 개가 멈춰 섰다. 모퉁이를 돌 때까지 낑낑대는 소리가 따라왔다. 그 소리가 밤까지 귀에 남았다.' },
     ],
   },
@@ -340,7 +340,7 @@ const CARDS = [
     id: 'mimic', deck: 'solo',
     text: ['민재가 갑자기 회사 팀장님 성대모사를 한다.'],
     choices: [
-      { text: '웃어 준다', effects: { mind: 10 }, rel: { minjae: 1 }, result: '민재가 팀장님 말투로 "이건 내일까지 되죠?"라고 했다. 배가 아플 때까지 웃었다. 얼마 만에 웃었는지 모르겠다.' },
+      { text: '웃어 준다', recall: '민재의 팀장님 성대모사에 웃어 줬다.', effects: { mind: 10 }, rel: { minjae: 1 }, result: '민재가 팀장님 말투로 "이건 내일까지 되죠?"라고 했다. 배가 아플 때까지 웃었다. 얼마 만에 웃었는지 모르겠다.' },
       { text: '조용히 하라고 한다', effects: { calm: 5, coop: -5 }, result: '민재가 머쓱하게 입을 다물었다. 사무실이 다시 조용해졌다. 둘 다 그 조용함을 오래 견뎠다.' },
     ],
   },
@@ -349,7 +349,7 @@ const CARDS = [
     id: 'photo', deck: 'common', when: { not: { flags: ['leftFriend'] } },
     text: ['민재가 지갑에서 가족사진을 꺼냈다.'],
     choices: [
-      { text: '이야기를 들어준다', effects: { mind: 8, coop: 5 }, rel: { minjae: 1 }, setsFlag: 'heardPhoto', result: '민재의 딸은 일곱 살이라고 했다. 사진 속 아이는 앞니가 하나 빠져 있었다. 민재는 사진을 지갑에 넣고 한참 손으로 눌렀다.' },
+      { text: '이야기를 들어준다', recall: '민재의 가족사진 이야기를 들어 줬다.', effects: { mind: 8, coop: 5 }, rel: { minjae: 1 }, setsFlag: 'heardPhoto', result: '민재의 딸은 일곱 살이라고 했다. 사진 속 아이는 앞니가 하나 빠져 있었다. 민재는 사진을 지갑에 넣고 한참 손으로 눌렀다.' },
       { text: '먼저 잠든다', effects: { health: 5 }, result: '등을 돌리고 눈을 감았다. 꿈도 꾸지 않고 잤다. 아침에 보니 민재는 사진을 쥔 채 잠들어 있었다.' },
     ],
   },
@@ -357,8 +357,8 @@ const CARDS = [
     id: 'radioVoice', deck: 'common', rare: true,
     text: ['라디오에서 잡음 섞인 목소리가 들린다.', '"…여기는 부산…"'],
     choices: [
-      { text: '답신을 보낸다', effects: { mind: 10 }, result: '송신 버튼을 누르고 "여기 사람 있다"고 세 번 말했다. 대답은 없었다. 그래도 어딘가에 마이크를 잡은 사람이 있다.' },
-      { text: '끈다', result: '잡음이 끊기자 방이 더 조용해졌다. 꺼지기 직전의 \'부산\'이라는 말이 귀에 남았다. 그 두 글자를 밤새 되뇌었다.' },
+      { text: '답신을 보낸다', recall: '라디오에 "여기 사람 있다"고 세 번 말했다.', effects: { mind: 10 }, result: '엄마 목소리일 리 없다. 그래도 한참을 귀에 대고 있었다. 송신 버튼을 누르고 "여기 사람 있다"고 세 번 말했다. 대답은 없었다. 그래도 어딘가에 마이크를 잡은 사람이 있다.' },
+      { text: '끈다', result: '엄마 목소리일 리 없다. 그래도 한참을 귀에 대고 있었다. 잡음이 끊기자 방이 더 조용해졌다. 꺼지기 직전의 \'부산\'이라는 말이 귀에 남았다. 그 두 글자를 밤새 되뇌었다.' },
     ],
   },
 ];

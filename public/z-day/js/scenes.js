@@ -144,6 +144,9 @@ function renderQuestion(step) {
     return;
   }
   const choices = q.choices.filter((c) => meets(c.requires)).map(resolve);
+  // 선택지 앞 작은 선택 (P4 엄마 문자): 고르면 본래 선택지가 나타남
+  const preKey = `${step.key}:pre`;
+  const pre = q.preChoice && !(state.mgDone || (state.mgDone = {}))[preKey] ? q.preChoice : null;
   // 세로 화면: 본문이 한 줄씩 나타난 뒤 "탭하여 선택 ▼" (2단계). 가로 화면은 shakeOn 장면만 한 줄씩
   // shakeOn 문장이 나올 때 화면을 흔듦
   const lines = storyLines(q.text);
@@ -173,7 +176,12 @@ function renderQuestion(step) {
     ${chatHtml}
     <h2 class="q-text${reveal ? ' reveal' : ''}">${textHtml}</h2>
     ${stagedHtml}
-    <div class="choices${fx.chatChoices ? ' choices-chat' : ''}" id="choices">
+    <div class="choices${fx.chatChoices ? ' choices-chat' : ''}${pre ? ' pre-on' : ''}" id="choices">
+      ${pre ? pre.choices.map((c, i) => `
+        <button class="choice pre-choice" data-p="${i}">
+          <span class="choice-key" aria-hidden="true">${String.fromCharCode(65 + i)}</span>
+          <span class="choice-body"><span>${esc(c.text)}</span></span>
+        </button>`).join('') : ''}
       ${choices.map((c, i) => {
         const locked = !meets(c.enabledIf);
         // 아이템 덕분에 열린 숨겨진 선택지: 금색 테두리 + 아이템 아이콘
@@ -197,9 +205,28 @@ function renderQuestion(step) {
     </div>
   `, '', { photo: q.image, staged });
 
-  $app.querySelectorAll('.choice:not(.locked)').forEach((btn) => {
+  $app.querySelectorAll('.choice:not(.locked):not(.pre-choice)').forEach((btn) => {
     btn.addEventListener('click', () => onChoose(choices[Number(btn.dataset.i)], btn));
   });
+  if (pre) {
+    $app.querySelectorAll('.pre-choice').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (state.locked) return;
+        const c = pre.choices[Number(btn.dataset.p)];
+        addTo(state.flags, c.setsFlag);
+        if (c.recall) addMemory(c.recall, 5);
+        state.mgDone[preKey] = true;
+        const box = document.getElementById('choices');
+        box.querySelectorAll('.pre-choice').forEach((b) => b.remove());
+        box.classList.remove('pre-on');
+        const mini = $app.querySelector('.story-mini-text');
+        if (mini && pre.after) mini.textContent = pre.after;
+        const first = box.querySelector('.choice:not(:disabled)');
+        if (first) first.focus({ preventScroll: true });
+        autoSave(step);
+      });
+    });
+  }
   setScenePhoto(q.image, q.imageFocus);
   if (staged) setupStaged(lineStart + lines.length * LINE_S + 0.3);
 
@@ -393,6 +420,9 @@ function recordChoiceMoment(c, dead) {
     addMoment(`${it.emoji} ${it.name} 덕분에: ${label}`, { item: true });
   }
   toList(c.setsFlag).filter((f) => MOMENT_FLAGS.includes(f)).forEach((f) => addMoment(`${when} · ${label}`, { flag: f }));
+  const big = toList(c.setsFlag).some((f) => MOMENT_FLAGS.includes(f)) || !!c.rel;
+  if (dead) addMemory(c.recall || `${label.replace(/[.!?…]*$/, '')}.`, 9);
+  else if (c.recall) addMemory(c.recall, big ? 6 : 4);
 }
 
 // 기본 확률 + 조건별 대박 보너스 (늘어난 만큼 zombie 에서 뺌)

@@ -3167,3 +3167,46 @@ body.calm-fx .torch.on:not(.lit) { animation: none; }
 .relations .rel-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 0; font-weight: 700; }
 .relations .rel-hearts { letter-spacing: 2px; font-size: 15px; white-space: nowrap; }
 .relations .rel-clue { margin: 12px 0 0; padding-top: 10px; border-top: 1px dashed rgba(255, 255, 255, 0.15); color: var(--muted); font-size: 14px; font-style: italic; }
+/* ---------- 결과 화면: 당신의 20일 (폴라로이드 회상) ---------- */
+.recall { margin: 22px 0 6px; text-align: center; }
+.recall-title { margin: 0 0 14px; font-family: "Nanum Pen Script", "Nanum Pen", "Gaegu", cursive; font-size: 30px; color: #f1e6cf; }
+.recall-stack { position: relative; width: min(300px, 82vw); aspect-ratio: 0.78; margin: 0 auto; cursor: pointer; outline: none; }
+.recall-stack:focus-visible { box-shadow: 0 0 0 3px var(--amber); border-radius: 6px; }
+.polaroid {
+  position: absolute; inset: 0; margin: 0; padding: 12px 12px 0; display: flex; flex-direction: column;
+  background: #f4ecd8; border-radius: 3px; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+  opacity: 0; transform: rotate(var(--tilt)) translateY(14px) scale(0.97);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.polaroid.on { opacity: 1; transform: rotate(var(--tilt)); z-index: 2; }
+.polaroid.past { opacity: 0; transform: rotate(calc(var(--tilt) * -2)) translate(-18px, -6px) scale(0.98); }
+.pol-photo { flex: 1; background: #2a1d1f center / cover no-repeat; filter: sepia(0.25) contrast(0.95); }
+.polaroid figcaption {
+  min-height: 74px; display: flex; align-items: center; justify-content: center; padding: 8px 6px 10px;
+  color: #23283a; font-family: "Nanum Pen Script", "Nanum Pen", "Gaegu", cursive; font-size: 22px; line-height: 1.25; word-break: keep-all;
+}
+.pol-date { color: #b3121f; font-weight: 400; margin-right: 6px; white-space: nowrap; }
+.recall-dots { display: flex; justify-content: center; gap: 7px; margin: 16px 0 0; }
+.recall-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); transition: background 0.3s; }
+.recall-dots i.on { background: var(--amber); }
+body.calm-fx .polaroid { transition: opacity 0.3s ease; }
+
+/* 생존자 칭호 */
+.survivor-title { margin: 22px 0 18px; text-align: center; }
+.st-label { margin: 0 0 6px; color: var(--muted); font-size: 14px; font-weight: 700; }
+.st-name { margin: 0; font-family: var(--font-display); font-size: clamp(26px, 7.4vw, 36px); line-height: 1.25; word-break: keep-all; color: #f1e6cf; }
+
+/* 기록 자세히 보기 (막대 그래프 · 능력치 · 생존 점수) */
+.res-more { margin: 14px 0 4px; }
+.res-more > summary { cursor: pointer; padding: 12px 4px; color: var(--muted); font-weight: 700; text-align: center; list-style: none; }
+.res-more > summary::-webkit-details-marker { display: none; }
+.res-more > summary::after { content: ' ▾'; }
+.res-more[open] > summary::after { content: ' ▴'; }
+.res-more .card-title small { margin-left: 8px; color: var(--muted); font-weight: 600; }
+
+/* P4 선택지 앞 작은 선택: 고르기 전엔 본래 선택지를 숨김 */
+.choices.pre-on .choice:not(.pre-choice) { display: none; }
+
+/* 사망: 일지가 끊긴 뒤 검은 화면에 한 줄씩 */
+.epilogue.epi-dead { min-height: 60vh; align-content: center; text-align: center; }
+.epilogue.epi-dead .epi-line { color: #d9cfc4; font-size: 17px; }

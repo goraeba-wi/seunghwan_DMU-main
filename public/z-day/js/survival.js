@@ -199,6 +199,7 @@ function onCardChoose(choice, btn, forced) {
   gainItems(choice.addItem);
   addTo(state.flags, choice.setsFlag);
   addRel(choice.rel);
+  if (choice.recall) addMemory(choice.recall, choice.rel ? 5 : 4);
   state.answered += 1;
 
   const finish = (outcome) => {

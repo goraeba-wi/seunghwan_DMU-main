@@ -29,6 +29,24 @@ function pickMoments(endingId, max = 3) {
     .sort((a, b) => a.seq - b.seq);
 }
 
+/* ---------- 당신의 20일: 회상 카드 후보 ----------
+ *  text: 1인칭 한 문장 · w: 고르는 순서 (헬기 10 · 사망 직전 9 · 엔딩/관계에 영향 6 · 엄마 5 · 판정이 크게 갈림 5 · 그 밖 4)
+ *  photo: 그때 화면의 장면 사진
+ */
+function addMemory(text, w = 4) {
+  if (!state || !text) return;
+  if (!state.memories) state.memories = [];
+  state.memories.push({ day: state.day, photo: bgPhoto.key || state.lastPhoto || null, text, w, seq: state.memories.length });
+}
+
+// 최대 5개: 무게 순으로 고른 뒤 시간순
+function pickMemories(max = 5) {
+  return (state.memories || []).slice()
+    .sort((a, b) => b.w - a.w || b.seq - a.seq)
+    .slice(0, max)
+    .sort((a, b) => a.seq - b.seq);
+}
+
 /* ---------- 엔딩 ---------- */
 
 // ⑨ 헬기 선택 → 엔딩
@@ -48,6 +66,13 @@ function setEnding(rule, label) {
   state.heliChoice = rule;
   state.ending = endingFor(rule);
   addMoment(rule === 'timeout' ? '헬기 앞에서 망설였다' : label, { heli: true });
+  const alone = state.flags.includes('leftFriend');
+  addMemory({
+    board: state.items.includes('cat') ? '고양이를 안고 헬기에 올랐다.' : '마지막 한 자리에 내가 탔다.',
+    yield: alone ? '울고 있는 아이에게 자리를 내줬다.' : '민재에게 자리를 내줬다.',
+    stay: '강 사장과 함께 체육관에 남았다.',
+    timeout: '헬기 앞에서 망설이다 놓쳤다.',
+  }[rule], 10);
 }
 
 function endingId() {
@@ -160,7 +185,7 @@ function renderEnding() {
   const logs = state.pendingLog.splice(0);
   const dead = e.result === 'dead';
   // 생존 계열 엔딩: 마지막 문구 앞에 관계 한 줄씩 (민재 · 하린이)
-  const rel = dead ? [] : relationJournalLines();
+  const rel = dead ? [] : [...relationJournalLines(), ...momLines(id)];
   const lines = dead && id !== 'quarantine'
     ? [cutSentence(text)]
     : [text, ...rel, id === 'quarantine' ? FINAL_JOURNAL.quarantineLine : FINAL_JOURNAL.survivedLine];
@@ -180,16 +205,17 @@ function renderEnding() {
 
 function renderEpilogue() {
   const e = ENDINGS[state.endingId];
-  const lines = e.result === 'dead' ? [] : epilogueLines();
+  const dead = e.result === 'dead';
+  const lines = dead ? momLines(state.endingId) : epilogueLines();
   if (!lines.length) {
     next();
     return;
   }
   document.body.classList.add('epilogue-on');
-  const step = REDUCED_MOTION ? 0.2 : 1.2;
+  const step = REDUCED_MOTION ? 0.2 : dead ? 2 : 1.2;
   show(`
-    <div class="epilogue">
-      <p class="epi-title">그 후…</p>
+    <div class="epilogue${dead ? ' epi-dead' : ''}">
+      ${dead ? '' : '<p class="epi-title">그 후…</p>'}
       ${lines.map((l, i) => `<p class="epi-line" style="animation-delay:${(0.5 + i * step).toFixed(1)}s">${esc(l)}</p>`).join('')}
       <div class="actions" style="animation-delay:${(0.5 + lines.length * step).toFixed(1)}s">
         <button class="btn" id="epiNext">${TEXT.next}</button>

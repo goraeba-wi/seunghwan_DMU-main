@@ -151,7 +151,15 @@ async function makeResultCard(r) {
   y += 66;
   ctx.font = `38px ${CARD_FONT.sans}`;
   ctx.fillText(starText(e.stars), mid, y);
-  y += 120;
+  // 생존자 칭호 (손글씨)
+  if (r.title) {
+    y += 66;
+    ctx.font = `52px ${CARD_FONT.pen}`;
+    ctx.fillStyle = '#1f3a8a';
+    wrapText(ctx, `"${r.title}"`, cw - 120, 1).forEach((line) => ctx.fillText(line, mid, y));
+    ctx.fillStyle = CARD.ink;
+    y += 104;
+  } else y += 120;
   // N일 생존
   ctx.font = `110px ${CARD_FONT.title}`;
   const num = String(r.duration.count);

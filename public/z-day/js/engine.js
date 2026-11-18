@@ -616,6 +616,7 @@ function renderStep() {
   if (!state.died && state.bars.health <= 0) {
     die(healthDeathCause());
     addMoment(state.deathCause === 'starvation' ? '💀 먹을 것이 바닥난 채 버텼다' : '💀 쉬지 못하고 버텼다', { death: true });
+    addMemory(state.deathCause === 'starvation' ? '먹을 것 없이 하루를 더 버텼다.' : '쉬지 못하고 하루를 더 걸었다.', 9);
     renderDeath();
     return;
   }

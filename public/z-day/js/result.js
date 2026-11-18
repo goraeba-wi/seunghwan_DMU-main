@@ -14,12 +14,12 @@ function renderResult() {
   const id = state.endingId || endingId();
   const e = ENDINGS[id];
   const res = ENDING_RESULTS[e.result];
-  const type = TYPES[r.typeKey];
   const days = r.duration.count;
   const { dex, isNew } = recordEnding(id, days);
   checkEndAchievements(id, dex);
   const moments = pickMoments(id);
   r.endingId = id;
+  r.title = survivorTitle(id);
   r.moment = moments.length ? momentPlain(moments.find((m) => m.score === Math.max(...moments.map((x) => x.score))).text) : '';
   r.found = foundCount(dex);
 
@@ -38,9 +38,6 @@ function renderResult() {
     <p class="res-death">${dateLabel(state.day)} 사망 · 사인: ${esc(e.name)}</p>
     ${e.hint ? `<p class="res-hint">💡 ${esc(e.hint)}</p>` : ''}` : '';
 
-  const momentsHtml = moments.length
-    ? `<ol>${moments.map((m) => `<li>${esc(m.text)}</li>`).join('')}</ol>`
-    : '<p class="inv-empty">특별한 순간 없이, 하루하루를 버텼다.</p>';
 
   const dexHtml = dexGridHtml(dex, id);
 
@@ -56,20 +53,14 @@ function renderResult() {
     ${deathHtml}
     ${newAchHtml()}
 
-    <div class="card moments">
-      <p class="card-title">🔁 운명을 바꾼 순간</p>
-      ${momentsHtml}
+    ${recallHtml()}
+
+    <div class="survivor-title">
+      <p class="st-label">생존자 칭호</p>
+      <p class="st-name">${esc(r.title)}</p>
     </div>
+
     ${relationHtml(dex)}
-
-    ${barChartHtml(r.history)}
-
-    <div class="card">
-      <p class="card-title">생존 스타일</p>
-      <p class="style-line"><span aria-hidden="true">${type.emoji}</span><b>${type.name}</b></p>
-      <p class="style-desc">${type.desc}</p>
-      ${statRows}
-    </div>
 
     <button class="btn btn-ghost" id="journalBtn">📓 생존 일지 다시 보기</button>
 
@@ -77,6 +68,15 @@ function renderResult() {
       <p class="card-title dex-head">엔딩 도감 ${r.found}/${ENDING_ORDER.length} <small>최고 기록 ${dex.best}일</small></p>
       <div class="dex-grid">${dexHtml}</div>
     </div>
+
+    <details class="res-more" id="resMore">
+      <summary>기록 자세히 보기</summary>
+      ${barChartHtml(r.history)}
+      <div class="card">
+        <p class="card-title">능력치 <small>생존 점수 ${r.score}점</small></p>
+        ${statRows}
+      </div>
+    </details>
 
     <div class="actions">
       <button class="btn btn-retry btn-pulse" id="retryBtn">${TEXT.retryButton}</button>
@@ -86,12 +86,16 @@ function renderResult() {
   `, 'result');
 
   countUp(document.getElementById('countDays'), days, 1400);
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    $app.querySelectorAll('.stat-bar i').forEach((bar) => {
-      bar.style.width = `${bar.dataset.w}%`;
-    });
-  }));
-
+  // 능력치 막대는 [기록 자세히 보기] 를 열 때 차오름
+  document.getElementById('resMore').addEventListener('toggle', (ev) => {
+    if (!ev.target.open) return;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      $app.querySelectorAll('.stat-bar i').forEach((bar) => {
+        bar.style.width = `${bar.dataset.w}%`;
+      });
+    }));
+  });
+  setupRecall();
   setupBarChart(r.history);
   document.getElementById('journalBtn').addEventListener('click', () => openJournal(false));
   document.getElementById('shareBtn').addEventListener('click', () => shareResult(r));
@@ -102,6 +106,60 @@ function renderResult() {
     state = null;
     renderStart();
   });
+}
+
+/* ---------- 당신의 20일: 폴라로이드 회상 (2.5초마다 · 탭으로 넘김 · 마지막 카드에서 멈춤) ---------- */
+const RECALL_MS = 2500;
+let recallTimer = null;
+
+function recallHtml() {
+  const mems = pickMemories();
+  if (!mems.length) return '';
+  return `
+    <section class="recall" aria-label="당신의 20일">
+      <p class="recall-title">당신의 20일</p>
+      <div class="recall-stack" id="recallStack" role="button" tabindex="0" aria-label="다음 장면">
+        ${mems.map((m, i) => {
+          const im = m.photo && SCENE_IMAGES[m.photo];
+          const tilt = [-2.5, 1.8, -1.2, 2.4, -1.8][i % 5];
+          return `
+          <figure class="polaroid${i === 0 ? ' on' : ''}" style="--tilt:${tilt}deg" aria-hidden="${i === 0 ? 'false' : 'true'}">
+            <div class="pol-photo"${im ? ` style="background-image:url(${SCENE_IMG_BASE + im.file})"` : ''}></div>
+            <figcaption><b class="pol-date">${dateLabel(m.day)}.</b> ${esc(m.text)}</figcaption>
+          </figure>`;
+        }).join('')}
+      </div>
+      <p class="recall-dots" aria-hidden="true">${mems.map((m, i) => `<i${i === 0 ? ' class="on"' : ''}></i>`).join('')}</p>
+    </section>`;
+}
+
+function setupRecall() {
+  clearTimeout(recallTimer);
+  const stack = document.getElementById('recallStack');
+  if (!stack) return;
+  const cards = [...stack.querySelectorAll('.polaroid')];
+  const dots = [...document.querySelectorAll('.recall-dots i')];
+  let at = 0;
+  const schedule = () => {
+    clearTimeout(recallTimer);
+    if (at < cards.length - 1) recallTimer = setTimeout(() => go(at + 1), RECALL_MS);
+  };
+  const go = (i) => {
+    if (i >= cards.length || !stack.isConnected) return;
+    cards[at].classList.remove('on');
+    cards[at].classList.add('past');
+    cards[at].setAttribute('aria-hidden', 'true');
+    dots[at].classList.remove('on');
+    at = i;
+    cards[at].classList.add('on');
+    cards[at].setAttribute('aria-hidden', 'false');
+    dots[at].classList.add('on');
+    if (at === cards.length - 1) stack.setAttribute('aria-label', '마지막 장면');
+    schedule();
+  };
+  stack.addEventListener('click', () => go(at + 1));
+  stack.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(at + 1); } });
+  schedule();
 }
 
 // 관계 (민재 ❤️ 5칸 · 하린이 ❤️ 3칸, 민재를 떠나보냈으면 깨진 하트) + 🔒 다른 선택을 했다면… (결과 이미지 카드에는 넣지 않음)
@@ -235,6 +293,7 @@ function buildShareText(r) {
     return [
       `🧟 Z-DAY 생존 미션 — 💀 ${r.duration.count}일 생존 후 사망`,
       `사인: ${e.name}`,
+      r.title ? `"${r.title}"` : null,
       moment,
       `${dex} 너는 며칠 버틸 수 있어?`,
       url,
@@ -243,6 +302,7 @@ function buildShareText(r) {
   return [
     e.result === 'rescued' ? '🧟 Z-DAY 생존 미션 — 🚁 구조 성공!' : '🧟 Z-DAY 생존 미션 — 🕯️ 생존',
     `엔딩: ${e.emoji} ${e.name} ${starText(e.stars)}`,
+    r.title ? `"${r.title}"` : null,
     moment,
     `${dex} 나는 살아남았다. 너는?`,
     url,
