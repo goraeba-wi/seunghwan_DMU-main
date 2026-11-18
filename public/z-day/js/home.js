@@ -379,6 +379,7 @@ function chaseEscape() {
       const out = ok ? c.success : c.fail;
       applyEffects(c.safe ? c.effects : null);
       if (c.safe) achState().harin += 1; // 도전 과제: 하린이의 도움
+      addRel(c.rel);
       applyOut(out);
       await chaseResult(document.getElementById('choices'), out.text, c.check ? ok : null);
       resolve(!!c.safe);

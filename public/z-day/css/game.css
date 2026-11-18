@@ -3162,3 +3162,8 @@ body.calm-fx .stage-pic { animation: none; }
 }
 @keyframes torch-dim { 0%, 62%, 100% { background-color: rgba(2, 1, 1, 0.94); } 72% { background-color: rgba(2, 1, 1, 0.8); } 80% { background-color: rgba(2, 1, 1, 0.9); } }
 body.calm-fx .torch.on:not(.lit) { animation: none; }
+
+/* 결과 화면: 관계 · 다른 선택을 했다면… */
+.relations .rel-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 0; font-weight: 700; }
+.relations .rel-hearts { letter-spacing: 2px; font-size: 15px; white-space: nowrap; }
+.relations .rel-clue { margin: 12px 0 0; padding-top: 10px; border-top: 1px dashed rgba(255, 255, 255, 0.15); color: var(--muted); font-size: 14px; font-style: italic; }

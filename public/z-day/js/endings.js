@@ -159,10 +159,12 @@ function renderEnding() {
   const text = endingText(id);
   const logs = state.pendingLog.splice(0);
   const dead = e.result === 'dead';
+  // 생존 계열 엔딩: 마지막 문구 앞에 관계 한 줄씩 (민재 · 하린이)
+  const rel = dead ? [] : relationJournalLines();
   const lines = dead && id !== 'quarantine'
     ? [cutSentence(text)]
-    : [text, id === 'quarantine' ? FINAL_JOURNAL.quarantineLine : FINAL_JOURNAL.survivedLine];
-  const kinds = dead && id !== 'quarantine' ? ['cut'] : ['', 'pen'];
+    : [text, ...rel, id === 'quarantine' ? FINAL_JOURNAL.quarantineLine : FINAL_JOURNAL.survivedLine];
+  const kinds = dead && id !== 'quarantine' ? ['cut'] : ['', ...rel.map(() => ''), 'pen'];
   const day = state.died ? state.day : RESCUE_DAY;
   state.journal.push({
     date: fullDate(day),
@@ -251,7 +253,7 @@ function starText(n) {
 function renderFarewell() {
   const key = state.died ? null : farewellKey();
   if (!key) { next(); return; }
-  const f = FAREWELLS[key];
+  const f = farewellOf(key); // 민재의 신뢰에 따라 줄 · 버튼이 달라짐
   const lines = storyLines(f.lines);
   state.time = HELI.time;
   setHud(3);

@@ -340,7 +340,7 @@ const CARDS = [
     id: 'mimic', deck: 'solo',
     text: ['민재가 갑자기 회사 팀장님 성대모사를 한다.'],
     choices: [
-      { text: '웃어 준다', effects: { mind: 10 }, result: '민재가 팀장님 말투로 "이건 내일까지 되죠?"라고 했다. 배가 아플 때까지 웃었다. 얼마 만에 웃었는지 모르겠다.' },
+      { text: '웃어 준다', effects: { mind: 10 }, rel: { minjae: 1 }, result: '민재가 팀장님 말투로 "이건 내일까지 되죠?"라고 했다. 배가 아플 때까지 웃었다. 얼마 만에 웃었는지 모르겠다.' },
       { text: '조용히 하라고 한다', effects: { calm: 5, coop: -5 }, result: '민재가 머쓱하게 입을 다물었다. 사무실이 다시 조용해졌다. 둘 다 그 조용함을 오래 견뎠다.' },
     ],
   },
@@ -349,7 +349,7 @@ const CARDS = [
     id: 'photo', deck: 'common', when: { not: { flags: ['leftFriend'] } },
     text: ['민재가 지갑에서 가족사진을 꺼냈다.'],
     choices: [
-      { text: '이야기를 들어준다', effects: { mind: 8, coop: 5 }, result: '민재의 딸은 일곱 살이라고 했다. 사진 속 아이는 앞니가 하나 빠져 있었다. 민재는 사진을 지갑에 넣고 한참 손으로 눌렀다.' },
+      { text: '이야기를 들어준다', effects: { mind: 8, coop: 5 }, rel: { minjae: 1 }, setsFlag: 'heardPhoto', result: '민재의 딸은 일곱 살이라고 했다. 사진 속 아이는 앞니가 하나 빠져 있었다. 민재는 사진을 지갑에 넣고 한참 손으로 눌렀다.' },
       { text: '먼저 잠든다', effects: { health: 5 }, result: '등을 돌리고 눈을 감았다. 꿈도 꾸지 않고 잤다. 아침에 보니 민재는 사진을 쥔 채 잠들어 있었다.' },
     ],
   },

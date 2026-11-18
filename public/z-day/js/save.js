@@ -122,6 +122,7 @@ function skipPrologue() {
       const c = resolve(step.data.choices[pick.i]);
       applyEffects(c.effects);
       addTo(state.flags, c.setsFlag);
+      addRel(c.rel);
       state.answered += 1;
     }
   });

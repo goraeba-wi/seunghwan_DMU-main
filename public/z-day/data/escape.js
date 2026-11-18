@@ -84,7 +84,7 @@ const NIGHT_WATCH = {
     windows: [[11, 31, 17, 22], [36.5, 31, 17, 22], [63, 31, 16, 22], [88.5, 31, 17, 22]], // [x, y, 폭, 높이] 사진 기준 %
     fallback: { stat: '판단', min: 50 },
   },
-  success: { effects: { mind: 8 }, text: '새벽까지 아무것도 들어오지 못했다.' },
+  success: { effects: { mind: 8 }, rel: { minjae: 1 }, text: '새벽까지 아무것도 들어오지 못했다.' },
   fail: {
     effects: { health: -10, mind: -10 }, setsFlag: 'minjaeWorse',
     text: '그림자 하나가 유리창을 두드렸다. 민재가 뛰쳐나가 쫓아냈다. 돌아온 민재는 한참을 기침했다.',

@@ -197,6 +197,8 @@ function onCardChoose(choice, btn, forced) {
   });
   applyEffects(choice.effects);
   gainItems(choice.addItem);
+  addTo(state.flags, choice.setsFlag);
+  addRel(choice.rel);
   state.answered += 1;
 
   const finish = (outcome) => {

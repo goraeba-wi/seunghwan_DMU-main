@@ -66,6 +66,7 @@ function renderWatch() {
     const out = ok ? w.success : w.fail;
     applyEffects(out.effects);
     addTo(state.flags, out.setsFlag);
+    addRel(out.rel);
     renderHudInv();
     showSceneNext(host, out.text, ok);
   });

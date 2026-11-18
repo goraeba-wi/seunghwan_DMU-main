@@ -19,7 +19,7 @@ const STEP1_QUESTIONS = [
         resultText: '본부장님이 시계를 봤다. 그 3초가 30분 같았다.',
       },
       {
-        text: '민재에게 SOS를 친다', effects: { coop: 10, calm: -5 }, setsFlag: 'sosMinjae',
+        text: '민재에게 SOS를 친다', effects: { coop: 10, calm: -5 }, setsFlag: 'sosMinjae', rel: { minjae: 1 },
         resultText: '민재가 말없이 자기 노트북을 내밀었다. 빚이 하나 생겼다.',
       },
       {
@@ -228,13 +228,13 @@ const STEP3_SITUATIONS = [
     ],
     choices: [
       {
-        text: '라면을 끓여 준다', effects: { coop: 15, prep: -10, supply: -15, mind: 8 },
+        text: '라면을 끓여 준다', effects: { coop: 15, prep: -10, supply: -15, mind: 8 }, rel: { harin: 1 },
         enabledIf: { atLeast: { supply: 15 } }, disabledText: '내줄 먹을 게 없다',
         setsFlag: 'helpedKid', memoryText: '하린이가 이 일을 기억할 것입니다.',
         resultText: '하린이는 국물까지 다 마시고 "고맙습니다"를 세 번 했다.',
       },
       {
-        text: '반씩 나눠 먹는다', effects: { coop: 5, prep: -5, calm: 5, supply: -8, mind: 8 },
+        text: '반씩 나눠 먹는다', effects: { coop: 5, prep: -5, calm: 5, supply: -8, mind: 8 }, rel: { harin: 1 },
         enabledIf: { atLeast: { supply: 15 } }, disabledText: '내줄 먹을 게 없다',
         resultText: '둘이 나눠 먹는 라면은 생각보다 맛있었다.',
       },
@@ -244,7 +244,7 @@ const STEP3_SITUATIONS = [
         resultText: '문 두드리는 소리가 한참 이어지다 멈췄다.',
       },
       {
-        text: '집에 들여 같이 엄마를 기다린다', effects: { coop: 10, stamina: -5, mind: 8 },
+        text: '집에 들여 같이 엄마를 기다린다', effects: { coop: 10, stamina: -5, mind: 8 }, rel: { harin: 2 },
         setsFlag: 'helpedKid', memoryText: '하린이가 이 일을 기억할 것입니다.',
         resultText: '병원에 전화를 스무 통 걸었다. 연결은 안 됐지만, 하린이가 처음으로 웃었다.',
       },
@@ -370,7 +370,7 @@ const STEP3_SITUATIONS = [
         resultText: '그냥 감기였다. 아마도.',
       },
       {
-        text: '솔직하게 물어본다', effects: { coop: 10, calm: -5, mind: 8 },
+        text: '솔직하게 물어본다', effects: { coop: 10, calm: -5, mind: 8 }, rel: { minjae: 1 },
         resultText: '"물린 적 없어. 맹세해." 민재가 소매를 걷어 팔을 보여줬다.',
       },
       {
@@ -379,7 +379,7 @@ const STEP3_SITUATIONS = [
         resultText: '다음 날 아침, 민재의 자리가 비어 있었다. 쪽지 한 장. "먼저 갈게."',
       },
       {
-        text: '💊 내 약을 나눠준다', effects: { coop: 10, prep: -10, mind: 8 },
+        text: '💊 내 약을 나눠준다', effects: { coop: 10, prep: -10, mind: 8 }, rel: { minjae: 2 },
         requires: { items: ['firstAid'] }, removeItem: 'firstAid', setsFlag: 'gaveMeds',
         resultText: '이틀 뒤 기침이 멎었다. 민재가 말했다. "이 빚은 꼭 갚을게."',
       },
@@ -409,7 +409,7 @@ const STEP3_SITUATIONS = [
     deathChance: [{ when: { flags: ['joinedGroup'] }, times: 0.5 }],
     choices: [
       {
-        text: '민재를 업고 달린다', effects: { coop: 15, stamina: -10 },
+        text: '민재를 업고 달린다', effects: { coop: 15, stamina: -10 }, rel: { minjae: 2 },
         requires: { not: { flags: ['leftFriend'] } },
         resultText: '200m가 2km 같았다. 체육관 문이 닫히기 직전, 둘이 굴러 들어갔다.',
       },
@@ -419,13 +419,13 @@ const STEP3_SITUATIONS = [
         resultText: '버려진 버스 아래서 두 시간을 버텼다. 무리가 지나갔다.',
       },
       {
-        text: '내가 미끼가 된다', effects: { coop: 10, stamina: 10, luck: -10 },
+        text: '내가 미끼가 된다', effects: { coop: 10, stamina: 10, luck: -10 }, rel: { minjae: 1 },
         requires: { not: { flags: ['leftFriend'] } },
         death: { cause: 'loyalty', when: { below: { stamina: 60 } }, chance: 0.5 },
         resultText: '소리를 지르며 반대편 골목으로 달렸다. 돌아왔을 때, 민재가 문 앞에서 기다리고 있었다.',
       },
       {
-        text: '혼자 달린다', effects: { stamina: 10, coop: -15 },
+        text: '혼자 달린다', effects: { stamina: 10, coop: -15 }, rel: { minjae: -2 },
         death: { cause: 'unfit', when: { below: { stamina: 50 } } },
         resultText: '뒤를 돌아보지 않았다. 한 번도.',
       },
@@ -445,7 +445,7 @@ const STEP3_SITUATIONS = [
         resultText: '배트가 부러질 때까지 길을 열었다. 사회인 야구 한 번 나간 보람이 있었다.',
       },
       {
-        text: '🚩 건너편 창문에서 누군가 손짓한다', effects: { coop: 10 },
+        text: '🚩 건너편 창문에서 누군가 손짓한다', effects: { coop: 10 }, rel: { harin: 1 },
         requires: { flags: ['helpedKid'] }, setsFlag: 'harinTunnel',
         resultText: '하린이였다. 하린이가 알려준 지하주차장 통로로, 1301호 가족이 문을 열어줬다.',
       },

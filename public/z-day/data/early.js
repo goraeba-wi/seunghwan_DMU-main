@@ -188,7 +188,7 @@ const ZOMBIE_CHASE = {
       { text: '계단 아래로', check: { stat: '운', min: 45 }, success: { text: '계단을 몇 칸씩 건너뛰며 내려갔다.' }, fail: { effects: { health: -10 }, text: '계단에서 발을 헛디뎌 굴렀다.' } },
       { text: '옥상으로', check: { stat: '운', min: 50 }, success: { text: '옥상 문이 열려 있었다.' }, fail: { effects: { health: -10 }, text: '옥상 문이 잠겨 있다!' } },
       {
-        text: '🚩 13층 1301호로', requires: { flags: ['helpedKid'] }, safe: true, effects: { coop: 5, mind: 10 },
+        text: '🚩 13층 1301호로', requires: { flags: ['helpedKid'] }, safe: true, effects: { coop: 5, mind: 10 }, rel: { harin: 1 },
         success: { text: '문을 두드리기도 전에 문이 열렸다. 하린이였다. "아까부터 소리 들었어요. 빨리요!"' },
       },
     ],

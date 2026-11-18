@@ -112,7 +112,7 @@ const EPILOGUE_MAX = 4;
 function epilogueLines() {
   const id = state.endingId;
   const has = (f) => state.flags.includes(f);
-  const out = [];
+  const out = relationEpilogueLines(); // 관계 줄이 먼저 (4줄 안에서 우선)
   // 민재
   if (has('leftFriend')) out.push('먼저 간다던 민재의 이름은, 다른 대피소 명단에 있었다.');
   else if (id === 'republic') out.push('민재는 체육관 공화국의 첫 번째 의사가 되었다.');
@@ -152,6 +152,10 @@ const FAREWELLS = {
       '"…꼭 다음 헬기 타. 약속해."',
     ],
     button: '손을 놓는다',
+    // 민재의 신뢰에 따라 (farewellOf): high 는 lines 뒤에 한 줄, low 는 lines 를 바꿈
+    high: { add: '민재가 헬기 문틈으로 주먹을 내밀었다. 당신도 주먹을 맞댔다.' },
+    low: { lines: ['민재는 잠시 당신을 보다가, 아무 말 없이 헬기에 올랐다. 고맙다는 말은 끝내 듣지 못했다.'], button: '손을 놓는다' },
+    photo: '민재가 지갑 속 사진을 꺼내 한 번 보고, 다시 넣었다.', // 하루 카드 "가족사진" 을 들었으면 (heardPhoto)
   },
   yieldChild: {
     lines: ['아이가 헬기 창문에 작은 손바닥을 댄다. 이름도 모르는 아이였다.'],
@@ -168,6 +172,8 @@ const FAREWELLS = {
       '헬기 문이 닫히기 직전, 민재가 웃었다.',
     ],
     button: '창밖을 본다',
+    high: { add: '민재가 목발을 들어 크게 흔들었다. 끝까지 웃고 있었다.' },
+    low: { lines: ['민재는 고개를 돌렸다. 헬기가 떠오르는 동안 한 번도 이쪽을 보지 않았다.'], button: '창밖을 본다' },
   },
   boardAlone: {
     lines: ['창밖으로 체육관 옥상이 작아진다. 손을 흔들어 줄 사람은 없었다.'],
@@ -191,4 +197,64 @@ function farewellKey() {
     return alone ? 'boardAlone' : 'boardMinjae';
   }
   return null; // 시간 초과 · 사망
+}
+
+// 작별 장면의 줄 · 버튼 (민재의 신뢰: 4 이상 high · 1 이하 low · 그 사이는 그대로)
+function farewellOf(key) {
+  const f = FAREWELLS[key];
+  const tier = trustTier();
+  const v = tier === 'high' ? f.high : tier === 'low' ? f.low : null;
+  const lines = [...((v && v.lines) || f.lines)];
+  if (f.photo && state.flags.includes('heardPhoto')) lines.push(f.photo);
+  if (v && v.add) lines.push(v.add);
+  return { lines, button: (v && v.button) || f.button };
+}
+
+/* ---------- 숨겨진 관계 점수 ----------
+ *  minjae: 민재의 신뢰 (0~5, 시작 1). 몰래 거리를 두면(leftFriend) 0
+ *  harin:  하린이와의 유대 (0~3, 시작 0)
+ *  선택지 · 하루 카드 · 미니게임 결과의 rel: { minjae: +1 } 로 바뀜 (addRel). 이야기만 바꾸고 엔딩 조건 · 밸런스에는 쓰지 않음
+ */
+const REL = {
+  minjae: { start: 1, max: 5, label: '민재' },
+  harin:  { start: 0, max: 3, label: '하린이' },
+};
+
+function trustTier() {
+  const t = relOf('minjae');
+  return t >= 4 ? 'high' : t <= 1 ? 'low' : 'mid';
+}
+
+// 일지 마지막 장의 관계 줄 (생존 계열 엔딩, 마지막 문구 앞)
+function relationJournalLines() {
+  const out = [];
+  const alone = state.flags.includes('leftFriend');
+  const t = relOf('minjae');
+  if (!alone && t >= 4) out.push('20일 동안 내 옆에는 민재가 있었다. 혼자였다면 버티지 못했을 것이다.');
+  else if (!alone && t <= 1) out.push('민재와 나 사이에는 끝내 무언가가 남았다.');
+  const h = relOf('harin');
+  if (h >= 2) out.push('하린이가 그려준 그림을 아직 가방에 넣고 다닌다.');
+  else if (h === 0 && state.flags.includes('ignoredKid')) out.push('가끔 그 문 두드리는 소리가 꿈에 나온다.');
+  return out;
+}
+
+// "그 후…" 의 관계 줄 (기존 줄보다 앞에)
+function relationEpilogueLines() {
+  const out = [];
+  if (relOf('harin') >= REL.harin.max) out.push('몇 해 뒤, 서툰 글씨의 편지가 왔다. \'그때 라면 끓여 준 사람에게. 엄마를 다시 만났어요.\'');
+  const minjaeLived = ['yield', 'stay'].includes(state.heliChoice); // 민재가 헬기에 탄 결말
+  if (relOf('minjae') >= REL.minjae.max && minjaeLived) out.push('민재는 매년 11월 23일이면 전화를 건다. 별말 없이, 그냥 안부만.');
+  return out;
+}
+
+// 결과 화면 "🔒 다른 선택을 했다면…": 이번 판과 다르게 골랐으면 열렸을 엔딩 중 도감에 없는 것 하나 (위에서부터)
+const ROADS_NOT_TAKEN = [
+  { when: () => state.flags.includes('ignoredKid'), endings: ['nextHeli'], text: '🔒 그날 하린이의 문을 열었다면…' },
+  { when: () => !state.flags.includes('joinedGroup'), endings: ['republic', 'nextHeli'], text: '🔒 편의점의 낯선 사람들을 믿었다면…' },
+  { when: () => state.flags.includes('leftFriend'), endings: ['leftFirst'], text: '🔒 그날 밤 민재의 기침을 모른 척하지 않았다면…' },
+  { when: () => !state.items.includes('cat'), endings: ['catAndMe'], text: '🔒 15초 동안 소파 위의 고양이를 봤다면…' },
+];
+function roadNotTaken(dex) {
+  const r = ROADS_NOT_TAKEN.find((x) => x.when() && x.endings.some((id) => !dex.found[id]));
+  return r ? r.text : null;
 }

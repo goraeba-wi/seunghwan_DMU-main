@@ -60,6 +60,7 @@ function renderResult() {
       <p class="card-title">🔁 운명을 바꾼 순간</p>
       ${momentsHtml}
     </div>
+    ${relationHtml(dex)}
 
     ${barChartHtml(r.history)}
 
@@ -101,6 +102,28 @@ function renderResult() {
     state = null;
     renderStart();
   });
+}
+
+// 관계 (민재 ❤️ 5칸 · 하린이 ❤️ 3칸, 민재를 떠나보냈으면 깨진 하트) + 🔒 다른 선택을 했다면… (결과 이미지 카드에는 넣지 않음)
+function relationHtml(dex) {
+  const hearts = (k) => {
+    const max = REL[k].max;
+    if (k === 'minjae' && state.flags.includes('leftFriend')) return '💔'.repeat(max);
+    const v = relOf(k);
+    return '❤️'.repeat(v) + '🤍'.repeat(max - v);
+  };
+  const row = (k) => {
+    const broken = k === 'minjae' && state.flags.includes('leftFriend');
+    const label = broken ? '떠나보냄' : `${relOf(k)}/${REL[k].max}`;
+    return `<p class="rel-row"><span class="rel-name">${REL[k].label}</span><span class="rel-hearts" aria-label="${REL[k].label} ${label}">${hearts(k)}</span></p>`;
+  };
+  const clue = roadNotTaken(dex);
+  return `
+    <div class="card relations">
+      <p class="card-title">🤝 관계</p>
+      ${row('minjae')}${row('harin')}
+      ${clue ? `<p class="rel-clue">${esc(clue)}</p>` : ''}
+    </div>`;
 }
 
 // 공유 문구용: 날짜 · 이모지 머리를 뺀 순간 문장

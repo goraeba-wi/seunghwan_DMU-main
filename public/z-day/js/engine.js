@@ -151,6 +151,7 @@ function newState() {
     scratchFrom: null,    // 긁힌 상처가 생긴 때: door(④) | gym(체육관 문)
     lostItems: [],        // 잃어버린 아이템 (⑤ 고양이 등)
     moments: [],          // 운명을 바꾼 순간 후보 [{ day, seq, text, tags }]
+    rel: relStart(),      // 숨겨진 관계 점수 { minjae: 민재의 신뢰, harin: 하린이와의 유대 } (결과 화면에서만 보임)
     dexResult: null,
   };
 }
@@ -354,6 +355,29 @@ function applyChoice(choice, target) {
   removeFrom(state.status, choice.removeStatus);
   addStatus(choice.addStatus);
   addTo(state.flags, choice.setsFlag);
+  addRel(choice.rel);
+}
+
+/* ---------- 숨겨진 관계 점수 (REL: data/endings.js) ---------- */
+function relStart() {
+  return Object.fromEntries(Object.entries(REL).map(([k, r]) => [k, r.start]));
+}
+
+// rel: { minjae: +1, harin: +2 } → 0 ~ max 사이로
+function addRel(rel) {
+  if (!rel || !state) return;
+  if (!state.rel) state.rel = relStart(); // 예전 저장
+  Object.entries(rel).forEach(([k, d]) => {
+    if (!REL[k]) return;
+    state.rel[k] = Math.max(0, Math.min(REL[k].max, (state.rel[k] == null ? REL[k].start : state.rel[k]) + d));
+  });
+}
+
+// 지금 관계 점수. 민재를 몰래 떠나보냈으면(leftFriend) 신뢰는 0
+function relOf(k) {
+  if (k === 'minjae' && state.flags.includes('leftFriend')) return 0;
+  const v = state.rel && state.rel[k];
+  return v == null ? REL[k].start : v;
 }
 
 // 사망 판정: 지금 상태로 조건을 검사하고 확률을 굴림 (상황의 deathChance 배수 적용)
