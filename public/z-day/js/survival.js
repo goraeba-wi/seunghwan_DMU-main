@@ -176,8 +176,10 @@ function renderCard(step) {
         </button>`;
       }).join('')}
     </div>
-  `, 'daycard', { photo: d.image, cap: 0.42 });
-  setScenePhoto(d.image, d.imageFocus);
+  `, 'daycard', { photo: card.image || d.image, cap: 0.42 });
+  // 카드마다 장면에 맞는 사진 (card.image), 없으면 덱 사진
+  if (card.image) setScenePhoto(card.image, card.imageFocus);
+  else setScenePhoto(d.image, d.imageFocus);
   $app.querySelectorAll('.choice:not(.locked)').forEach((btn) => {
     btn.addEventListener('click', () => onCardChoose(choices[Number(btn.dataset.i)], btn));
   });
@@ -213,11 +215,35 @@ function onCardChoose(choice, btn, forced) {
   const ok = rollCheck(roll);
   const outcome = ok ? roll.success : roll.fail;
   judgeBelowChoices(roll.stat, ok).then(() => {
+    // 판정 실패로 위험을 만나면 미니게임으로 겪음 (⚙️ 시간 제한 끄기면 판정 결과 그대로)
+    if (!ok && outcome.game && !settings.noTimer) {
+      playCardGame(outcome.game, finish);
+      return;
+    }
     applyEffects(outcome.effects);
     gainItems(outcome.addItem);
     const text = finish(outcome);
     if (!document.getElementById('choices')) return;
     showCardResult(text, ok);
+  });
+}
+
+// 하루 카드 미니게임: game = { type, stat, intro, image(장면 사진 키), fallback, success: { effects, result }, fail: { ... } }
+function playCardGame(game, finish) {
+  const choices = document.getElementById('choices');
+  if (!choices) return;
+  choices.insertAdjacentHTML('afterend', '<div class="judge-host"></div>');
+  const host = choices.nextElementSibling;
+  if (game.image) setScenePhoto(game.image);
+  revealButton(host);
+  runMinigame(host, game).then((won) => {
+    if (!host.isConnected) return;
+    host.remove(); // 사진은 결과 글까지 그대로 둠 (다음 카드가 자기 사진으로 바꿈)
+    const out = won ? game.success : game.fail;
+    applyEffects(out.effects);
+    gainItems(out.addItem);
+    const text = finish(out);
+    if (document.getElementById('choices')) showCardResult(text, won);
   });
 }
 

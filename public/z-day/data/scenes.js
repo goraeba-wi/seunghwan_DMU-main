@@ -390,7 +390,7 @@ const STEP3_SITUATIONS = [
     // 시간 초과 → 효과 적용 후 fallback(id) 선택지와 같은 결과로 진행
     timeLimit: {
       seconds: 8, effects: { judgment: -10, calm: -10, mind: -10 },
-      resultText: '망설이는 사이 무리가 코앞까지 왔다. 간신히 버스 아래로 몸을 던졌다.',
+      resultText: '망설이는 사이 무리가 코앞까지 왔다. 버스 아래로 몸을 던지자 아스팔트에 턱이 갈렸다. 바로 옆으로 맨발들이 끌리며 지나갔다.',
       fallback: 'hide',
     },
     text: [

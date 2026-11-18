@@ -107,7 +107,12 @@ function choiceBars(c) {
   add(c.effects);
   addFood(c.addItem);
   toList(c.extras).forEach((x) => addFood(x.addItem));
-  if (c.roll) ['success', 'fail'].forEach((k) => { add(c.roll[k].effects); addFood(c.roll[k].addItem); });
+  if (c.roll) ['success', 'fail'].forEach((k) => {
+    add(c.roll[k].effects);
+    addFood(c.roll[k].addItem);
+    const g = c.roll[k].game; // 하루 카드: 판정 실패 → 미니게임 결과
+    if (g) ['success', 'fail'].forEach((j) => add(g[j].effects));
+  });
   if (c.gamble) Object.values(GAMBLE.outcomes).forEach((o) => add(o.effects));
   return out;
 }

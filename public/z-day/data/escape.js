@@ -32,7 +32,7 @@ const ROOF_BALANCE = {
   intro: '판자를 건너라! 좌우로 끌어서 중심을 잡아라',
   fallback: { stat: '침착', min: 50 },
   success: {},
-  fail: { plus: { health: -20 }, resultText: '판자가 미끄러져 아래층 지붕으로 떨어졌다. 다행히 높지 않았다.' },
+  fail: { plus: { health: -20 }, resultText: '판자가 미끄러졌다. 아래층 지붕에 옆구리부터 떨어져 한동안 숨이 쉬어지지 않았다. 한참 뒤에야 판자가 땅에 부딪히는 소리가 들렸다.' },
 };
 ESCAPE_SCENE.choices[2].minigame = ROOF_BALANCE;
 ESCAPE_SCENE.choices[2].variants = [{ when: { flags: ['knowsGym'] }, tag: '📻 라디오에서 들은 길', minigame: { ...ROOF_BALANCE, slow: 0.7 } }];

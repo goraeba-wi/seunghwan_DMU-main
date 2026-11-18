@@ -72,7 +72,7 @@ const GAMBLE = {
     },
     zombie: {
       icon: '✋', tone: 'bad',
-      text: '1402호 아저씨였다. 아니, 아저씨였던 무언가였다. 간신히 문을 닫았다.',
+      text: '1402호 아저씨였다. 아니, 아저씨였던 무언가였다. 문틈에 낀 손가락을 문짝으로 밀어내고서야 잠금장치가 걸렸다.',
       effects: { judgment: -15, stamina: -10, health: -15, mind: -10 },
       addStatus: 'scratched',
       death: { cause: 'curiosity', when: { below: { stamina: 40 } } },

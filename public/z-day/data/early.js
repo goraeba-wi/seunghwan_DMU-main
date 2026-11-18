@@ -171,14 +171,14 @@ const ZOMBIE_CHASE = {
     text: '문틈으로 손이 들어왔다. 1402호 아저씨였다. 아니, 아저씨였던 무언가였다.',
     game: { type: 'mash', stat: 'stamina', intro: '뿌리쳐라! 빠르게 연타', fallback: { stat: '체력', min: 55 } },
     success: { effects: { mind: -8 }, text: '있는 힘껏 밀쳐냈다. 그것이 비틀거리며 현관 안으로 쓰러졌다.' },
-    fail: { effects: { health: -20, mind: -10 }, addStatus: 'scratched', text: '팔을 긁히며 간신히 밀쳐냈다.' },
+    fail: { effects: { health: -20, mind: -10 }, addStatus: 'scratched', text: '팔뚝을 긁히면서 그것을 밀쳐냈다. 찢어진 소매 아래로 손톱자국 세 줄이 붉게 부풀었다.' },
   },
   run: {
     image: ['corridor', 'door'], mood: 'chase',
     text: '그것이 집 안에서 일어선다. 남은 길은 하나, 문 밖이다.',
     game: { type: 'run', stat: 'stamina', goalLabel: '🏃 복도 끝까지', intro: '좌우 버튼을 번갈아 눌러 달려라!', fallback: { stat: '체력', min: 50 } },
     success: { text: '복도 끝까지 달렸다. 등 뒤에서 발소리가 따라온다.' },
-    fail: { effects: { health: -20 }, text: '어깨를 붙잡혔다가 간신히 뿌리쳤다.' },
+    fail: { effects: { health: -20 }, text: '어깨를 붙잡혔다. 몸을 비틀어 뿌리치자 셔츠 단추가 바닥으로 튀었다. 젖은 숨소리가 바로 귀 옆에 있었다.' },
   },
   escape: {
     image: ['corridor', 'door'], mood: 'chase',
