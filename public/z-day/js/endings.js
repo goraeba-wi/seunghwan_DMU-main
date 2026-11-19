@@ -91,8 +91,9 @@ function renderGymDoor() {
   state.time = GYM_DOOR.time;
   setHud(3);
   setMood(GYM_DOOR.mood, GYM_DOOR.moodFx);
+  const noon = state.flags.includes('noonClue') ? GYM_DOOR.noon : null;
   showScene(`
-    <h2 class="q-text">${GYM_DOOR.text}</h2>
+    <h2 class="q-text">${noon ? `<span class="q-line">${noon.text}</span>` : ''}<span class="q-line">${GYM_DOOR.text}</span></h2>
     <div id="gymBox"></div>
   `, '', { photo: GYM_DOOR.image, cap: 0.36 });
   setScenePhoto(GYM_DOOR.image);
@@ -126,7 +127,8 @@ function renderGymDoor() {
     bat: state.items.includes('bat'),
     goalLabel: '🚪 체육관 문까지',
     intro: '좌우 버튼을 번갈아 눌러 달려라!',
-    fallback: GYM_DOOR.check,
+    goal: noon ? RUN_GAME.goal * noon.goalScale : undefined,
+    fallback: noon ? { ...GYM_DOOR.check, target: noon.target } : GYM_DOOR.check,
   }).then(outcome);
 }
 

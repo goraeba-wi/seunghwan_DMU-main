@@ -150,7 +150,8 @@ function renderCard(step) {
   setHud(3);
   const d = deckInfo(step.deck);
   setMood(d.mood);
-  const card = drawCard(step.deck);
+  const drawn = drawCard(step.deck);
+  const card = drawn && resolve(drawn); // 카드 variants (조건에 따라 본문이 바뀜)
   if (!card) { // 뽑을 카드가 없으면 하루만 흘려보냄
     next();
     return;

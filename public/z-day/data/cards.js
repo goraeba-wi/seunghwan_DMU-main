@@ -62,6 +62,8 @@ const CARDS = [
   {
     id: 'barter', deck: 'home', image: 'chat',
     text: ['단톡방에 1401호 아저씨가 글을 올렸다.', '"약이랑 먹을 거 바꾸실 분."'],
+    // 단톡방을 나갔으면 현관 쪽지로
+    variants: [{ when: { flags: ['leftChat'] }, text: ['현관문 아래로 쪽지가 들어왔다. 1401호 아저씨의 글씨다.', '"약이랑 먹을 거 바꾸실 분. 단톡방에 안 보이셔서요."'] }],
     choices: [
       {
         text: '먹을 것을 내준다', effects: { supply: -10 }, addItem: 'firstAid',
@@ -97,7 +99,7 @@ const CARDS = [
   },
   {
     id: 'fridge', deck: 'home', image: 'packing',
-    text: ['정전 사흘째.', '냉장고 냄새가 심상치 않다.'],
+    text: ['정전 사흘째.', '집을 털어 간 사람들도 열어 보지 않은 냉장고 맨 아래 칸에서 냄새가 올라온다.'],
     choices: [
       { text: '상한 걸 버린다', effects: { supply: -5, health: 5 }, result: '냉장고를 비우는 동안 숨을 참았다. 봉지를 세 겹으로 묶어 베란다 구석에 내놓았다. 아까운 마음보다 속이 편한 쪽이 더 컸다.' },
       {

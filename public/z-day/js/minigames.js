@@ -195,13 +195,13 @@ function onPress(btn, fn) {
 
 /* ---------- 미니게임 타입 ---------- */
 const MINIGAME_TYPES = {
-  // 표시가 좌우로 오가고 초록 구간에서 탭. 3번 중 2번. 기준 능력치가 높을수록 초록 구간이 넓음
+  // 표시가 좌우로 오가고 초록 구간에서 탭. 3번 모두 성공해야 통과. 기준 능력치가 높을수록 초록 구간이 넓음 (zoneScale: 구간 배수)
   timing: {
     intro: '초록색일 때 탭!',
     setup(body, def, ctx, api) {
       const tries = def.tries || 3;
-      const need = def.need || 2;
-      const zone = Math.min(60, ((def.zoneBase || 14) + ctx.stat * (def.zonePerStat || 0.2)) * (ctx.hard ? MG.hardGain : 1));
+      const need = def.need || tries;
+      const zone = Math.min(60, ((def.zoneBase || 14) + ctx.stat * (def.zonePerStat || 0.2)) * (def.zoneScale || 1) * (ctx.hard ? MG.hardGain : 1));
       const z0 = 50 - zone / 2;
       const z1 = 50 + zone / 2;
       const speed = (def.speed || 90) / (ctx.hard ? MG.hardTime : 1); // %/초
@@ -1083,7 +1083,7 @@ MINIGAME_TYPES.hidden.photo = true;
  */
 const TUT_KEY = 'zday-mg-seen';
 const MG_GUIDE = {
-  timing: { emoji: '⏱️', title: '타이밍', goal: '움직이는 표시가 초록 구간에 왔을 때 탭!', how: '3번 중 2번 성공하면 통과 · PC는 스페이스바', demo: 'timing' },
+  timing: { emoji: '⏱️', title: '타이밍', goal: '움직이는 표시가 초록 구간에 왔을 때 탭!', how: '3번 모두 성공해야 통과 · PC는 스페이스바', demo: 'timing' },
   mash: { emoji: '👊', title: '연타', goal: '3초 안에 화면을 빠르게 연타해 게이지를 끝까지 채워라', how: '버튼을 빠르게 연타 · PC는 스페이스바', demo: 'mash' },
   run: { emoji: '🏃', title: '달리기', goal: '왼쪽·오른쪽 버튼을 번갈아 눌러 달려라', how: '같은 쪽을 연달아 누르면 안 된다 · PC는 ← →', demo: 'run' },
   hold: { emoji: '🤫', title: '숨죽이기', goal: '화면을 꾹 누른 채 버텨라', how: '손을 떼는 순간 들킨다 · PC는 스페이스바를 누른 채', demo: 'hold' },

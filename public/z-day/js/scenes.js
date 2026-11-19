@@ -342,6 +342,14 @@ function onChoose(choice, btn, forced) {
   resolveChoice(picked, btn, null);
 }
 
+// 목록 중 가지고 있지 않은 아이템 하나를 시드로 골라 얻음 (가방이 차면 버리기 흐름). 다 있으면 없음
+async function gainMissing(list) {
+  const missing = list.filter((id) => !state.items.includes(id));
+  if (!missing.length) return;
+  await gainItems(missing[Math.floor(rand() * missing.length)]);
+  renderHudInv();
+}
+
 // 고른 선택지의 결과 처리 (판정 · 사망 · extras · 결과 문구). mgOk: 선택지 미니게임 결과 (없으면 null)
 function resolveChoice(picked, btn, mgOk) {
   // 판정(check): 선택 효과 적용 전 능력치로 굴림 (시드)
@@ -389,10 +397,12 @@ function resolveChoice(picked, btn, mgOk) {
       const out = (checkOk ? check.success : check.fail) || {};
       applyEffects(out.effects);
       if (out.addItem) await gainItems(out.addItem);
+      if (out.addItemPick) await gainMissing(out.addItemPick);
       addTo(state.flags, out.setsFlag);
       renderHudInv();
       checkText = `<b class="judge-tag ${checkOk ? 'ok' : 'fail'}">${checkOk ? '성공' : '실패'}</b> ${out.resultText || ''}`;
     }
+    if (picked.addItemPick) await gainMissing(picked.addItemPick);
     for (const x of extras) {
       const got = x.addItem ? (await gainItems(x.addItem)).every(Boolean) : true;
       const text = got ? x.text : (x.textDeclined || x.text);
@@ -422,7 +432,7 @@ function recordChoiceMoment(c, dead) {
   toList(c.setsFlag).filter((f) => MOMENT_FLAGS.includes(f)).forEach((f) => addMoment(`${when} · ${label}`, { flag: f }));
   const big = toList(c.setsFlag).some((f) => MOMENT_FLAGS.includes(f)) || !!c.rel;
   if (dead) addMemory(c.recall || `${label.replace(/[.!?…]*$/, '')}.`, 9);
-  else if (c.recall) addMemory(c.recall, big ? 6 : 4);
+  else if (c.recall) addMemory(c.recall, c.recallW || (big ? 6 : 4));
 }
 
 // 기본 확률 + 조건별 대박 보너스 (늘어난 만큼 zombie 에서 뺌)

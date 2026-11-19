@@ -169,6 +169,7 @@ function buildSteps() {
   STEP1_QUESTIONS.forEach((q, i) => {
     add({ kind: 'question', key: `P${i + 1}`, stage: 1, tag: `P${i + 1}`, num: ++num, data: q });
   });
+  add({ kind: 'question', key: 'mom', stage: 1, data: MOM_SCENE }); // P4 다음: 엄마의 문자
   // 이 장면 뒤에 들어갈 하루 카드 · 강행군
   const addCards = (key) => CARD_SCHEDULE.filter((c) => c.after === key).forEach((c) => {
     add(c.kind === 'march'
@@ -179,6 +180,7 @@ function buildSteps() {
   add({ kind: 'packing', key: 'packing', stage: 3, tag: `상황 ${CIRCLED[0]}`, num: ++num });
   add({ kind: 'question', key: 'gate', stage: 3, data: GATE });
   add({ kind: 'stairs', key: 'stairs', stage: 3 });
+  add({ kind: 'question', key: 'robbed', stage: 3, data: ROBBED_SCENE }); // 집이 털려 있다
   add({ kind: 'unpack', key: 'unpack', stage: 3 });
   STEP3_SITUATIONS.forEach((q, i) => {
     const no = FIRST_SITUATION_NO + i;
@@ -192,11 +194,12 @@ function buildSteps() {
     }
     if (no === 7) add({ kind: 'watch', key: 'watch', stage: 3 }); // 야간 경계 (일지 12 와 ⑦ 사이)
     add({ kind: 'question', key: `s${no}`, stage: 3, tag: `상황 ${CIRCLED[no - 1]}`, num: ++num, data: q });
+    if (no === 5) ROUTE_SCENES.forEach((r) => add({ kind: 'question', key: r.key, stage: 3, when: { flags: [r.flag] }, data: r })); // 경로별 장면
     if (no === 6) add({ kind: 'storeroom', key: 'storeroom', stage: 3, when: { flags: ['joinedGroup'] } }); // 편의점 창고
     if (EVENTS.afterSituations.includes(no)) add({ kind: 'event' });
     addCards(`s${no}`);
   });
-  add({ kind: 'gymdoor', key: 'gymdoor', when: { not: { flags: ['harinTunnel'] } } });
+  add({ kind: 'gymdoor', key: 'gymdoor', when: { not: { flags: ['harinTunnel', 'sewer'] } } });
   add({ kind: 'roof', key: 'roof' });
   add({ kind: 'question', key: 'heli', stage: 3, tag: `상황 ${CIRCLED[8]}`, data: HELI });
   add({ kind: 'farewell', key: 'farewell' }); // 헬기 작별 (고른 직후, 시간 초과면 건너뜀)
@@ -628,6 +631,7 @@ function renderStep() {
   }
   document.body.classList.toggle('in-game', step.kind !== 'result');
   document.body.classList.toggle('photo-red', step.kind === 'stairs'); // 15층 계단: 어둡고 붉은 사진
+  document.body.classList.toggle('photo-dim', !!(step.data && step.data.photoDim)); // 털린 집 · 경로별 장면: 어두운 사진
   moveTo(upcomingPlace(state.index)); // 장소가 바뀌면 걷는 연출 (일지 알림이 뜨는 동안)
   preloadAhead();
   if (step.kind === 'journal') renderJournal(step);

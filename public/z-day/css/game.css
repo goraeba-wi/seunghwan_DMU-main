@@ -3210,3 +3210,7 @@ body.calm-fx .polaroid { transition: opacity 0.3s ease; }
 /* 사망: 일지가 끊긴 뒤 검은 화면에 한 줄씩 */
 .epilogue.epi-dead { min-height: 60vh; align-content: center; text-align: center; }
 .epilogue.epi-dead .epi-line { color: #d9cfc4; font-size: 17px; }
+
+/* 털린 집 · 경로별 장면: 사진을 어둡게 (photoDim) */
+body.photo-dim .stage-pic { filter: brightness(0.42) saturate(0.6); }
+body.photo-dim .stage-fill { opacity: 0.06; }

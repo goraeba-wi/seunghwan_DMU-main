@@ -42,7 +42,8 @@ const GATE = {
         stat: '체력', min: 60,
         success: {
           effects: { judgment: 10, mind: -5 }, setsFlag: 'sawOutside',
-          resultText: '틈을 비집고 나가 큰길을 내다봤다. 버스가 떠난 길 위로 무언가 비틀거리며 몰려오고 있었다. 스스로 돌아왔다.',
+          addItemPick: ['flashlight', 'bat', 'firstAid'], // 가지고 있지 않은 것 하나 (시드)
+          resultText: '틈을 빠져나가 큰길에 섰다. 버스는 이미 보이지 않았다. 길 끝에서 무리가 몰려왔다. 군인들이 뒷걸음질 치며 소리쳤다. \'들어가!\' 돌아오는 길, 버려진 경찰차 트렁크에서 무언가를 집어 들었다.',
         },
         fail: {
           effects: { health: -20 },

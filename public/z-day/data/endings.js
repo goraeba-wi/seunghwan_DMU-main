@@ -14,6 +14,7 @@ const GYM_DOOR = {
   success: '문이 닫히기 직전, 굴러 들어갔다.',
   fail: { effects: { health: -20 }, addStatus: 'scratched', text: '닫히는 문틈으로 몸을 비틀어 넣었다. 팔이 화끈거렸다.' },
   check: { stat: 'stamina', target: 50 }, // ⚙️ 시간 제한 끄기면 미니게임 대신 이 판정
+  noon: { text: '정오까지 3분. 수첩의 글씨가 떠올랐다.', goalScale: 0.7, target: 40 }, // 빈 텐트 수첩을 읽었으면 (noonClue)
 };
 
 // 달리기 미니게임 설정 (미니게임 엔진의 run 타입: js/minigames.js)
@@ -46,6 +47,15 @@ const HELI = {
       '체육관 옥상, 헬기가 내려앉았다. 프로펠러 바람에 눈을 뜰 수 없다.',
       '조종사가 외친다. "한 명만 더 탈 수 있습니다! 10초 안에 정하세요!"',
       '당신 주변엔 아무도 없다. 옆에서 낯선 아이가 울고 있다.',
+    ],
+  }, {
+    // ⑧ 에서 민재를 두고 혼자 달렸으면: 민재가 어떻게 왔는지
+    when: { flags: ['ranAlone'] },
+    text: [
+      '체육관 옥상, 헬기가 내려앉았다. 프로펠러 바람에 눈을 뜰 수 없다.',
+      '조종사가 외친다. "한 명만 더 탈 수 있습니다! 10초 안에 정하세요!"',
+      { when: { flags: ['joinedGroup'] }, text: '다리를 다친 민재가 당신을 본다. 강 사장 무리가 업어서 들여왔다고 했다. 민재는 그 얘기를 하지 않았다.' },
+      { when: { not: { flags: ['joinedGroup'] } }, text: '다리를 다친 민재가 당신을 본다. 무릎과 손바닥이 다 까져 있다. 혼자 기어서 문을 넘었다고 했다.' },
     ],
   }],
   timeLimit: { seconds: 10, effects: {}, resultText: '망설이는 사이, 헬기는 떠났다.', ending: 'timeout' },

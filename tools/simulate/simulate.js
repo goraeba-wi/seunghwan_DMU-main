@@ -199,7 +199,10 @@ const CAL_DEFS = {
   dial: 'RADIO.game', drag: "DOOR_SCENE.choices.find((c) => c.setsFlag === 'barricade').minigame",
   whack: 'NIGHT_WATCH.game', memory: "STORE_SCENE.choices.find((c) => c.text.startsWith('탈출 계획')).minigame",
   code: "({ ...STOREROOM.game, code: '583' })",
+  cooking: "STORE_SCENE.choices.find((c) => c.text.startsWith('요리')).minigame", // ⑥ 요리 (timing · 구간 ×1.25 · 3번 모두)
 };
+const CAL_TARGET = { cooking: 60 };
+const CAL_ONLY = (process.argv.find((x) => x.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean); // --only=timing,cooking
 async function calibrate(per) {
   const vc = new VirtualConsole();
   const dom = new JSDOM(HTML, {
@@ -214,7 +217,7 @@ async function calibrate(per) {
   const d = win.document;
   for (let i = 0; i < 2000 && !d.getElementById('startBtn'); i += 1) await tick(); // 스크립트가 다 와서 시작 화면이 그려질 때까지
   const rows = [];
-  for (const [type, def] of Object.entries(CAL_DEFS)) {
+  for (const [type, def] of Object.entries(CAL_DEFS).filter(([t]) => !CAL_ONLY.length || CAL_ONLY.includes(t))) {
     const rate = {};
     for (const s of [30, 50, 70]) {
       let ok = 0;
@@ -232,7 +235,7 @@ async function calibrate(per) {
       }
       rate[s] = Math.round((ok / per) * 100);
     }
-    rows.push(`${type.padEnd(8)} 목표 ${String(TARGET[type]).padStart(2)}% · 능력치 30: ${rate[30]}% · 50: ${rate[50]}% · 70: ${rate[70]}%`);
+    rows.push(`${type.padEnd(8)} 목표 ${String(TARGET[type] || CAL_TARGET[type]).padStart(2)}% · 능력치 30: ${rate[30]}% · 50: ${rate[50]}% · 70: ${rate[70]}%`);
     process.stderr.write('.');
   }
   console.log('\n' + rows.join('\n'));

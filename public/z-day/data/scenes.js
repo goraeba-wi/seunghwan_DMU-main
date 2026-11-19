@@ -92,16 +92,7 @@ const STEP1_QUESTIONS = [
       '뉴스 앵커가 말한다. "정부는 과도한 불안을 자제해 달라고 당부했습니다."',
       '아파트 단톡방에는 마스크를 어디서 샀냐는 얘기만 올라온다.',
       '당신의 가방에는 늘 이게 들어 있다.',
-      '휴대폰이 울렸다. 엄마였다. \'이번 주말엔 내려오니? 김치 보내놨다.\'',
     ],
-    // 선택지 앞 작은 선택 (js/scenes.js preChoice). 고른 뒤 본래 선택지
-    preChoice: {
-      after: '당신의 가방에는 늘 이게 들어 있다.',
-      choices: [
-        { text: '답장한다: "응, 주말에 갈게."', setsFlag: 'repliedMom', recall: '엄마에게 "응, 주말에 갈게."라고 답장했다.' },
-        { text: '내일 하지 뭐', recall: '엄마의 문자에 답장하지 않고 잠들었다.' },
-      ],
-    },
     choices: [
       {
         text: '휴대폰 하나면 충분하다', effects: { prep: -15 },
@@ -156,9 +147,32 @@ const PACKING = {
 const UNPACK = {
   day: 0, time: '오전 8시', image: 'packing', imageFocus: '50% 55%', place: 'home', mood: 'unease',
   title: '부엌에 짐을 풀었다.',
-  homeLabel: '집에 원래 있던 것',
-  note: '가방 속 먹을 것을 찬장에 옮겨 담았다. 이제 먹을 것은 🥫 식량 막대로 관리한다.',
-  noteEmpty: '챙겨 온 먹을 것이 없다. 찬장에 남은 것뿐이다. 이제 먹을 것은 🥫 식량 막대로 관리한다.',
+  homeLabel: '부엌 바닥의 부스러기',
+  note: '부엌 바닥에 흩어진 라면 부스러기까지 쓸어 담았다. 가방 속 먹을 것을 찬장에 옮겼다. 이제 먹을 것은 🥫 식량 막대로 관리한다.',
+  noteEmpty: '부엌 바닥에 흩어진 라면 부스러기까지 쓸어 담았다. 챙겨 온 먹을 것은 없다. 이제 먹을 것은 🥫 식량 막대로 관리한다.',
+};
+
+// P4 다음: 엄마의 문자 (짧은 장면. 사진 p4)
+const MOM_SCENE = {
+  day: -1, time: '밤 11시 55분', image: 'p4', imageFocus: '55% 35%', place: 'home', mood: 'daily',
+  text: ['가방을 다 싸고 불을 끄려는데, 휴대폰이 울렸다. 엄마였다. \'이번 주말엔 내려오니? 김치 보내놨다.\''],
+  choices: [
+    {
+      text: '답장한다', setsFlag: 'repliedMom', recall: '엄마에게 "응, 주말에 갈게."라고 답장했다.', recallW: 5,
+      resultText: '\'응, 주말에 갈게.\' 보내고 나서야 잠이 왔다.',
+    },
+    {
+      text: '내일 하지 뭐', recall: '엄마의 문자에 답장하지 않고 잠들었다.', recallW: 5,
+      resultText: '알림을 밀어 두고 눈을 감았다. 내일 하면 된다고 생각했다.',
+    },
+  ],
+};
+
+// 15층 계단 다음, 짐 풀기 전: 집이 털려 있다 (사진 day0-packing 을 어둡게)
+const ROBBED_SCENE = {
+  day: 0, time: '오전 7시 50분', image: 'packing', imageFocus: '50% 55%', place: 'home', mood: 'dread', photoDim: true,
+  text: ['15층에 올라서니 현관문이 열려 있었다. 누군가 집을 뒤지고 갔다. 가방에 넣은 것 말고는 아무것도 남아 있지 않았다.'],
+  choices: [{ text: '가방을 내려놓는다' }],
 };
 
 // STEP 3: 상황 선택 (상황 ② 부터. ① 은 짐 싸기)
@@ -217,7 +231,7 @@ const STEP3_SITUATIONS = [
         resultText: '문 너머로 거친 숨소리만 들렸다. 아주머니가 울면서 문을 닫았다.',
       },
       {
-        text: '조용히 단톡방을 나간다', effects: { calm: 5, coop: -15, mind: -5 },
+        text: '조용히 단톡방을 나간다', setsFlag: 'leftChat', effects: { calm: 5, coop: -15, mind: -5 },
         resultText: '알림이 멈췄다. 조용하다. 너무 조용하다.',
       },
       {
@@ -243,7 +257,7 @@ const STEP3_SITUATIONS = [
         resultText: '하린이는 국물까지 다 마시고 "고맙습니다"를 세 번 했다.',
       },
       {
-        text: '반씩 나눠 먹는다', recall: '하린이와 라면을 반씩 나눠 먹었다.', effects: { coop: 5, prep: -5, calm: 5, supply: -8, mind: 8 }, rel: { harin: 1 },
+        text: '반씩 나눠 먹는다', recall: '하린이와 라면을 반씩 나눠 먹었다.', setsFlag: 'sharedKid', effects: { coop: 5, prep: -5, calm: 5, supply: -8, mind: 8 }, rel: { harin: 1 },
         enabledIf: { atLeast: { supply: 15 } }, disabledText: '내줄 먹을 게 없다',
         resultText: '둘이 나눠 먹는 라면은 생각보다 맛있었다.',
       },
@@ -298,6 +312,7 @@ const STEP3_SITUATIONS = [
       '마지막 재난문자: "○○고등학교 체육관 대피소 운영 중. 20일차 구조 헬기 투입 예정."',
       '체육관까지 4km. 더는 여기 있을 수 없다.',
       { when: { flags: ['helpedKid'] }, text: '하린이는 1301호 가족이 함께 데려가기로 했다. 헤어지며 하린이가 손을 흔들었다.' },
+      { when: { flags: ['sharedKid'] }, text: '복도에서 1301호 가족을 따라가는 하린이와 마주쳤다. 라면 반 그릇 값이라며 사탕 하나를 쥐여 줬다.' },
     ],
     // 떠날 결심에서 이틀 더 버티면 D+7 에 떠남
     lateDay: 7,
@@ -307,6 +322,7 @@ const STEP3_SITUATIONS = [
         '이틀을 더 버텼다. 마지막 남은 물로 얼굴을 씻었다.',
         '체육관까지 4km. 이제는 정말 가야 한다.',
         { when: { flags: ['helpedKid'] }, text: '하린이는 1301호 가족이 함께 데려가기로 했다. 헤어지며 하린이가 손을 흔들었다.' },
+      { when: { flags: ['sharedKid'] }, text: '복도에서 1301호 가족을 따라가는 하린이와 마주쳤다. 라면 반 그릇 값이라며 사탕 하나를 쥐여 줬다.' },
       ],
     }],
     choices: [
@@ -338,6 +354,7 @@ const STEP3_SITUATIONS = [
       '리더인 편의점 사장 강 씨가 팔짱을 낀다. "여긴 공짜 없어. 쓸모를 증명해."',
       '구석에서 낯익은 얼굴이 손을 든다. 민재다.',
       { when: { flags: ['reporter'] }, text: '무리 속에 1402호 아주머니가 있다. 당신을 똑바로 쳐다본다.', effects: { coop: -10 } },
+      { when: { flags: ['kongi'] }, text: '콩이가 낮게 으르렁거리자 강 사장이 한 발 물러섰다. "개는 밖에 묶어 둬."' },
       { when: { flags: ['ignoredKid'] }, text: '강 사장이 눈을 가늘게 뜬다. "그 아파트에서 애 하나 문 안 열어줬다던데… 혹시 당신이야?"' },
     ],
     choices: [
@@ -356,7 +373,7 @@ const STEP3_SITUATIONS = [
       },
       {
         text: '"됐어요, 혼자 갈게요"', effects: { calm: 5, coop: -10, mind: 5 },
-        resultText: '돌아서는데 민재가 따라 나왔다. "나도 갈게. 혼자는 무리야."',
+        setsFlag: 'wentAlone', resultText: '돌아서는데 민재가 따라 나왔다. "나도 갈게. 혼자는 무리야." 말릴 틈도 없이 민재가 먼저 가방을 멨다.',
       },
       {
         text: '🎮 게임기를 꺼내 보인다', recall: '게임기 하나로 편의점 무리에 끼었다.', effects: { coop: 15 }, setsFlag: ['joinedGroup', 'consoleJoin'], extras: GROUP_GIFT,
@@ -434,7 +451,7 @@ const STEP3_SITUATIONS = [
         resultText: '소리를 지르며 반대편 골목으로 달렸다. 돌아왔을 때, 민재가 문 앞에서 기다리고 있었다.',
       },
       {
-        text: '혼자 달린다', recall: '민재를 두고 혼자 달렸다.', effects: { stamina: 10, coop: -15 }, rel: { minjae: -2 },
+        text: '혼자 달린다', recall: '민재를 두고 혼자 달렸다.', setsFlag: 'ranAlone', effects: { stamina: 10, coop: -15 }, rel: { minjae: -2 },
         death: { cause: 'unfit', when: { below: { stamina: 50 } } },
         resultText: '뒤를 돌아보지 않았다. 한 번도.',
       },
