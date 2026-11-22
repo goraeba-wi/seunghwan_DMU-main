@@ -120,6 +120,11 @@ function renderExplore(step) {
   const count = Math.min(pool.length, 2 + (rand() < 0.5 ? 1 : 0));
   const opts = [];
   const left = pool.slice();
+  // 🥫 이 바닥나기 직전이면 식량을 얻을 수 있는 장소를 하나는 꼭 (남은 장소 중에)
+  if (count && state.bars.supply <= SURVIVAL.foodFirstAt) {
+    const food = left.filter(locationGivesFood);
+    if (food.length) opts.push(left.splice(left.indexOf(food[Math.floor(rand() * food.length)]), 1)[0]);
+  }
   while (opts.length < count) opts.push(left.splice(Math.floor(rand() * left.length), 1)[0]);
   const passed = DAYS_PASSED[step.days];
   const notes = [];
@@ -155,6 +160,12 @@ function renderExplore(step) {
     used.push(id);
     renderLocation(step, LOCATIONS.find((l) => l.id === id));
   }));
+}
+
+// 🥫 를 얻을 수 있는 장소 (선택지 · 판정 성공 · 하린이 틈)
+function locationGivesFood(loc) {
+  const gives = (o) => !!o && ((o.effects || {}).supply || 0) > 0;
+  return loc.choices.some((c) => gives(c) || (c.roll && gives(c.roll.success))) || gives(loc.harinGap);
 }
 
 function exploreRest(step) {

@@ -81,7 +81,7 @@ const HARIN_GO = {
  */
 const EXPLORE = {
   perDay: 0.8, startDay: 5, hardFrom: 13,
-  foodScale: 1.8, // 탐색에서 얻는 식량 배수 (밸런스)
+  foodScale: 2.18, // 탐색에서 얻는 식량 배수 (밸런스)
   rest: { health: 10, mind: 8, text: '하루를 꼬박 쉬었다. 문을 잠그고 눈을 붙이자 몸이 조금 풀렸다.' },
   nightChance: 0.45,
   dogChance: 0.75, // 길 시기에 아직 개를 못 만났으면

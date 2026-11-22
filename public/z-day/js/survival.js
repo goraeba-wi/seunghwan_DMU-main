@@ -35,7 +35,8 @@ function passDay() {
       changeBar('health', -SURVIVAL.starveHealth);
       state.supplyHitZero = true;
     } else {
-      changeBar('supply', -(group ? SURVIVAL.dailySupplyGroup : SURVIVAL.dailySupply));
+      const long = state.flags.includes('destGym') || state.flags.includes('destStay'); // 긴 경로는 조금 덜 줄어듦
+      changeBar('supply', -(group ? SURVIVAL.dailySupplyGroup : long ? SURVIVAL.dailySupplyLong : SURVIVAL.dailySupply));
     }
     changeBar('mind', -(group ? SURVIVAL.dailyMindGroup : SURVIVAL.dailyMind));
     // 이틀 더 버틴 날: 물 없이 버틴 대가

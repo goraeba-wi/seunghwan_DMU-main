@@ -43,6 +43,7 @@ const BAR_KEYS = BARS.map((b) => b.key);
 
 const SURVIVAL = {
   dailySupply: 6,       // 하루가 지날 때마다 🥫 감소
+  dailySupplyLong: 5,   // 🚁 체육관 · 🏠 남아서 지킨다 갈래 (긴 경로)
   dailySupplyGroup: 3,  // joinedGroup 이면 이만큼만
   dailyMind: 4,         // 하루가 지날 때마다 🧠 감소
   dailyMindGroup: 2,    // joinedGroup 이면 이만큼만
