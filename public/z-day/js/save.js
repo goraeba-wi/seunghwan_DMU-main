@@ -8,7 +8,7 @@
  *  엔딩(사망 포함)에 도달하면 삭제. 엔딩 도감 · 최고 기록 · 설정 · 프롤로그 선택은 따로 저장되어 남음
  */
 const SAVE_KEY = 'zday-save';
-const SAVE_VERSION = 4; // 단계 목록이 바뀌면 올림 (예전 저장은 무시)
+const SAVE_VERSION = 5; // 단계 목록이 바뀌면 올림 (예전 저장은 무시)
 const PROLOGUE_KEY = 'zday-prologue'; // 지난 판의 프롤로그 선택 [{ key: 'P1', i: 선택지 번호 }]
 const INTRO_KEY = 'zday-intro-seen';  // 콜드 오픈을 끝까지 본 적 있음 → [건너뛰기]
 const NO_SAVE_KINDS = ['ending', 'epilogue', 'result'];

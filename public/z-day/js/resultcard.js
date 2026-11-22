@@ -7,7 +7,7 @@ const CARD = {
   paper: '#f4ecd8', paperDark: '#e6d7b4', ink: '#23283a', stamp: '#c3242f',
   tone: { rescued: '#2e7d4f', survived: '#a8650a', dead: '#c3242f' },
   // 엔딩별 배경 사진 (사망은 마지막으로 본 장면)
-  photo: { nextHeli: 'heli', catAndMe: 'heli', lone: 'heli', leftFirst: 'heli', quarantine: 'heli', republic: 'gym', leftBehind: 'gym' },
+  photo: { nextHeli: 'heli', allAboard: 'heli', seatLeft: 'heli', boatGone: 'heli', roofNight: 'gym', kimchi: 'pier', lateReply: 'pier', kongiSea: 'pier', camp: 'checkpoint', petLeft: 'checkpoint', ourTown: 'robbed', lastBarricade: 'robbed', alone15: 'robbed' },
   site: 'zombisurvival.com',
 };
 const CARD_FONT = {

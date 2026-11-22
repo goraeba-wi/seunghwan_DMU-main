@@ -49,35 +49,30 @@ function pickMemories(max = 5) {
 
 /* ---------- 엔딩 ---------- */
 
-// ⑨ 헬기 선택 → 엔딩
+// ⑨ 헬기 선택 → 엔딩 (all: 다 같이 · leave: 남겨진 자리 · yield: 진엔딩 또는 옥상의 밤 · timeout: 옥상의 밤)
 function endingFor(rule) {
-  const has = (f) => state.flags.includes(f);
-  if (rule === 'board') {
-    if (state.items.includes('cat')) return 'catAndMe';
-    return has('leftFriend') ? 'lone' : 'leftFirst';
-  }
-  // 진엔딩: 하린이를 도왔고 무리에 합류했고, ⑨ 시점 🧠 정신력이 50 이상
-  if (rule === 'yield') return has('helpedKid') && has('joinedGroup') && state.bars.mind >= 50 ? 'nextHeli' : 'leftBehind';
-  if (rule === 'stay') return 'republic';
-  return 'leftBehind'; // 시간 초과
+  if (rule === 'all') return 'allAboard';
+  if (rule === 'leave') return 'seatLeft';
+  // 진엔딩: 자리를 양보 + 하린이를 도왔고 + 민재의 신뢰 4 이상 + 🧠 50 이상
+  if (rule === 'yield') return state.flags.includes('helpedKid') && relOf('minjae') >= 4 && state.bars.mind >= 50 ? 'nextHeli' : 'roofNight';
+  return 'roofNight';
 }
 
 function setEnding(rule, label) {
   state.heliChoice = rule;
   state.ending = endingFor(rule);
   addMoment(rule === 'timeout' ? '헬기 앞에서 망설였다' : label, { heli: true });
-  const alone = state.flags.includes('leftFriend');
   addMemory({
-    board: state.items.includes('cat') ? '고양이를 안고 헬기에 올랐다.' : '마지막 한 자리에 내가 탔다.',
-    yield: alone ? '울고 있는 아이에게 자리를 내줬다.' : '민재에게 자리를 내줬다.',
-    stay: '강 사장과 함께 체육관에 남았다.',
+    all: '모두와 함께 헬기에 올랐다.',
+    leave: '한 자리가 모자랐다.',
+    yield: '내 자리를 양보하고 옥상에 남았다.',
     timeout: '헬기 앞에서 망설이다 놓쳤다.',
-  }[rule], 10);
+  }[rule], rule === 'leave' ? 6 : 10);
 }
 
 function endingId() {
-  if (state.died) return state.deathCause;
-  return state.ending || 'leftBehind';
+  if (state.died) return DEATH_ALIAS[state.deathCause] || state.deathCause;
+  return state.ending || 'roofNight';
 }
 
 function endingText(id) {
@@ -183,7 +178,7 @@ function renderEnding() {
   setMood(null);
   setScenePhoto(null);
   show('<p class="sr-only" role="status">이야기가 끝났다.</p>', 'ending-blank');
-  const text = endingText(id);
+  const text = state.died && DEATH_CAUSES[state.deathCause] ? DEATH_CAUSES[state.deathCause].finalText : endingText(id); // 묶인 사인도 그 사인의 문장
   const logs = state.pendingLog.splice(0);
   const dead = e.result === 'dead';
   // 생존 계열 엔딩: 마지막 문구 앞에 관계 한 줄씩 (민재 · 하린이)
@@ -235,7 +230,14 @@ function renderEpilogue() {
 function loadDex() {
   try {
     const d = JSON.parse(window.localStorage.getItem(DEX_KEY) || 'null');
-    if (d && typeof d === 'object') return { found: d.found && typeof d.found === 'object' ? d.found : {}, best: Number(d.best) || 0 };
+    if (d && typeof d === 'object') {
+      const found = {};
+      Object.entries(d.found && typeof d.found === 'object' ? d.found : {}).forEach(([k, v]) => { // 예전 엔딩 → 새 엔딩
+        const id = OLD_ENDINGS[k] || k;
+        if (ENDINGS[id] && !found[id]) found[id] = v;
+      });
+      return { found, best: Number(d.best) || 0 };
+    }
   } catch (e) { /* 저장소를 못 쓰면 이번 판만 */ }
   return { found: {}, best: 0 };
 }

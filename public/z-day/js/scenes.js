@@ -366,6 +366,7 @@ function resolveChoice(picked, btn, mgOk) {
   if (picked.path) state.path = picked.path; // ⑤ 경로 (길 카드)
   if (picked.joins) partyJoin(picked.joins); // ⑥ 민재 합류
   if (picked.leaves) partyBook()[picked.leaves] = 'gone';
+  if (picked.seatLeft) state.seatLeft = picked.seatLeft; // 헬기에 남겨 둔 동료
   applyChoice(picked, btn);
   extras.forEach((x) => toList(x.loseItem).forEach(loseItem)); // 잃는 것 먼저 (빈 칸이 생기면 그 자리에 받음)
   renderHudInv();

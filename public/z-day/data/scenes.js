@@ -332,7 +332,7 @@ const STEP3_SITUATIONS = [
     day: 5, time: '오전 9시', image: 'escape', place: 'street', mood: 'chase',
     text: [
       '아파트 정문을 나섰다. 철조망은 반쯤 쓰러져 있고, 큰길에는 멈춘 차들이 늘어서 있다.',
-      '체육관까지 4km.',
+      '어디로 갈지는 큰길 사거리에서 정하기로 했다.',
       { when: { flags: ['helpedKid'], not: { flags: ['harinParty'] } }, text: '하린이는 1301호 가족이 함께 데려가기로 했다. 체육관 대피소로 간다고 했다.' },
       { when: { flags: ['harinSent'] }, text: '하린이는 1301호 가족과 먼저 체육관으로 떠났다.' },
       { when: { flags: ['withHarin'] }, text: '하린이가 내 가방 끈을 붙잡고 따라나선다.' },
@@ -344,7 +344,7 @@ const STEP3_SITUATIONS = [
       when: { flags: ['lateStart'] },
       text: [
         '사흘 전 전기가 끊겼다. 물 없이 이틀을 더 버텼다. 더는 안 된다.',
-        '아파트 정문을 나섰다. 체육관까지 4km.',
+        '아파트 정문을 나섰다. 어디로 갈지는 큰길 사거리에서 정하기로 했다.',
         { when: { flags: ['helpedKid'], not: { flags: ['harinParty'] } }, text: '하린이는 1301호 가족이 함께 데려가기로 했다. 체육관 대피소로 간다고 했다.' },
       { when: { flags: ['harinSent'] }, text: '하린이는 1301호 가족과 먼저 체육관으로 떠났다.' },
       { when: { flags: ['withHarin'] }, text: '하린이가 내 가방 끈을 붙잡고 따라나선다.' },

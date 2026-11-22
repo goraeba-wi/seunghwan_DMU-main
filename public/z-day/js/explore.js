@@ -12,7 +12,7 @@ function partyBook() {
 // with · away · gone · dead · null(아직 못 만남)
 function partyStatus(id) {
   const p = partyBook();
-  if (p[id] === 'dead') return 'dead';
+  if (p[id] === 'dead' || p[id] === 'gone') return p[id];
   const f = state.flags;
   if (id === 'minjae') return f.includes('leftFriend') ? 'gone' : p.minjae || null;
   if (id === 'harin') return f.includes('harinSent') ? 'gone' : f.includes('harinParty') ? 'with' : null;
@@ -38,6 +38,9 @@ function syncParty() {
     if (on && !has) state.flags.push(flag);
     if (!on && has) state.flags.splice(state.flags.indexOf(flag), 1);
   });
+  // 헬기 세 자리: 주인공 + 동료가 3을 넘으면 누군가를 남겨야 함
+  const big = PARTY_ORDER.filter(partyWith).length >= 3;
+  if (big !== state.flags.includes('partyBig')) { if (big) state.flags.push('partyBig'); else state.flags.splice(state.flags.indexOf('partyBig'), 1); }
 }
 
 function partyJoin(id) {
@@ -97,7 +100,8 @@ function renderParty() {
 
 /* ---------- 하루 탐색 ---------- */
 
-const PERIOD_OF = { home: 'home', road: 'road', shelter: 'shelter' };
+const PERIOD_OF = { home: 'home', road: 'road', shelter: 'shelter', stay: 'stay' };
+// 🏠 남아서 지킨다: 집 · 동네(거처 시기 장소) 를 함께
 
 function exploreTarget(target) {
   return Math.round(target + Math.max(0, state.day - EXPLORE.startDay) * EXPLORE.perDay);
@@ -112,7 +116,7 @@ function renderExplore(step) {
   setMood(d.mood);
   const period = PERIOD_OF[step.deck] || 'home';
   const used = state.visited || (state.visited = []);
-  const pool = LOCATIONS.filter((l) => l.period === period && !used.includes(l.id));
+  const pool = LOCATIONS.filter((l) => (period === 'stay' ? ['home', 'shelter'].includes(l.period) : l.period === period) && !used.includes(l.id));
   const count = Math.min(pool.length, 2 + (rand() < 0.5 ? 1 : 0));
   const opts = [];
   const left = pool.slice();
@@ -303,7 +307,7 @@ function afterExplore(step) {
   if (state.died) { next(); return; }
   const period = PERIOD_OF[step.deck] || 'home';
   const group = state.flags.includes('joinedGroup');
-  const ids = NIGHT_EVENTS[period].filter((id) => !state.usedCards.includes(id));
+  const ids = (NIGHT_EVENTS[period] || NIGHT_EVENTS.home).filter((id) => !state.usedCards.includes(id));
   const pool = ids.map((id) => CARDS.find((c) => c.id === id)).filter((c) => c && meets(c.when)
     && !(c.deck === 'group' && !group) && !(c.deck === 'solo' && group));
   const dog = pool.find((c) => c.id === 'dog' && !state.flags.includes('kongi'));

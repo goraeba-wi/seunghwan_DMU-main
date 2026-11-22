@@ -1,0 +1,198 @@
+// Z-DAY · 목적지 네 갈래: 🚁 체육관 헬기 · ⛴️ 한강 구조선 · 🪖 군 검문소 · 🏠 남아서 지킨다
+// (일반 script 태그로 index.html 의 순서대로 로드. 최상위 const · function 은 모든 파일이 함께 씀)
+//  🏠 은 떠날 결심에서, 나머지 셋은 ⑤ 를 지나 갈림길(DEST_SCENE)에서 고름. 단계마다 when: { flags: ['destGym'] } 처럼 갈래를 나눔
+'use strict';
+
+/* ---------- 목적지를 아는 단서 (플래그) ----------
+ *  knowsBoat: 라디오 주파수 성공 · 경찰차 무전 · 밤 사건 "먼 목소리" 에서 답신
+ *  knowsCheckpoint: 정문에서 군인에게 사정함 · 철조망 밖을 봄
+ *  neighborBond: 하린이를 데리고 있음 · 주민 항의 · 1401호 물물교환 · 새벽 노크에 답함
+ */
+const BOAT_NEWS = '…한강 ○○ 선착장, 18일 정오, 부산행 마지막 배…';
+
+// 떠날 결심에 붙는 세 번째 선택 (data/scenes.js 의 DECISION.choices 에 추가)
+DECISION.choices.push({
+  text: '🏠 남아서 지킨다 (11월 23일까지 아파트에서)', setsFlag: 'destStay', recall: '떠나지 않고 15층을 지키기로 했다.', recallW: 7,
+  enabledIf: { flags: ['neighborBond'] }, disabledText: '🔒 함께 버틸 이웃이나 동료가 있어야 한다',
+  resultText: '가방을 내려놓았다. 여기가 우리 집이다. 지킬 사람들이 있다.',
+});
+
+// ⑤ 를 지나 갈림길: 세 목적지 (잠긴 길도 🔒 힌트로)
+const DEST_SCENE = {
+  day: 5, lateDay: 7, time: '오후 3시', image: 'escape', place: 'street', mood: 'unease',
+  text: ['큰길 사거리. 표지판 세 개가 서로 다른 쪽을 가리킨다.', '어디로 갈까?'],
+  choices: [
+    {
+      text: '🚁 체육관 헬기 (11월 23일 구조)', setsFlag: 'destGym', recall: '체육관 헬기를 기다리기로 했다.', recallW: 7,
+      resultText: '마지막 재난문자의 체육관 쪽으로 걸음을 옮겼다.',
+    },
+    {
+      text: '⛴️ 한강 구조선, 부산행 (11월 18일 정오 출항)', setsFlag: 'destRiver', recall: '부산행 구조선을 타러 한강으로 향했다.', recallW: 7,
+      enabledIf: { flags: ['knowsBoat'] }, disabledText: '🔒 라디오나 무전에서 배 소식을 들어야 한다',
+      resultText: '부산. 엄마가 있는 곳이다. 강 쪽으로 방향을 틀었다.',
+    },
+    {
+      text: '🪖 군 검문소 (11월 10일쯤 도착)', setsFlag: 'destCheckpoint', recall: '군 검문소로 가기로 했다.', recallW: 7,
+      enabledIf: { flags: ['knowsCheckpoint'] }, disabledText: '🔒 정문의 군인들과 마주해 봐야 한다',
+      resultText: '정문의 군인들이 말한 검문소. 사흘이면 닿는다.',
+    },
+  ],
+};
+
+/* ---------- 🪖 군 검문소: 위험한 이틀 → 검문 → 격리 캠프 ---------- */
+const CP_ROAD = {
+  day: 6, lateDay: 8, time: '오후 4시', image: 'checkpoint', place: 'checkpoint', mood: 'chase',
+  text: [
+    '검문소로 가는 고가도로. 버려진 군용 트럭 사이로 좀비들이 서성인다.',
+    '찢어진 군복, 한쪽으로 꺾인 목. 하얗게 탁한 눈들이 바람 소리에도 고개를 돌린다.',
+    { when: { flags: ['withKongi'] }, text: '콩이가 낮게 끙끙거린다. 이 길은 콩이도 위험하다.' },
+  ],
+  choices: [
+    {
+      text: '트럭 사이로 숨어서 지나간다',
+      minigame: {
+        type: 'stealth', stat: 'calm', image: 'checkpoint', zombies: [[30, 46], [55, 44], [76, 47]], fallback: { stat: '침착', min: 50 },
+        success: { resultText: '좀비들이 등을 돌릴 때마다 한 대씩 트럭을 건넜다. 고가도로 끝에 철조망과 서치라이트가 보였다.' },
+        fail: { plus: { health: -20 }, resultText: '돌아본 좀비와 눈이 마주쳤다. 트럭 아래로 굴러 빠져나왔지만 팔꿈치가 다 까졌다.' },
+      },
+    },
+    {
+      text: '고가도로 아래 하천길로 돌아간다', effects: { health: -8, mind: -5 },
+      resultText: '물이 무릎까지 차는 하천길을 반나절 걸었다. 발이 퉁퉁 불었지만 좀비는 만나지 않았다.',
+    },
+  ],
+};
+const CHECKPOINT = {
+  day: 7, lateDay: 9, time: '오전 10시', image: 'checkpoint', place: 'checkpoint', mood: 'unease',
+  text: ['철조망 앞에 방호복을 입은 군인들이 줄을 세운다.', '"한 사람씩! 팔 걷으세요. 동물은 들어갈 수 없습니다!"'],
+  pass: '하얀 텐트 안은 따뜻했다. 군인이 체온계를 이마에 댔다.',
+  others: '민재와 하린이는 다른 줄로 안내되었다. 손을 흔들 틈도 없었다.',
+  petsWho: { cat: '고양이', kongi: '콩이' },
+  petBye: '{who}{을} 철조망 밖에 두고 들어가야 한다. 마지막으로 머리를 쓰다듬었다.',
+};
+
+/* ---------- ⛴️ 한강 구조선: 강변 도로 → 선착장 앞 좀비 무리 → 승선 (11월 18일 정오) ---------- */
+const RIVER_ROAD = {
+  day: 13, time: '오후 2시', image: 'escape', place: 'river', mood: 'unease',
+  text: ['강변 도로에 올라서자 멀리 한강이 보였다. 선착장까지 하루 거리.', '출항까지 이틀. 둑 아래로 가면 안전하지만 하루가 더 걸린다.'],
+  choices: [
+    {
+      text: '강변 지름길로 간다', recall: '출항 시간에 맞추려고 강변 지름길로 갔다.',
+      roll: null,
+      check: { stat: '운', min: 50, success: { resultText: '버려진 차들 사이로 강바람이 불었다. 해가 지기 전에 선착장 불빛이 보였다.' }, fail: { effects: { health: -15 }, resultText: '차 사이에서 좀비 손에 가방끈이 붙잡혔다. 끊어 내고 달렸다. 어깨가 화끈거렸다.' } },
+    },
+    {
+      text: '둑길로 돌아간다', setsFlag: 'riverSlow', effects: { mind: 5 }, recall: '하루 더 걸리는 둑길로 돌아갔다.',
+      resultText: '갈대 사이 둑길은 조용했다. 대신 하루가 더 걸린다.',
+    },
+  ],
+};
+const RIVER_PIER = {
+  day: 14, time: '오전 11시', image: 'pier', place: 'river', mood: 'chase',
+  text: [
+    '선착장 앞 광장. 매표소와 계단 사이로 좀비 무리가 맴돈다.',
+    '구명조끼를 입은 좀비, 찢어진 출근복의 좀비. 발 끄는 소리가 부두 끝까지 깔렸다.',
+    { when: { flags: ['withKongi'] }, text: '콩이가 털을 세우고 낮게 으르렁거린다.' },
+  ],
+  choices: [
+    {
+      text: '🚦 무리가 돌아볼 때마다 멈추며 지나간다',
+      minigame: {
+        type: 'stealth', stat: 'calm', image: 'pier', zombies: [[28, 52], [50, 50], [72, 53]], fallback: { stat: '침착', min: 50 },
+        success: { resultText: '좀비들이 등을 돌린 사이 매표소 뒤로 붙었다. 부두 끝에 회색 배가 보였다.' },
+        fail: { plus: { health: -20 }, setsFlag: 'riverSlow2', resultText: '들켰다. 계단 아래 창고로 숨어들어 밤이 될 때까지 나오지 못했다.' },
+      },
+    },
+    {
+      text: '🏃 부두까지 단숨에 달린다',
+      minigame: {
+        type: 'run', stat: 'stamina', goalLabel: '⛴️ 부두까지', intro: '좌우 버튼을 번갈아 눌러 부두까지 달려라!', fallback: { stat: '체력', min: 50 },
+        success: { resultText: '좀비들 사이를 가르고 부두 끝 철문에 몸을 부딪쳤다. 안에서 누군가 문을 열어 줬다.' },
+        fail: { plus: { health: -20 }, setsFlag: 'riverSlow2', resultText: '계단에서 넘어졌다. 기어서 컨테이너 틈에 숨었다. 그 밤이 지나도록 움직이지 못했다.' },
+      },
+    },
+  ],
+};
+const RIVER_BOARD = {
+  day: 15, time: '낮 12시', image: 'pier',
+  board: '부두 끝 회색 배에 올랐다. 뱃고동이 길게 울렸다. 부산까지는 하루가 걸린다고 했다.',
+  missed: '부두에 닿았을 때, 배는 이미 강 한가운데로 멀어지고 있었다. 갑판의 사람들이 작아졌다.',
+  missedNext: '닷새 뒤, 체육관 옥상에 마지막 헬기가 온다. 아직 끝이 아니다.',
+};
+const LAST_RUN = {
+  day: 20, time: '오전 11시 57분', image: 'gym', place: 'gym', mood: 'chase', moodFx: { intensity: 'max' },
+  text: '배를 놓치고 닷새를 걸었다. 체육관 문이 닫히고 있다! 등 뒤로 좀비들이 발을 끄는 소리가 바짝 따라붙는다.',
+  success: '문이 닫히기 직전, 굴러 들어갔다. 옥상에서 헬기 소리가 내려왔다.',
+};
+
+/* ---------- 🏠 남아서 지킨다: 요새화 → 밤 습격 3번 → 마을 ---------- */
+const FORT_SCENE = {
+  time: '오후 2시', image: 'robbed', place: 'home', mood: 'warm',
+  text: [
+    '떠나지 않기로 했다. 그렇다면 15층을 성으로 만들어야 한다.',
+    { when: { flags: ['withHarin'] }, text: '하린이가 테이프를 들고 따라다닌다. "저도 할래요."' },
+    { when: { flags: ['helpedKid'] }, text: '1301호 아주머니가 계단 쪽에서 손을 흔든다. "우리도 같이 막아요."' },
+  ],
+  choices: [
+    {
+      text: '🧰 공구함으로 현관과 방화문을 보강한다', requires: { items: ['toolbox'] }, setsFlag: 'fortified', effects: { mind: 8 },
+      resultText: '경첩마다 나사를 박고, 방화문에 쇠파이프를 걸었다. 문이 한결 묵직해졌다.',
+    },
+    {
+      text: '이웃들과 14층 계단을 막는다', setsFlag: 'stairBlock', effects: { coop: 10, health: -5 },
+      resultText: '1401호 아저씨, 1301호 가족과 소파와 냉장고를 끌어 계단을 막았다. 다들 땀에 젖어 웃었다.',
+    },
+    {
+      text: '베란다 칸막이로 옆집과 통로를 낸다', requires: { flags: ['verandaChecked'] }, setsFlag: 'verandaPath', effects: { judgment: 5 },
+      resultText: '칸막이를 걷어차 옆집과 이었다. 현관이 뚫려도 빠져나갈 길이 생겼다.',
+    },
+  ],
+};
+// 밤 습격 3번 (미니게임 · 막을 때마다 동료 · 이웃 반응). 실패하면 이웃 한 사람을 잃음 (예고 줄이 먼저)
+const RAIDS = [
+  {
+    day: 9, time: '새벽 3시', image: 'handle', place: 'home', mood: 'dread', moodFx: { pulse: 'strong' },
+    text: ['새벽, 계단 쪽에서 바리케이드가 밀리는 소리.', '좀비들이 방화문에 몸을 부딪친다. 이번에 뚫리면 누군가 다친다.'],
+    game: { type: 'mash', stat: 'stamina', intro: '문을 밀어라! 빠르게 연타', fallback: { stat: '체력', min: 55 } },
+    success: '문이 다시 닫혔다. 1401호 아저씨가 손바닥을 마주쳤다.',
+  },
+  {
+    day: 14, time: '밤 11시', image: 'corridor', place: 'home', mood: 'dread', moodFx: { pulse: 'strong' },
+    text: ['복도 불이 깜빡인다. 막아 둔 계단 틈으로 회색 손들이 비집고 들어온다.', '숨을 죽이고 지나가길 기다려야 한다. 들키면 누군가 다친다.'],
+    game: { type: 'hold', stat: 'calm', intro: '숨을 죽여라! 꾹 누르고 버텨라', fallback: { stat: '침착', min: 50 } },
+    success: '발소리가 아래층으로 멀어졌다. 1301호 아주머니가 떨리는 손으로 물을 건넸다.',
+  },
+  {
+    day: 19, time: '새벽 4시', image: 'zombie', place: 'home', mood: 'chase', moodFx: { intensity: 'max' },
+    text: ['마지막 밤. 아래층 바리케이드가 무너졌다. 좀비들이 15층 복도까지 올라왔다.', '현관을 다시 막아야 한다. 늦으면 누군가 돌아오지 못한다.'],
+    game: null, // 바리케이드 끌어 막기 (DOOR_SCENE 의 바리케이드 미니게임을 씀, js/routes.js)
+    success: '마지막 가구까지 밀어 넣었다. 문 너머가 조용해지자 다들 그 자리에 주저앉았다.',
+  },
+];
+const RAID_LINES = {
+  harin: '👧 하린이가 이불을 뒤집어쓴 채 내 손을 꽉 잡고 있었다.',
+  cat: '🐱 고양이가 먼저 현관 쪽을 보며 털을 세웠다.',
+  fortified: '🧰 보강해 둔 문이 버텼다.',
+  loss: '1401호 아저씨가 무너진 틈을 몸으로 막았다. 아침이 되어도 아저씨는 돌아오지 않았다.',
+};
+const STAY_END = {
+  day: 20, time: '낮 12시', image: 'robbed', place: 'home', mood: 'warm',
+  text: '11월 23일 정오, 멀리서 헬기 소리가 지나갔다. 우리는 창문에 커다랗게 "15층 생존자 있음"이라고 써 붙였다.',
+};
+
+// 🏠 남은 날 탐색 일정 (집 · 동네 장소) / ⛴️ 강으로 가는 길 탐색 일정
+const STAY_SCHEDULE = [
+  { kind: 'card', deck: 'home', day: 6 },
+  { kind: 'card', deck: 'home', day: 8, days: 2 },
+  { kind: 'raid', i: 0 },
+  { kind: 'card', deck: 'stay', day: 11, days: 2 },
+  { kind: 'card', deck: 'stay', day: 13, days: 2 },
+  { kind: 'raid', i: 1 },
+  { kind: 'card', deck: 'stay', day: 16, days: 2 },
+  { kind: 'card', deck: 'stay', day: 18, days: 2 },
+  { kind: 'raid', i: 2 },
+];
+const RIVER_SCHEDULE = [
+  { kind: 'card', deck: 'road', day: 9 },
+  { kind: 'card', deck: 'road', day: 11, days: 2 },
+];

@@ -38,7 +38,7 @@ const HELI = {
   day: RESCUE_DAY, time: '낮 12시 10분', image: 'heli', place: 'roof', mood: 'warm',
   text: [
     '체육관 옥상, 헬기가 내려앉았다. 프로펠러 바람에 눈을 뜰 수 없다.',
-    '조종사가 외친다. "한 명만 더 탈 수 있습니다! 10초 안에 정하세요!"',
+    '조종사가 외친다. "세 자리 남았습니다! 10초 안에 정하세요!"',
     '다리를 다친 민재가 당신을 본다.',
     { when: { flags: ['withHarin'] }, text: '하린이가 내 손을 꼭 잡고 헬기를 올려다본다.' },
   ],
@@ -46,7 +46,7 @@ const HELI = {
     when: { flags: ['leftFriend'] },
     text: [
       '체육관 옥상, 헬기가 내려앉았다. 프로펠러 바람에 눈을 뜰 수 없다.',
-      '조종사가 외친다. "한 명만 더 탈 수 있습니다! 10초 안에 정하세요!"',
+      '조종사가 외친다. "세 자리 남았습니다! 10초 안에 정하세요!"',
       { when: { not: { flags: ['joinedGroup', 'withHarin'] } }, text: '당신 주변엔 아무도 없다. 옆에서 낯선 아이가 울고 있다.' },
       { when: { flags: ['withHarin'], not: { flags: ['joinedGroup'] } }, text: '민재는 없다. 하린이가 내 손을 꼭 잡고 헬기를 올려다본다.' },
       { when: { flags: ['joinedGroup'] }, text: '민재는 없다. 강 사장 무리는 아래층 계단을 지키고 있다. 옆에서 낯선 아이가 울고 있다.' },
@@ -56,25 +56,30 @@ const HELI = {
     when: { flags: ['ranAlone'] },
     text: [
       '체육관 옥상, 헬기가 내려앉았다. 프로펠러 바람에 눈을 뜰 수 없다.',
-      '조종사가 외친다. "한 명만 더 탈 수 있습니다! 10초 안에 정하세요!"',
+      '조종사가 외친다. "세 자리 남았습니다! 10초 안에 정하세요!"',
       { when: { flags: ['joinedGroup'] }, text: '다리를 다친 민재가 당신을 본다. 강 사장 무리가 업어서 들여왔다고 했다. 민재는 그 얘기를 하지 않았다.' },
       { when: { not: { flags: ['joinedGroup'] } }, text: '다리를 다친 민재가 당신을 본다. 무릎과 손바닥이 다 까져 있다. 혼자 기어서 문을 넘었다고 했다.' },
     ],
   }],
   timeLimit: { seconds: 10, effects: {}, resultText: '망설이는 사이, 헬기는 떠났다.', ending: 'timeout' },
+  // 주인공 + 동료가 3 이하면 다 같이, 넘으면 누구를 남길지 (SEAT_PICK). 자리를 양보하면 진엔딩 · 옥상의 밤
   choices: [
-    { text: '내가 탄다', ending: 'board' },
+    { text: '모두 함께 탄다', ending: 'all', requires: { not: { flags: ['partyBig'] } } },
+    { text: '한 명을 남기고 탄다', ending: 'leave', setsFlag: 'leaveOne', requires: { flags: ['partyBig'] } },
     {
-      text: '민재에게 자리를 양보한다', ending: 'yield',
-      variants: [{ when: { flags: ['leftFriend', 'withHarin'] }, text: '하린이에게 자리를 양보한다' }, { when: { flags: ['leftFriend'] }, text: '울고 있는 아이에게 자리를 양보한다' }],
+      text: '내 자리를 양보하고 남는다', ending: 'yield',
+      variants: [
+        { when: { flags: ['withMinjae'] }, text: '민재에게 자리를 양보하고 남는다' },
+        { when: { flags: ['withHarin'] }, text: '하린이에게 자리를 양보하고 남는다' },
+        { when: { flags: ['leftFriend'] }, text: '울고 있는 아이에게 자리를 양보한다' },
+      ],
     },
-    { text: '강 사장과 남아 체육관을 지킨다', ending: 'stay', requires: { flags: ['joinedGroup'], atLeast: { coop: 60 } } },
   ],
 };
 
-/* ---------- 엔딩 15개 ----------
- *  result: rescued(구조 성공) · survived(생존) · dead(사망)   stars: 희귀도 ⭐1~5
- *  사망 엔딩 8개는 사인(DEATH_CAUSES)과 같은 id · 이름 · 마지막 문구 · 힌트
+/* ---------- 엔딩 20개 ----------
+ *  result: rescued(구조 성공) · survived(생존) · dead(사망)   stars: 희귀도 ⭐1~5   dest: 목적지 갈래
+ *  🚁 체육관 4 · ⛴️ 한강 4 · 🪖 검문소 3 (검역은 어느 목적지든 마지막 관문) · 🏠 지킨다 3 · 💀 사망 6
  */
 const ENDING_RESULTS = {
   rescued:  { label: '구조 성공', badge: '🚁 구조 성공' },
@@ -83,32 +88,48 @@ const ENDING_RESULTS = {
 };
 
 const ENDINGS = {
-  nextHeli:   { name: '다음 헬기',        emoji: '🌅', result: 'survived', stars: 5,
+  allAboard:     { name: '다 같이',          emoji: '🚁', result: 'rescued', stars: 3, dest: 'gym',
+    text: '좁은 헬기 안, 모두의 어깨가 맞닿아 있었다.' },
+  seatLeft:      { name: '남겨진 자리',      emoji: '🪟', result: 'rescued', stars: 2, dest: 'gym',
+    text: '창밖에서 손을 흔드는 얼굴이 점점 작아졌다.' },
+  nextHeli:      { name: '다음 헬기',        emoji: '🌅', result: 'survived', stars: 5, dest: 'gym',
     text: '다음 날 아침, 헬기 세 대가 왔다. 맨 앞 헬기에서 내린 간호사가 하린이의 이름을 불렀다.' },
-  catAndMe:   { name: '고양이와 나',      emoji: '🐱', result: 'rescued', stars: 4,
-    text: '헬기가 떠오르자 가방 속에서 작게 야옹, 소리가 났다. 처음부터 끝까지, 혼자가 아니었다.' },
-  republic:   { name: '체육관 공화국',    emoji: '🏰', result: 'survived', stars: 3,
-    text: '6개월 뒤, 체육관은 작은 마을이 되었다. 나는 이장이 되었다.' },
-  lone:       { name: '혼자 남은 생존자', emoji: '🐺', result: 'rescued', stars: 3,
-    text: '살았다. 축하해 줄 사람은 없었다.' },
-  leftFirst:  { name: '먼저 떠난 사람',   emoji: '🚁', result: 'rescued', stars: 2,
-    text: '창밖으로 민재가 손을 흔들었다. 웃고 있었는지는 모르겠다.' },
-  leftBehind: { name: '남겨진 사람들',    emoji: '🕯️', result: 'survived', stars: 2,
-    text: '헬기 소리가 멀어졌다. 체육관의 밤은 길었다. 그래도, 살아 있었다.' },
-  quarantine: { name: '검역',             emoji: '🧟', result: 'dead', stars: 4,
-    text: '헬기 앞 검역관이 내 팔을 보고 멈췄다. {when}의 그 상처였다.',
+  roofNight:     { name: '옥상의 밤',        emoji: '🌃', result: 'survived', stars: 2, dest: 'gym',
+    text: '헬기 소리가 멀어졌다. 그래도 살아 있었다.' },
+  kimchi:        { name: '김치통',           emoji: '🫙', result: 'rescued', stars: 4, dest: 'river',
+    text: '부두에 엄마가 서 있었다. 김치통을 들고.' },
+  lateReply:     { name: '늦은 답장',        emoji: '✉️', result: 'rescued', stars: 3, dest: 'river',
+    text: '엄마는 대피소 명단에 있었다. 답장 못 한 그날 밤 얘기부터 했다.' },
+  kongiSea:      { name: '콩이의 바다',      emoji: '🐕', result: 'rescued', stars: 4, dest: 'river',
+    text: '갑판에서 콩이가 처음으로 바다를 보고 짖었다.' },
+  boatGone:      { name: '떠나는 배',        emoji: '⛴️', result: 'rescued', stars: 3, dest: 'river',
+    text: '배가 강 한가운데로 멀어졌다. 닷새 뒤, 체육관 옥상에서 마지막 헬기에 올랐다.' },
+  camp:          { name: '격리 캠프',        emoji: '⛺', result: 'rescued', stars: 2, dest: 'checkpoint',
+    text: '하얀 텐트 안은 안전했다. 같이 온 사람들은 다른 줄에 섰다.' },
+  petLeft:       { name: '두고 온 것',       emoji: '🐾', result: 'rescued', stars: 3, dest: 'checkpoint',
+    text: '철조망 너머에서 작은 울음소리가 오래 들렸다.' },
+  quarantine:    { name: '검역',             emoji: '🧟', result: 'dead', stars: 4, dest: 'checkpoint',
+    text: '검역관이 내 팔을 보고 멈췄다. {when}의 그 상처였다.',
     hint: '상처는 작을 때 치료해야 한다.' },
+  ourTown:       { name: '우리 동네',        emoji: '🏘️', result: 'survived', stars: 3, dest: 'stay',
+    text: '6개월 뒤, 아파트는 작은 마을이 되었다. 나는 이장이 되었다.' },
+  lastBarricade: { name: '마지막 바리케이드', emoji: '🚪', result: 'survived', stars: 3, dest: 'stay',
+    text: '문을 지켰다. 대신 한 사람이 돌아오지 못했다.' },
+  alone15:       { name: '혼자 남은 15층',   emoji: '🏢', result: 'survived', stars: 4, dest: 'stay',
+    text: '구조대가 문을 두드린 건 41일째였다.' },
 };
-// 사망 엔딩 8개: 기존 사인을 그대로 엔딩으로
-const DEATH_ENDING_EMOJI = {
-  neighbor: '🚪', curiosity: '✋', darkness: '🌑', chase: '🏃', starvation: '🍽️', exhaustion: '🛌', loyalty: '🎗️', unfit: '🫁',
-};
-Object.entries(DEATH_CAUSES).forEach(([id, c]) => {
-  ENDINGS[id] = { name: c.name, emoji: DEATH_ENDING_EMOJI[id] || '💀', result: 'dead', stars: 1, text: c.finalText, hint: c.hint };
+// 사망 엔딩 6개: 기존 사인 (과한 의리 · 운동 부족은 추격으로 묶음, 문장은 그 사인의 것을 씀)
+const DEATH_ENDING_EMOJI = { neighbor: '🚪', curiosity: '✋', darkness: '🌑', chase: '🏃', starvation: '🍽️', exhaustion: '🛌' };
+const DEATH_ALIAS = { loyalty: 'chase', unfit: 'chase' };
+Object.keys(DEATH_ENDING_EMOJI).forEach((id) => {
+  const c = DEATH_CAUSES[id];
+  ENDINGS[id] = { name: c.name, emoji: DEATH_ENDING_EMOJI[id], result: 'dead', stars: 1, text: c.finalText, hint: c.hint };
 });
 // 도감 순서 (희귀도 높은 순 → 사망)
-const ENDING_ORDER = ['nextHeli', 'catAndMe', 'quarantine', 'republic', 'lone', 'leftFirst', 'leftBehind',
-  'neighbor', 'curiosity', 'darkness', 'chase', 'starvation', 'exhaustion', 'loyalty', 'unfit'];
+const ENDING_ORDER = ['nextHeli', 'kimchi', 'kongiSea', 'alone15', 'quarantine', 'allAboard', 'lateReply', 'boatGone', 'petLeft',
+  'ourTown', 'lastBarricade', 'camp', 'seatLeft', 'roofNight', 'neighbor', 'curiosity', 'darkness', 'chase', 'starvation', 'exhaustion'];
+// 예전 도감 기록 → 새 엔딩
+const OLD_ENDINGS = { catAndMe: 'allAboard', lone: 'allAboard', leftFirst: 'seatLeft', leftBehind: 'roofNight', republic: 'ourTown', loyalty: 'chase', unfit: 'chase' };
 
 // 검역 엔딩 문구의 {when}: 상처가 생긴 때
 const SCRATCH_WHEN = { door: '11월 6일 새벽', gym: '체육관 문 앞' };
@@ -120,38 +141,65 @@ const FINAL_JOURNAL = {
   stamps: { rescued: '구조 성공', survived: '생존', dead: '사망' },
 };
 
-// "그 후…" (rescued · survived 만. 맞는 것만 이 순서로 최대 4줄)
-const EPILOGUE_MAX = 4;
+// "그 후…" (rescued · survived 만. 관계 줄 → 동료별 한 줄 → 이웃 · 최대 5줄)
+const EPILOGUE_MAX = 5;
 function epilogueLines() {
   const id = state.endingId;
   const has = (f) => state.flags.includes(f);
-  const out = relationEpilogueLines(); // 관계 줄이 먼저 (4줄 안에서 우선)
-  // 민재 (가족사진을 들었고 민재가 헬기를 탔으면 딸 이야기가 먼저)
-  if (has('heardPhoto') && !has('leftFriend') && ['yield', 'stay'].includes(state.heliChoice)) out.push('민재는 대전에서 딸을 다시 만났다. 사진 속 빠진 앞니 자리에 새 이가 나 있었다고 했다.');
-  if (has('leftFriend')) out.push('먼저 간다던 민재의 이름은, 다른 대피소 명단에 있었다.');
-  else if (['yield', 'stay'].includes(state.heliChoice)) out.push('민재는 그날의 헬기를 평생 잊지 못했다. 자리를 양보한 사람의 얼굴도.');
-  else if (state.heliChoice === 'board') out.push('민재의 소식은 그 뒤로 들리지 않았다.');
-  if (id === 'republic') out.push('체육관 공화국의 장부는 내가 맡았다. 회사에서 하던 일 그대로였다.');
-  // 하린
-  if (has('withHarin') && id !== 'nextHeli') out.push('하린이는 다음 헬기에서 엄마를 만났다. 간호사 가운을 입은 채 달려왔다고 했다.');
-  else if (has('helpedKid') && id !== 'nextHeli') out.push('하린이는 1301호 가족과 함께 다음 헬기를 기다렸다.');
-  else if (has('ignoredKid')) out.push('그 문 너머의 아이가 어떻게 되었는지, 끝내 알지 못했다.');
-  // 강 사장
-  if (has('joinedGroup')) out.push('강 사장은 체육관에 매점을 열었다. 외상은 안 된다고 했다.');
-  // 1402호
+  const out = [...relationEpilogueLines(), ...companionEpilogue(id)];
+  if (has('ignoredKid') && !has('helpedKid')) out.push('그 문 너머의 아이가 어떻게 되었는지, 끝내 알지 못했다.');
+  if (has('joinedGroup') && ENDINGS[id].dest === 'gym') out.push('강 사장은 체육관에 매점을 열었다. 외상은 안 된다고 했다.');
   if (has('reporter')) out.push('1402호 아주머니는 끝까지 나를 용서하지 않았다.');
-  // 고양이
-  if (state.items.includes('cat') && ENDINGS[id].result === 'rescued') out.push('고양이는 헬기 안에서 내내 잤다.');
-  else if (state.lostItems.includes('cat')) out.push('골목으로 사라진 고양이를 가끔 꿈에서 본다.');
   return out.slice(0, EPILOGUE_MAX);
 }
 
+// 동료마다 한 줄 (목적지 · 헬기에 남겼는지 · 떠났는지 · 잃었는지)
+function companionEpilogue(id) {
+  const out = [];
+  const dest = ENDINGS[id].dest;
+  const left = state.seatLeft;
+  const st = (k) => partyStatus(k);
+  const m = st('minjae');
+  if (m === 'gone') out.push('먼저 간다던 민재의 이름은, 다른 대피소 명단에 있었다.');
+  else if (m) {
+    if (left === 'minjae') out.push('민재는 이틀 뒤 다음 헬기로 왔다. 첫마디는 "자리 맡아 놨어?"였다.');
+    else if (state.flags.includes('heardPhoto')) out.push('민재는 대전에서 딸을 다시 만났다. 사진 속 빠진 앞니 자리에 새 이가 나 있었다고 했다.');
+    else if (state.heliChoice === 'yield') out.push('민재는 그날의 헬기를 평생 잊지 못했다. 자리를 양보한 사람의 얼굴도.');
+    else out.push('민재는 구호소에서 다시 장부를 맡았다. 회사에서 하던 일 그대로였다.');
+  }
+  const h = st('harin');
+  if (h === 'gone') out.push('하린이는 1301호 가족과 체육관에서 엄마를 기다렸다.');
+  else if (h) {
+    if (left === 'harin') out.push('하린이는 다음 헬기를 탔다. 크레파스로 내 이름을 적은 종이를 들고 있었다.');
+    else out.push({
+      river: '하린이는 부산 대피소 명단에서 엄마의 이름을 찾았다.',
+      stay: '하린이는 1301호 문에 크레파스로 "우리 집"이라고 써 붙였다.',
+      checkpoint: '하린이는 아이들 텐트에서 지냈다. 매일 아침 철조망 너머로 손을 흔들었다.',
+    }[dest] || '하린이는 다음 헬기에서 엄마를 만났다. 간호사 가운을 입은 채 달려왔다고 했다.');
+  } else if (state.flags.includes('helpedKid') && id !== 'nextHeli') out.push('하린이는 1301호 가족과 함께 지냈다. 가끔 15층 쪽을 올려다봤다고 했다.');
+  const c = st('cat');
+  if (c === 'dead') out.push('골목으로 사라진 고양이를 가끔 꿈에서 본다.');
+  else if (c === 'gone' && id !== 'petLeft') out.push('골목으로 사라진 고양이를 가끔 꿈에서 본다.');
+  else if (c && c !== 'gone') {
+    if (left === 'cat') out.push('남겨 두고 온 고양이는 체육관 사람들이 돌봐 줬다고 했다.');
+    else out.push({ river: '고양이는 배 멀미를 했다. 그래도 내 무릎을 떠나지 않았다.', stay: '고양이는 15층 창가를 제 자리로 정했다.' }[dest] || '고양이는 헬기 안에서 내내 잤다.');
+  }
+  const k = st('kongi');
+  if (k === 'dead') out.push('콩이 목줄을 아직 가방에 넣고 다닌다.');
+  else if (k === 'with' && id !== 'kongiSea') {
+    if (left === 'kongi') out.push('남겨 두고 온 콩이는 체육관 아이들의 대장이 되었다고 했다.');
+    else out.push({ river: '콩이는 갑판 위를 신나게 뛰어다녔다.', stay: '콩이는 매일 밤 1층 계단을 순찰했다.' }[dest] || '콩이는 구호소 아이들의 인기 대장이 되었다.');
+  }
+  return out;
+}
+
 // 운명을 바꾼 순간: 이 플래그를 만든 선택을 기록
-const MOMENT_FLAGS = ['helpedKid', 'ignoredKid', 'reporter', 'joinedGroup', 'leftFriend', 'radioCall', 'barricade', 'lateStart', 'harinTunnel'];
+const MOMENT_FLAGS = ['helpedKid', 'ignoredKid', 'reporter', 'joinedGroup', 'leftFriend', 'radioCall', 'barricade', 'lateStart', 'harinTunnel', 'destGym', 'destRiver', 'destCheckpoint', 'destStay', 'harinParty'];
 // 엔딩마다 특히 중요한 순간 (점수를 더 줌)
 const ENDING_KEYS = {
-  nextHeli: ['helpedKid', 'joinedGroup'], republic: ['joinedGroup'], lone: ['leftFriend'],
-  catAndMe: ['cat'], quarantine: ['scratch'], leftFirst: ['radioCall'], leftBehind: ['helpedKid'],
+  nextHeli: ['helpedKid'], kimchi: ['destRiver'], lateReply: ['destRiver'], kongiSea: ['destRiver'], boatGone: ['destRiver'],
+  camp: ['destCheckpoint'], petLeft: ['destCheckpoint'], quarantine: ['scratch'], ourTown: ['destStay'], lastBarricade: ['destStay'],
+  alone15: ['destStay'], allAboard: ['destGym'], seatLeft: ['destGym'], roofNight: ['destGym'],
 };
 
 const DEX_KEY = 'zday-endings'; // 엔딩 도감 · 최고 기록 (localStorage)
@@ -172,6 +220,28 @@ const FAREWELLS = {
     low: { lines: ['민재는 잠시 당신을 보다가, 아무 말 없이 헬기에 올랐다. 고맙다는 말은 끝내 듣지 못했다.'], button: '손을 놓는다' },
     photo: '민재가 지갑 속 사진을 꺼내 한 번 보고, 다시 넣었다.', // 하루 카드 "가족사진" 을 들었으면 (heardPhoto)
     photoLast: '"대전부터 갈게. 딸한테 꼭 네 얘기 할게."', // heardPhoto 면 맨 마지막 줄
+  },
+  boardAll: {
+    lines: [
+      '좁은 헬기 안, 모두가 한데 엉켜 앉았다.',
+      { when: { flags: ['withMinjae'] }, text: '민재가 목발을 무릎에 올리고 웃었다. "이번엔 같이 가네."' },
+      { when: { flags: ['withHarin'] }, text: '하린이가 창문에 이마를 붙이고 아래를 내려다봤다.' },
+      { when: { flags: ['withCat'] }, text: '가방 속에서 고양이가 작게 야옹, 울었다.' },
+      { when: { flags: ['withKongi'] }, text: '콩이가 프로펠러 소리에 귀를 납작하게 눕혔다.' },
+    ],
+    button: '창밖을 본다',
+  },
+  leaveHarin: {
+    lines: ['하린이가 헬기 문 앞에서 한 발 물러섰다. "저 다음 거 탈게요. 진짜예요."', '옥상 문 앞에서 구조대원이 하린이의 어깨를 감쌌다.'],
+    button: '손을 흔든다',
+  },
+  leaveCat: {
+    lines: ['고양이를 체육관 사람에게 건넸다. 고양이는 마지막까지 나를 보지 않았다.'],
+    button: '눈을 감는다',
+  },
+  leaveKongi: {
+    lines: ['콩이를 체육관 아이들에게 맡겼다. 헬기가 뜨는 동안 콩이가 옥상 끝까지 따라 뛰었다.'],
+    button: '창밖을 본다',
   },
   yieldHarin: {
     lines: ['하린이가 헬기 창문에 작은 손바닥을 댄다.', '"꼭 다음 헬기 타요. 약속이에요."'],
@@ -212,13 +282,10 @@ const FAREWELLS = {
 };
 function farewellKey() {
   const c = state.heliChoice;
-  const alone = state.flags.includes('leftFriend');
-  if (c === 'yield') return alone ? (state.flags.includes('withHarin') ? 'yieldHarin' : 'yieldChild') : 'yieldMinjae';
-  if (c === 'stay') return 'stay';
-  if (c === 'board') {
-    if (state.items.includes('cat')) return 'boardCat';
-    return alone ? 'boardAlone' : 'boardMinjae';
-  }
+  const f = state.flags;
+  if (c === 'yield') return f.includes('withMinjae') ? 'yieldMinjae' : f.includes('withHarin') ? 'yieldHarin' : 'yieldChild';
+  if (c === 'leave') return { minjae: 'boardMinjae', harin: 'leaveHarin', cat: 'leaveCat', kongi: 'leaveKongi' }[state.seatLeft] || null;
+  if (c === 'all') return PARTY_ORDER.some(partyWith) ? (f.includes('withCat') && !PARTY_ORDER.some((id) => id !== 'cat' && partyWith(id)) ? 'boardCat' : 'boardAll') : 'boardAlone';
   return null; // 시간 초과 · 사망
 }
 
@@ -253,7 +320,7 @@ function trustTier() {
 // 일지 마지막 장의 관계 줄 (생존 계열 엔딩, 마지막 문구 앞)
 function relationJournalLines() {
   const out = [];
-  const alone = state.flags.includes('leftFriend');
+  const alone = state.flags.includes('leftFriend') || !partyStatus('minjae'); // 민재를 못 만난 갈래(🏠 · ⛴️ · 🪖)도
   const t = relOf('minjae');
   if (!alone && t >= 4) out.push('20일 동안 내 옆에는 민재가 있었다. 혼자였다면 버티지 못했을 것이다.');
   else if (!alone && t <= 1) out.push('민재와 나 사이에는 끝내 무언가가 남았다.');
@@ -267,17 +334,17 @@ function relationJournalLines() {
 function relationEpilogueLines() {
   const out = [];
   if (relOf('harin') >= REL.harin.max) out.push('몇 해 뒤, 서툰 글씨의 편지가 왔다. \'그때 라면 끓여 준 사람에게. 엄마를 다시 만났어요.\'');
-  const minjaeLived = ['yield', 'stay'].includes(state.heliChoice); // 민재가 헬기에 탄 결말
+  const minjaeLived = partyWith('minjae') && state.seatLeft !== 'minjae'; // 민재가 끝까지 함께한 결말
   if (relOf('minjae') >= REL.minjae.max && minjaeLived) out.push('민재는 매년 11월 23일이면 전화를 건다. 별말 없이, 그냥 안부만.');
   return out;
 }
 
 // 결과 화면 "🔒 다른 선택을 했다면…": 이번 판과 다르게 골랐으면 열렸을 엔딩 중 도감에 없는 것 하나 (위에서부터)
 const ROADS_NOT_TAKEN = [
+  { when: () => !state.flags.includes('knowsBoat'), endings: ['kimchi', 'lateReply', 'kongiSea', 'boatGone'], text: '🔒 라디오 너머에서 배 소식을 들었다면…' },
+  { when: () => !state.flags.includes('knowsCheckpoint'), endings: ['camp', 'petLeft'], text: '🔒 정문의 군인에게 한마디라도 건넸다면…' },
+  { when: () => !state.flags.includes('neighborBond'), endings: ['ourTown', 'lastBarricade', 'alone15'], text: '🔒 이웃과 손을 잡았다면…' },
   { when: () => state.flags.includes('ignoredKid'), endings: ['nextHeli'], text: '🔒 그날 하린이의 문을 열었다면…' },
-  { when: () => !state.flags.includes('joinedGroup'), endings: ['republic', 'nextHeli'], text: '🔒 편의점의 낯선 사람들을 믿었다면…' },
-  { when: () => state.flags.includes('leftFriend'), endings: ['leftFirst'], text: '🔒 그날 밤 민재의 기침을 모른 척하지 않았다면…' },
-  { when: () => !state.items.includes('cat'), endings: ['catAndMe'], text: '🔒 15초 동안 소파 위의 고양이를 봤다면…' },
 ];
 function roadNotTaken(dex) {
   const r = ROADS_NOT_TAKEN.find((x) => x.when() && x.endings.some((id) => !dex.found[id]));
@@ -296,6 +363,7 @@ const MOM_ENDING = {
   ],
   survived: ['구조대 무전기를 빌려 부산 대피소에 짧은 메시지를 남겼다. \'살아 있어. 조금만 기다려.\''],
   nextHeli: ['다음 날, 나도 헬기에 올랐다. 부산까지는 세 시간이 걸린다고 했다.'],
+  camp: ['캠프 게시판에 부산 대피소 명단이 붙어 있었다. 엄마 이름을 손가락으로 몇 번이나 짚었다.'],
   dead: [
     '이 일지는 11월 30일, 구조대에게 발견되었다.',
     { when: () => relOf('harin') >= 2, text: '일지를 주운 건 하린이였다. 하린이는 마지막 장까지 다 읽었다.' },
@@ -305,7 +373,9 @@ const MOM_ENDING = {
 };
 function momLines(endingId) {
   const res = ENDINGS[endingId].result;
-  const list = endingId === 'nextHeli' ? MOM_ENDING.nextHeli : MOM_ENDING[res];
+  const dest = ENDINGS[endingId].dest;
+  if (dest === 'river' && res !== 'dead') return []; // 한강 엔딩은 엄마 이야기 자체
+  const list = endingId === 'nextHeli' ? MOM_ENDING.nextHeli : dest === 'checkpoint' && res !== 'dead' ? MOM_ENDING.camp : MOM_ENDING[res];
   return list.filter((l) => typeof l === 'string' || (typeof l.when === 'function' ? l.when() : meets(l.when)))
     .map((l) => (typeof l === 'string' ? l : l.text));
 }
@@ -314,12 +384,20 @@ function momLines(endingId) {
  *  이번 판 선택으로 정해지는 이름 하나. 위에서부터 먼저 맞는 것
  */
 const SURVIVOR_TITLES = [
-  { when: (id) => id === 'catAndMe', title: '끝까지 고양이를 놓지 않은 사람' },
   { when: (id) => id === 'nextHeli', title: '모두의 내일을 지킨 사람' },
-  { when: () => state.heliChoice === 'yield' && !state.flags.includes('leftFriend') && relOf('minjae') >= 4, title: '끝까지 손을 놓지 않은 사람' },
+  { when: (id) => id === 'kimchi', title: '김치통을 받으러 간 사람' },
+  { when: (id) => id === 'kongiSea', title: '콩이에게 바다를 보여 준 사람' },
+  { when: (id) => id === 'alone15', title: '41일을 버틴 사람' },
+  { when: (id) => id === 'allAboard' && partyWith('cat') && PARTY_ORDER.filter(partyWith).length === 1, title: '끝까지 고양이를 놓지 않은 사람' },
+  { when: (id) => id === 'allAboard' && PARTY_ORDER.filter(partyWith).length >= 2, title: '아무도 두고 오지 않은 사람' },
+  { when: (id) => id === 'ourTown', title: '15층을 지킨 사람' },
+  { when: (id) => id === 'lastBarricade', title: '문을 지킨 사람' },
+  { when: (id) => id === 'petLeft', title: '작은 울음을 두고 온 사람' },
+  { when: (id) => id === 'boatGone', title: '배를 놓치고도 살아남은 사람' },
+  { when: (id) => id === 'lateReply', title: '늦게라도 답장한 사람' },
+  { when: (id) => id === 'seatLeft', title: '한 자리를 고른 사람' },
   { when: () => relOf('harin') >= REL.harin.max, title: '라면을 나눈 사람' },
-  { when: (id) => id === 'lone', title: '혼자를 택한 사람' },
-  { when: (id) => id === 'republic', title: '체육관에 남아 마을을 세운 사람' },
+  { when: (id) => id === 'camp', title: '줄을 선 사람' },
   { when: (id, dead) => !dead && state.flags.includes('consoleJoin'), title: '게임기로 살아남은 사람' },
   { when: () => state.flags.includes('openedDelivery'), title: '치킨을 기다린 사람' },
   { when: (id, dead) => !dead && state.flags.includes('lateStart'), title: '물 없이 이틀을 버틴 사람' },
@@ -336,3 +414,15 @@ function survivorTitle(id) {
   const t = SURVIVOR_TITLES.find((x) => x.when(id, dead)).title;
   return typeof t === 'function' ? t() : t;
 }
+
+// ⑨ 한 명을 남기고 탈 때: 누구를 남길까
+const SEAT_PICK = {
+  day: RESCUE_DAY, time: '낮 12시 10분', image: 'heli', place: 'roof', mood: 'warm',
+  text: ['세 자리. 한 자리가 모자라다.', '누구를 남길까?'],
+  choices: [
+    { text: '민재를 남긴다', requires: { flags: ['withMinjae'] }, seatLeft: 'minjae', recall: '헬기에 민재를 남기고 탔다.', recallW: 10 },
+    { text: '하린이를 남긴다', requires: { flags: ['withHarin'] }, seatLeft: 'harin', recall: '헬기에 하린이를 남기고 탔다.', recallW: 10 },
+    { text: '고양이를 남긴다', requires: { flags: ['withCat'] }, seatLeft: 'cat', recall: '헬기에 고양이를 남기고 탔다.', recallW: 10 },
+    { text: '콩이를 남긴다', requires: { flags: ['withKongi'] }, seatLeft: 'kongi', recall: '헬기에 콩이를 남기고 탔다.', recallW: 10 },
+  ],
+};

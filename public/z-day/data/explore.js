@@ -46,7 +46,7 @@ const HARIN_STAY = {
   ],
   choices: [
     {
-      text: '같이 데리고 있는다', setsFlag: 'harinParty', recall: '하린이를 우리 집에 데리고 있기로 했다.', recallW: 6,
+      text: '같이 데리고 있는다', setsFlag: ['harinParty', 'neighborBond'], recall: '하린이를 우리 집에 데리고 있기로 했다.', recallW: 6,
       resultText: '하린이가 고개를 크게 끄덕였다. 그날 밤, 하린이는 소파에서 금방 잠들었다.',
     },
     {
@@ -280,7 +280,9 @@ const LOCATIONS = [
   // ---------- 거처 시기 ----------
   {
     id: 'mart', period: 'shelter', name: '대형마트', emoji: '🛒', risk: 3, loot: ['🥫', '🥫', '💊'], image: 'store',
-    text: ['강 사장 말로는 두 블록 건너 대형마트가 아직 안 털렸다.', '주차장에는 찢어진 출근복 차림의 좀비들이 카트 사이를 맴돈다. 스무 명은 넘어 보인다.'],
+    text: [
+      { when: { flags: ['joinedGroup'] }, text: '강 사장 말로는 두 블록 건너 대형마트가 아직 안 털렸다.' },
+      { when: { not: { flags: ['joinedGroup'] } }, text: '두 블록 건너 대형마트가 아직 안 털렸다는 소문이 돌았다.' }, '주차장에는 찢어진 출근복 차림의 좀비들이 카트 사이를 맴돈다. 스무 명은 넘어 보인다.'],
     choices: [
       {
         text: '안까지 들어간다',
@@ -347,6 +349,23 @@ const LOCATIONS = [
     harinGap: { effects: { mind: 5 }, result: '하린이가 창구 밑 틈으로 들어가 사탕 바구니를 꺼냈다. 민원실 직원 책상마다 하나씩 있던 거였다.' },
   },
 ];
+
+LOCATIONS.push({
+  id: 'boiler', period: 'shelter', name: '건물 지하 보일러실', emoji: '🔥', risk: 2, loot: ['🔧', '💊'], image: 'hide',
+  text: ['건물 지하 보일러실. 배관 사이로 김이 새어 나온다.', '보일러 뒤편에서 작업복 차림의 좀비 하나가 철제 사다리를 긁고 있다. 목이 한쪽으로 꺾여 있다.'],
+  choices: [
+    {
+      text: '공구 선반까지 들어간다',
+      roll: {
+        stat: 'calm', target: 55,
+        success: { addItem: 'toolbox', result: '배관 소리에 발소리를 숨기며 공구 선반에 닿았다. 공구함과 절연 테이프를 챙겨 나왔다.' },
+        fail: { effects: { health: -12 }, result: '공구 상자를 떨어뜨렸다. 작업복 좀비가 돌아섰다. 뜨거운 배관에 팔이 데었다.' },
+      },
+    },
+    { text: '입구의 구급함만 떼어 온다', addItem: 'firstAid', effects: { mind: -3 }, result: '벽에 걸린 구급함을 통째로 뜯어 왔다. 안쪽 어둠은 끝내 들여다보지 않았다.' },
+  ],
+  harinGap: { effects: { mind: 5 }, result: '하린이가 배관 사이로 들어가 경비 아저씨의 손전등과 사탕 통을 꺼내 왔다.' },
+});
 
 /* ---------- 밤 사건 (탐색 뒤 가끔) · 이야기성이 강한 하루 카드 ---------- */
 const NIGHT_EVENTS = {

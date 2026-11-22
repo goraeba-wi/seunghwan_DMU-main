@@ -159,10 +159,12 @@ function newState() {
 function buildSteps() {
   const steps = [];
   let num = 0;
-  // 장면 키(key)가 JOURNALS 의 before 와 같으면 그 앞에 일지를 넣음
+  let branch = null; // 지금 넣는 단계의 갈래 조건 (목적지 · when 에 합침)
+  // 장면 키(key)가 JOURNALS 의 before 와 같으면 그 앞에 일지를 넣음 (일지도 같은 갈래 조건)
   const add = (step) => {
+    if (branch) step.when = mergeWhen(step.when, branch);
     JOURNALS.forEach((j, i) => {
-      if (step.key && j.before === step.key) steps.push({ kind: 'journal', no: i + 1, data: j });
+      if (step.key && j.before === step.key) steps.push({ kind: 'journal', no: i + 1, data: j, when: step.when });
     });
     steps.push(step);
   };
@@ -170,12 +172,11 @@ function buildSteps() {
     add({ kind: 'question', key: `P${i + 1}`, stage: 1, tag: `P${i + 1}`, num: ++num, data: q });
   });
   add({ kind: 'question', key: 'mom', stage: 1, data: MOM_SCENE }); // P4 다음: 엄마의 문자
-  // 이 장면 뒤에 들어갈 하루 카드 · 강행군
-  const addCards = (key) => CARD_SCHEDULE.filter((c) => c.after === key).forEach((c) => {
-    add(c.kind === 'march'
-      ? { kind: 'march', day: c.day, when: c.when, stage: 3 }
-      : { kind: 'card', deck: c.deck, day: c.day, days: c.days || 1, when: c.when, stage: 3 });
-  });
+  // 이 장면 뒤에 들어갈 하루 탐색 · 강행군
+  const cardStep = (c) => (c.kind === 'march'
+    ? { kind: 'march', day: c.day, when: c.when, stage: 3 }
+    : { kind: 'card', deck: c.deck, day: c.day, days: c.days || 1, when: c.when, stage: 3 });
+  const addCards = (key) => CARD_SCHEDULE.filter((c) => c.after === key).forEach((c) => add(cardStep(c)));
   add({ kind: 'news', key: 'news' });
   add({ kind: 'packing', key: 'packing', stage: 3, tag: `상황 ${CIRCLED[0]}`, num: ++num });
   add({ kind: 'question', key: 'gate', stage: 3, data: GATE });
@@ -192,10 +193,35 @@ function buildSteps() {
       add({ kind: 'question', key: 'harinGo', stage: 3, when: { flags: ['harinParty'] }, data: HARIN_GO }); // 하린이를 보낼까 데려갈까
       add({ kind: 'question', key: 'decision', stage: 3, data: DECISION });
       addCards('decision');
+      // 🏠 남아서 지킨다: 요새화 → 탐색 · 밤 습격 3번 → 구조
+      branch = { flags: ['destStay'] };
+      add({ kind: 'question', key: 'fort', stage: 3, data: FORT_SCENE });
+      STAY_SCHEDULE.forEach((c) => add(c.kind === 'raid' ? { kind: 'raid', i: c.i, key: `raid${c.i + 1}`, stage: 3 } : cardStep(c)));
+      add({ kind: 'stayEnd', key: 'stayEnd', stage: 3 });
+      branch = { not: { flags: ['destStay'] } };
     }
+    if (no === 6) branch = { flags: ['destGym'] }; // ⑥ 부터는 🚁 체육관 갈래
     if (no === 7) add({ kind: 'watch', key: 'watch', stage: 3 }); // 야간 경계 (일지 12 와 ⑦ 사이)
     add({ kind: 'question', key: `s${no}`, stage: 3, tag: `상황 ${CIRCLED[no - 1]}`, num: ++num, data: q });
-    if (no === 5) ROUTE_SCENES.forEach((r) => add({ kind: 'question', key: r.key, stage: 3, when: { flags: [r.flag] }, data: r })); // 경로별 장면
+    if (no === 5) {
+      ROUTE_SCENES.forEach((r) => add({ kind: 'question', key: r.key, stage: 3, when: { flags: [r.flag] }, data: r })); // 경로별 장면
+      add({ kind: 'question', key: 'dest', stage: 3, data: DEST_SCENE }); // 갈림길: 🚁 · ⛴️ · 🪖
+      // 🪖 군 검문소: 위험한 이틀 → 검문
+      branch = { flags: ['destCheckpoint'] };
+      add({ kind: 'question', key: 'cpRoad', stage: 3, data: CP_ROAD });
+      add({ kind: 'checkpoint', key: 'checkpoint', stage: 3 });
+      // 🚁 · ⛴️ : 길 시기 탐색
+      branch = { not: { flags: ['destStay', 'destCheckpoint'] } };
+      addCards('s5');
+      // ⛴️ 한강: 탐색 → 강변 도로 → 선착장 → 승선 (늦으면 체육관 마지막 달리기)
+      branch = { flags: ['destRiver'] };
+      RIVER_SCHEDULE.forEach((c) => add(cardStep(c)));
+      add({ kind: 'question', key: 'riverRoad', stage: 3, data: RIVER_ROAD });
+      add({ kind: 'question', key: 'riverPier', stage: 3, data: RIVER_PIER });
+      add({ kind: 'riverBoard', key: 'riverBoard', stage: 3 });
+      add({ kind: 'lastRun', key: 'lastRun', stage: 3, when: { flags: ['boatMissed'] } });
+      return;
+    }
     if (no === 3) add({ kind: 'question', key: 'harinStay', stage: 3, when: { flags: ['helpedKid'] }, data: HARIN_STAY }); // 하린이를 데리고 있을까
     if (no === 6) add({ kind: 'storeroom', key: 'storeroom', stage: 3, when: { flags: ['joinedGroup'] } }); // 편의점 창고
     if (EVENTS.afterSituations.includes(no)) add({ kind: 'event' });
@@ -204,11 +230,26 @@ function buildSteps() {
   add({ kind: 'gymdoor', key: 'gymdoor', when: { not: { flags: ['harinTunnel', 'sewer'] } } });
   add({ kind: 'roof', key: 'roof' });
   add({ kind: 'question', key: 'heli', stage: 3, tag: `상황 ${CIRCLED[8]}`, data: HELI });
+  add({ kind: 'question', key: 'seatPick', stage: 3, when: { flags: ['leaveOne'] }, data: SEAT_PICK }); // 누구를 남길까
   add({ kind: 'farewell', key: 'farewell' }); // 헬기 작별 (고른 직후, 시간 초과면 건너뜀)
+  branch = null;
   add({ kind: 'ending', key: 'ending' });
   add({ kind: 'epilogue', key: 'epilogue' });
   add({ kind: 'result' });
   return steps;
+}
+
+// 두 조건(when)을 모두 만족해야 하도록 합침 (flags · items · status · not)
+function mergeWhen(a, b) {
+  if (!a) return b;
+  if (!b) return a;
+  const out = { ...a };
+  OWNED_KEYS.forEach((k) => { if (b[k]) out[k] = [...toList(a[k]), ...toList(b[k])]; });
+  if (b.not) {
+    out.not = { ...(a.not || {}) };
+    OWNED_KEYS.forEach((k) => { if (b.not[k]) out.not[k] = [...toList((a.not || {})[k]), ...toList(b.not[k])]; });
+  }
+  return out;
 }
 
 // 조건(when)이 안 맞아 건너뛰는 단계인지 (lateStart 분기)
@@ -228,7 +269,10 @@ function stepDay(step) {
     return d.day != null ? d.day : null;
   }
   if (step.kind === 'card' || step.kind === 'march') return step.day;
-  if (step.kind === 'gymdoor' || step.kind === 'roof' || step.kind === 'farewell') return RESCUE_DAY;
+  if (step.kind === 'gymdoor' || step.kind === 'roof' || step.kind === 'farewell' || step.kind === 'lastRun' || step.kind === 'stayEnd') return RESCUE_DAY;
+  if (step.kind === 'raid') return RAIDS[step.i].day;
+  if (step.kind === 'checkpoint') return state.flags.includes('lateStart') ? CHECKPOINT.lateDay : CHECKPOINT.day;
+  if (step.kind === 'riverBoard') return RIVER_BOARD.day;
   if (step.kind === 'news') return NEWS.day;
   if (step.kind === 'packing' || step.kind === 'unpack') return PACKING.day;
   if (step.kind === 'stairs') return STAIRS.day;
@@ -445,7 +489,7 @@ function lowStat(stats) {
 const LAST_DAY = Math.max(...STEP3_SITUATIONS.map((s) => s.day));
 
 function survivedDuration(died, day) {
-  const days = died ? Math.max(0, day) : LAST_DAY;
+  const days = died ? Math.max(0, day) : (state && state.endDay) || LAST_DAY; // 검문소 · 배는 일찍 끝남
   return { code: died ? `d${days}` : String(days), count: days, unit: '일', died };
 }
 
@@ -652,6 +696,11 @@ function renderStep() {
   else if (step.kind === 'radio') renderRadio();
   else if (step.kind === 'storeroom') renderStoreroom();
   else if (step.kind === 'farewell') renderFarewell();
+  else if (step.kind === 'raid') renderRaid(step); // 목적지 갈래 (js/routes.js)
+  else if (step.kind === 'stayEnd') renderStayEnd();
+  else if (step.kind === 'checkpoint') renderCheckpoint();
+  else if (step.kind === 'riverBoard') renderRiverBoard();
+  else if (step.kind === 'lastRun') renderLastRun();
   else if (step.kind === 'watch') renderWatch();
   else if (step.kind === 'ending') renderEnding();
   else if (step.kind === 'epilogue') renderEpilogue();

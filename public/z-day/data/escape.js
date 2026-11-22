@@ -60,9 +60,9 @@ const ROUTE_SCENES = [
     text: ['문이 열린 경찰차 안에서 무전기가 지직거린다.'],
     choices: [
       {
-        text: '무전을 켠다', setsFlag: 'knowsGym', recall: '경찰차 무전기에서 체육관 대피소 소식을 들었다.',
+        text: '무전을 켠다', setsFlag: ['knowsGym', 'knowsBoat'], recall: '경찰차 무전기에서 체육관 대피소 소식을 들었다.',
         variants: [{ when: { flags: ['knowsGym'] }, effects: { judgment: 5 } }], // 이미 알던 길이면 판단 +5
-        resultText: '\'…체육관 대피소… 정오 전에 도착할 것…\' 그 말만 남기고 무전이 끊겼다.',
+        resultText: '\'…체육관 대피소… 정오 전에 도착할 것… 한강 ○○ 선착장, 18일 정오, 부산행 마지막 배…\' 그 말만 남기고 무전이 끊겼다.',
       },
       {
         text: '트렁크를 연다', addItemPick: ['bat', 'firstAid'], recall: '경찰차 트렁크에서 하나를 골라 들었다.',

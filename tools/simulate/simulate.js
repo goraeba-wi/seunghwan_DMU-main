@@ -188,6 +188,7 @@ async function playOne(seed) {
     ending: st.endingId, runResult, mgStats,
     party: (() => { try { return win.eval("PARTY_ORDER.map((id) => [id, partyStatus(id)])"); } catch (e) { return []; } })(),
     visited: (st.visited || []).length, rests: 0,
+    dest: ['destGym', 'destRiver', 'destCheckpoint', 'destStay'].find((f) => st.flags.includes(f)) || '-',
   };
   win.close();
   return r;
@@ -276,6 +277,7 @@ async function calibrate(per) {
       return [id, `합류 ${pct(st.filter(Boolean).length, N)} · 끝까지 ${pct(st.filter((v) => v === 'with' || v === 'away').length, N)} · 떠남 ${st.filter((v) => v === 'gone').length} · 잃음 ${st.filter((v) => v === 'dead').length}`];
     })),
     visitedAvg: (runs.reduce((n, r) => n + r.visited, 0) / N).toFixed(1),
+    dests: Object.entries(runs.reduce((m, r) => { m[r.dest] = (m[r.dest] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${pct(v, N)}`).join(', '),
     causes: Object.entries(causes).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${pct(v, N)}`).join(', '),
     deathDays: Object.entries(days).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}일 ${v}`).join(', '),
     supplyZero: pct(runs.filter((r) => r.zero).length, N),

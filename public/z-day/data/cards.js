@@ -90,7 +90,7 @@ const CARDS = [
     variants: [{ when: { flags: ['leftChat'] }, text: ['현관문 아래로 쪽지가 들어왔다. 1401호 아저씨의 글씨다.', '"약이랑 먹을 거 바꾸실 분. 단톡방에 안 보이셔서요."'] }],
     choices: [
       {
-        text: '먹을 것을 내준다', effects: { supply: -10 }, addItem: 'firstAid',
+        text: '먹을 것을 내준다', setsFlag: 'neighborBond', effects: { supply: -10 }, addItem: 'firstAid',
         enabledIf: { atLeast: { supply: 10 } }, disabledText: '내줄 먹을 게 없다',
         result: '문틈으로 통조림을 내밀었다. 주름진 손이 구급상자를 밀어 넣고 말없이 문을 닫았다. 복도에 마른기침 소리가 오래 맴돌았다.',
       },
@@ -117,7 +117,7 @@ const CARDS = [
     id: 'knock', deck: 'home', image: 'door', imageFocus: '50% 45%', rare: true,
     text: ['새벽, 벽 너머에서 소리가 난다.', '똑똑똑, 쉬고, 똑똑.'],
     choices: [
-      { text: '같은 박자로 답한다', effects: { mind: 12, coop: 5 }, result: '똑똑똑, 쉬고, 똑똑. 잠시 뒤 벽 너머에서 같은 박자가 돌아왔다. 옆집에도 누군가 살아서, 나처럼 벽에 귀를 대고 있다.' },
+      { text: '같은 박자로 답한다', setsFlag: 'neighborBond', effects: { mind: 12, coop: 5 }, result: '똑똑똑, 쉬고, 똑똑. 잠시 뒤 벽 너머에서 같은 박자가 돌아왔다. 옆집에도 누군가 살아서, 나처럼 벽에 귀를 대고 있다.' },
       { text: '숨죽인다', effects: { mind: -5 }, result: '소리는 새벽녘에야 멎었다. 그 뒤로는 벽 쪽으로 돌아눕지 못했다. 다음 날 밤에는 아무 소리도 나지 않았다.' },
     ],
   },
@@ -383,7 +383,7 @@ const CARDS = [
     id: 'radioVoice', deck: 'common', rare: true,
     text: ['라디오에서 잡음 섞인 목소리가 들린다.', '"…여기는 부산…"'],
     choices: [
-      { text: '답신을 보낸다', recall: '라디오에 "여기 사람 있다"고 세 번 말했다.', effects: { mind: 10 }, result: '엄마 목소리일 리 없다. 그래도 한참을 귀에 대고 있었다. 송신 버튼을 누르고 "여기 사람 있다"고 세 번 말했다. 대답은 없었다. 그래도 어딘가에 마이크를 잡은 사람이 있다.' },
+      { text: '답신을 보낸다', setsFlag: 'knowsBoat', recall: '라디오에 "여기 사람 있다"고 세 번 말했다.', effects: { mind: 10 }, result: '엄마 목소리일 리 없다. 그래도 한참을 귀에 대고 있었다. 송신 버튼을 누르고 "여기 사람 있다"고 세 번 말했다. 한참 뒤 잡음 사이로 대답이 돌아왔다. "…한강 ○○ 선착장, 18일 정오, 부산행 마지막 배…"' },
       { text: '끈다', result: '엄마 목소리일 리 없다. 그래도 한참을 귀에 대고 있었다. 잡음이 끊기자 방이 더 조용해졌다. 꺼지기 직전의 \'부산\'이라는 말이 귀에 남았다. 그 두 글자를 밤새 되뇌었다.' },
     ],
   },

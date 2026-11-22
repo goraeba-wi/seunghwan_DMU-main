@@ -23,12 +23,12 @@ const GATE = {
   ],
   choices: [
     {
-      text: '"버스 한 대만 더 보내주세요!" 군인에게 사정한다',
+      text: '"버스 한 대만 더 보내주세요!" 군인에게 사정한다', setsFlag: 'knowsCheckpoint',
       check: {
         stat: '협동', min: 55,
         success: {
           effects: { coop: 5 }, addItem: 'can',
-          resultText: '젊은 병사가 주위를 살피더니, 철조망 너머로 통조림 하나를 밀어 줬다. "꼭 버티세요."',
+          resultText: '젊은 병사가 주위를 살피더니, 철조망 너머로 통조림 하나를 밀어 줬다. "꼭 버티세요. 남쪽 고가 너머에 검문소가 있어요."',
         },
         fail: {
           effects: { mind: -8, calm: -10 },
@@ -41,7 +41,7 @@ const GATE = {
       check: {
         stat: '체력', min: 60,
         success: {
-          effects: { judgment: 10, mind: -5 }, setsFlag: 'sawOutside',
+          effects: { judgment: 10, mind: -5 }, setsFlag: ['sawOutside', 'knowsCheckpoint'],
           addItemPick: ['flashlight', 'bat', 'firstAid'], // 가지고 있지 않은 것 하나 (시드)
           resultText: '틈을 빠져나가 큰길에 섰다. 버스는 이미 보이지 않았다. 길 끝에서 무리가 몰려왔다. 군인들이 뒷걸음질 치며 소리쳤다. \'들어가!\' 돌아오는 길, 버려진 경찰차 트렁크에서 무언가를 집어 들었다.',
         },
@@ -52,7 +52,7 @@ const GATE = {
       },
     },
     {
-      text: '주민들과 함께 항의한다', effects: { coop: 10, mind: 5 }, setsFlag: 'protested',
+      text: '주민들과 함께 항의한다', effects: { coop: 10, mind: 5 }, setsFlag: ['protested', 'neighborBond'],
       resultText: '스무 명 넘게 모였지만 돌아온 건 확성기 소리뿐이었다. 1401호 아저씨가 주민 단톡방에 초대해 줬다.',
     },
     {
@@ -133,7 +133,7 @@ const RADIO = {
   game: { type: 'dial', stat: 'judgment', intro: '다이얼을 돌려 신호를 찾아라!', fallback: { stat: '판단', min: 50 } },
   powerbankSeconds: 4,
   powerbankText: '🔋 보조배터리를 연결했다',
-  success: { effects: { judgment: 5, mind: 10 }, setsFlag: 'knowsGym', text: '[치직] …○○고등학교 체육관… 대피소… 11월 23일… 구조 헬기…' },
+  success: { effects: { judgment: 5, mind: 10 }, setsFlag: ['knowsGym', 'knowsBoat'], text: '[치직] …○○고등학교 체육관… 대피소… 11월 23일… 구조 헬기… [치직] …한강 ○○ 선착장, 18일 정오, 부산행 마지막 배…' },
   fail: { effects: { mind: -3 }, text: '잡음 속에서 \'체육관\'이라는 단어만 겨우 들렸다.' },
 };
 
