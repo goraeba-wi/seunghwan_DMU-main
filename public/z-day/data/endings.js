@@ -79,7 +79,7 @@ const HELI = {
 
 /* ---------- 엔딩 20개 ----------
  *  result: rescued(구조 성공) · survived(생존) · dead(사망)   stars: 희귀도 ⭐1~5   dest: 목적지 갈래
- *  🚁 체육관 4 · ⛴️ 한강 4 · 🪖 검문소 3 (검역은 어느 목적지든 마지막 관문) · 🏠 지킨다 3 · 💀 사망 6
+ *  🚁 체육관 4 · ⛴️ 한강 4 · 🛂 검문소 3 (검역은 어느 목적지든 마지막 관문) · 🏠 지킨다 3 · 💀 사망 6
  */
 const ENDING_RESULTS = {
   rescued:  { label: '구조 성공', badge: '🚁 구조 성공' },
@@ -90,13 +90,13 @@ const ENDING_RESULTS = {
 const ENDINGS = {
   allAboard:     { name: '다 같이',          emoji: '🚁', result: 'rescued', stars: 3, dest: 'gym',
     text: '좁은 헬기 안, 모두의 어깨가 맞닿아 있었다.' },
-  seatLeft:      { name: '남겨진 자리',      emoji: '🪟', result: 'rescued', stars: 2, dest: 'gym',
+  seatLeft:      { name: '남겨진 자리',      emoji: '💺', result: 'rescued', stars: 2, dest: 'gym',
     text: '창밖에서 손을 흔드는 얼굴이 점점 작아졌다.' },
   nextHeli:      { name: '다음 헬기',        emoji: '🌅', result: 'survived', stars: 5, dest: 'gym',
     text: '다음 날 아침, 헬기 세 대가 왔다. 맨 앞 헬기에서 내린 간호사가 하린이의 이름을 불렀다.' },
   roofNight:     { name: '옥상의 밤',        emoji: '🌃', result: 'survived', stars: 2, dest: 'gym',
     text: '헬기 소리가 멀어졌다. 그래도 살아 있었다.' },
-  kimchi:        { name: '김치통',           emoji: '🫙', result: 'rescued', stars: 4, dest: 'river',
+  kimchi:        { name: '김치통',           emoji: '🥬', result: 'rescued', stars: 4, dest: 'river',
     text: '부두에 엄마가 서 있었다. 김치통을 들고.' },
   lateReply:     { name: '늦은 답장',        emoji: '✉️', result: 'rescued', stars: 3, dest: 'river',
     text: '엄마는 대피소 명단에 있었다. 답장 못 한 그날 밤 얘기부터 했다.' },
@@ -176,7 +176,7 @@ function companionEpilogue(id) {
       stay: '하린이는 1301호 문에 크레파스로 "우리 집"이라고 써 붙였다.',
       checkpoint: '하린이는 아이들 텐트에서 지냈다. 매일 아침 철조망 너머로 손을 흔들었다.',
     }[dest] || '하린이는 다음 헬기에서 엄마를 만났다. 간호사 가운을 입은 채 달려왔다고 했다.');
-  } else if (state.flags.includes('helpedKid') && id !== 'nextHeli') out.push('하린이는 1301호 가족과 함께 지냈다. 가끔 15층 쪽을 올려다봤다고 했다.');
+  } else if (state.flags.includes('helpedKid') && id !== 'nextHeli') out.push(dest === 'stay' ? '하린이는 1301호 가족과 함께 지냈다. 가끔 15층 쪽을 올려다봤다.' : '하린이는 1301호 가족과 체육관에서 엄마를 기다렸다.');
   const c = st('cat');
   if (c === 'dead') out.push('골목으로 사라진 고양이를 가끔 꿈에서 본다.');
   else if (c === 'gone' && id !== 'petLeft') out.push('골목으로 사라진 고양이를 가끔 꿈에서 본다.');
@@ -320,7 +320,7 @@ function trustTier() {
 // 일지 마지막 장의 관계 줄 (생존 계열 엔딩, 마지막 문구 앞)
 function relationJournalLines() {
   const out = [];
-  const alone = state.flags.includes('leftFriend') || !partyStatus('minjae'); // 민재를 못 만난 갈래(🏠 · ⛴️ · 🪖)도
+  const alone = state.flags.includes('leftFriend') || !partyStatus('minjae'); // 민재를 못 만난 갈래(🏠 · ⛴️ · 🛂)도
   const t = relOf('minjae');
   if (!alone && t >= 4) out.push('20일 동안 내 옆에는 민재가 있었다. 혼자였다면 버티지 못했을 것이다.');
   else if (!alone && t <= 1) out.push('민재와 나 사이에는 끝내 무언가가 남았다.');

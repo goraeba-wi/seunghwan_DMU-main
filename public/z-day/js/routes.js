@@ -1,4 +1,4 @@
-// Z-DAY · 목적지 갈래의 장면: 🏠 밤 습격 · 구조 / 🪖 검문 / ⛴️ 승선 · 떠나는 배 뒤 마지막 달리기
+// Z-DAY · 목적지 갈래의 장면: 🏠 밤 습격 · 구조 / 🛂 검문 / ⛴️ 승선 · 떠나는 배 뒤 마지막 달리기
 // (일반 script 태그로 index.html 의 순서대로 로드. 최상위 const · function 은 모든 파일이 함께 씀)
 'use strict';
 
@@ -36,15 +36,15 @@ function renderRaid(step) {
     const lines = [];
     if (ok) {
       lines.push(r.success);
-      if (partyWith('harin')) lines.push(RAID_LINES.harin);
-      if (partyWith('cat')) lines.push(RAID_LINES.cat);
-      if (state.flags.includes('fortified')) lines.push(RAID_LINES.fortified);
+      if (partyWith('harin')) lines.push(RAID_LINES.harin[step.i]);
+      if (partyWith('cat')) lines.push(RAID_LINES.cat[step.i]);
+      if (state.flags.includes('fortified')) lines.push(RAID_LINES.fortified[step.i]);
       state.raidsWon = (state.raidsWon || 0) + 1;
     } else {
       applyEffects({ health: -15, mind: -10 });
       addTo(state.flags, 'raidLoss');
-      lines.push(RAID_LINES.loss);
-      addMemory('습격 날 밤, 1401호 아저씨가 돌아오지 못했다.', 8);
+      lines.push(RAID_LINES.loss[step.i]);
+      addMemory(['습격 날 밤, 1401호 아저씨가 돌아오지 못했다.', '습격 날 밤, 14층 아저씨를 잃었다.', '마지막 습격에서 옆집 아주머니를 잃었다.'][step.i], 8);
     }
     renderHudInv();
     if (host.isConnected) showSceneNext(host, lines.join(' '), ok);
@@ -59,7 +59,7 @@ function renderStayEnd() {
   routeScene(STAY_END, [STAY_END.text]);
 }
 
-/* ---------- 🪖 검문 ---------- */
+/* ---------- 🛂 검문 ---------- */
 function renderCheckpoint() {
   if (quarantineGate()) return;
   const c = CHECKPOINT;

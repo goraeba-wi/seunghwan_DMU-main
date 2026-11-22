@@ -1,4 +1,4 @@
-// Z-DAY · 목적지 네 갈래: 🚁 체육관 헬기 · ⛴️ 한강 구조선 · 🪖 군 검문소 · 🏠 남아서 지킨다
+// Z-DAY · 목적지 네 갈래: 🚁 체육관 헬기 · ⛴️ 한강 구조선 · 🛂 군 검문소 · 🏠 남아서 지킨다
 // (일반 script 태그로 index.html 의 순서대로 로드. 최상위 const · function 은 모든 파일이 함께 씀)
 //  🏠 은 떠날 결심에서, 나머지 셋은 ⑤ 를 지나 갈림길(DEST_SCENE)에서 고름. 단계마다 when: { flags: ['destGym'] } 처럼 갈래를 나눔
 'use strict';
@@ -32,14 +32,14 @@ const DEST_SCENE = {
       resultText: '부산. 엄마가 있는 곳이다. 강 쪽으로 방향을 틀었다.',
     },
     {
-      text: '🪖 군 검문소 (11월 10일쯤 도착)', setsFlag: 'destCheckpoint', recall: '군 검문소로 가기로 했다.', recallW: 7,
+      text: '🛂 군 검문소 (11월 10일쯤 도착)', setsFlag: 'destCheckpoint', recall: '군 검문소로 가기로 했다.', recallW: 7,
       enabledIf: { flags: ['knowsCheckpoint'] }, disabledText: '🔒 그날 정문에서 군인과 마주쳤다면…',
-      resultText: '정문의 군인들이 말한 검문소. 사흘이면 닿는다.',
+      resultText: '정문의 군인들이 말한 검문소. 이틀이면 닿는다.',
     },
   ],
 };
 
-/* ---------- 🪖 군 검문소: 위험한 이틀 → 검문 → 격리 캠프 ---------- */
+/* ---------- 🛂 군 검문소: 위험한 이틀 → 검문 → 격리 캠프 ---------- */
 const CP_ROAD = {
   day: 6, lateDay: 8, time: '오후 4시', image: 'checkpoint', place: 'checkpoint', mood: 'chase',
   text: [
@@ -131,7 +131,8 @@ const FORT_SCENE = {
   text: [
     '떠나지 않기로 했다. 그렇다면 15층을 성으로 만들어야 한다.',
     { when: { flags: ['withHarin'] }, text: '하린이가 테이프를 들고 따라다닌다. "저도 할래요."' },
-    { when: { flags: ['helpedKid'] }, text: '1301호 아주머니가 계단 쪽에서 손을 흔든다. "우리도 같이 막아요."' },
+    { when: { flags: ['helpedKid'], not: { flags: ['harinSent'] } }, text: '1301호 아주머니가 계단 쪽에서 손을 흔든다. "우리도 같이 막아요."' },
+    { when: { not: { flags: ['helpedKid'] } }, text: '1401호 아저씨가 공구 상자를 들고 올라왔다. "혼자는 못 막아요. 같이 합시다."' },
   ],
   choices: [
     {
@@ -140,7 +141,7 @@ const FORT_SCENE = {
     },
     {
       text: '이웃들과 14층 계단을 막는다', setsFlag: 'stairBlock', effects: { coop: 10, health: -5 },
-      resultText: '1401호 아저씨, 1301호 가족과 소파와 냉장고를 끌어 계단을 막았다. 다들 땀에 젖어 웃었다.',
+      resultText: '1401호 아저씨와 이웃들이 소파와 냉장고를 끌어 계단을 막았다. 다들 땀에 젖어 웃었다.',
     },
     {
       text: '베란다 칸막이로 옆집과 통로를 낸다', requires: { flags: ['verandaChecked'] }, setsFlag: 'verandaPath', effects: { judgment: 5 },
@@ -160,7 +161,7 @@ const RAIDS = [
     day: 14, time: '밤 11시', image: 'corridor', place: 'home', mood: 'dread', moodFx: { pulse: 'strong' },
     text: ['복도 불이 깜빡인다. 막아 둔 계단 틈으로 회색 손들이 비집고 들어온다.', '숨을 죽이고 지나가길 기다려야 한다. 들키면 누군가 다친다.'],
     game: { type: 'hold', stat: 'calm', intro: '숨을 죽여라! 꾹 누르고 버텨라', fallback: { stat: '침착', min: 50 } },
-    success: '발소리가 아래층으로 멀어졌다. 1301호 아주머니가 떨리는 손으로 물을 건넸다.',
+    success: '발소리가 아래층으로 멀어졌다. 옆집 아주머니가 떨리는 손으로 물을 건넸다.',
   },
   {
     day: 19, time: '새벽 4시', image: 'zombie', place: 'home', mood: 'chase', moodFx: { intensity: 'max' },
@@ -170,10 +171,14 @@ const RAIDS = [
   },
 ];
 const RAID_LINES = {
-  harin: '👧 하린이가 이불을 뒤집어쓴 채 내 손을 꽉 잡고 있었다.',
-  cat: '🐱 고양이가 먼저 현관 쪽을 보며 털을 세웠다.',
-  fortified: '🧰 보강해 둔 문이 버텼다.',
-  loss: '1401호 아저씨가 무너진 틈을 몸으로 막았다. 아침이 되어도 아저씨는 돌아오지 않았다.',
+  harin: ['👧 하린이가 이불을 뒤집어쓴 채 내 손을 꽉 잡고 있었다.', '👧 하린이가 숨소리도 내지 않고 내 등 뒤에 붙어 있었다.', '👧 하린이가 "이제 끝났어요?" 하고 작게 물었다. 끝났다고 말해 줬다.'],
+  cat: ['🐱 고양이가 먼저 현관 쪽을 보며 털을 세웠다.', '🐱 고양이가 계단 쪽을 노려보다 내 무릎으로 올라왔다.', '🐱 고양이가 문틈에 코를 대고 오래 냄새를 맡았다.'],
+  fortified: ['🧰 보강해 둔 문이 버텼다.', '🧰 쇠파이프를 건 방화문은 꿈쩍도 하지 않았다.', '🧰 나사를 박아 둔 경첩이 마지막까지 버텼다.'],
+  loss: [
+    '1401호 아저씨가 무너진 틈을 몸으로 막았다. 아침이 되어도 아저씨는 돌아오지 않았다.',
+    '계단을 지키던 14층 아저씨가 끌려 나갔다. 아무도 그 이름을 입에 올리지 못했다.',
+    '마지막 가구를 밀던 옆집 아주머니의 손이 문틈에서 사라졌다. 문은 닫혔다.',
+  ],
 };
 const STAY_END = {
   day: 20, time: '낮 12시', image: 'robbed', place: 'home', mood: 'warm',
@@ -201,8 +206,25 @@ const RIVER_SCHEDULE = [
 const DEST_LIST = [
   { emoji: '🚁', name: '체육관 헬기', when: null, hint: '' },
   { emoji: '⛴️', name: '한강 구조선 (부산행)', when: { flags: ['knowsBoat'] }, hint: '🔒 라디오나 무전으로 소식을 들었다면…' },
-  { emoji: '🪖', name: '군 검문소', when: { flags: ['knowsCheckpoint'] }, hint: '🔒 그날 정문에서 군인과 마주쳤다면…' },
+  { emoji: '🛂', name: '군 검문소', when: { flags: ['knowsCheckpoint'] }, hint: '🔒 그날 정문에서 군인과 마주쳤다면…' },
   { emoji: '🏠', name: '남아서 지킨다', when: { flags: ['neighborBond'] }, hint: '🔒 이웃과 가까워졌다면 남을 수 있었다' },
 ];
 DECISION.destInfo = true;
 DEST_SCENE.destInfo = true;
+
+// 목적지를 정한 뒤의 "먼 목소리": 배 소식 없이 (이미 갈 길이 정해짐 · 18일이 지났을 수도)
+(() => {
+  const c = CARDS.find((x) => x.id === 'radioVoice').choices.find((x) => x.text === '답신을 보낸다');
+  c.variants = [{ when: { flags: ['destGym'] }, setsFlag: null, result: '엄마 목소리일 리 없다. 그래도 한참을 귀에 대고 있었다. 송신 버튼을 누르고 "여기 사람 있다"고 세 번 말했다. 대답은 없었다. 그래도 어딘가에 마이크를 잡은 사람이 있다.' }];
+  // 집 밤 사건 중 정전 · 배달 이야기는 🏠 남아서 지킨다(정전 뒤 2주)에는 맞지 않음
+  ['delivery', 'lastNews'].forEach((id) => {
+    const card = CARDS.find((x) => x.id === id);
+    card.when = mergeCardWhen(card.when, { not: { flags: ['destStay'] } });
+  });
+  function mergeCardWhen(a, b) {
+    if (!a) return b;
+    const out = { ...a, not: { ...(a.not || {}) } };
+    Object.entries(b.not).forEach(([k, v]) => { out.not[k] = [...[].concat(out.not[k] || []), ...v]; });
+    return out;
+  }
+})();

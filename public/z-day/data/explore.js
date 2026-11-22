@@ -58,7 +58,7 @@ const HARIN_STAY = {
 const HARIN_GO = {
   day: 5, time: '아침', image: 'door', imageFocus: '50% 45%', place: 'home', mood: 'unease',
   text: [
-    '1301호 가족이 오늘 체육관 대피소로 떠난다고 했다.',
+    '1301호 가족이 오늘 체육관 대피소로 떠난다고 했다. 하린이도 데려가 주겠다고 한다.',
     '하린이가 내 소매를 잡고 나를 올려다본다.',
   ],
   choices: [
@@ -67,8 +67,8 @@ const HARIN_GO = {
       resultText: '"체육관에서 기다릴게요." 하린이가 1301호 아주머니의 손을 잡고 계단참에서 몇 번이나 돌아봤다.',
     },
     {
-      text: '데리고 간다', recall: '하린이를 데리고 체육관까지 걷기로 했다.', recallW: 6,
-      resultText: '"꼭 붙어 있어." 하린이가 가방 끈을 두 손으로 꽉 쥐었다.',
+      text: '내 곁에 둔다', recall: '하린이를 보내지 않고 곁에 두기로 했다.', recallW: 6,
+      resultText: '"꼭 붙어 있어." 하린이가 내 소매를 두 손으로 꽉 쥐었다.',
     },
   ],
 };
@@ -369,7 +369,7 @@ LOCATIONS.push({
 
 /* ---------- 밤 사건 (탐색 뒤 가끔) · 이야기성이 강한 하루 카드 ---------- */
 const NIGHT_EVENTS = {
-  home: ['delivery', 'knock', 'barter', 'catCry', 'lastNews'],
+  home: ['delivery', 'knock', 'barter', 'catCry', 'lastNews', 'radioVoice'],
   road: ['dog', 'shower'],
   shelter: ['photo', 'radioVoice', 'mimic', 'birthday', 'ration', 'vending'],
 };

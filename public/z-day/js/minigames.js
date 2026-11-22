@@ -1093,7 +1093,7 @@ const MG_GUIDE = {
   mash: { emoji: '👊', title: '연타', goal: '3초 안에 화면을 빠르게 연타해 게이지를 끝까지 채워라', how: '버튼을 빠르게 연타 · PC는 스페이스바', demo: 'mash' },
   run: { emoji: '🏃', title: '달리기', goal: '왼쪽·오른쪽 버튼을 번갈아 눌러 달려라', how: '같은 쪽을 연달아 누르면 안 된다 · PC는 ← →', demo: 'run' },
   hold: { emoji: '🤫', title: '숨죽이기', goal: '화면을 꾹 누른 채 버텨라', how: '손을 떼는 순간 들킨다 · PC는 스페이스바를 누른 채', demo: 'hold' },
-  swipe: { emoji: '🪢', title: '줄 당기기', goal: '화면을 아래로 계속 쓸어내려 줄을 끌어올려라', how: '아래로 쓸어내리기 · PC는 ↓', demo: 'swipe' },
+  swipe: { emoji: '✊', title: '줄 당기기', goal: '화면을 아래로 계속 쓸어내려 줄을 끌어올려라', how: '아래로 쓸어내리기 · PC는 ↓', demo: 'swipe' },
   hidden: { emoji: '📸', title: '짐 싸기', goal: '사진 속 물건을 탭해 가방에 넣어라. 다시 누르면 뺀다', how: '가방은 5칸, 큰 물건은 2칸', demo: 'hidden' },
   dial: { emoji: '📻', title: '주파수', goal: '다이얼을 좌우로 움직여 잡음이 사라지는 곳을 찾고, 그곳에서 잠시 멈춰라', how: '다이얼이나 주파수 띠를 끌기 · PC는 ← →', demo: 'dial' },
   drag: { emoji: '🪑', title: '바리케이드', goal: '가구를 끌어서 현관문 앞 표시된 곳에 놓아라', how: '끌어다 놓기 · PC는 가구에서 Enter', demo: 'drag' },

@@ -75,7 +75,7 @@ const JOURNALS = [
       { when: { flags: ['sawOutside'] }, text: '철조망 너머에서 본 것이 자꾸 떠오른다.' },
       '뉴스는 같은 화면만 반복했다. "실내에 머무르십시오."',
       { when: { atLeast: { supply: 40 } }, text: '저녁은 라면. 찬장을 열 때마다 안심이 된다.' },
-      { when: { below: { supply: 40 } }, text: '저녁은 냉장고에 남은 반찬 몇 가지. 내일이 걱정이다.' },
+      { when: { below: { supply: 40 } }, text: '저녁은 가방에서 꺼낸 것 조금. 내일이 걱정이다.' },
       '밤이 되자 아파트 단톡방 알림이 멈추지 않았다.',
     ],
   },

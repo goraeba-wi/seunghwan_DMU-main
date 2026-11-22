@@ -205,8 +205,8 @@ function buildSteps() {
     add({ kind: 'question', key: `s${no}`, stage: 3, tag: `상황 ${CIRCLED[no - 1]}`, num: ++num, data: q });
     if (no === 5) {
       ROUTE_SCENES.forEach((r) => add({ kind: 'question', key: r.key, stage: 3, when: { flags: [r.flag] }, data: r })); // 경로별 장면
-      add({ kind: 'question', key: 'dest', stage: 3, data: DEST_SCENE }); // 갈림길: 🚁 · ⛴️ · 🪖
-      // 🪖 군 검문소: 위험한 이틀 → 검문
+      add({ kind: 'question', key: 'dest', stage: 3, data: DEST_SCENE }); // 갈림길: 🚁 · ⛴️ · 🛂
+      // 🛂 군 검문소: 위험한 이틀 → 검문
       branch = { flags: ['destCheckpoint'] };
       add({ kind: 'question', key: 'cpRoad', stage: 3, data: CP_ROAD });
       add({ kind: 'checkpoint', key: 'checkpoint', stage: 3 });

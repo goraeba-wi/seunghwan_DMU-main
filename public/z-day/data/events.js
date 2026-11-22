@@ -133,7 +133,7 @@ const EVENTS = {
     title: '⚠️ 예상치 못한 상황',
     items: [
       {
-        id: 'battery', icon: '🪫', effects: { judgment: -5 },
+        id: 'battery', icon: '🔋', effects: { judgment: -5 },
         text: { home: '휴대폰 배터리가 5%밖에 남지 않았다.', road: '휴대폰 배터리가 5%밖에 남지 않았다.', shelter: '휴대폰 배터리가 5%밖에 남지 않았다.' },
         negatedBy: { item: 'powerbank', text: '보조배터리로 충전했다' },
       },

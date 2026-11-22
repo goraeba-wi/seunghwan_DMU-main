@@ -41,7 +41,7 @@ ESCAPE_SCENE.choices[2].variants = [{ when: { flags: ['knowsGym'] }, tag: '📻 
 const ROUTE_SCENES = [
   {
     key: 'routeSubway', flag: 'routeSubway',
-    day: 5, time: '오후 1시', image: 'station', place: 'subway', mood: 'lonely', photoDim: true,
+    day: 5, lateDay: 7, time: '오후 1시', image: 'station', place: 'subway', mood: 'lonely', photoDim: true,
     text: ['다음 역 대합실에 노인 한 명이 신문지를 덮고 누워 있었다. \'체육관? 하수도로 가면 큰길을 안 건너도 돼.\''],
     choices: [
       {
@@ -56,7 +56,7 @@ const ROUTE_SCENES = [
   },
   {
     key: 'routeRoad', flag: 'routeRoad',
-    day: 5, time: '오후 1시', image: 'escape', place: 'street', mood: 'unease',
+    day: 5, lateDay: 7, time: '오후 1시', image: 'escape', place: 'street', mood: 'unease',
     text: ['문이 열린 경찰차 안에서 무전기가 지직거린다.'],
     choices: [
       {
@@ -72,7 +72,7 @@ const ROUTE_SCENES = [
   },
   {
     key: 'routeRoof', flag: 'routeRoof',
-    day: 5, time: '오후 1시', image: 'tent', place: 'roof', mood: 'lonely', photoDim: true,
+    day: 5, lateDay: 7, time: '오후 1시', image: 'tent', place: 'roof', mood: 'lonely', photoDim: true,
     text: ['건너편 옥상에 텐트 하나가 있었다. 사람은 없고, 침낭 위에 수첩 한 권이 놓여 있다.'],
     choices: [
       {

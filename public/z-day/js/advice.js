@@ -38,7 +38,7 @@ function goalText() {
   const left = (d) => Math.max(0, d - Math.max(0, state.day));
   const days = (d, label) => (left(d) ? `${label}까지 ${left(d)}일` : `오늘 ${label}`);
   if (f.includes('destRiver') && !f.includes('boatMissed')) return `🎯 ⛴️ ${days(RIVER_BOARD.day, '배 출항')}`;
-  if (f.includes('destCheckpoint')) return `🎯 🪖 ${days(f.includes('lateStart') ? CHECKPOINT.lateDay : CHECKPOINT.day, '검문소')}`;
+  if (f.includes('destCheckpoint')) return `🎯 🛂 ${days(f.includes('lateStart') ? CHECKPOINT.lateDay : CHECKPOINT.day, '검문소')}`;
   if (f.includes('destStay')) return `🎯 🏠 ${days(RESCUE_DAY, '구조')}`;
   if (f.includes('destGym') || f.includes('boatMissed')) return `🎯 🚁 ${days(RESCUE_DAY, '헬기')}`;
   const n = left(RESCUE_DAY);
@@ -141,7 +141,7 @@ function choiceHint(c) {
   if (judge) {
     const g = gainWords(judge.success).concat(gainWords(c));
     const l = lossWords(judge.fail);
-    s = `${STAT_WORD[statKey(judge.stat)] || '잘 풀리면'} ${g.length ? join(g) : '헛걸음은 아니다'}${l.length ? ` · 아니면 ${l.join(', ')}` : ''}`;
+    s = `${STAT_WORD[statKey(judge.stat)] || '잘 풀리면'} ${g.length ? join(g) : '일이 잘 풀린다'}${l.length ? ` · 아니면 ${l.join(', ')}` : ''}`;
   } else if (mg) {
     const l = lossWords(mg.fail);
     s = `${MG_WORD[mg.type] || '해내야 한다'}${l.length ? ` · 실패하면 ${l.join(', ')}` : ''}`;
@@ -164,7 +164,8 @@ function choiceUses(c) {
   if (c.minigame && c.minigame.lightItem) ids.push(c.minigame.lightItem);
   if (c.minigame && c.minigame.bat) ids.push('bat');
   if (c.gamble) ids.push('cat');
-  return [...new Set(ids)];
+  // 선택지 글이나 태그에 이미 그 물건이 나와 있으면 (예: 🔦 손전등 덕분에) 다시 쓰지 않음
+  return [...new Set(ids)].filter((id) => ITEMS[id] && !`${c.text} ${c.tag || ''}`.includes(ITEMS[id].emoji));
 }
 function usesHtml(c) {
   return choiceUses(c).map((id) => {
