@@ -3233,3 +3233,10 @@ body.photo-dim .stage-fill { opacity: 0.06; }
 .loc-meta { display: flex; gap: 10px; align-items: center; color: var(--muted); font-size: 14px; }
 .loc-risk { color: var(--red); letter-spacing: 0.05em; }
 .loc-loot { letter-spacing: 0.1em; }
+
+/* 떠날 결심 · 갈림길: 목적지 네 곳 (잠긴 곳은 회색 + 힌트) */
+.dest-list { list-style: none; margin: 10px 0 12px; padding: 0; display: grid; gap: 6px; }
+.dest-list li { display: grid; gap: 2px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(0, 0, 0, 0.35); font-size: 15px; }
+.dest-list li.locked { opacity: 0.55; filter: grayscale(1); }
+.dest-list li.locked b { font-weight: 700; }
+.dest-list li span { color: var(--muted); font-size: 13px; }

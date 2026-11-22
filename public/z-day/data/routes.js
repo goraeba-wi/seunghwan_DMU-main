@@ -13,7 +13,7 @@ const BOAT_NEWS = '…한강 ○○ 선착장, 18일 정오, 부산행 마지막
 // 떠날 결심에 붙는 세 번째 선택 (data/scenes.js 의 DECISION.choices 에 추가)
 DECISION.choices.push({
   text: '🏠 남아서 지킨다 (11월 23일까지 아파트에서)', setsFlag: 'destStay', recall: '떠나지 않고 15층을 지키기로 했다.', recallW: 7,
-  enabledIf: { flags: ['neighborBond'] }, disabledText: '🔒 함께 버틸 이웃이나 동료가 있어야 한다',
+  enabledIf: { flags: ['neighborBond'] }, disabledText: '🔒 이웃과 가까워졌다면 남을 수 있었다',
   resultText: '가방을 내려놓았다. 여기가 우리 집이다. 지킬 사람들이 있다.',
 });
 
@@ -28,12 +28,12 @@ const DEST_SCENE = {
     },
     {
       text: '⛴️ 한강 구조선, 부산행 (11월 18일 정오 출항)', setsFlag: 'destRiver', recall: '부산행 구조선을 타러 한강으로 향했다.', recallW: 7,
-      enabledIf: { flags: ['knowsBoat'] }, disabledText: '🔒 라디오나 무전에서 배 소식을 들어야 한다',
+      enabledIf: { flags: ['knowsBoat'] }, disabledText: '🔒 라디오나 무전으로 소식을 들었다면…',
       resultText: '부산. 엄마가 있는 곳이다. 강 쪽으로 방향을 틀었다.',
     },
     {
       text: '🪖 군 검문소 (11월 10일쯤 도착)', setsFlag: 'destCheckpoint', recall: '군 검문소로 가기로 했다.', recallW: 7,
-      enabledIf: { flags: ['knowsCheckpoint'] }, disabledText: '🔒 정문의 군인들과 마주해 봐야 한다',
+      enabledIf: { flags: ['knowsCheckpoint'] }, disabledText: '🔒 그날 정문에서 군인과 마주쳤다면…',
       resultText: '정문의 군인들이 말한 검문소. 사흘이면 닿는다.',
     },
   ],
@@ -196,3 +196,13 @@ const RIVER_SCHEDULE = [
   { kind: 'card', deck: 'road', day: 9 },
   { kind: 'card', deck: 'road', day: 11, days: 2 },
 ];
+
+// 떠날 결심 · 갈림길 화면 위쪽: 목적지 네 곳 (열림 / 🔒 힌트)
+const DEST_LIST = [
+  { emoji: '🚁', name: '체육관 헬기', when: null, hint: '' },
+  { emoji: '⛴️', name: '한강 구조선 (부산행)', when: { flags: ['knowsBoat'] }, hint: '🔒 라디오나 무전으로 소식을 들었다면…' },
+  { emoji: '🪖', name: '군 검문소', when: { flags: ['knowsCheckpoint'] }, hint: '🔒 그날 정문에서 군인과 마주쳤다면…' },
+  { emoji: '🏠', name: '남아서 지킨다', when: { flags: ['neighborBond'] }, hint: '🔒 이웃과 가까워졌다면 남을 수 있었다' },
+];
+DECISION.destInfo = true;
+DEST_SCENE.destInfo = true;

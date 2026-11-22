@@ -178,6 +178,10 @@ function renderQuestion(step) {
     ${chatHtml}
     <h2 class="q-text${reveal ? ' reveal' : ''}">${textHtml}</h2>
     ${stagedHtml}
+    ${q.destInfo ? `<ul class="dest-list" aria-label="갈 수 있는 곳">${DEST_LIST.map((d) => {
+      const open = meets(d.when);
+      return `<li class="${open ? 'open' : 'locked'}"><b>${d.emoji} ${d.name}</b>${open ? '' : `<span>${d.hint}</span>`}</li>`;
+    }).join('')}</ul>` : ''}
     <div class="choices${fx.chatChoices ? ' choices-chat' : ''}${pre ? ' pre-on' : ''}" id="choices">
       ${pre ? pre.choices.map((c, i) => `
         <button class="choice pre-choice" data-p="${i}">

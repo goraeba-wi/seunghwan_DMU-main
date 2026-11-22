@@ -274,11 +274,11 @@ const STEP3_SITUATIONS = [
       {
         text: '라면을 끓여 준다', recall: '하린이에게 라면을 끓여 줬다.', effects: { coop: 15, prep: -10, supply: -15, mind: 8 }, rel: { harin: 1 },
         enabledIf: { atLeast: { supply: 15 } }, disabledText: '내줄 먹을 게 없다',
-        setsFlag: 'helpedKid', memoryText: '하린이가 이 일을 기억할 것입니다.',
+        setsFlag: ['helpedKid', 'neighborBond'], memoryText: '하린이가 이 일을 기억할 것입니다.',
         resultText: '하린이는 국물까지 다 마시고 "고맙습니다"를 세 번 했다.',
       },
       {
-        text: '반씩 나눠 먹는다', recall: '하린이와 라면을 반씩 나눠 먹었다.', setsFlag: 'sharedKid', effects: { coop: 5, prep: -5, calm: 5, supply: -8, mind: 8 }, rel: { harin: 1 },
+        text: '반씩 나눠 먹는다', recall: '하린이와 라면을 반씩 나눠 먹었다.', setsFlag: ['sharedKid', 'neighborBond'], effects: { coop: 5, prep: -5, calm: 5, supply: -8, mind: 8 }, rel: { harin: 1 },
         enabledIf: { atLeast: { supply: 15 } }, disabledText: '내줄 먹을 게 없다',
         resultText: '둘이 나눠 먹는 라면은 생각보다 맛있었다.',
       },
@@ -289,7 +289,7 @@ const STEP3_SITUATIONS = [
       },
       {
         text: '집에 들여 같이 엄마를 기다린다', recall: '하린이를 집에 들여 함께 엄마를 기다렸다.', effects: { coop: 10, stamina: -5, mind: 8 }, rel: { harin: 2 },
-        setsFlag: 'helpedKid', memoryText: '하린이가 이 일을 기억할 것입니다.',
+        setsFlag: ['helpedKid', 'neighborBond'], memoryText: '하린이가 이 일을 기억할 것입니다.',
         resultText: '병원에 전화를 스무 통 걸었다. 연결은 안 됐지만, 하린이가 처음으로 웃었다.',
       },
     ],
