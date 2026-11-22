@@ -127,9 +127,9 @@ function epilogueLines() {
   // 민재 (가족사진을 들었고 민재가 헬기를 탔으면 딸 이야기가 먼저)
   if (has('heardPhoto') && !has('leftFriend') && ['yield', 'stay'].includes(state.heliChoice)) out.push('민재는 대전에서 딸을 다시 만났다. 사진 속 빠진 앞니 자리에 새 이가 나 있었다고 했다.');
   if (has('leftFriend')) out.push('먼저 간다던 민재의 이름은, 다른 대피소 명단에 있었다.');
-  else if (id === 'republic') out.push('민재는 체육관 공화국의 장부를 맡았다. 회사에서 하던 일 그대로였다.');
-  else if (state.heliChoice === 'yield') out.push('민재는 그날의 헬기를 평생 잊지 못했다. 자리를 양보한 사람의 얼굴도.');
+  else if (['yield', 'stay'].includes(state.heliChoice)) out.push('민재는 그날의 헬기를 평생 잊지 못했다. 자리를 양보한 사람의 얼굴도.');
   else if (state.heliChoice === 'board') out.push('민재의 소식은 그 뒤로 들리지 않았다.');
+  if (id === 'republic') out.push('체육관 공화국의 장부는 내가 맡았다. 회사에서 하던 일 그대로였다.');
   // 하린
   if (has('helpedKid') && id !== 'nextHeli') out.push('하린이는 1301호 가족과 함께 다음 헬기를 기다렸다.');
   else if (has('ignoredKid')) out.push('그 문 너머의 아이가 어떻게 되었는지, 끝내 알지 못했다.');

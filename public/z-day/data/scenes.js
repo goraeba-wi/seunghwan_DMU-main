@@ -179,7 +179,18 @@ const ROBBED_SCENE = {
     '15층에 올라서니 현관문이 열려 있었다. 누군가 집을 뒤지고 갔다. 가방에 넣은 것 말고는 아무것도 남아 있지 않았다.',
     { when: { not: { items: ['cat'] } }, text: '소파 위에 있던 고양이도 보이지 않았다. 열린 문으로 나간 것 같았다.' },
   ],
-  choices: [{ text: '가방을 내려놓는다', variants: [{ when: { not: { items: ['cat'] } }, setsFlag: 'catLeft' }] }],
+  choices: [
+    { text: '가방을 내려놓는다', variants: [{ when: { not: { items: ['cat'] } }, setsFlag: 'catLeft' }] },
+    {
+      text: '현관문부터 고친다', effects: { mind: 5 }, variants: [{ when: { not: { items: ['cat'] } }, setsFlag: 'catLeft' }],
+      resultText: '부서진 걸쇠를 테이프로 감았다. 그래도 문이 잠기는 소리에 마음이 놓였다.',
+    },
+    {
+      text: '베란다 탈출로를 확인한다', setsFlag: 'verandaChecked', recall: '털린 집에서 베란다 칸막이부터 두드려 봤다.',
+      variants: [{ when: { not: { items: ['cat'] } }, setsFlag: ['verandaChecked', 'catLeft'] }],
+      resultText: '옆집과의 경량 칸막이를 두드려 봤다. 발로 차면 뚫릴 것 같았다.',
+    },
+  ],
 };
 
 // STEP 3: 상황 선택 (상황 ② 부터. ① 은 짐 싸기)
@@ -305,7 +316,8 @@ const STEP3_SITUATIONS = [
         resultText: '소리는 새벽 4시쯤 멈췄다. 해가 뜰 때까지 눈을 감지 못했다.',
       },
       {
-        text: '베란다 탈출로를 확인한다', effects: { prep: 10, judgment: 5 }, setsFlag: 'checkedVeranda',
+        text: '베란다 탈출로를 확인한다', effects: { prep: 10, judgment: 5 }, setsFlag: 'verandaChecked',
+        variants: [{ when: { flags: ['verandaChecked'] }, text: '베란다 칸막이를 다시 확인한다' }],
         resultText: '옆집과의 경량 칸막이를 확인했다. 발로 차면 뚫린다.',
       },
       {

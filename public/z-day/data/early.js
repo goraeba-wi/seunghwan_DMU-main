@@ -193,7 +193,7 @@ const ZOMBIE_CHASE = {
         success: { text: '문을 두드리기도 전에 문이 열렸다. 하린이였다. "아까부터 소리 들었어요. 빨리요!"' },
       },
       {
-        text: '🚩 베란다 칸막이를 차고 옆집으로', requires: { flags: ['checkedVeranda'] }, safe: true, // 판정 없이 안전 · 숨기 건너뜀
+        text: '🚩 베란다 칸막이를 차고 옆집으로', requires: { flags: ['verandaChecked'] }, safe: true, // 판정 없이 안전 · 숨기 건너뜀
         success: { text: '칸막이를 걷어차고 옆집으로 넘어갔다. 빈집이었다. 날이 밝을 때까지 숨을 죽였다.' },
       },
     ],
