@@ -176,10 +176,10 @@ function renderBag(list) {
     const it = info(ITEMS, id);
     return `<span class="slot filled${incoming[i] ? ' incoming' : ''}" data-id="${esc(id)}" style="grid-column: span ${itemSize(id)}"><span>${it.emoji}</span></span>`;
   });
-  for (let used = bagUsed(items); used < BAG_SLOTS; used += 1) cells.push('<span class="slot"></span>');
+  for (let used = bagUsed(items); used < bagCap(); used += 1) cells.push('<span class="slot"></span>');
   $bagSlots.innerHTML = cells.join('');
   const names = items.map((id) => info(ITEMS, id).name).join(', ') || '비어 있음';
-  $bagBtn.setAttribute('aria-label', `가방 열기: ${names} (${bagUsed(items)}/${BAG_SLOTS}칸)`);
+  $bagBtn.setAttribute('aria-label', `가방 열기: ${names} (${bagUsed(items)}/${bagCap()}칸)`);
 
   $bagStatus.innerHTML = state.status.map((id) => {
     const st = info(STATUSES, id);
@@ -201,7 +201,7 @@ $bagStatus.addEventListener('click', (e) => {
 });
 
 function openBag() {
-  $bagCap.textContent = `${bagUsed()} / ${BAG_SLOTS}칸`;
+  $bagCap.textContent = `${bagUsed()} / ${bagCap()}칸`;
   $bagCards.innerHTML = state.items.length
     ? state.items.map((id) => {
       const it = info(ITEMS, id);
@@ -243,7 +243,7 @@ async function gainItem(id) {
     return true;
   }
   if (!it || (!it.stack && state.items.includes(id))) return false;
-  if (bagUsed() + it.size > BAG_SLOTS) {
+  if (bagUsed() + it.size > bagCap()) {
     const drop = await pickDiscard(id);
     if (!drop) {
       state.declined.push({ id, day: state.day, time: state.time });
@@ -289,7 +289,7 @@ function pickDiscard(newId) {
     const it = info(ITEMS, newId);
     const size = itemSize(newId);
     const picked = new Set(); // state.items 의 인덱스 (같은 아이템이 여러 개일 수 있음)
-    const free = () => BAG_SLOTS - bagUsed() + [...picked].reduce((sum, i) => sum + itemSize(state.items[i]), 0);
+    const free = () => bagCap() - bagUsed() + [...picked].reduce((sum, i) => sum + itemSize(state.items[i]), 0);
     let done = false;
     const finish = (result) => {
       if (done) return;
@@ -837,8 +837,10 @@ function onChoiceTimeout(tl, choices) {
   if (tl.ending) setEnding(tl.ending, tl.resultText);
   const fb = tl.fallback ? choices.find((c) => c.id === tl.fallback && meets(c.enabledIf)) : null;
   if (fb) applyChoice(resolve(fb));
+  let lossText = '';
+  if (tl.partyLoss && partyWith(tl.partyLoss)) lossText = ' ' + partyLose(tl.partyLoss, PARTY_LINES[`${tl.partyLoss}Dead`]);
   renderHudInv();
-  showChoiceResult(tl.resultText);
+  showChoiceResult(tl.resultText + lossText);
   state.answered += 1;
   setTimeout(next, RESULT_TEXT_MS);
 }

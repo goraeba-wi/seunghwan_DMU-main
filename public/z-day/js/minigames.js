@@ -78,6 +78,9 @@ function checkIconHtml(stat) {
 const MG = { hintMs: 1500, introMs: 700, verdictMs: 900, tickMs: 100, hardTime: 0.9, hardGain: 0.85, hardAt: 30, shakyAt: 30 };
 
 function runMinigame(host, def) {
+  if (def.type === 'hold' && partyWith('kongi') && rand() < PARTY_FX.kongiBark) { // 콩이가 끙끙거려 조금 더 오래
+    def = { ...def, seconds: (def.seconds || 5) * 1.2, intro: PARTY_LINES.kongiBark };
+  }
   state.locked = true;
   updateJournalBtn();
   if (settings.noTimer && !def.untimed) { // untimed(자물쇠 등 시간 제한 없는 것)는 그대로 진행

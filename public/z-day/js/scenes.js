@@ -364,6 +364,8 @@ function resolveChoice(picked, btn, mgOk) {
   const extras = dead ? [] : toList(picked.extras)
     .filter((x) => meets(x.when) && rand() < (x.chance == null ? 1 : x.chance));
   if (picked.path) state.path = picked.path; // ⑤ 경로 (길 카드)
+  if (picked.joins) partyJoin(picked.joins); // ⑥ 민재 합류
+  if (picked.leaves) partyBook()[picked.leaves] = 'gone';
   applyChoice(picked, btn);
   extras.forEach((x) => toList(x.loseItem).forEach(loseItem)); // 잃는 것 먼저 (빈 칸이 생기면 그 자리에 받음)
   renderHudInv();

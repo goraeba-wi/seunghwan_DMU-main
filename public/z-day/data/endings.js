@@ -40,13 +40,15 @@ const HELI = {
     '체육관 옥상, 헬기가 내려앉았다. 프로펠러 바람에 눈을 뜰 수 없다.',
     '조종사가 외친다. "한 명만 더 탈 수 있습니다! 10초 안에 정하세요!"',
     '다리를 다친 민재가 당신을 본다.',
+    { when: { flags: ['withHarin'] }, text: '하린이가 내 손을 꼭 잡고 헬기를 올려다본다.' },
   ],
   variants: [{
     when: { flags: ['leftFriend'] },
     text: [
       '체육관 옥상, 헬기가 내려앉았다. 프로펠러 바람에 눈을 뜰 수 없다.',
       '조종사가 외친다. "한 명만 더 탈 수 있습니다! 10초 안에 정하세요!"',
-      { when: { not: { flags: ['joinedGroup'] } }, text: '당신 주변엔 아무도 없다. 옆에서 낯선 아이가 울고 있다.' },
+      { when: { not: { flags: ['joinedGroup', 'withHarin'] } }, text: '당신 주변엔 아무도 없다. 옆에서 낯선 아이가 울고 있다.' },
+      { when: { flags: ['withHarin'], not: { flags: ['joinedGroup'] } }, text: '민재는 없다. 하린이가 내 손을 꼭 잡고 헬기를 올려다본다.' },
       { when: { flags: ['joinedGroup'] }, text: '민재는 없다. 강 사장 무리는 아래층 계단을 지키고 있다. 옆에서 낯선 아이가 울고 있다.' },
     ],
   }, {
@@ -64,7 +66,7 @@ const HELI = {
     { text: '내가 탄다', ending: 'board' },
     {
       text: '민재에게 자리를 양보한다', ending: 'yield',
-      variants: [{ when: { flags: ['leftFriend'] }, text: '울고 있는 아이에게 자리를 양보한다' }],
+      variants: [{ when: { flags: ['leftFriend', 'withHarin'] }, text: '하린이에게 자리를 양보한다' }, { when: { flags: ['leftFriend'] }, text: '울고 있는 아이에게 자리를 양보한다' }],
     },
     { text: '강 사장과 남아 체육관을 지킨다', ending: 'stay', requires: { flags: ['joinedGroup'], atLeast: { coop: 60 } } },
   ],
@@ -131,7 +133,8 @@ function epilogueLines() {
   else if (state.heliChoice === 'board') out.push('민재의 소식은 그 뒤로 들리지 않았다.');
   if (id === 'republic') out.push('체육관 공화국의 장부는 내가 맡았다. 회사에서 하던 일 그대로였다.');
   // 하린
-  if (has('helpedKid') && id !== 'nextHeli') out.push('하린이는 1301호 가족과 함께 다음 헬기를 기다렸다.');
+  if (has('withHarin') && id !== 'nextHeli') out.push('하린이는 다음 헬기에서 엄마를 만났다. 간호사 가운을 입은 채 달려왔다고 했다.');
+  else if (has('helpedKid') && id !== 'nextHeli') out.push('하린이는 1301호 가족과 함께 다음 헬기를 기다렸다.');
   else if (has('ignoredKid')) out.push('그 문 너머의 아이가 어떻게 되었는지, 끝내 알지 못했다.');
   // 강 사장
   if (has('joinedGroup')) out.push('강 사장은 체육관에 매점을 열었다. 외상은 안 된다고 했다.');
@@ -170,6 +173,10 @@ const FAREWELLS = {
     photo: '민재가 지갑 속 사진을 꺼내 한 번 보고, 다시 넣었다.', // 하루 카드 "가족사진" 을 들었으면 (heardPhoto)
     photoLast: '"대전부터 갈게. 딸한테 꼭 네 얘기 할게."', // heardPhoto 면 맨 마지막 줄
   },
+  yieldHarin: {
+    lines: ['하린이가 헬기 창문에 작은 손바닥을 댄다.', '"꼭 다음 헬기 타요. 약속이에요."'],
+    button: '손을 흔든다',
+  },
   yieldChild: {
     lines: ['아이가 헬기 창문에 작은 손바닥을 댄다. 이름도 모르는 아이였다.'],
     button: '손을 흔든다',
@@ -206,7 +213,7 @@ const FAREWELLS = {
 function farewellKey() {
   const c = state.heliChoice;
   const alone = state.flags.includes('leftFriend');
-  if (c === 'yield') return alone ? 'yieldChild' : 'yieldMinjae';
+  if (c === 'yield') return alone ? (state.flags.includes('withHarin') ? 'yieldHarin' : 'yieldChild') : 'yieldMinjae';
   if (c === 'stay') return 'stay';
   if (c === 'board') {
     if (state.items.includes('cat')) return 'boardCat';

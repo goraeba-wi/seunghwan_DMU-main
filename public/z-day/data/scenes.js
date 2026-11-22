@@ -304,6 +304,7 @@ const STEP3_SITUATIONS = [
       '현관 손잡이가 천천히 돌아간다. 잠겨 있다. 다시 돈다.',
       '그리고 문을 긁는 소리.',
       { when: { items: ['cat'] }, text: '고양이가 문 쪽을 보며 꼬리를 살랑거린다. 이상하게 겁먹지 않았다.' },
+      { when: { flags: ['harinParty'] }, text: '하린이가 이불 속에서 내 손을 꽉 잡는다.' },
     ],
     choices: [
       { text: '문을 열어본다', gamble: true },
@@ -332,7 +333,9 @@ const STEP3_SITUATIONS = [
     text: [
       '아파트 정문을 나섰다. 철조망은 반쯤 쓰러져 있고, 큰길에는 멈춘 차들이 늘어서 있다.',
       '체육관까지 4km.',
-      { when: { flags: ['helpedKid'] }, text: '하린이는 1301호 가족이 함께 데려가기로 했다. 체육관 대피소로 간다고 했다.' },
+      { when: { flags: ['helpedKid'], not: { flags: ['harinParty'] } }, text: '하린이는 1301호 가족이 함께 데려가기로 했다. 체육관 대피소로 간다고 했다.' },
+      { when: { flags: ['harinSent'] }, text: '하린이는 1301호 가족과 먼저 체육관으로 떠났다.' },
+      { when: { flags: ['withHarin'] }, text: '하린이가 내 가방 끈을 붙잡고 따라나선다.' },
       { when: { flags: ['sharedKid'] }, text: '복도에서 1301호 가족을 따라가는 하린이와 마주쳤다. 라면 반 그릇 값이라며 사탕 하나를 쥐여 줬다.' },
     ],
     // 떠날 결심에서 이틀 더 버티면 D+7 에 떠남
@@ -342,7 +345,9 @@ const STEP3_SITUATIONS = [
       text: [
         '사흘 전 전기가 끊겼다. 물 없이 이틀을 더 버텼다. 더는 안 된다.',
         '아파트 정문을 나섰다. 체육관까지 4km.',
-        { when: { flags: ['helpedKid'] }, text: '하린이는 1301호 가족이 함께 데려가기로 했다. 체육관 대피소로 간다고 했다.' },
+        { when: { flags: ['helpedKid'], not: { flags: ['harinParty'] } }, text: '하린이는 1301호 가족이 함께 데려가기로 했다. 체육관 대피소로 간다고 했다.' },
+      { when: { flags: ['harinSent'] }, text: '하린이는 1301호 가족과 먼저 체육관으로 떠났다.' },
+      { when: { flags: ['withHarin'] }, text: '하린이가 내 가방 끈을 붙잡고 따라나선다.' },
       { when: { flags: ['sharedKid'] }, text: '복도에서 1301호 가족을 따라가는 하린이와 마주쳤다. 라면 반 그릇 값이라며 사탕 하나를 쥐여 줬다.' },
       ],
     }],
@@ -376,7 +381,8 @@ const STEP3_SITUATIONS = [
       '구석에서 낯익은 얼굴이 손을 든다. 민재다.',
       '\'여기 우리 동네잖아. 회식 날 왔던 데. 기억나?\' 그제야 골목이 눈에 익었다.',
       { when: { flags: ['reporter'] }, text: '무리 속에 1402호 아주머니가 있다. 당신을 똑바로 쳐다본다.', effects: { coop: -10 } },
-      { when: { flags: ['kongi'] }, text: '콩이가 낮게 으르렁거리자 강 사장이 한 발 물러섰다. "개는 밖에 묶어 둬."' },
+      { when: { flags: ['withHarin'] }, text: '하린이가 내 뒤에 숨어 손을 꼭 잡는다.' },
+      { when: { flags: ['withKongi'] }, text: '콩이가 낮게 으르렁거리자 강 사장이 한 발 물러섰다. "개는 밖에 묶어 둬."' },
       { when: { flags: ['ignoredKid'] }, text: '무리 속에 같은 아파트 13층 아주머니가 있다. 아주머니가 강 사장에게 무언가 속삭인다.' },
       { when: { flags: ['ignoredKid'] }, text: '강 사장이 눈을 가늘게 뜬다. "그 아파트에서 애 하나 문 안 열어 줬다던데… 혹시 당신이야?"' },
     ],
@@ -411,6 +417,7 @@ const STEP3_SITUATIONS = [
     text: [
       '민재가 사흘째 기침을 한다. 열은 없어 보인다.',
       { when: { flags: ['joinedGroup'] }, text: '무리 사람들이 수군거리기 시작했다.' },
+      { when: { flags: ['withHarin'] }, text: '하린이가 민재 아저씨 이마에 젖은 수건을 얹어 주었다.' },
       { when: { not: { flags: ['joinedGroup'] } }, text: '둘뿐인 빈 사무실에, 기침 소리만 울린다.' },
       '발표 날 들었던 말이 떠오른다. "요즘 감기 진짜 독하다더라…"',
     ],
@@ -448,12 +455,16 @@ const STEP3_SITUATIONS = [
       '그때 골목에서 좀비들이 쏟아져 나온다. 찢어진 출근복, 한쪽으로 꺾인 목. 수십 개의 발이 아스팔트를 끈다.',
       '민재가 넘어졌다. 발목이 이상한 방향으로 꺾였다.',
       { when: { flags: ['joinedGroup'] }, text: '강 사장 무리가 반대편 건물에서 냄비를 두드리며 시선을 끈다.' },
+      { when: { flags: ['withHarin'] }, text: '하린이가 내 옷자락을 꽉 쥔다.' },
+      { when: { flags: ['withKongi'] }, text: '콩이가 이빨을 드러내며 으르렁거린다. 여기서 머뭇거리면 콩이까지 위험하다.' },
     ],
     variants: [{
       when: { flags: ['leftFriend'] },
       text: [
         '혼자 체육관 앞에 섰다. 남은 거리 200m. 그때 골목에서 좀비들이 쏟아져 나온다. 하얗게 탁한 눈들이 일제히 이쪽을 향한다.',
         { when: { flags: ['joinedGroup'] }, text: '강 사장 무리가 반대편 건물에서 냄비를 두드리며 시선을 끈다.' },
+        { when: { flags: ['withHarin'] }, text: '하린이가 내 옷자락을 꽉 쥔다.' },
+        { when: { flags: ['withKongi'] }, text: '콩이가 이빨을 드러내며 으르렁거린다. 여기서 머뭇거리면 콩이까지 위험하다.' },
       ],
     }],
     deathChance: [{ when: { flags: ['joinedGroup'] }, times: 0.5 }],
@@ -496,7 +507,7 @@ const STEP3_SITUATIONS = [
       },
       {
         text: '🚩 건너편 창문에서 누군가 손짓한다', recall: '하린이를 따라 지하 통로로 들어갔다.', effects: { coop: 10 }, rel: { harin: 1 },
-        requires: { flags: ['helpedKid'] }, setsFlag: 'harinTunnel',
+        requires: { flags: ['helpedKid'], not: { flags: ['withHarin'] } }, setsFlag: 'harinTunnel',
         resultText: '하린이였다. 하린이가 알려 준 지하주차장 통로로, 1301호 가족이 문을 열어 줬다.',
       },
     ],

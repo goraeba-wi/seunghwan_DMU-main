@@ -3220,3 +3220,16 @@ body.photo-dim .stage-fill { opacity: 0.06; }
 .cd-head { display: grid; gap: 4px; margin-bottom: 8px; text-align: center; }
 .cd-rules { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; color: var(--muted); font-size: 13px; }
 .cd-head .cd-left { margin: 0; color: var(--amber); font-weight: 800; }
+
+/* ---------- 동료 (HUD 줄 · 탐색) ---------- */
+.hud-party { display: flex; gap: 6px; margin-top: 6px; }
+.party-ico { width: 30px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: rgba(0, 0, 0, 0.45); font-size: 17px; line-height: 1; cursor: pointer; }
+.party-ico.st-away { opacity: 0.55; border-style: dashed; }
+.party-ico.st-gone, .party-ico.st-dead { opacity: 0.3; filter: grayscale(1); }
+.party-ico.st-dead { border-color: var(--red-deep); }
+.party-note { margin: 8px 0 0; color: #f1e6cf; font-size: 15px; line-height: 1.55; word-break: keep-all; }
+.party-note.danger { color: var(--red); font-weight: 800; }
+.explore-loc .loc-name, .explore-rest .loc-name { font-weight: 800; }
+.loc-meta { display: flex; gap: 10px; align-items: center; color: var(--muted); font-size: 14px; }
+.loc-risk { color: var(--red); letter-spacing: 0.05em; }
+.loc-loot { letter-spacing: 0.1em; }

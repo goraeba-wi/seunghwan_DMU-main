@@ -42,6 +42,7 @@ function passDay() {
     if (state.flags.includes('lateStart') && DECISION.lateStay.days.includes(state.day)) {
       Object.entries(DECISION.lateStay.effects).forEach(([k, v]) => changeBar(k, v));
     }
+    partyDay(); // 동료: 식량 추가 감소 · 하린이 🧠 · 고양이 외출 (js/explore.js)
   }
   state.history[state.day] = snapshotBars();
 }
@@ -142,33 +143,33 @@ function cardLog(text) {
 
 // 판정 성공 확률: 50% + (능력치 - 목표) × 2%, 15% ~ 85%
 function rollChance(roll) {
-  const p = ROLL.base + (val(roll.stat) - roll.target) * ROLL.perPoint;
+  const p = ROLL.base + (val(roll.stat) - roll.target) * ROLL.perPoint + (roll.stat === 'judgment' && partyWith('minjae') ? PARTY_FX.minjaeJudge : 0);
   return Math.max(ROLL.min, Math.min(ROLL.max, p));
 }
 
-function renderCard(step) {
+function renderCard(step, forced) { // forced: 밤 사건 카드 (js/explore.js)
   state.time = '';
   state.situation = null;
   setHud(3);
   const d = deckInfo(step.deck);
   setMood(d.mood);
-  const drawn = drawCard(step.deck);
+  const drawn = forced || drawCard(step.deck);
   const card = drawn && resolve(drawn); // 카드 variants (조건에 따라 본문이 바뀜)
   if (!card) { // 뽑을 카드가 없으면 하루만 흘려보냄
     next();
     return;
   }
-  const passed = DAYS_PASSED[step.days];
+  const passed = forced ? '' : DAYS_PASSED[step.days];
   // 대합실 노인의 길을 받았으면 첫 길 카드 맨 앞에 한 줄
   let cardText = card.text;
-  if (step.deck === 'road' && state.flags.includes('oldManMap') && !state.oldManLinked) {
+  if (!forced && step.deck === 'road' && state.flags.includes('oldManMap') && !state.oldManLinked) {
     state.oldManLinked = true;
     cardText = ['노인이 그려 준 길을 따라 걸었다.', ...toList(card.text)];
   }
   const choices = card.choices.map(resolve);
   showScene(`
     <div class="day-card">
-      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>${d.label}</span>${passed ? `<b>${passed}</b>` : ''}</p>
+      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>${forced ? '🌙 밤' : d.label}</span>${passed ? `<b>${passed}</b>` : ''}</p>
       <h2 class="q-text">${storyLines(cardText).map((l) => `<span class="q-line">${l}</span>`).join('')}</h2>
     </div>
     <div class="choices" id="choices">
@@ -209,6 +210,8 @@ function onCardChoose(choice, btn, forced) {
   addTo(state.flags, choice.setsFlag);
   addRel(choice.rel);
   if (choice.recall) addMemory(choice.recall, choice.rel ? 5 : 4);
+  syncParty(); // 밤 사건으로 동료가 합류하면 HUD 바로
+  renderParty();
   state.answered += 1;
 
   const finish = (outcome) => {

@@ -189,12 +189,14 @@ function buildSteps() {
       add({ kind: 'radio', key: 'radio', stage: 3, when: { items: ['radio'] } }); // 📻 라디오 주파수
     }
     if (no === 5) { // 떠날 결심 (일지 10 과 ⑤ 사이)
+      add({ kind: 'question', key: 'harinGo', stage: 3, when: { flags: ['harinParty'] }, data: HARIN_GO }); // 하린이를 보낼까 데려갈까
       add({ kind: 'question', key: 'decision', stage: 3, data: DECISION });
       addCards('decision');
     }
     if (no === 7) add({ kind: 'watch', key: 'watch', stage: 3 }); // 야간 경계 (일지 12 와 ⑦ 사이)
     add({ kind: 'question', key: `s${no}`, stage: 3, tag: `상황 ${CIRCLED[no - 1]}`, num: ++num, data: q });
     if (no === 5) ROUTE_SCENES.forEach((r) => add({ kind: 'question', key: r.key, stage: 3, when: { flags: [r.flag] }, data: r })); // 경로별 장면
+    if (no === 3) add({ kind: 'question', key: 'harinStay', stage: 3, when: { flags: ['helpedKid'] }, data: HARIN_STAY }); // 하린이를 데리고 있을까
     if (no === 6) add({ kind: 'storeroom', key: 'storeroom', stage: 3, when: { flags: ['joinedGroup'] } }); // 편의점 창고
     if (EVENTS.afterSituations.includes(no)) add({ kind: 'event' });
     addCards(`s${no}`);
@@ -573,6 +575,7 @@ function renderHudInv() {
   }
   renderBag();
   renderBars();
+  renderParty();
 }
 
 function hideHud() {
@@ -628,6 +631,7 @@ function renderStep() {
     endGame();
     return;
   }
+  syncParty(); // 동료 상태 → withMinjae 등 플래그 (장면 조건에 씀)
   document.body.classList.toggle('in-game', step.kind !== 'result');
   document.body.classList.toggle('photo-red', step.kind === 'stairs'); // 15층 계단: 어둡고 붉은 사진
   const dimImg = step.data && step.data.photoDim && SCENE_IMAGES[step.data.image];
@@ -639,7 +643,7 @@ function renderStep() {
   else if (step.kind === 'news') renderNews();
   else if (step.kind === 'packing') renderPacking(step);
   else if (step.kind === 'unpack') renderUnpack();
-  else if (step.kind === 'card') renderCard(step);
+  else if (step.kind === 'card') renderExplore(step); // 하루 탐색 (js/explore.js)
   else if (step.kind === 'march') renderMarch(step);
   else if (step.kind === 'gymdoor') renderGymDoor();
   else if (step.kind === 'roof') renderRoof();

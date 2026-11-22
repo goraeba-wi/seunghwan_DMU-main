@@ -96,7 +96,8 @@ const JOURNALS = [
   {
     before: 's4', date: '2026년 11월 6일 금요일', weather: '맑음', dday: 'D+3',
     lines: [
-      { when: { flags: ['helpedKid'] }, text: '하린이는 1301호 집에서 지내기로 했다. 헤어지기 전, 하린이가 작게 손을 흔들었다.' },
+      { when: { flags: ['harinParty'] }, text: '하린이가 내 침대에서 잠들었다. 나는 소파에서 현관문을 지켰다.' },
+      { when: { flags: ['helpedKid'], not: { flags: ['harinParty'] } }, text: '하린이는 1301호 집에서 지내기로 했다. 헤어지기 전, 하린이가 작게 손을 흔들었다.' },
       { when: { flags: ['ignoredKid'] }, text: '하린이네 쪽은 하루 종일 조용했다. 생각하지 않으려고 했다.' },
       { when: { flags: ['sharedKid'] }, text: '라면은 반씩 나눴지만, 하린이를 집에 들이지는 않았다. 저녁에 1301호 문이 열리고 닫히는 소리가 들렸다.' },
       '아파트는 점점 조용해졌다. 복도 불은 밤새 꺼졌다 켜졌다를 반복했다.',
@@ -122,7 +123,7 @@ const JOURNALS = [
       { when: { not: { flags: ['lateStart'] } }, text: '체육관까지 4km. 그 4km를 사흘째 가고 있다.' },
       { when: { flags: ['lateStart'] }, text: '이틀을 더 버틴 대가로, 쉬지 않고 걸어야 했다.' },
       '낮에는 숨고, 해 질 녘에만 움직였다.',
-      { when: { flags: ['kongi'] }, text: '콩이가 앞장서 걷는다. 모퉁이마다 멈춰 서서 냄새를 맡고, 괜찮으면 꼬리를 흔든다.' },
+      { when: { flags: ['withKongi'] }, text: '콩이가 앞장서 걷는다. 모퉁이마다 멈춰 서서 냄새를 맡고, 괜찮으면 꼬리를 흔든다.' },
       { when: { below: { supply: 1 } }, text: '마지막으로 제대로 먹은 게 언제인지 기억나지 않는다.' },
       '가방은 점점 가벼워지고, 발은 점점 무거워졌다.',
       '오후 6시, 셔터가 반쯤 내려간 편의점 불빛이 보였다.',
@@ -135,7 +136,7 @@ const JOURNALS = [
       { when: { flags: ['joinedGroup'] }, text: '편의점 무리와 지낸 지 나흘. 강 사장은 무뚝뚝하지만 밥은 꼬박꼬박 챙겨 줬다.' },
       { when: { not: { flags: ['joinedGroup'] } }, text: '민재와 둘이 빈 사무실 건물에 숨어든 지 나흘째다.' },
       '창밖으로 첫눈이 내렸다. 이런 때에도 눈은 예쁘다.',
-      { when: { flags: ['kongi'] }, text: '콩이는 밤마다 문 앞을 지킨다. 누구보다 먼저 귀를 세운다.' },
+      { when: { flags: ['withKongi'] }, text: '콩이는 밤마다 문 앞을 지킨다. 누구보다 먼저 귀를 세운다.' },
       { when: { flags: ['wentAlone'] }, text: '혼자 가겠다고 한 건 나였다. 민재는 한 번도 그 얘기를 꺼내지 않았다.' },
       { when: { flags: ['shakyJoin'] }, text: '강 사장은 아직 나를 반쯤만 믿는 눈치다. 배급 때마다 내 몫을 한 번 더 세어 본다.' },
       '꿈에 엄마가 김치통을 들고 서 있었다.',
