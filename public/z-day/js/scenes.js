@@ -145,7 +145,12 @@ function renderQuestion(step) {
     renderQuestionGame(step, q);
     return;
   }
-  const choices = q.choices.filter((c) => meets(c.requires)).map(resolve);
+  let choices = q.choices.filter((c) => meets(c.requires)).map(resolve);
+  if (q.secretMax) { // 숨겨진 선택지가 많으면 우선순위가 높은 것만
+    const keep = choices.filter((c) => c.secretRank).sort((a, b) => a.secretRank - b.secretRank).slice(0, q.secretMax);
+    choices = choices.filter((c) => !c.secretRank || keep.includes(c));
+  }
+  const compact = choices.length >= 6; // 선택지가 많으면 설명 줄 · 동료 말풍선 없이 간결하게 (한 화면)
   // 선택지 앞 작은 선택 (P4 엄마 문자): 고르면 본래 선택지가 나타남
   const preKey = `${step.key}:pre`;
   const pre = q.preChoice && !(state.mgDone || (state.mgDone = {}))[preKey] ? q.preChoice : null;
@@ -178,12 +183,12 @@ function renderQuestion(step) {
     ${chatHtml}
     <h2 class="q-text${reveal ? ' reveal' : ''}">${textHtml}</h2>
     ${stagedHtml}
-    ${partySayHtml(sceneContext(q, choices))}
+    ${compact ? '' : partySayHtml(sceneContext(q, choices))}
     ${q.destInfo ? `<ul class="dest-list" aria-label="갈 수 있는 곳">${DEST_LIST.map((d) => {
       const open = meets(d.when);
       return `<li class="${open ? 'open' : 'locked'}"><b>${d.emoji} ${d.name}</b>${open ? '' : `<span>${d.hint}</span>`}</li>`;
     }).join('')}</ul>` : ''}
-    <div class="choices${fx.chatChoices ? ' choices-chat' : ''}${pre ? ' pre-on' : ''}" id="choices">
+    <div class="choices${fx.chatChoices ? ' choices-chat' : ''}${pre ? ' pre-on' : ''}${compact ? ' choices-compact' : ''}" id="choices">
       ${pre ? pre.choices.map((c, i) => `
         <button class="choice pre-choice" data-p="${i}">
           <span class="choice-key" aria-hidden="true">${String.fromCharCode(65 + i)}</span>
@@ -205,13 +210,13 @@ function renderQuestion(step) {
             ${c.tag ? `<span class="choice-tag">${c.tag}</span>` : ''}
             ${locked && c.disabledText ? `<span class="choice-note">${c.disabledText}</span>` : ''}
             ${c.warn && meets(c.warn.when) ? `<span class="choice-warn">${c.warn.text}</span>` : ''}
-            ${locked ? '' : choiceMetaHtml(c)}
+            ${locked || compact ? '' : choiceMetaHtml(c)}
           </span>
           ${choiceBarsHtml(c)}${checkIconHtml(c.check && c.check.stat)}
         </button>`;
       }).join('')}
     </div>
-  `, '', { photo: q.image, staged });
+  `, '', { photo: q.image, staged, min: compact ? 0.16 : undefined });
 
   $app.querySelectorAll('.choice:not(.locked):not(.pre-choice)').forEach((btn) => {
     btn.addEventListener('click', () => onChoose(choices[Number(btn.dataset.i)], btn));

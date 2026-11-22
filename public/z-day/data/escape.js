@@ -90,7 +90,7 @@ const ROUTE_SCENES = [
 // ⑧ 숨겨진 선택지: 대합실 노인이 알려 준 하수도 길 (사망 없음 · 체육관 문 건너뜀)
 STEP3_SITUATIONS.find((q) => q.image === 'gym').choices.push({
   text: '🚩 노인이 말한 하수도 길로 간다', recall: '노인이 그려 준 하수도 길로 체육관에 닿았다.', effects: { judgment: 5 },
-  requires: { flags: ['oldManMap'] }, setsFlag: 'sewer',
+  requires: { flags: ['oldManMap'] }, setsFlag: 'sewer', secretRank: 1,
   resultText: '하수도 냄새를 견디며 걸었다. 맨홀을 밀어 올리자 체육관 뒷마당이었다.',
   variants: [{ when: { not: { flags: ['leftFriend'] } }, resultText: '다리를 다친 민재를 부축하고, 하수도 냄새를 견디며 걸었다. 맨홀을 밀어 올리자 체육관 뒷마당이었다.' }],
 });

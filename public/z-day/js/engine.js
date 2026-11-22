@@ -565,6 +565,7 @@ function showScene(html, extraClass = '', opts = {}) {
     `scene ${extraClass}`.trim());
   curScene.key = opts.photo || null;
   curScene.cap = opts.cap || PHOTO_CAP;
+  curScene.min = opts.min || PHOTO_MIN; // 선택지가 많은 장면은 사진을 더 줄일 수 있음
   fitPortrait();
 }
 
@@ -865,7 +866,7 @@ function fitPortrait() {
   const hasPhoto = !!(key && SCENE_IMAGES[key]) && imgOk[key] !== false;
   const ar = imgRatio[key] || 0.75;
   const maxSpace = hasPhoto ? Math.min(W / ar, H * curScene.cap) : 8;
-  const minSpace = Math.min(maxSpace, H * PHOTO_MIN);
+  const minSpace = Math.min(maxSpace, H * (curScene.min || PHOTO_MIN));
   const cs = getComputedStyle(panel);
   const pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
   const inner = panel.querySelector('.panel-inner');

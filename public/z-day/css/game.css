@@ -3282,3 +3282,9 @@ body .panel .explore-list .choice { min-height: 0; padding-top: 8px; padding-bot
 .explore-loc .loc-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .explore-loc .loc-meta { flex-wrap: nowrap; overflow: hidden; }
 .loc-meta .loc-risk, .loc-meta .loc-loot { flex: none; white-space: nowrap; }
+
+/* 선택지 6개 이상 (⑧ 등): 간결한 모양 · 한 화면에 */
+body .panel .choices.choices-compact { gap: 7px; }
+body .panel .choices.choices-compact .choice { min-height: 0; padding-top: 9px; padding-bottom: 9px; font-size: 15.5px; }
+body .panel .choices.choices-compact .choice-key { width: 28px; height: 28px; font-size: 14px; }
+body .panel .choices.choices-compact .choice-secret { display: none; }

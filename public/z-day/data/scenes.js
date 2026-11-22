@@ -467,6 +467,7 @@ const STEP3_SITUATIONS = [
       ],
     }],
     deathChance: [{ when: { flags: ['joinedGroup'] }, times: 0.5 }],
+    secretMax: 2, // 숨겨진 선택지는 secretRank 순으로 2개까지 (8초 제한 · 한 화면)
     choices: [
       {
         text: '민재를 업고 달린다', recall: '민재를 업고 달렸다.', effects: { coop: 15, stamina: -10 }, rel: { minjae: 2 },
@@ -496,17 +497,17 @@ const STEP3_SITUATIONS = [
       },
       {
         text: '📻 라디오로 구조 요청', recall: '라디오로 구조를 요청했다.', effects: { judgment: 10 },
-        requires: { items: ['radio'] }, setsFlag: 'radioCall',
+        requires: { items: ['radio'] }, setsFlag: 'radioCall', secretRank: 3,
         resultText: "'체육관 앞 생존자 있음!' 잠시 뒤, 옥상에서 조명탄이 올라갔다.",
       },
       {
         text: '🏏 맞서 싸운다', effects: { stamina: 10 },
-        requires: { items: ['bat'] }, removeItem: 'bat',
+        requires: { items: ['bat'] }, removeItem: 'bat', secretRank: 4,
         resultText: '배트가 부러질 때까지 길을 열었다. 사회인 야구 한 번 나간 보람이 있었다. 배트는 손잡이만 남았다.',
       },
       {
         text: '🚩 건너편 창문에서 누군가 손짓한다', recall: '하린이를 따라 지하 통로로 들어갔다.', effects: { coop: 10 }, rel: { harin: 1 },
-        requires: { flags: ['helpedKid'], not: { flags: ['withHarin'] } }, setsFlag: 'harinTunnel',
+        requires: { flags: ['helpedKid'], not: { flags: ['withHarin'] } }, setsFlag: 'harinTunnel', secretRank: 2,
         resultText: '하린이였다. 하린이가 알려 준 지하주차장 통로로, 1301호 가족이 문을 열어 줬다.',
       },
     ],
