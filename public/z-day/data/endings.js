@@ -9,7 +9,7 @@ const RESCUE_DAY = 20; // 구조 헬기가 오는 날 (11월 23일)
 // 닫히는 체육관 문 (⑧ 생존 직후. ⑧ 에서 하린이 지하 통로를 골랐으면 건너뜀)
 const GYM_DOOR = {
   time: '오전 11시 57분', image: 'gym', place: 'gym', mood: 'chase', moodFx: { intensity: 'max' },
-  text: '체육관 문이 닫히고 있다! 안에서 누군가 외친다. "빨리!"',
+  text: '체육관 문이 닫히고 있다! 안에서 누군가 외친다. "빨리!" 등 뒤로 좀비들이 발을 끄는 소리가 바짝 따라붙는다.',
   radioText: '조명탄을 본 구조대원들이 문 앞으로 뛰쳐나와 엄호했다.',
   success: '문이 닫히기 직전, 굴러 들어갔다.',
   fail: { effects: { health: -20 }, addStatus: 'scratched', text: '닫히는 문틈으로 몸을 비틀어 넣었다. 팔이 화끈거렸다.' },

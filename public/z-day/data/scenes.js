@@ -93,7 +93,7 @@ const STEP1_QUESTIONS = [
     day: -1, time: '밤 11시 50분', image: 'p4', imageFocus: '55% 35%', place: 'home', mood: 'daily',
     text: [
       '내일 출근 가방을 챙긴다.',
-      '뉴스 앵커가 말한다. "정부는 과도한 불안을 자제해 달라고 당부했습니다."',
+      '뉴스 앵커가 말한다. "원인 불명의 발열 환자가 전국에서 늘고 있습니다. 정부는 과도한 불안을 자제해 달라고 당부했습니다."',
       '아파트 단톡방에는 마스크를 어디서 샀냐는 얘기만 올라온다.',
       '당신의 가방에는 늘 이게 들어 있다.',
     ],
@@ -348,13 +348,13 @@ const STEP3_SITUATIONS = [
     }],
     choices: [
       {
-        text: '지하철 선로로 간다 (짧지만 칠흑같이 어둡다)', effects: { judgment: 5, luck: -5 },
+        text: '지하철 선로로 간다 (짧지만 칠흑같이 어둡다)', path: 'subway', effects: { judgment: 5, luck: -5 },
         death: { cause: 'darkness', when: { not: { items: ['flashlight'] }, below: { luck: 45 } }, chance: 0.3 },
         variants: [{ when: { items: ['flashlight'] }, tag: '🔦 손전등 덕분에' }],
         resultText: '멈춰 선 열차 옆을 지나 다음 역 계단으로 빠져나왔다.',
       },
       {
-        text: '큰길로 간다 (밝지만 좀비가 많다)', effects: { stamina: 10, calm: -5 },
+        text: '큰길로 간다 (밝지만 좀비가 많다)', path: 'road', effects: { stamina: 10, calm: -5 },
         death: { cause: 'chase', when: { below: { stamina: 35 } }, chance: 0.5 },
         resultText: '버려진 차들 사이로 세 시간을 뛰었다. 심장이 아직도 뛴다.',
         extras: [
@@ -363,7 +363,7 @@ const STEP3_SITUATIONS = [
         ],
       },
       {
-        text: '건물 옥상을 따라 간다', effects: { judgment: 10, stamina: -10 },
+        text: '건물 옥상을 따라 간다', path: 'roof', effects: { judgment: 10, stamina: -10 },
         resultText: '건물 사이 판자를 건널 때마다 아래를 보지 않으려 애썼다.',
       },
     ],
@@ -440,19 +440,19 @@ const STEP3_SITUATIONS = [
     // 시간 초과 → 효과 적용 후 fallback(id) 선택지와 같은 결과로 진행
     timeLimit: {
       seconds: 8, effects: { judgment: -10, calm: -10, mind: -10 },
-      resultText: '망설이는 사이 무리가 코앞까지 왔다. 버스 아래로 몸을 던지자 아스팔트에 턱이 갈렸다. 바로 옆으로 맨발들이 끌리며 지나갔다.',
+      resultText: '망설이는 사이 좀비들이 코앞까지 왔다. 버스 아래로 몸을 던지자 아스팔트에 턱이 갈렸다. 바로 옆으로 맨발들이 끌리며 지나갔다.',
       fallback: 'hide',
     },
     text: [
       '체육관이 보인다. 옥상에 헬기 착륙 표시가 그려져 있다. 남은 거리 200m.',
-      '그때 골목에서 무리가 쏟아져 나온다.',
+      '그때 골목에서 좀비들이 쏟아져 나온다. 찢어진 출근복, 한쪽으로 꺾인 목. 수십 개의 발이 아스팔트를 끈다.',
       '민재가 넘어졌다. 발목이 이상한 방향으로 꺾였다.',
       { when: { flags: ['joinedGroup'] }, text: '강 사장 무리가 반대편 건물에서 냄비를 두드리며 시선을 끈다.' },
     ],
     variants: [{
       when: { flags: ['leftFriend'] },
       text: [
-        '혼자 체육관 앞에 섰다. 남은 거리 200m. 그때 골목에서 무리가 쏟아져 나온다.',
+        '혼자 체육관 앞에 섰다. 남은 거리 200m. 그때 골목에서 좀비들이 쏟아져 나온다. 하얗게 탁한 눈들이 일제히 이쪽을 향한다.',
         { when: { flags: ['joinedGroup'] }, text: '강 사장 무리가 반대편 건물에서 냄비를 두드리며 시선을 끈다.' },
       ],
     }],

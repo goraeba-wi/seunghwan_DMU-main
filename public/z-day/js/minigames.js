@@ -957,9 +957,12 @@ Object.assign(MINIGAME_TYPES, {
       const tries = def.tries || 5;
       const fixed = def.prefill ? code[0] : '';
       body.innerHTML = `
+        <div class="cd-head">
+          <p class="cd-rules"><span>🟩 숫자·자리 맞음</span><span>🟨 숫자는 있지만 자리 다름</span><span>⬛ 없는 숫자</span></p>
+          <p class="cd-left">남은 기회 ${tries}번</p>
+        </div>
         <div class="cd-rows">${Array.from({ length: tries }, () => '<div class="cd-row"><span></span><span></span><span></span><b></b></div>').join('')}</div>
         <div class="cd-now" aria-live="polite"></div>
-        <p class="cd-left">남은 기회 ${tries}번</p>
         <div class="cd-pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0, '⌫', '확인'].map((k) => `<button type="button" class="mg-btn cd-key" data-k="${k}" disabled>${k}</button>`).join('')}</div>`;
       const rows = [...body.querySelectorAll('.cd-row')];
       const now = body.querySelector('.cd-now');

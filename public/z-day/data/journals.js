@@ -68,7 +68,8 @@ const JOURNALS = [
     before: 'supply', date: '2026년 11월 4일 수요일', weather: '비', dday: 'D+1',
     lines: [
       '대피 버스를 놓친 뒤로 하루 종일 집에만 있었다.',
-      '집이 털린 걸 보고 나서야, 15초 동안 챙긴 것이 내 전부라는 걸 알았다.',
+      { when: { not: { flags: ['verandaChecked'] } }, text: '집이 털린 걸 보고 나서야, 15초 동안 챙긴 것이 내 전부라는 걸 알았다.' },
+      { when: { flags: ['verandaChecked'] }, text: '털린 집에서 제일 먼저 한 일은, 도망칠 길을 찾는 것이었다.' },
       "정문의 군인들은 '단지 봉쇄'라는 말만 반복했다.",
       { when: { flags: ['protested'] }, text: '항의했던 사람들끼리 만든 단톡방이 생겼다.' },
       { when: { flags: ['sawOutside'] }, text: '철조망 너머에서 본 것이 자꾸 떠오른다.' },

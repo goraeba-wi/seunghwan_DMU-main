@@ -109,6 +109,8 @@ function drawCard(deck) {
     ? [state.flags.includes('joinedGroup') ? 'group' : 'solo', 'common']
     : [deck];
   let pool = CARDS.filter((c) => decks.includes(c.deck) && !state.usedCards.includes(c.id) && meets(c.when));
+  // 길 카드는 ⑤ 에서 고른 경로에 맞는 것만 (선로 · 큰길 · 옥상)
+  if (deck === 'road') pool = pool.filter((c) => (c.routes || ['road']).includes(state.path || 'road'));
   if (state.unpacked && state.bars.supply <= SURVIVAL.foodFirstAt) {
     const food = pool.filter(cardGivesFood);
     if (food.length) pool = food; // 남은 음식 카드가 없으면 평소대로
@@ -157,11 +159,17 @@ function renderCard(step) {
     return;
   }
   const passed = DAYS_PASSED[step.days];
+  // 대합실 노인의 길을 받았으면 첫 길 카드 맨 앞에 한 줄
+  let cardText = card.text;
+  if (step.deck === 'road' && state.flags.includes('oldManMap') && !state.oldManLinked) {
+    state.oldManLinked = true;
+    cardText = ['노인이 그려 준 길을 따라 걸었다.', ...toList(card.text)];
+  }
   const choices = card.choices.map(resolve);
   showScene(`
     <div class="day-card">
       <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>${d.label}</span>${passed ? `<b>${passed}</b>` : ''}</p>
-      <h2 class="q-text">${storyLines(card.text).map((l) => `<span class="q-line">${l}</span>`).join('')}</h2>
+      <h2 class="q-text">${storyLines(cardText).map((l) => `<span class="q-line">${l}</span>`).join('')}</h2>
     </div>
     <div class="choices" id="choices">
       ${choices.map((c, i) => {

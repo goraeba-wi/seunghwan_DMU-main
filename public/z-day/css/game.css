@@ -3215,3 +3215,8 @@ body.calm-fx .polaroid { transition: opacity 0.3s ease; }
 /* 털린 집 · 경로별 장면: 사진을 어둡게 (photoDim) */
 body.photo-dim .stage-pic { filter: brightness(0.42) saturate(0.6); }
 body.photo-dim .stage-fill { opacity: 0.06; }
+
+/* 자물쇠: 규칙과 남은 기회 (설명 카드를 봤어도 늘 보임) */
+.cd-head { display: grid; gap: 4px; margin-bottom: 8px; text-align: center; }
+.cd-rules { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; color: var(--muted); font-size: 13px; }
+.cd-head .cd-left { margin: 0; color: var(--amber); font-weight: 800; }

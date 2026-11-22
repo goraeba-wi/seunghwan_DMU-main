@@ -26,6 +26,30 @@ const CARD_DECKS = {
 };
 
 const CARDS = [
+  // ---------- 길 카드: 경로 전용 (routes: subway 선로 · road 큰길 · roof 옥상. 없으면 큰길) ----------
+  {
+    id: 'transfer', deck: 'road', routes: ['subway'], image: 'station',
+    text: ['환승 통로의 멈춘 에스컬레이터.', '위쪽에서 발을 끄는 소리가 내려온다.'],
+    choices: [
+      {
+        text: '에스컬레이터를 뛰어오른다',
+        roll: {
+          stat: 'stamina', target: 50,
+          success: { effects: { mind: 5 }, result: '숨이 턱까지 차도록 계단을 올랐다. 소리는 반대편 승강장 쪽이었다. 출구 표지판에 체육관 방향 화살표가 붙어 있었다.' },
+          fail: { effects: { health: -10 }, result: '중간에 발을 헛디뎌 정강이를 찧었다. 위쪽의 소리가 멈췄다. 숨을 참고 다시 아래로 내려왔다.' },
+        },
+      },
+      { text: '선로로 돌아가 다음 역까지 걷는다', effects: { health: -5, mind: -5 }, result: '레일 사이를 한 시간 넘게 걸었다. 불빛 밖은 끝없이 깜깜했다. 다음 역 계단 앞에서야 숨을 크게 쉬었다.' },
+    ],
+  },
+  {
+    id: 'waterTank', deck: 'road', routes: ['roof'], image: 'tent',
+    text: ['옥상 물탱크 옆에 빗물 받는 통이 있다.', '뚜껑 틈으로 낙엽이 떠 있다.'],
+    choices: [
+      { text: '끓여서 마신다', effects: { supply: 8, mind: 3 }, result: '깡통에 물을 담아 끓였다. 흙냄새가 났지만 목이 풀렸다. 남은 물은 페트병 두 개에 나눠 담았다.' },
+      { text: '건드리지 않는다', effects: { health: -3 }, result: '혹시 몰라 손대지 않았다. 입술이 갈라진 채 다음 건물로 판자를 놓았다.' },
+    ],
+  },
   // ---------- 집 카드 ----------
   {
     id: 'delivery', deck: 'home', image: 'door', imageFocus: '50% 45%',
@@ -82,7 +106,7 @@ const CARDS = [
     ],
   },
   {
-    id: 'lettuce', deck: 'home', image: 'packing',
+    id: 'lettuce', deck: 'home', image: 'robbed',
     text: ['베란다에 상추 화분 세 개가 남아 있다.'],
     choices: [
       { text: '뜯어 먹는다', effects: { supply: 6 }, result: '흙을 털고 상추 세 포기를 뜯었다. 소금도 없이 씹었는데 풀 냄새가 입안에 오래 남았다. 베란다에는 빈 화분 세 개만 나란히 남았다.' },
@@ -98,7 +122,7 @@ const CARDS = [
     ],
   },
   {
-    id: 'fridge', deck: 'home', image: 'packing', when: { flags: ['lateStart'] }, // 정전 뒤 (이틀 더 버틴 날)만
+    id: 'fridge', deck: 'home', image: 'robbed', when: { flags: ['lateStart'] }, // 정전 뒤 (이틀 더 버틴 날)만
     text: ['정전 이튿날. 냉장고 냄새가 심상치 않다.'],
     choices: [
       { text: '상한 걸 버린다', effects: { supply: -5, health: 5 }, result: '냉장고를 비우는 동안 숨을 참았다. 봉지를 세 겹으로 묶어 베란다 구석에 내놓았다. 아까운 마음보다 속이 편한 쪽이 더 컸다.' },
@@ -163,8 +187,8 @@ const CARDS = [
             game: {
               type: 'run', stat: 'stamina', goalLabel: '🏃 골목까지', intro: '들켰다! 좌우 버튼을 번갈아 눌러 달려라',
               fallback: { stat: '체력', min: 50 },
-              success: { result: '경보 소리를 향해 모여드는 그림자들을 등지고 골목으로 빠져나왔다.' },
-              fail: { effects: { health: -15 }, result: '발이 걸려 넘어졌다. 피 나는 다리를 끌고 담장 밑까지 기어가 숨었다.' },
+              success: { result: '경보 소리를 향해 좀비들이 모여들었다. 하나같이 고개가 꺾여 있었다. 그 틈에 골목으로 빠져나왔다.' },
+              fail: { effects: { health: -15 }, result: '발이 걸려 넘어졌다. 다친 다리를 끌고 담장 밑까지 기어가 숨었다.' },
             },
           },
         },
@@ -187,7 +211,7 @@ const CARDS = [
     ],
   },
   {
-    id: 'graffiti', deck: 'road',
+    id: 'graffiti', deck: 'road', routes: ['road', 'subway', 'roof'],
     text: ['벽에 붉은 글씨가 있다.', '\'체육관 → 3km 살아 있음\''],
     choices: [
       { text: '화살표를 따라간다', effects: { mind: 8 }, result: '골목을 돌 때마다 같은 붉은 화살표가 나타났다. 누군가 먼저 이 길을 지나갔다. 그것만으로 다리에 힘이 들어갔다.' },
@@ -195,7 +219,7 @@ const CARDS = [
     ],
   },
   {
-    id: 'dog', deck: 'road',
+    id: 'dog', deck: 'road', routes: ['road', 'subway'],
     text: ['목줄을 단 개가 꼬리를 흔들며 따라온다.'],
     choices: [
       { text: '데려간다', recall: '따라오던 개 콩이를 데려갔다.', setsFlag: 'kongi', effects: { mind: 10, supply: -5 }, result: '통조림 반을 덜어 주자 개가 그릇 바닥까지 핥았다. 밤에는 내 발치에 몸을 말고 잤다. 목줄에 적힌 이름은 \'콩이\'였다.' },
@@ -203,7 +227,7 @@ const CARDS = [
     ],
   },
   {
-    id: 'shower', deck: 'road',
+    id: 'shower', deck: 'road', routes: ['road', 'roof'],
     text: ['갑자기 비가 쏟아진다.'],
     choices: [
       { text: '빗물을 받는다', effects: { supply: 10, health: -8 }, result: '빗물로 물통을 다 채웠다. 젖은 옷이 마르지 않아 밤새 이가 덜덜 떨렸다. 새벽에는 이마가 뜨거웠다.' },
@@ -291,7 +315,7 @@ const CARDS = [
   },
   {
     id: 'supplyRun', deck: 'group',
-    text: ['강 사장이 사람을 모은다.', '"대형마트 간다. 같이 갈 사람."'],
+    text: ['강 사장이 사람을 모은다.', '"두 블록 건너 대형마트, 아직 안 털렸대."'],
     choices: [
       {
         text: '따라간다',
@@ -300,12 +324,12 @@ const CARDS = [
           success: { effects: { supply: 20 }, result: '카트 두 대를 가득 채워 돌아왔다. 바퀴 소리가 거리에 너무 크게 울려 내내 뒤를 돌아봤다. 문이 닫히고 나서야 다들 웃었다.' },
           fail: {
             effects: { health: -23 },
-            result: '돌아오는 길에 넘어져 정강이가 아스팔트에 쓸렸다. 누군가 내 팔을 붙잡아 끌었다. 길바닥에 쏟아진 통조림을 주우러 돌아간 사람은 없었다.',
+            result: '마트 주차장에서 좀비들이 쏟아져 나왔다. 카트를 버리고 거처까지 뛰다가 넘어져 정강이가 아스팔트에 쓸렸다. 누군가 내 팔을 붙잡아 끌었다. 주차장에 쏟아진 통조림을 주우러 돌아간 사람은 없었다.',
             game: {
-              type: 'run', stat: 'stamina', goalLabel: '🚪 거처 문까지', intro: '주차장에서 그림자들이 쏟아진다! 좌우 버튼을 번갈아 눌러 달려라',
+              type: 'run', stat: 'stamina', goalLabel: '🚪 거처 문까지', intro: '마트 주차장에서 좀비들이 쏟아진다! 좌우 버튼을 번갈아 눌러 달려라',
               fallback: { stat: '체력', min: 55 },
-              success: { result: '주차장 쪽에서 그림자들이 쏟아져 나왔다. 카트를 버리고 뛰었다. 숨이 끊어질 것 같을 때 거처 문이 열렸다.' },
-              fail: { effects: { health: -23 }, result: '주차장 쪽에서 그림자들이 쏟아져 나왔다. 뛰다가 넘어져 손바닥이 다 까졌다. 누군가 팔을 붙잡아 끌지 않았다면 일어나지 못했을 것이다.' },
+              success: { result: '마트 주차장에서 좀비들이 쏟아져 나왔다. 찢어진 출근복 차림으로 발을 끌며 다가왔다. 카트를 버리고 거처까지 뛰었다. 숨이 끊어질 것 같을 때 거처 문이 열렸다.' },
+              fail: { effects: { health: -23 }, result: '마트 주차장에서 좀비들이 쏟아져 나왔다. 카트를 버리고 거처까지 뛰다가 넘어져 손바닥이 다 까졌다. 누군가 팔을 붙잡아 끌지 않았다면 일어나지 못했을 것이다.' },
             },
           },
         },

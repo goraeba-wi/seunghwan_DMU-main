@@ -363,6 +363,7 @@ function resolveChoice(picked, btn, mgOk) {
   // 살아남으면 조건·확률이 맞는 extras 적용 (고르기 직전 상태로 판단)
   const extras = dead ? [] : toList(picked.extras)
     .filter((x) => meets(x.when) && rand() < (x.chance == null ? 1 : x.chance));
+  if (picked.path) state.path = picked.path; // ⑤ 경로 (길 카드)
   applyChoice(picked, btn);
   extras.forEach((x) => toList(x.loseItem).forEach(loseItem)); // 잃는 것 먼저 (빈 칸이 생기면 그 자리에 받음)
   renderHudInv();
