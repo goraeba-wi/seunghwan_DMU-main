@@ -27,5 +27,7 @@ const SCENE_IMAGES = {
   store:   { file: 'day8-store.webp',   alt: '셔터가 반쯤 내려간 편의점' },
   cough:   { file: 'day12-cough.webp',  alt: '촛불 하나 켜진 빈 사무실' },
   gym:     { file: 'day20-gym.webp',    alt: '멀리 보이는 체육관과 골목의 그림자들' },
+  checkpoint: { file: 'day10-checkpoint.webp', alt: '길을 막아선 군 검문소' }, // 아직 쓰는 장면 없음
+  pier:    { file: 'day15-pier.webp',    alt: '한강 선착장' },          // 아직 쓰는 장면 없음
   heli:    { file: 'day20-heli.webp',   alt: '체육관 옥상에 내려앉는 헬기' },
 };
