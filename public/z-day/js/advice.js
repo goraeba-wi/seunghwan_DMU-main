@@ -1,0 +1,243 @@
+// Z-DAY · 선택의 근거: 지금 필요한 것(HUD 한 줄 · ⭐) · 선택지 한 줄 설명 · 동료의 한마디 · 쓸모 있는 물건 표시
+// (일반 script 태그로 index.html 의 순서대로 로드. 최상위 const · function 은 모든 파일이 함께 씀)
+//  숫자는 보여 주지 않음. 동료의 한마디는 연출용 난수(Math.random)라 게임 결과에는 영향이 없음
+'use strict';
+
+/* ---------- 지금 필요한 것 ---------- */
+
+// 오늘 하루 🥫 감소량 (passDay 와 같은 계산)
+function dailyFoodLoss() {
+  const group = state.flags.includes('joinedGroup');
+  const long = state.flags.includes('destGym') || state.flags.includes('destStay');
+  const base = group ? SURVIVAL.dailySupplyGroup : long ? SURVIVAL.dailySupplyLong : SURVIVAL.dailySupply;
+  const party = Object.entries(PARTY_COST).reduce((s, [id, v]) => s + (partyWith(id) ? v : 0), 0);
+  return base + party;
+}
+
+function foodDays() {
+  return Math.floor(state.bars.supply / Math.max(1, dailyFoodLoss()));
+}
+
+// { food, heal, mind } 지금 급한 것 · warn: ⚠️ 한 줄 (가장 급한 것 하나)
+function needState() {
+  const n = { food: false, heal: false, mind: false, warn: '' };
+  if (!state || !state.unpacked) return n;
+  n.food = foodDays() <= 2;
+  n.heal = state.status.includes('scratched') || state.bars.health <= 35;
+  n.mind = state.bars.mind <= 30;
+  if (state.status.includes('scratched')) n.warn = '⚠️ 상처 치료 필요';
+  else if (state.bars.health <= 25) n.warn = '⚠️ 건강 위험';
+  else if (state.bars.mind <= 25) n.warn = '⚠️ 정신력 위험';
+  else if (partyWith('minjae') && state.day >= 9 && state.day <= 12 && !state.flags.includes('gaveMeds')) n.warn = '⚠️ 민재가 기침한다';
+  return n;
+}
+
+// 🎯 목적지와 남은 날
+function goalText() {
+  const f = state.flags;
+  const left = (d) => Math.max(0, d - Math.max(0, state.day));
+  const days = (d, label) => (left(d) ? `${label}까지 ${left(d)}일` : `오늘 ${label}`);
+  if (f.includes('destRiver') && !f.includes('boatMissed')) return `🎯 ⛴️ ${days(RIVER_BOARD.day, '배 출항')}`;
+  if (f.includes('destCheckpoint')) return `🎯 🪖 ${days(f.includes('lateStart') ? CHECKPOINT.lateDay : CHECKPOINT.day, '검문소')}`;
+  if (f.includes('destStay')) return `🎯 🏠 ${days(RESCUE_DAY, '구조')}`;
+  if (f.includes('destGym') || f.includes('boatMissed')) return `🎯 🚁 ${days(RESCUE_DAY, '헬기')}`;
+  const n = left(RESCUE_DAY);
+  return n ? `🚁 구조까지 ${n}일` : '🚁 오늘 구조';
+}
+
+const $hudNeed = document.getElementById('hudNeed');
+function renderNeed() {
+  if (!$hudNeed) return;
+  if (!state || !state.countdownOn) { $hudNeed.hidden = true; return; }
+  const parts = [goalText()];
+  if (state.unpacked) {
+    const d = foodDays();
+    parts.push(`<span class="${d <= 2 ? 'need-low' : ''}">🥫 약 ${d}일치</span>`);
+  }
+  const w = needState().warn;
+  if (w) parts.push(`<span class="need-warn">${w}</span>`);
+  $hudNeed.innerHTML = parts.join('<i aria-hidden="true">·</i>');
+  $hudNeed.hidden = false;
+}
+
+// 이 선택(또는 결과)이 무엇을 채워 주는지
+function choiceFills(c) {
+  const outs = [c, c.roll && c.roll.success, c.check && c.check.success, c.minigame && c.minigame.success].filter(Boolean);
+  const eff = (k) => outs.some((o) => ((o.effects || {})[k] || 0) > 0 || ((o.plus || {})[k] || 0) > 0);
+  const item = (id) => outs.some((o) => toList(o.addItem).includes(id) || toList(o.addItemPick).includes(id));
+  return { food: eff('supply') || item('can'), heal: eff('health') || item('firstAid'), mind: eff('mind') };
+}
+function needMatches(fills) {
+  const n = needState();
+  return (n.food && fills.food) || (n.heal && fills.heal) || (n.mind && fills.mind);
+}
+const NEED_TAG = '<span class="need-tag">⭐ 지금 필요한 것</span>';
+
+/* ---------- 선택지 한 줄 설명 (숫자 없이, 무엇을 걸고 무엇을 얻는지) ---------- */
+
+const STAT_WORD = {
+  luck: '운이 좋으면', stamina: '몸이 버텨 준다면', calm: '침착하게 버틴다면', judgment: '잘 판단한다면',
+  coop: '사람들이 믿어 준다면', prep: '준비가 돼 있다면',
+};
+const MG_WORD = {
+  run: '다리가 버텨야 한다', stealth: '멈출 때를 알아야 한다', hold: '숨을 참고 버텨야 한다', mash: '힘껏 버텨야 한다',
+  timing: '손이 정확해야 한다', balance: '중심을 잡아야 한다', light: '어둠 속에서 길을 찾아야 한다', memory: '길을 기억해야 한다',
+  drag: '손이 빨라야 한다', code: '단서를 떠올려야 한다', whack: '눈이 빨라야 한다', dial: '귀가 밝아야 한다',
+};
+const TRAIT = { prep: '준비성', judgment: '판단력', calm: '침착함', coop: '협동심', stamina: '체력', luck: '운' };
+
+function gainWords(o) {
+  if (!o) return [];
+  const e = { ...(o.effects || {}) };
+  Object.entries(o.plus || {}).forEach(([k, v]) => { e[k] = (e[k] || 0) + v; });
+  const w = [];
+  if (e.supply > 0 || toList(o.addItem).includes('can')) w.push('먹을 것');
+  if (e.health > 0) w.push('몸 회복');
+  if (e.mind > 0) w.push('마음의 여유');
+  toList(o.addItem).filter((id) => id !== 'can' && ITEMS[id]).forEach((id) => w.push(ITEMS[id].name));
+  if (o.addItemPick) w.push('쓸 만한 물건');
+  Object.entries(o.rel || {}).filter(([, v]) => v > 0).forEach(([k]) => w.push(`${REL[k].label}의 마음`));
+  return w;
+}
+// 잃는 것: 짧은 서술 ("다친다", "식량이 준다" …)
+function lossWords(o) {
+  if (!o) return [];
+  const e = { ...(o.effects || {}) };
+  Object.entries(o.plus || {}).forEach(([k, v]) => { e[k] = (e[k] || 0) + v; });
+  const w = [];
+  if (e.health < 0) w.push('다친다');
+  if (e.supply < 0) w.push('식량이 준다');
+  if (e.mind < 0) w.push('마음이 무거워진다');
+  if (o.removeItem) toList(o.removeItem).forEach((id) => ITEMS[id] && w.push(`${ITEMS[id].name}${objParticle(ITEMS[id].name)} 쓴다`));
+  Object.entries(o.rel || {}).filter(([, v]) => v < 0).forEach(([k]) => w.push(`${REL[k].label}${objSubject(REL[k].label)} 멀어진다`));
+  return w;
+}
+function traitWords(o) {
+  const e = (o && o.effects) || {};
+  const up = Object.keys(TRAIT).filter((k) => (e[k] || 0) > 0).map((k) => TRAIT[k]);
+  const down = Object.keys(TRAIT).filter((k) => (e[k] || 0) < 0).map((k) => TRAIT[k]);
+  return [up.length ? `${up.join('·')}이 자란다` : '', down.length ? `${down.join('·')}이 흐려진다` : ''].filter(Boolean).join(', ');
+}
+
+// 받침에 맞는 조사: 목록 + 을/를, 이름 + 은/는
+function objList(arr) {
+  const t = arr.join(' · ');
+  return t + objParticle(arr[arr.length - 1]);
+}
+function topicParticle(word) {
+  const ch = word.charCodeAt(word.length - 1);
+  return ch >= 0xac00 && ch <= 0xd7a3 && (ch - 0xac00) % 28 !== 0 ? '은' : '는';
+}
+
+function choiceHint(c) {
+  if (c.hint) return c.hint;
+  if (CHOICE_HINTS[c.text]) return CHOICE_HINTS[c.text];
+  if (c.gamble) return '무언가 얻을 수도 있지만, 문 밖에 뭐가 있는지 모른다';
+  const judge = c.roll || c.check;
+  const mg = c.minigame;
+  const join = (arr) => arr.join(' · ');
+  const obj = objList;
+  let s = '';
+  if (judge) {
+    const g = gainWords(judge.success).concat(gainWords(c));
+    const l = lossWords(judge.fail);
+    s = `${STAT_WORD[statKey(judge.stat)] || '잘 풀리면'} ${g.length ? join(g) : '헛걸음은 아니다'}${l.length ? ` · 아니면 ${l.join(', ')}` : ''}`;
+  } else if (mg) {
+    const l = lossWords(mg.fail);
+    s = `${MG_WORD[mg.type] || '해내야 한다'}${l.length ? ` · 실패하면 ${l.join(', ')}` : ''}`;
+  } else {
+    const g = gainWords(c);
+    const l = lossWords(c);
+    if (g.length && l.length) s = `${obj(g)} 얻지만, ${l.join(', ')}`;
+    else if (g.length) s = `${obj(g)} 얻는다`;
+    else if (l.length) s = `얻는 것 없이 ${l.join(', ')}`;
+    else s = traitWords(c);
+  }
+  if (c.death && meets(c.death.when)) s = `목숨이 걸린 선택 · ${s}`;
+  return s.trim();
+}
+
+/* ---------- 가진 물건이 쓸모 있을 때 ---------- */
+
+function choiceUses(c) {
+  const ids = [...toList(c.uses)];
+  if (c.minigame && c.minigame.lightItem) ids.push(c.minigame.lightItem);
+  if (c.minigame && c.minigame.bat) ids.push('bat');
+  if (c.gamble) ids.push('cat');
+  return [...new Set(ids)];
+}
+function usesHtml(c) {
+  return choiceUses(c).map((id) => {
+    const it = ITEMS[id];
+    if (!it) return '';
+    const has = state.items.includes(id);
+    return `<span class="choice-item ${has ? 'has' : 'miss'}">${it.emoji} ${it.name}${has ? `${objSubject(it.name)} 있다` : `${topicParticle(it.name)} 없다`}</span>`;
+  }).join('');
+}
+
+// 선택지 몸통 아래에 붙는 것: ⭐ · 물건 · 한 줄 설명
+function choiceMetaHtml(c) {
+  const hint = choiceHint(c);
+  const star = needMatches(choiceFills(c)) ? NEED_TAG : '';
+  const uses = usesHtml(c);
+  return star || uses || hint ? `<span class="choice-why">${star}${uses}${esc(hint)}</span>` : '';
+}
+
+/* ---------- 동료의 한마디 ---------- */
+
+const PARTY_SAY = {
+  minjae: {
+    danger: ['거기 너무 조용해. 느낌이 안 좋아.', '서두르지 말자. 한 번 더 보고 가.', '저 정도면 우리 둘로는 무리야.', '…나 다리 아직 괜찮아. 신경 쓰지 마.'],
+    help: ['도와주는 건 좋은데, 우리 먹을 것도 생각해.', '할 수 있으면 하자. 대신 오래는 안 돼.'],
+    hungry: ['식량 계산해 봤는데, 이대로면 며칠 못 가.', '오늘은 먹을 거부터 구하자.'],
+    calm: ['여긴 괜찮을 거야. 아마도.', '이럴 때 회사 엑셀이 그립네.', '잠깐 앉았다 가자.'],
+  },
+  harin: {
+    danger: ['무서워요… 다른 데로 가면 안 돼요?', '저기 뭐가 움직였어요.', '저 손 꼭 잡고 있을게요.'],
+    help: ['그 사람 도와주면 안 돼요?', '혼자 있으면 무서울 거예요.', '엄마도 누가 도와줬으면 좋겠어요.'],
+    hungry: ['배고파요…', '라면 냄새 나는 것 같아요.', '저 조금만 먹어도 돼요.'],
+    calm: ['오늘은 조용하네요.', '엄마도 지금 밥 먹고 있을까요?', '저 이제 안 무서워요. 조금.'],
+  },
+  kongi: {
+    danger: ['콩이가 낮게 으르렁거린다.', '콩이가 귀를 납작하게 눕히고 뒷걸음질 친다.', '콩이가 앞발로 땅을 긁으며 한쪽만 노려본다.'],
+    help: ['콩이가 꼬리를 흔들며 그쪽으로 코를 내민다.'],
+    hungry: ['콩이가 빈 그릇을 코로 민다.', '콩이가 가방 냄새를 킁킁 맡는다.'],
+    calm: ['콩이가 꼬리를 흔들며 앞장선다.', '콩이가 내 발치에 엎드린다.'],
+  },
+  cat: {
+    danger: ['고양이가 털을 곤두세우고 가방 속으로 숨는다.', '고양이가 한쪽을 노려보며 꼬리를 부풀린다.'],
+    help: ['고양이가 그쪽을 한 번 보고 하품을 한다.'],
+    hungry: ['고양이가 작게 울며 발목에 머리를 비빈다.'],
+    calm: ['고양이가 햇볕 드는 쪽으로 몸을 길게 늘인다.', '고양이가 가방 위에서 눈을 가늘게 뜬다.'],
+  },
+};
+const ANIMAL = { kongi: true, cat: true };
+const saidLines = new Set();
+
+// danger: 위험한 장면인지 · help: 누군가를 돕는 선택이 있는지
+function partySayHtml({ danger = false, help = false } = {}) {
+  if (!state) return '';
+  const ids = PARTY_ORDER.filter(partyWith);
+  if (!ids.length) return '';
+  let mood = needState().food ? 'hungry' : danger ? 'danger' : help ? 'help' : 'calm';
+  if (Math.random() < 0.2) mood = mood === 'danger' ? 'calm' : mood === 'calm' ? 'danger' : mood; // 동료도 가끔 틀림
+  const order = mood === 'help' || mood === 'hungry' ? ['harin', 'minjae', 'kongi', 'cat'] : mood === 'danger' ? ['kongi', 'cat', 'minjae', 'harin'] : ids;
+  const cands = order.filter((id) => ids.includes(id));
+  const who = Math.random() < 0.6 ? cands[0] : cands[Math.floor(Math.random() * cands.length)];
+  const pool = (PARTY_SAY[who][mood] || PARTY_SAY[who].calm).filter((l) => !saidLines.has(l));
+  const line = (pool.length ? pool : PARTY_SAY[who][mood] || PARTY_SAY[who].calm)[Math.floor(Math.random() * (pool.length || 1))];
+  if (!line) return '';
+  saidLines.add(line);
+  if (saidLines.size > 30) saidLines.clear();
+  const p = PARTY[who];
+  return ANIMAL[who]
+    ? `<p class="party-say animal"><span aria-hidden="true">${p.emoji}</span> ${esc(line)}</p>`
+    : `<p class="party-say"><b>${p.emoji} ${p.name}</b> "${esc(line)}"</p>`;
+}
+
+// 장면이 위험한지 · 돕는 선택이 있는지 (질문 장면 · 카드)
+function sceneContext(q, choices) {
+  const danger = ['dread', 'chase'].includes(q.mood) || choices.some((c) => (c.death && meets(c.death.when)) || c.gamble || (c.roll && c.roll.fail && c.roll.fail.game));
+  const help = choices.some((c) => Object.values(c.rel || {}).some((v) => v > 0) || toList(c.setsFlag).includes('helpedKid'));
+  return { danger, help };
+}

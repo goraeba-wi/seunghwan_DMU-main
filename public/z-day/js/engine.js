@@ -612,7 +612,7 @@ function dayLabel(day) {
 function renderHudInv() {
   $hudDay.textContent = `${dayLabel(state.day)}${state.time ? ` · ${state.time}` : ''}`;
   // 🚁 구조까지 남은 날 (긴급속보가 끝난 뒤부터)
-  $hudRescue.hidden = !state.countdownOn;
+  $hudRescue.hidden = true; // 🎯 남은 날은 막대 아래 '지금 필요한 것' 한 줄로 (js/advice.js)
   if (state.countdownOn) {
     const left = Math.max(0, RESCUE_DAY - Math.max(0, state.day));
     $hudRescue.textContent = left ? `🚁 구조까지 ${left}일` : '🚁 오늘 구조';
@@ -620,6 +620,7 @@ function renderHudInv() {
   renderBag();
   renderBars();
   renderParty();
+  renderNeed();
 }
 
 function hideHud() {

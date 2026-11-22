@@ -99,7 +99,7 @@ const STEP1_QUESTIONS = [
     ],
     choices: [
       {
-        text: '휴대폰 하나면 충분하다', effects: { prep: -15 },
+        text: '휴대폰 하나면 충분하다', effects: { prep: -15, calm: 10 },
         resultText: '가방이 가볍다. 마음도 가볍다. 아직은.',
       },
       {
@@ -180,7 +180,6 @@ const ROBBED_SCENE = {
     { when: { not: { items: ['cat'] } }, text: '소파 위에 있던 고양이도 보이지 않았다. 열린 문으로 나간 것 같았다.' },
   ],
   choices: [
-    { text: '가방을 내려놓는다', variants: [{ when: { not: { items: ['cat'] } }, setsFlag: 'catLeft' }] },
     {
       text: '현관문부터 고친다', effects: { mind: 5 }, variants: [{ when: { not: { items: ['cat'] } }, setsFlag: 'catLeft' }],
       resultText: '부서진 걸쇠를 테이프로 감았다. 그래도 문이 잠기는 소리에 마음이 놓였다.',
@@ -353,7 +352,7 @@ const STEP3_SITUATIONS = [
     }],
     choices: [
       {
-        text: '지하철 선로로 간다 (짧지만 칠흑같이 어둡다)', path: 'subway', effects: { judgment: 5, luck: -5 },
+        text: '지하철 선로로 간다 (짧지만 칠흑같이 어둡다)', path: 'subway', uses: ['flashlight'], effects: { judgment: 5, luck: -5 },
         death: { cause: 'darkness', when: { not: { items: ['flashlight'] }, below: { luck: 45 } }, chance: 0.3 },
         variants: [{ when: { items: ['flashlight'] }, tag: '🔦 손전등 덕분에' }],
         resultText: '멈춰 선 열차 옆을 지나 다음 역 계단으로 빠져나왔다.',

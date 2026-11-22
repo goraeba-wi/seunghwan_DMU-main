@@ -133,22 +133,23 @@ function renderExplore(step) {
   showScene(`
     <div class="day-card">
       <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>탐색</span>${passed ? `<b>${passed}</b>` : ''}</p>
-      <h2 class="q-text"><span class="q-line">오늘은 어디로 갈까?</span>${opts.length ? '' : `<span class="q-line">${EXPLORE.empty}</span>`}</h2>
+      <h2 class="q-text explore-q"><span class="q-line">오늘은 어디로 갈까?${opts.length ? '' : ` ${EXPLORE.empty}`}</span></h2>
       ${notes.map((n) => `<p class="party-note">${n}</p>`).join('')}
     </div>
+    ${opts.length <= 2 ? partySayHtml({ danger: opts.some((l) => l.risk >= 3) }) : ''}
     <div class="choices explore-list" id="choices">
       ${opts.map((l, i) => `
         <button class="choice explore-loc" data-loc="${l.id}">
           <span class="choice-key" aria-hidden="true">${String.fromCharCode(65 + i)}</span>
           <span class="choice-body">
             <span class="loc-name">${l.emoji} ${l.name}</span>
-            <span class="loc-meta"><b class="loc-risk" aria-label="위험도 ${l.risk}">${'☠'.repeat(l.risk)}</b><span class="loc-loot" aria-label="얻을 것">${l.loot.join('')}</span></span>
+            <span class="loc-meta"><b class="loc-risk" aria-label="위험도 ${l.risk}">${'☠'.repeat(l.risk)}</b><span class="loc-loot" aria-label="얻을 것">${l.loot.join('')}</span>${locationNeed(l) ? NEED_TAG : ''}<span class="loc-hint">${RISK_HINTS[l.risk]}</span></span>
             ${l.risk >= 3 && partyWith('harin') ? '<span class="choice-note">👧 하린이는 데려갈 수 없다</span>' : ''}
           </span>
         </button>`).join('')}
       <button class="choice explore-rest" data-loc="rest">
         <span class="choice-key" aria-hidden="true">💤</span>
-        <span class="choice-body"><span class="loc-name">쉰다</span><span class="loc-meta">❤️ 🧠 회복 · 식량만 줄어듦</span></span>
+        <span class="choice-body"><span class="loc-name">쉰다</span><span class="choice-why">${(needState().heal || needState().mind) ? NEED_TAG : ''}${CHOICE_HINTS['쉰다']}</span></span>
       </button>
     </div>
   `, 'daycard explore', { photo: d.image, cap: 0.42 });
@@ -166,6 +167,12 @@ function renderExplore(step) {
 function locationGivesFood(loc) {
   const gives = (o) => !!o && ((o.effects || {}).supply || 0) > 0;
   return loc.choices.some((c) => gives(c) || (c.roll && gives(c.roll.success))) || gives(loc.harinGap);
+}
+
+// 장소의 얻을 것 아이콘이 지금 필요한 것과 맞는지
+function locationNeed(l) {
+  const n = needState();
+  return (n.food && l.loot.includes('🥫')) || (n.heal && (l.loot.includes('💊') || l.loot.includes('❤️'))) || (n.mind && l.loot.includes('🧠'));
 }
 
 function exploreRest(step) {
@@ -196,17 +203,18 @@ function renderLocation(step, loc) {
       ${pre.map((n) => `<p class="party-note">${n}</p>`).join('')}
       <h2 class="q-text">${lines.map((l) => `<span class="q-line">${l}</span>`).join('')}</h2>
     </div>
+    ${partySayHtml({ danger: loc.risk >= 2 })}
     <div class="choices" id="choices">
       ${choices.map((c, i) => `
         <button class="choice" data-i="${i}">
           <span class="choice-key" aria-hidden="true">${String.fromCharCode(65 + i)}</span>
-          <span class="choice-body"><span>${c.text}</span></span>
+          <span class="choice-body"><span>${c.text}</span>${choiceMetaHtml(c)}</span>
           ${choiceBarsHtml(c)}${checkIconHtml(c.roll && c.roll.stat)}
         </button>`).join('')}
       ${gap ? `
         <button class="choice secret" data-i="gap">
           <span class="choice-key" aria-hidden="true">👧</span>
-          <span class="choice-body"><span class="choice-secret">🔓 동료</span><span>하린이가 좁은 틈으로 들어간다</span></span>
+          <span class="choice-body"><span class="choice-secret">🔓 동료</span><span>하린이가 좁은 틈으로 들어간다</span>${choiceMetaHtml({ text: '하린이가 좁은 틈으로 들어간다', ...gap })}</span>
         </button>` : ''}
     </div>
   `, 'daycard', { photo: loc.image, cap: 0.42 });

@@ -178,6 +178,7 @@ function renderQuestion(step) {
     ${chatHtml}
     <h2 class="q-text${reveal ? ' reveal' : ''}">${textHtml}</h2>
     ${stagedHtml}
+    ${partySayHtml(sceneContext(q, choices))}
     ${q.destInfo ? `<ul class="dest-list" aria-label="갈 수 있는 곳">${DEST_LIST.map((d) => {
       const open = meets(d.when);
       return `<li class="${open ? 'open' : 'locked'}"><b>${d.emoji} ${d.name}</b>${open ? '' : `<span>${d.hint}</span>`}</li>`;
@@ -204,6 +205,7 @@ function renderQuestion(step) {
             ${c.tag ? `<span class="choice-tag">${c.tag}</span>` : ''}
             ${locked && c.disabledText ? `<span class="choice-note">${c.disabledText}</span>` : ''}
             ${c.warn && meets(c.warn.when) ? `<span class="choice-warn">${c.warn.text}</span>` : ''}
+            ${locked ? '' : choiceMetaHtml(c)}
           </span>
           ${choiceBarsHtml(c)}${checkIconHtml(c.check && c.check.stat)}
         </button>`;

@@ -173,6 +173,7 @@ function renderCard(step, forced) { // forced: 밤 사건 카드 (js/explore.js)
       <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>${forced ? '🌙 밤' : d.label}</span>${passed ? `<b>${passed}</b>` : ''}</p>
       <h2 class="q-text">${storyLines(cardText).map((l) => `<span class="q-line">${l}</span>`).join('')}</h2>
     </div>
+    ${partySayHtml(sceneContext({ mood: d.mood }, choices))}
     <div class="choices" id="choices">
       ${choices.map((c, i) => {
         const locked = !meets(c.enabledIf);
@@ -182,6 +183,7 @@ function renderCard(step, forced) { // forced: 밤 사건 카드 (js/explore.js)
           <span class="choice-body">
             <span>${c.text}</span>
             ${locked && c.disabledText ? `<span class="choice-note">${c.disabledText}</span>` : ''}
+            ${locked ? '' : choiceMetaHtml(c)}
           </span>
           ${choiceBarsHtml(c)}${checkIconHtml(c.roll && c.roll.stat)}
         </button>`;
