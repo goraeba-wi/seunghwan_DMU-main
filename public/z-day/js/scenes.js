@@ -134,7 +134,9 @@ function renderQuestion(step) {
   setHud(step.stage);
 
   // 상황 variant 적용 후, 조건이 맞는 선택지만 보여줌 (A, B, C... 는 보이는 것끼리 매김)
-  const q = resolve(step.data);
+  let q = resolve(step.data);
+  // 본문 뒤 미니게임이 끝났으면 이어지는 본문 (P1 USB)
+  if (q.textAfterGame && state.mgDone && state.mgDone[step.key]) q = { ...q, text: [...toList(q.text), ...q.textAfterGame] };
   state.situation = q;
   const fx = q.moodFx || {};
   setMood(q.mood, fx);

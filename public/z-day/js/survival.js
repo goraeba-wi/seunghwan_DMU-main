@@ -320,10 +320,12 @@ function renderEvent() {
 
   const isGood = rand() < EVENTS.goodChance;
   const pool = isGood ? EVENTS.good : EVENTS.bad;
-  // 이미 나온 이벤트는 제외
-  const candidates = pool.items.filter((e) => !state.usedEvents.includes(e.text));
+  // 이미 나온 이벤트는 제외 · 문장은 지금 있는 곳(집 · 길 · 거처)에 맞게
+  const candidates = pool.items.filter((e) => !state.usedEvents.includes(e.id));
   const ev = candidates[randInt(0, candidates.length - 1)];
-  state.usedEvents.push(ev.text);
+  state.usedEvents.push(ev.id);
+  const where = state.day >= 8 ? 'shelter' : state.unpacked && state.day >= 5 ? 'road' : 'home';
+  const evText = ev.text[where] || ev.text.home;
 
   // 막아 주는 아이템이 있으면 효과 없음
   const blocker = ev.negatedBy && state.items.includes(ev.negatedBy.item) ? ev.negatedBy : null;
@@ -333,7 +335,7 @@ function renderEvent() {
     <div class="event ${isGood ? 'event-good' : 'event-bad'}">
       <p class="event-title">${pool.title}</p>
       <div class="event-icon" aria-hidden="true">${ev.icon}</div>
-      <p class="event-text">${ev.text}</p>
+      <p class="event-text">${evText}</p>
       ${blocker ? `<p class="event-note">${ITEMS[blocker.item].emoji} ${blocker.text}</p>` : ''}
     </div>
     <div class="actions">

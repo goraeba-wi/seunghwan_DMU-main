@@ -62,7 +62,7 @@ function renderStoreroom() {
 
 function renderWatch() {
   const w = NIGHT_WATCH;
-  const host = showGameScene(w);
+  const host = showGameScene(resolve(w));
   runMinigame(host, w.game).then((ok) => {
     const out = ok ? w.success : w.fail;
     addMemory(ok ? '민재와 밤새 창가를 지켰다.' : '그림자를 놓쳤다. 민재가 대신 뛰쳐나갔다.', 4);

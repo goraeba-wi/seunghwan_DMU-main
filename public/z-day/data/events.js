@@ -2,16 +2,16 @@
 // (일반 script 태그로 index.html 의 순서대로 로드. 최상위 const · function 은 모든 파일이 함께 씀)
 'use strict';
 
-// resultText 가 있는 선택지는 문구를 이만큼 보여준 뒤 넘어감
+// resultText 가 있는 선택지는 문구를 이만큼 보여 준 뒤 넘어감
 const RESULT_TEXT_MS = 1500;
-// 사망했을 때 마지막 문구를 보여주는 시간
+// 사망했을 때 마지막 문구를 보여 주는 시간
 const DEATH_TEXT_MS = 2600;
 
 // 사인 (death.cause 에 쓰는 ID)
 const DEATH_CAUSES = {
   neighbor: {
     name: '이웃사랑',
-    finalText: '아주머니가 문을 열어준 순간, 그 뒤에 아저씨가 서 있었다.',
+    finalText: '아주머니가 문을 열어 준 순간, 그 뒤에 아저씨가 서 있었다.',
     hint: '몸이 조금만 더 튼튼했다면…',
   },
   curiosity: {
@@ -41,7 +41,7 @@ const DEATH_CAUSES = {
   },
   loyalty: {
     name: '과한 의리',
-    finalText: '민재는 무사히 체육관에 들어갔다. 당신은 돌아오지 못했다.',
+    finalText: '민재는 무사히 체육관에 들어갔다. 나는 돌아오지 못했다.',
     hint: '영웅이 되기엔 다리가 너무 무거웠다.',
   },
   unfit: {
@@ -85,7 +85,8 @@ const GAMBLE = {
   },
 };
 
-// 랜덤 이벤트
+// 랜덤 이벤트 (상황 ② 뒤 = 집, 상황 ⑥ 뒤 = 거처. 길 문장도 둠)
+//  text: { home, road, shelter } 장소에 맞는 문장 (서술체 과거형) · id: 한 판에 한 번만 나오게 기록하는 이름
 //  addItem         → 아이템 획득 (가방이 가득 차면 못 받음)
 //  negatedBy       → 이 아이템이 있으면 효과 없음, text 를 대신 보여줌
 const EVENTS = {
@@ -94,22 +95,60 @@ const EVENTS = {
   good: {
     title: '🍀 행운의 이벤트!',
     items: [
-      { icon: '🏪', text: '버려진 편의점을 발견했습니다', effects: { prep: 10 }, addItem: 'can' },
-      { icon: '📦', text: '비상식량 상자를 발견했습니다', effects: { luck: 10 }, addItem: 'can' },
-      { icon: '🚲', text: '멀쩡한 자전거를 발견했습니다', effects: { stamina: 5, luck: 5 } },
-      { icon: '🙋', text: '친절한 생존자가 도와줬습니다', effects: { coop: 10 } },
+      {
+        id: 'foodGift', icon: '🥫', effects: { prep: 10 }, addItem: 'can',
+        text: {
+          home: '베란다 밖으로 줄에 매단 봉지가 내려왔다. 위층 이웃이 보낸 통조림이었다.',
+          road: '버려진 편의점 계산대 밑에서 통조림 하나를 찾았다.',
+          shelter: '창고 선반 뒤에서 아무도 몰랐던 통조림 상자를 찾았다.',
+        },
+      },
+      {
+        id: 'ration', icon: '📦', effects: { luck: 10 }, addItem: 'can',
+        text: {
+          home: '옆집 칸막이 너머로 생수병 하나가 굴러왔다. 벽 너머에서 작게 "드세요" 소리가 났다.',
+          road: '길가에 떨어진 비상식량 상자를 주웠다.',
+          shelter: '누군가 문 앞에 비상식량 상자를 두고 갔다.',
+        },
+      },
+      {
+        id: 'legs', icon: '🦵', effects: { stamina: 5, luck: 5 },
+        text: {
+          home: '계단을 오르내리며 몸을 풀었다. 15층을 세 번 오르고 나니 숨이 덜 찼다.',
+          road: '멀쩡한 자전거를 발견했다. 한동안 발이 편했다.',
+          shelter: '창고 구석의 자전거를 고쳐 두었다. 바퀴가 돌아가는 소리에 다들 웃었다.',
+        },
+      },
+      {
+        id: 'kindness', icon: '🙋', effects: { coop: 10 },
+        text: {
+          home: '복도 건너편 집에서 문틈으로 손전등 신호를 보냈다. 서로 살아 있다는 걸 확인했다.',
+          road: '지나가던 생존자가 안전한 골목을 알려 주었다.',
+          shelter: '무리의 누군가가 내 몫까지 물을 떠다 주었다.',
+        },
+      },
     ],
   },
   bad: {
     title: '⚠️ 예상치 못한 상황',
     items: [
       {
-        icon: '🪫', text: '휴대폰 배터리가 5% 남았습니다', effects: { judgment: -5 },
-        negatedBy: { item: 'powerbank', text: '보조배터리로 충전했습니다' },
+        id: 'battery', icon: '🪫', effects: { judgment: -5 },
+        text: { home: '휴대폰 배터리가 5%밖에 남지 않았다.', road: '휴대폰 배터리가 5%밖에 남지 않았다.', shelter: '휴대폰 배터리가 5%밖에 남지 않았다.' },
+        negatedBy: { item: 'powerbank', text: '보조배터리로 충전했다' },
       },
-      { icon: '🦶', text: '발목을 삐끗했습니다', effects: { stamina: -10, health: -15 } },
-      { icon: '💥', text: '깨진 유리 소리에 깜짝 놀랐습니다', effects: { calm: -5, mind: -5 } },
-      { icon: '🎒', text: '가방 끈이 끊어졌습니다', effects: { prep: -10 } },
+      {
+        id: 'ankle', icon: '🦶', effects: { stamina: -10, health: -15 },
+        text: { home: '불 꺼진 계단에서 발목을 삐끗했다.', road: '깨진 보도블록에 발목을 삐끗했다.', shelter: '창고 계단을 내려가다 발목을 삐끗했다.' },
+      },
+      {
+        id: 'glass', icon: '💥', effects: { calm: -5, mind: -5 },
+        text: { home: '한밤중에 아래층에서 유리 깨지는 소리가 났다. 다시 잠들지 못했다.', road: '근처에서 유리 깨지는 소리가 났다. 담벼락에 붙어 숨을 죽였다.', shelter: '바깥에서 유리 깨지는 소리가 나자 다들 숨을 죽였다.' },
+      },
+      {
+        id: 'strap', icon: '🎒', effects: { prep: -10 },
+        text: { home: '가방 끈이 끊어졌다.', road: '가방 끈이 끊어졌다.', shelter: '가방 끈이 끊어졌다.' },
+      },
     ],
   },
 };

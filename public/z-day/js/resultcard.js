@@ -160,7 +160,13 @@ async function makeResultCard(r) {
     ctx.fillStyle = CARD.ink;
     y += 104;
   } else y += 120;
-  // N일 생존
+  // N일 생존 (0일차 사망은 "첫날을 넘기지 못했다")
+  if (!r.duration.count && e.result === 'dead') {
+    ctx.font = `60px ${CARD_FONT.title}`;
+    ctx.fillStyle = CARD.stamp;
+    ctx.fillText('첫날을 넘기지 못했다', mid, y);
+    ctx.fillStyle = CARD.ink;
+  } else {
   ctx.font = `110px ${CARD_FONT.title}`;
   const num = String(r.duration.count);
   const numW = ctx.measureText(num).width;
@@ -175,6 +181,7 @@ async function makeResultCard(r) {
   ctx.fillStyle = CARD.ink;
   ctx.font = `52px ${CARD_FONT.title}`;
   ctx.fillText(unit, sx + numW + 12, y);
+  }
   ctx.textAlign = 'center';
   // 사인
   if (e.result === 'dead') {

@@ -42,7 +42,7 @@ const CARDS = [
             game: {
               type: 'mash', stat: 'stamina', image: 'zombie', intro: '문틈으로 손이 들어왔다! 빠르게 연타해 뿌리쳐라',
               fallback: { stat: '체력', min: 55 },
-              success: { effects: { mind: -8 }, result: '문틈으로 들어온 손을 밀어내고 문을 걸어 잠갔다. 복도 쪽에서 한참 동안 손톱 긁는 소리가 났다.' },
+              success: { effects: { mind: -8 }, result: '문틈으로 들어온 손을 밀어내고 문을 걸어 잠갔다. 복도 쪽에서 손톱 긁는 소리가 오래 이어졌다.' },
               fail: { effects: { health: -15, mind: -10 }, result: '팔을 붙잡혔다가 겨우 뿌리쳤다. 문을 잠그고 나서야 손등이 찢어진 걸 알았다.' },
             },
           },
@@ -68,13 +68,13 @@ const CARDS = [
       {
         text: '먹을 것을 내준다', effects: { supply: -10 }, addItem: 'firstAid',
         enabledIf: { atLeast: { supply: 10 } }, disabledText: '내줄 먹을 게 없다',
-        result: '문틈으로 통조림을 내밀었다. 주름진 손이 구급상자를 밀어 넣고 말없이 문을 닫았다. 복도에 마른기침 소리가 한참 남아 있었다.',
+        result: '문틈으로 통조림을 내밀었다. 주름진 손이 구급상자를 밀어 넣고 말없이 문을 닫았다. 복도에 마른기침 소리가 오래 맴돌았다.',
       },
       { text: '답하지 않는다', effects: { coop: -5 }, result: '단톡방에 읽음 표시만 하나 늘었다. 한 시간 뒤 아저씨가 \'괜찮습니다\'라고 썼다. 그 뒤로 1401호의 글은 올라오지 않았다.' },
     ],
   },
   {
-    id: 'lastNews', deck: 'home', image: 'chat',
+    id: 'lastNews', deck: 'home', image: 'chat', when: { not: { flags: ['lateStart'] } }, // 정전 전 (11월 7일 낮)만
     text: ['정전 직전, TV가 마지막 뉴스를 내보낸다.'],
     choices: [
       { text: '끝까지 본다', effects: { mind: -8, judgment: 5 }, result: '앵커가 원고를 내려놓고 울기 시작했다. 화면 아래로 대피소 목록이 끝없이 흘러갔다. 우리 동네 이름은 끝내 나오지 않았다.' },
@@ -94,12 +94,12 @@ const CARDS = [
     text: ['새벽, 벽 너머에서 소리가 난다.', '똑똑똑, 쉬고, 똑똑.'],
     choices: [
       { text: '같은 박자로 답한다', effects: { mind: 12, coop: 5 }, result: '똑똑똑, 쉬고, 똑똑. 잠시 뒤 벽 너머에서 같은 박자가 돌아왔다. 옆집에도 누군가 살아서, 나처럼 벽에 귀를 대고 있다.' },
-      { text: '숨죽인다', effects: { mind: -5 }, result: '소리는 한참 뒤에 멎었다. 그 뒤로는 벽 쪽으로 돌아눕지 못했다. 다음 날 밤에는 아무 소리도 나지 않았다.' },
+      { text: '숨죽인다', effects: { mind: -5 }, result: '소리는 새벽녘에야 멎었다. 그 뒤로는 벽 쪽으로 돌아눕지 못했다. 다음 날 밤에는 아무 소리도 나지 않았다.' },
     ],
   },
   {
-    id: 'fridge', deck: 'home', image: 'packing',
-    text: ['정전 사흘째.', '집을 털어 간 사람들도 열어 보지 않은 냉장고 맨 아래 칸에서 냄새가 올라온다.'],
+    id: 'fridge', deck: 'home', image: 'packing', when: { flags: ['lateStart'] }, // 정전 뒤 (이틀 더 버틴 날)만
+    text: ['정전 이튿날. 냉장고 냄새가 심상치 않다.'],
     choices: [
       { text: '상한 걸 버린다', effects: { supply: -5, health: 5 }, result: '냉장고를 비우는 동안 숨을 참았다. 봉지를 세 겹으로 묶어 베란다 구석에 내놓았다. 아까운 마음보다 속이 편한 쪽이 더 컸다.' },
       {
@@ -116,7 +116,7 @@ const CARDS = [
     id: 'catCry', deck: 'home', image: 'door', imageFocus: '50% 45%', when: { items: ['cat'] },
     text: ['고양이가 밤새 현관을 보며 운다.'],
     choices: [
-      { text: '안아준다', effects: { mind: 10 }, result: '품에 안자 울음이 그르렁 소리로 바뀌었다. 작은 심장이 빠르게 뛰다가 조금씩 느려졌다. 그 박자를 세다가 잠들었다.' },
+      { text: '안아 준다', effects: { mind: 10 }, result: '품에 안자 울음이 그르렁 소리로 바뀌었다. 작은 심장이 빠르게 뛰다가 조금씩 느려졌다. 그 박자를 세다가 잠들었다.' },
       { text: '이불로 덮어 조용히 시킨다', effects: { mind: -3, calm: 5 }, result: '이불 밑에서 고양이가 몇 번 버둥대다 조용해졌다. 현관 너머로 무언가 끌리는 소리가 지나갔다. 고양이가 무엇을 보고 울었는지는 끝내 알 수 없었다.' },
     ],
   },
@@ -151,12 +151,12 @@ const CARDS = [
     id: 'alarm', deck: 'road',
     text: ['옆 차의 경보가 갑자기 울린다.'],
     choices: [
-      { text: '반대쪽으로 뛴다', effects: { health: -8 }, result: '경보를 등지고 숨이 넘어가도록 뛰었다. 연석에 걸려 무릎이 까졌다. 경보가 멎은 뒤에도 한참 동안 귀가 울렸다.' },
+      { text: '반대쪽으로 뛴다', effects: { health: -8 }, result: '경보를 등지고 숨이 넘어가도록 뛰었다. 연석에 걸려 무릎이 까졌다. 경보가 멎은 뒤에도 귀가 웅웅 울렸다.' },
       {
         text: '차 밑으로 숨는다',
         roll: {
           stat: 'calm', target: 50,
-          success: { effects: { mind: 5 }, result: '기름 냄새 나는 차 밑에서 숨을 참았다. 끌리는 발소리 여럿이 바로 옆을 지나갔다. 소리가 사라진 뒤에도 한참을 더 누워 있었다.' },
+          success: { effects: { mind: 5 }, result: '기름 냄새 나는 차 밑에서 숨을 참았다. 끌리는 발소리 여럿이 바로 옆을 지나갔다. 소리가 사라진 뒤에도 백까지 세고 나서야 기어 나왔다.' },
           fail: {
             effects: { health: -15, mind: -5 },
             result: '숨소리가 새어 나갔다. 차 밑으로 회색 손이 들어와 발목을 더듬었다. 반대편으로 굴러 나와 뛰는 동안 등 뒤에서 차가 흔들렸다.',
@@ -164,7 +164,7 @@ const CARDS = [
               type: 'run', stat: 'stamina', goalLabel: '🏃 골목까지', intro: '들켰다! 좌우 버튼을 번갈아 눌러 달려라',
               fallback: { stat: '체력', min: 50 },
               success: { result: '경보 소리를 향해 모여드는 그림자들을 등지고 골목으로 빠져나왔다.' },
-              fail: { effects: { health: -15 }, result: '발이 걸려 넘어졌다. 무릎이 찢어진 채로 한참을 기어서 숨었다.' },
+              fail: { effects: { health: -15 }, result: '발이 걸려 넘어졌다. 피 나는 다리를 끌고 담장 밑까지 기어가 숨었다.' },
             },
           },
         },
@@ -188,7 +188,7 @@ const CARDS = [
   },
   {
     id: 'graffiti', deck: 'road',
-    text: ['벽에 붉은 글씨가 있다.', '\'체육관 → 3km 살아있음\''],
+    text: ['벽에 붉은 글씨가 있다.', '\'체육관 → 3km 살아 있음\''],
     choices: [
       { text: '화살표를 따라간다', effects: { mind: 8 }, result: '골목을 돌 때마다 같은 붉은 화살표가 나타났다. 누군가 먼저 이 길을 지나갔다. 그것만으로 다리에 힘이 들어갔다.' },
       { text: '함정일 수 있다, 돌아간다', effects: { judgment: 5, health: -5 }, result: '화살표를 등지고 골목 세 개를 돌아갔다. 다리가 납덩이처럼 무거웠다. 누구 손인지 모를 글씨를 따라가는 것보다는 나았다.' },
@@ -300,12 +300,12 @@ const CARDS = [
           success: { effects: { supply: 20 }, result: '카트 두 대를 가득 채워 돌아왔다. 바퀴 소리가 거리에 너무 크게 울려 내내 뒤를 돌아봤다. 문이 닫히고 나서야 다들 웃었다.' },
           fail: {
             effects: { health: -23 },
-            result: '돌아오는 길에 넘어져 무릎이 찢어졌다. 누군가 내 팔을 붙잡아 끌었다. 길바닥에 쏟아진 통조림을 주우러 돌아간 사람은 없었다.',
+            result: '돌아오는 길에 넘어져 정강이가 아스팔트에 쓸렸다. 누군가 내 팔을 붙잡아 끌었다. 길바닥에 쏟아진 통조림을 주우러 돌아간 사람은 없었다.',
             game: {
               type: 'run', stat: 'stamina', goalLabel: '🚪 거처 문까지', intro: '주차장에서 그림자들이 쏟아진다! 좌우 버튼을 번갈아 눌러 달려라',
               fallback: { stat: '체력', min: 55 },
               success: { result: '주차장 쪽에서 그림자들이 쏟아져 나왔다. 카트를 버리고 뛰었다. 숨이 끊어질 것 같을 때 거처 문이 열렸다.' },
-              fail: { effects: { health: -23 }, result: '주차장 쪽에서 그림자들이 쏟아져 나왔다. 뛰다가 넘어져 무릎이 찢어졌다. 누군가 팔을 붙잡아 끌지 않았다면 일어나지 못했을 것이다.' },
+              fail: { effects: { health: -23 }, result: '주차장 쪽에서 그림자들이 쏟아져 나왔다. 뛰다가 넘어져 손바닥이 다 까졌다. 누군가 팔을 붙잡아 끌지 않았다면 일어나지 못했을 것이다.' },
             },
           },
         },
@@ -349,9 +349,9 @@ const CARDS = [
   // ---------- 거처 카드: 공통 ----------
   {
     id: 'photo', deck: 'common', when: { not: { flags: ['leftFriend'] } },
-    text: ['민재가 지갑에서 가족사진을 꺼냈다.'],
+    text: ['민재가 지갑에서 가족사진을 꺼냈다.', '딸은 아내와 대전 처가에 있다고 했다. 사태 날 아침 이후로 연락이 없다.'],
     choices: [
-      { text: '이야기를 들어준다', recall: '민재의 가족사진 이야기를 들어 줬다.', effects: { mind: 8, coop: 5 }, rel: { minjae: 1 }, setsFlag: 'heardPhoto', result: '민재의 딸은 일곱 살이라고 했다. 사진 속 아이는 앞니가 하나 빠져 있었다. 민재는 사진을 지갑에 넣고 한참 손으로 눌렀다.' },
+      { text: '이야기를 들어 준다', recall: '민재의 가족사진 이야기를 들어 줬다.', effects: { mind: 8, coop: 5 }, rel: { minjae: 1 }, setsFlag: 'heardPhoto', result: '민재의 딸은 일곱 살이라고 했다. 사진 속 아이는 앞니가 하나 빠져 있었다. 민재는 사진을 지갑에 넣고 그 위를 손바닥으로 꾹 눌렀다.' },
       { text: '먼저 잠든다', effects: { health: 5 }, result: '등을 돌리고 눈을 감았다. 꿈도 꾸지 않고 잤다. 아침에 보니 민재는 사진을 쥔 채 잠들어 있었다.' },
     ],
   },
@@ -390,3 +390,12 @@ const CARD_SCHEDULE = [
   { after: 's7', deck: 'shelter', day: 19, days: 3 },
 ];
 const DAYS_PASSED = { 2: '이틀이 흘렀다', 3: '사흘이 흘렀다' };
+
+// 빈 놀이터: 집에 두고 온 고양이(catLeft)면 성공 결과가 바뀜
+(() => {
+  const c = CARDS.find((x) => x.id === 'swing').choices.find((x) => x.text === '다가간다');
+  c.variants = [{
+    when: { flags: ['catLeft'] },
+    roll: { ...c.roll, success: { ...c.roll.success, result: '그네 위에 고양이가 웅크리고 있었다. 우리 집 고양이였다. 이름을 부르자 귀를 쫑긋하더니 골목으로 사라졌다.' } },
+  }];
+})();

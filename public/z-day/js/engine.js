@@ -469,7 +469,7 @@ function parseDuration(code) {
 }
 
 function durationLabel(d) {
-  if (d.died) return `${d.count}일 생존 💀`;
+  if (d.died) return d.count ? `${d.count}일 생존 💀` : '첫날을 넘기지 못했다 💀';
   return d.count != null ? `${d.count}${d.unit} 생존` : d.label;
 }
 
@@ -557,20 +557,19 @@ function barEl(key) {
   return $hudBars.querySelector(`[data-bar="${key}"]`);
 }
 
-// 날짜 표시: -1 → Z-DAY -1, 0 → Z-DAY, 그 뒤 → DAY n
+// 날짜 표시: "11월 8일 · D+5" (프롤로그 "11월 2일 · D-1", 사태 당일 11월 3일 = D+0). 일지 도장도 D+n
 function dayLabel(day) {
-  if (day < 0) return `Z-DAY ${day}`;
-  return day === 0 ? 'Z-DAY' : `DAY ${day}`;
+  return `${dateLabel(day)} · ${day < 0 ? `D${day}` : `D+${day}`}`;
 }
 
-// HUD 한 줄: "Z-DAY -1 · 오후 2시 55분" (소지품·상태는 하단 가방 바)
+// HUD 한 줄: "11월 8일 · D+5 · 오전 9시" (소지품·상태는 하단 가방 바)
 function renderHudInv() {
   $hudDay.textContent = `${dayLabel(state.day)}${state.time ? ` · ${state.time}` : ''}`;
   // 🚁 구조까지 남은 날 (긴급속보가 끝난 뒤부터)
   $hudRescue.hidden = !state.countdownOn;
   if (state.countdownOn) {
     const left = Math.max(0, RESCUE_DAY - Math.max(0, state.day));
-    $hudRescue.textContent = state.rescueArrive ? `🚁 구조까지 D-${left}` : left ? `🚁 D-${left}` : '🚁 D-DAY';
+    $hudRescue.textContent = left ? `🚁 구조까지 ${left}일` : '🚁 오늘 구조';
   }
   renderBag();
   renderBars();
@@ -631,7 +630,8 @@ function renderStep() {
   }
   document.body.classList.toggle('in-game', step.kind !== 'result');
   document.body.classList.toggle('photo-red', step.kind === 'stairs'); // 15층 계단: 어둡고 붉은 사진
-  document.body.classList.toggle('photo-dim', !!(step.data && step.data.photoDim)); // 털린 집 · 경로별 장면: 어두운 사진
+  const dimImg = step.data && step.data.photoDim && SCENE_IMAGES[step.data.image];
+  document.body.classList.toggle('photo-dim', !!(dimImg && (dimImg.usingFallback || !dimImg.fallback))); // 털린 집 · 경로별 장면: 대신 쓰는 사진이면 어둡게
   moveTo(upcomingPlace(state.index)); // 장소가 바뀌면 걷는 연출 (일지 알림이 뜨는 동안)
   preloadAhead();
   if (step.kind === 'journal') renderJournal(step);
@@ -731,6 +731,15 @@ function setScenePhoto(key, focus) {
   loadImage(key).then((ok) => {
     if (token !== bgPhoto.token) return;
     if (!ok) {
+      if (im.fallback && SCENE_IMAGES[im.fallback]) { // 새 사진이 아직 없으면 지금 쓰는 사진으로
+        SCENE_IMAGES[key] = { ...SCENE_IMAGES[im.fallback], usingFallback: true };
+        delete imgLoads[key];
+        delete imgOk[key];
+        const step = state && state.steps && state.steps[state.index];
+        if (step && step.data && step.data.photoDim) document.body.classList.add('photo-dim');
+        setScenePhoto(key, focus);
+        return;
+      }
       clearScenePhoto();
       fitPortrait();
       return;

@@ -10,7 +10,11 @@ const STEP1_QUESTIONS = [
     day: -1, time: '오후 2시 55분', image: 'p1', imageFocus: '50% 40%', place: 'office', mood: 'daily',
     text: [
       '분기 보고 발표 5분 전. 팀장님에 본부장님까지 앉아 있다.',
-      '노트북에 USB를 꽂자 뜨는 메시지. "파일이 손상되었습니다."',
+      '노트북에 USB를 꽂았는데, 인식이 안 된다.',
+    ],
+    // 미니게임(다시 꽂기)이 끝난 뒤 본문에 이어 붙음 (js/scenes.js textAfterGame)
+    textAfterGame: [
+      '인식된 순간 뜨는 메시지. \'파일이 손상되었습니다.\'',
       '옆자리 민재가 콜록거리며 중얼거린다. "요즘 감기 진짜 독하다더라…"',
     ],
     choices: [
@@ -46,7 +50,7 @@ const STEP1_QUESTIONS = [
       },
       {
         text: '지나가는 사람에게 길을 묻는다', effects: { coop: 10 }, setsFlag: 'hasClue',
-        resultText: '편의점 알바생이 영수증 뒷면에 지도를 그려줬다. 지도 구석에 숫자 {code1}{이} 적혀 있었다. 그는 손등에 붕대를 감고 있었다.',
+        resultText: '편의점 알바생이 영수증 뒷면에 지도를 그려 줬다. 지도 구석에 숫자 {code1}{이} 적혀 있었다. 그는 손등에 붕대를 감고 있었다.',
       },
       {
         text: '왔던 길을 기억해서 되짚어 간다', effects: { judgment: 15 },
@@ -72,7 +76,7 @@ const STEP1_QUESTIONS = [
         resultText: '점검은 새벽 1시에 끝났다. 컵라면은 세 개째다.',
       },
       {
-        text: '층마다 쉬면서 천천히 올라간다', effects: {},
+        text: '층마다 쉬면서 천천히 올라간다', effects: {}, setsFlag: 'met1402',
         resultText: '9층 계단참에서 1402호 아저씨와 마주쳤다. 인사를 했는데, 대답이 없었다.',
       },
       {
@@ -145,7 +149,7 @@ const PACKING = {
 
 // 짐 풀기 (15층 계단 직후, 계단은 data/early.js 의 STAIRS): 가방 속 음식 → 🥫 식량 (값은 FOOD_SUPPLY, HOME_SUPPLY)
 const UNPACK = {
-  day: 0, time: '오전 8시', image: 'packing', imageFocus: '50% 55%', place: 'home', mood: 'unease',
+  day: 0, time: '오전 8시', image: 'robbed', imageFocus: '50% 55%', place: 'home', mood: 'unease',
   title: '부엌에 짐을 풀었다.',
   homeLabel: '부엌 바닥의 부스러기',
   note: '부엌 바닥에 흩어진 라면 부스러기까지 쓸어 담았다. 가방 속 먹을 것을 찬장에 옮겼다. 이제 먹을 것은 🥫 식량 막대로 관리한다.',
@@ -155,7 +159,7 @@ const UNPACK = {
 // P4 다음: 엄마의 문자 (짧은 장면. 사진 p4)
 const MOM_SCENE = {
   day: -1, time: '밤 11시 55분', image: 'p4', imageFocus: '55% 35%', place: 'home', mood: 'daily',
-  text: ['가방을 다 싸고 불을 끄려는데, 휴대폰이 울렸다. 엄마였다. \'이번 주말엔 내려오니? 김치 보내놨다.\''],
+  text: ['씻고 불을 끄려는데, 휴대폰이 울렸다. 엄마였다. \'이번 주말엔 내려오니? 김치 보내놨다.\''],
   choices: [
     {
       text: '답장한다', setsFlag: 'repliedMom', recall: '엄마에게 "응, 주말에 갈게."라고 답장했다.', recallW: 5,
@@ -170,9 +174,12 @@ const MOM_SCENE = {
 
 // 15층 계단 다음, 짐 풀기 전: 집이 털려 있다 (사진 day0-packing 을 어둡게)
 const ROBBED_SCENE = {
-  day: 0, time: '오전 7시 50분', image: 'packing', imageFocus: '50% 55%', place: 'home', mood: 'dread', photoDim: true,
-  text: ['15층에 올라서니 현관문이 열려 있었다. 누군가 집을 뒤지고 갔다. 가방에 넣은 것 말고는 아무것도 남아 있지 않았다.'],
-  choices: [{ text: '가방을 내려놓는다' }],
+  day: 0, time: '오전 7시 50분', image: 'robbed', imageFocus: '50% 55%', place: 'home', mood: 'dread', photoDim: true,
+  text: [
+    '15층에 올라서니 현관문이 열려 있었다. 누군가 집을 뒤지고 갔다. 가방에 넣은 것 말고는 아무것도 남아 있지 않았다.',
+    { when: { not: { items: ['cat'] } }, text: '소파 위에 있던 고양이도 보이지 않았다. 열린 문으로 나간 것 같았다.' },
+  ],
+  choices: [{ text: '가방을 내려놓는다', variants: [{ when: { not: { items: ['cat'] } }, setsFlag: 'catLeft' }] }],
 };
 
 // STEP 3: 상황 선택 (상황 ② 부터. ① 은 짐 싸기)
@@ -205,20 +212,23 @@ const ROBBED_SCENE = {
 //    (상황은 화면을 그릴 때, 선택지는 고르는 순간의 상태로 판단)
 // ⑥ 무리에 합류하면 강 사장이 주는 선물 (라디오가 없으면 📻, 있으면 💊)
 const GROUP_GIFT = [
-  { when: { not: { items: ['radio'] } }, addItem: 'radio', text: '강 사장이 무언가를 던져줬다. "신입 선물이야."' },
-  { when: { items: ['radio'] }, addItem: 'firstAid', text: '강 사장이 무언가를 던져줬다. "신입 선물이야."' },
+  { when: { not: { items: ['radio'] } }, addItem: 'radio', text: '강 사장이 무언가를 던져 줬다. "신입 선물이야."' },
+  { when: { items: ['radio'] }, addItem: 'firstAid', text: '강 사장이 무언가를 던져 줬다. "신입 선물이야."' },
 ];
 
 const STEP3_SITUATIONS = [
   {
     day: 1, time: '밤 11시', image: 'chat', place: 'home', mood: 'unease', moodFx: { rain: true, chatChoices: true },
     chat: [
-      { who: '1401호', text: '1402호 아저씨 어제부터 좀 이상하지 않아요?' },
+      { who: '1401호', text: '정문에서 다들 1402호 얘기하던데… 아저씨 어제부터 좀 이상하지 않았어요?' },
       { who: '1201호', text: '새벽에 계단에서 문 긁는 소리 들었어요' },
       { who: '1402호', text: '저희 남편 그냥 감기예요. 오해하지 마세요.' },
       { who: '1401호', text: '손에 물린 자국 봤다는 사람 있던데요?' },
     ],
-    text: ['어젯밤 계단에서 인사를 받지 않던 얼굴이 떠오른다.'],
+    text: [
+      { when: { flags: ['met1402'] }, text: '그날 밤 계단에서 인사를 받지 않던 얼굴이 떠오른다.' },
+      { when: { not: { flags: ['met1402'] } }, text: '빗소리 사이로 단톡방 알림이 계속 울린다.' },
+    ],
     choices: [
       {
         text: '격리하자고 투표를 올린다', recall: '1402호를 격리하자고 투표를 올렸다.', effects: { judgment: 10, coop: -10 },
@@ -246,7 +256,7 @@ const STEP3_SITUATIONS = [
       '작게, 조심스럽게 문을 두드리는 소리. 1503호 하린이다.',
       '"엄마가 병원에 간다고 했는데… 안 와요. 배고파요."',
       '하린이 엄마는 대학병원 간호사다.',
-      { when: { atLeast: { supply: 40 } }, text: '찬장에 아직 여유가 있다. 하지만 언제까지 버틸지 모른다.' },
+      { when: { atLeast: { supply: 40 } }, text: '가방에서 옮겨 둔 라면이 아직 남아 있다. 하지만 언제까지 버틸지 모른다.' },
       { when: { below: { supply: 40 } }, text: '찬장은 이미 텅 비어 가고 있다.' },
     ],
     choices: [
@@ -295,7 +305,7 @@ const STEP3_SITUATIONS = [
         resultText: '소리는 새벽 4시쯤 멈췄다. 해가 뜰 때까지 눈을 감지 못했다.',
       },
       {
-        text: '베란다 탈출로를 확인한다', effects: { prep: 10, judgment: 5 },
+        text: '베란다 탈출로를 확인한다', effects: { prep: 10, judgment: 5 }, setsFlag: 'checkedVeranda',
         resultText: '옆집과의 경량 칸막이를 확인했다. 발로 차면 뚫린다.',
       },
       {
@@ -308,10 +318,9 @@ const STEP3_SITUATIONS = [
   {
     day: 5, time: '오전 9시', image: 'escape', place: 'street', mood: 'chase',
     text: [
-      '어젯밤 전기가 끊겼다. 수도도 나오지 않는다.',
-      '마지막 재난문자: "○○고등학교 체육관 대피소 운영 중. 20일차 구조 헬기 투입 예정."',
-      '체육관까지 4km. 더는 여기 있을 수 없다.',
-      { when: { flags: ['helpedKid'] }, text: '하린이는 1301호 가족이 함께 데려가기로 했다. 헤어지며 하린이가 손을 흔들었다.' },
+      '아파트 정문을 나섰다. 철조망은 반쯤 쓰러져 있고, 큰길에는 멈춘 차들이 늘어서 있다.',
+      '체육관까지 4km.',
+      { when: { flags: ['helpedKid'] }, text: '하린이는 1301호 가족이 함께 데려가기로 했다. 체육관 대피소로 간다고 했다.' },
       { when: { flags: ['sharedKid'] }, text: '복도에서 1301호 가족을 따라가는 하린이와 마주쳤다. 라면 반 그릇 값이라며 사탕 하나를 쥐여 줬다.' },
     ],
     // 떠날 결심에서 이틀 더 버티면 D+7 에 떠남
@@ -319,9 +328,9 @@ const STEP3_SITUATIONS = [
     variants: [{
       when: { flags: ['lateStart'] },
       text: [
-        '이틀을 더 버텼다. 마지막 남은 물로 얼굴을 씻었다.',
-        '체육관까지 4km. 이제는 정말 가야 한다.',
-        { when: { flags: ['helpedKid'] }, text: '하린이는 1301호 가족이 함께 데려가기로 했다. 헤어지며 하린이가 손을 흔들었다.' },
+        '사흘 전 전기가 끊겼다. 물 없이 이틀을 더 버텼다. 더는 안 된다.',
+        '아파트 정문을 나섰다. 체육관까지 4km.',
+        { when: { flags: ['helpedKid'] }, text: '하린이는 1301호 가족이 함께 데려가기로 했다. 체육관 대피소로 간다고 했다.' },
       { when: { flags: ['sharedKid'] }, text: '복도에서 1301호 가족을 따라가는 하린이와 마주쳤다. 라면 반 그릇 값이라며 사탕 하나를 쥐여 줬다.' },
       ],
     }],
@@ -337,7 +346,7 @@ const STEP3_SITUATIONS = [
         death: { cause: 'chase', when: { below: { stamina: 35 } }, chance: 0.5 },
         resultText: '버려진 차들 사이로 세 시간을 뛰었다. 심장이 아직도 뛴다.',
         extras: [
-          { addItem: 'can', text: '버려진 차 트렁크에서 통조림을 찾았다.', textDeclined: '버려진 차 트렁크에서 통조림을 찾았지만, 두고 왔다.' },
+          { addItem: 'can', text: '버려진 차 조수석 사물함에서 통조림을 찾았다.', textDeclined: '버려진 차 조수석 사물함에서 통조림을 찾았지만, 두고 왔다.' },
           { when: { items: ['cat'] }, chance: 0.5, loseItem: 'cat', text: '그 와중에 고양이가 가방에서 뛰쳐나가 골목으로 사라졌다.' },
         ],
       },
@@ -353,9 +362,11 @@ const STEP3_SITUATIONS = [
       '셔터가 반쯤 내려진 편의점. 안에 생존자 일곱 명이 있다.',
       '리더인 편의점 사장 강 씨가 팔짱을 낀다. "여긴 공짜 없어. 쓸모를 증명해."',
       '구석에서 낯익은 얼굴이 손을 든다. 민재다.',
+      '\'여기 우리 동네잖아. 회식 날 왔던 데. 기억나?\' 그제야 골목이 눈에 익었다.',
       { when: { flags: ['reporter'] }, text: '무리 속에 1402호 아주머니가 있다. 당신을 똑바로 쳐다본다.', effects: { coop: -10 } },
       { when: { flags: ['kongi'] }, text: '콩이가 낮게 으르렁거리자 강 사장이 한 발 물러섰다. "개는 밖에 묶어 둬."' },
-      { when: { flags: ['ignoredKid'] }, text: '강 사장이 눈을 가늘게 뜬다. "그 아파트에서 애 하나 문 안 열어줬다던데… 혹시 당신이야?"' },
+      { when: { flags: ['ignoredKid'] }, text: '무리 속에 같은 아파트 13층 아주머니가 있다. 아주머니가 강 사장에게 무언가 속삭인다.' },
+      { when: { flags: ['ignoredKid'] }, text: '강 사장이 눈을 가늘게 뜬다. "그 아파트에서 애 하나 문 안 열어 줬다던데… 혹시 당신이야?"' },
     ],
     choices: [
       {
@@ -384,6 +395,7 @@ const STEP3_SITUATIONS = [
   },
   {
     day: 12, time: '밤', image: 'cough', place: 'hideout', mood: 'lonely',
+    variants: [{ when: { flags: ['joinedGroup'] }, image: 'store', place: 'store' }],
     text: [
       '민재가 사흘째 기침을 한다. 열은 없어 보인다.',
       { when: { flags: ['joinedGroup'] }, text: '무리 사람들이 수군거리기 시작했다.' },
@@ -397,7 +409,7 @@ const STEP3_SITUATIONS = [
       },
       {
         text: '솔직하게 물어본다', recall: '기침하는 민재에게 솔직하게 물었다.', effects: { coop: 10, calm: -5, mind: 8 }, rel: { minjae: 1 },
-        resultText: '"물린 적 없어. 맹세해." 민재가 소매를 걷어 팔을 보여줬다.',
+        resultText: '"물린 적 없어. 맹세해." 민재가 소매를 걷어 팔을 보여 줬다.',
       },
       {
         text: '몰래 거리를 둔다', recall: '기침하는 민재에게서 몰래 멀어졌다.', effects: { judgment: 10, coop: -10, mind: -8 },
@@ -405,14 +417,14 @@ const STEP3_SITUATIONS = [
         resultText: '다음 날 아침, 민재의 자리가 비어 있었다. 쪽지 한 장. "먼저 갈게."',
       },
       {
-        text: '💊 내 약을 나눠준다', recall: '민재에게 내 약을 나눠 줬다.', effects: { coop: 10, prep: -10, mind: 8 }, rel: { minjae: 2 },
+        text: '💊 내 약을 나눠 준다', recall: '민재에게 내 약을 나눠 줬다.', effects: { coop: 10, prep: -10, mind: 8 }, rel: { minjae: 2 },
         requires: { items: ['firstAid'] }, removeItem: 'firstAid', setsFlag: 'gaveMeds',
         resultText: '이틀 뒤 기침이 멎었다. 민재가 말했다. "이 빚은 꼭 갚을게."',
       },
     ],
   },
   {
-    day: 20, time: '오전 10시', image: 'gym', place: 'gym', mood: 'chase', moodFx: { intensity: 'max' },
+    day: 20, time: '오전 9시 30분', image: 'gym', place: 'gym', mood: 'chase', moodFx: { intensity: 'max' },
     // 시간 초과 → 효과 적용 후 fallback(id) 선택지와 같은 결과로 진행
     timeLimit: {
       seconds: 8, effects: { judgment: -10, calm: -10, mind: -10 },
@@ -467,13 +479,13 @@ const STEP3_SITUATIONS = [
       },
       {
         text: '🏏 맞서 싸운다', effects: { stamina: 10 },
-        requires: { items: ['bat'] },
-        resultText: '배트가 부러질 때까지 길을 열었다. 사회인 야구 한 번 나간 보람이 있었다.',
+        requires: { items: ['bat'] }, removeItem: 'bat',
+        resultText: '배트가 부러질 때까지 길을 열었다. 사회인 야구 한 번 나간 보람이 있었다. 배트는 손잡이만 남았다.',
       },
       {
         text: '🚩 건너편 창문에서 누군가 손짓한다', recall: '하린이를 따라 지하 통로로 들어갔다.', effects: { coop: 10 }, rel: { harin: 1 },
         requires: { flags: ['helpedKid'] }, setsFlag: 'harinTunnel',
-        resultText: '하린이였다. 하린이가 알려준 지하주차장 통로로, 1301호 가족이 문을 열어줬다.',
+        resultText: '하린이였다. 하린이가 알려 준 지하주차장 통로로, 1301호 가족이 문을 열어 줬다.',
       },
     ],
   },
@@ -483,9 +495,8 @@ const STEP3_SITUATIONS = [
 const DECISION = {
   day: 5, time: '아침', image: 'chat', place: 'home', mood: 'unease',
   text: [
-    '수도꼭지에서 마지막 물방울이 떨어졌다.',
-    '마지막 재난문자에는 체육관 대피소가 적혀 있다.',
-    '언제 떠날까?',
+    '마지막 재난문자: "○○고등학교 체육관 대피소 운영 중. 20일차 구조 헬기 투입 예정."',
+    '체육관까지 4km. 언제 떠날까?',
   ],
   // 이틀 더 버티면 그 이틀(D+6 · D+7) 동안 하루마다 추가로 깎임
   lateStay: { days: [6, 7], effects: { health: -5, supply: -3 } },
@@ -495,7 +506,7 @@ const DECISION = {
       text: '이틀 더 버틴다', recall: '이틀을 더 버텼다.', effects: { mind: 10 }, setsFlag: 'lateStart',
       // ❤️ 40 이하면 붉은 경고 (8일차 강행군)
       warn: { when: { below: { health: 41 } }, text: '⚠ 지금 몸 상태로는 강행군이 위험하다' },
-      resultText: '문을 다시 잠갔다. 이틀만 더 숨을 고르자. 물 없이 버틴 이틀이었다.',
+      resultText: '문을 다시 잠갔다. 이틀만 더 숨을 고르자. 물 없이 버텨야 한다.',
     },
   ],
 };

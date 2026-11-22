@@ -2379,7 +2379,8 @@
 
   /* ---------- 구조 카운트다운 (HUD) ---------- */
   .hud-rescue {
-    margin-left: 8px;
+    display: block; /* 날짜 줄이 길어져 (11월 8일 · D+5 · 시각) 구조 카운트다운은 늘 둘째 줄 */
+    margin-top: 2px;
     color: var(--red);
     font-size: 13px;
     font-weight: 900;

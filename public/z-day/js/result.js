@@ -49,7 +49,7 @@ function renderResult() {
       <p class="res-stars" aria-label="희귀도 ${e.stars}">${starText(e.stars)}</p>
       ${isNew ? '<p class="res-new">🆕 새로운 엔딩 발견!</p>' : ''}
     </div>
-    <p class="days"><b id="countDays">0</b>일 생존</p>
+    ${days === 0 && e.result === 'dead' ? '<p class="days">첫날을 넘기지 못했다</p>' : '<p class="days"><b id="countDays">0</b>일 생존</p>'}
     ${deathHtml}
     ${newAchHtml()}
 
@@ -85,7 +85,7 @@ function renderResult() {
     </div>
   `, 'result');
 
-  countUp(document.getElementById('countDays'), days, 1400);
+  if (document.getElementById('countDays')) countUp(document.getElementById('countDays'), days, 1400);
   // 능력치 막대는 [기록 자세히 보기] 를 열 때 차오름
   document.getElementById('resMore').addEventListener('toggle', (ev) => {
     if (!ev.target.open) return;
@@ -291,7 +291,7 @@ function buildShareText(r) {
   const dex = `엔딩 도감 ${r.found}/${ENDING_ORDER.length}.`;
   if (e.result === 'dead') {
     return [
-      `🧟 Z-DAY 생존 미션 — 💀 ${r.duration.count}일 생존 후 사망`,
+      `🧟 Z-DAY 생존 미션 — 💀 ${r.duration.count ? `${r.duration.count}일 생존 후 사망` : '첫날을 넘기지 못하고 사망'}`,
       `사인: ${e.name}`,
       r.title ? `"${r.title}"` : null,
       moment,
@@ -387,7 +387,7 @@ function readFriendResult() {
 function friendCardHtml(f) {
   if (f.endingId) {
     const e = ENDINGS[f.endingId];
-    const head = e.result === 'dead' ? `💀 ${f.days}일 생존 후 사망 · 사인: ${esc(e.name)}` : `${ENDING_RESULTS[e.result].badge} · ${f.days}일 생존`;
+    const head = e.result === 'dead' ? `💀 ${f.days ? `${f.days}일 생존 후 사망` : '첫날을 넘기지 못하고 사망'} · 사인: ${esc(e.name)}` : `${ENDING_RESULTS[e.result].badge} · ${f.days}일 생존`;
     return `
     <div class="friend">
       <p class="friend-label">${TEXT.friendLabel}</p>

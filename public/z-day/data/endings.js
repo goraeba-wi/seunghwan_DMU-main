@@ -8,7 +8,7 @@ const RESCUE_DAY = 20; // 구조 헬기가 오는 날 (11월 23일)
 
 // 닫히는 체육관 문 (⑧ 생존 직후. ⑧ 에서 하린이 지하 통로를 골랐으면 건너뜀)
 const GYM_DOOR = {
-  time: '오전 10시', image: 'gym', place: 'gym', mood: 'chase', moodFx: { intensity: 'max' },
+  time: '오전 11시 57분', image: 'gym', place: 'gym', mood: 'chase', moodFx: { intensity: 'max' },
   text: '체육관 문이 닫히고 있다! 안에서 누군가 외친다. "빨리!"',
   radioText: '조명탄을 본 구조대원들이 문 앞으로 뛰쳐나와 엄호했다.',
   success: '문이 닫히기 직전, 굴러 들어갔다.',
@@ -29,13 +29,13 @@ const RUN_GAME = {
 
 // 옥상으로 (연결 장면, 선택지 없음)
 const ROOF = {
-  time: '오전 11시', image: 'gym', place: 'gym', mood: 'warm',
+  time: '낮 12시 5분', image: 'gym', place: 'gym', mood: 'warm',
   text: '옥상 문을 열자 바람이 쏟아졌다. 하늘에서 헬기 소리가 내려온다.',
 };
 
 // ⑨ 헬기 (시간 제한 10초). ending: 고른 선택이 어느 엔딩으로 가는지 (endingFor 참고)
 const HELI = {
-  day: RESCUE_DAY, time: '오전 11시', image: 'heli', place: 'roof', mood: 'warm',
+  day: RESCUE_DAY, time: '낮 12시 10분', image: 'heli', place: 'roof', mood: 'warm',
   text: [
     '체육관 옥상, 헬기가 내려앉았다. 프로펠러 바람에 눈을 뜰 수 없다.',
     '조종사가 외친다. "한 명만 더 탈 수 있습니다! 10초 안에 정하세요!"',
@@ -46,7 +46,8 @@ const HELI = {
     text: [
       '체육관 옥상, 헬기가 내려앉았다. 프로펠러 바람에 눈을 뜰 수 없다.',
       '조종사가 외친다. "한 명만 더 탈 수 있습니다! 10초 안에 정하세요!"',
-      '당신 주변엔 아무도 없다. 옆에서 낯선 아이가 울고 있다.',
+      { when: { not: { flags: ['joinedGroup'] } }, text: '당신 주변엔 아무도 없다. 옆에서 낯선 아이가 울고 있다.' },
+      { when: { flags: ['joinedGroup'] }, text: '민재는 없다. 강 사장 무리는 아래층 계단을 지키고 있다. 옆에서 낯선 아이가 울고 있다.' },
     ],
   }, {
     // ⑧ 에서 민재를 두고 혼자 달렸으면: 민재가 어떻게 왔는지
@@ -85,7 +86,7 @@ const ENDINGS = {
   catAndMe:   { name: '고양이와 나',      emoji: '🐱', result: 'rescued', stars: 4,
     text: '헬기가 떠오르자 가방 속에서 작게 야옹, 소리가 났다. 처음부터 끝까지, 혼자가 아니었다.' },
   republic:   { name: '체육관 공화국',    emoji: '🏰', result: 'survived', stars: 3,
-    text: '6개월 뒤, 체육관은 작은 마을이 되었다. 당신은 이장이다.' },
+    text: '6개월 뒤, 체육관은 작은 마을이 되었다. 나는 이장이 되었다.' },
   lone:       { name: '혼자 남은 생존자', emoji: '🐺', result: 'rescued', stars: 3,
     text: '살았다. 축하해 줄 사람은 없었다.' },
   leftFirst:  { name: '먼저 떠난 사람',   emoji: '🚁', result: 'rescued', stars: 2,
@@ -93,7 +94,7 @@ const ENDINGS = {
   leftBehind: { name: '남겨진 사람들',    emoji: '🕯️', result: 'survived', stars: 2,
     text: '헬기 소리가 멀어졌다. 체육관의 밤은 길었다. 그래도, 살아 있었다.' },
   quarantine: { name: '검역',             emoji: '🧟', result: 'dead', stars: 4,
-    text: '헬기 앞 검역관이 당신의 팔을 보고 멈췄다. {when}의 그 상처였다.',
+    text: '헬기 앞 검역관이 내 팔을 보고 멈췄다. {when}의 그 상처였다.',
     hint: '상처는 작을 때 치료해야 한다.' },
 };
 // 사망 엔딩 8개: 기존 사인을 그대로 엔딩으로
@@ -123,9 +124,10 @@ function epilogueLines() {
   const id = state.endingId;
   const has = (f) => state.flags.includes(f);
   const out = relationEpilogueLines(); // 관계 줄이 먼저 (4줄 안에서 우선)
-  // 민재
+  // 민재 (가족사진을 들었고 민재가 헬기를 탔으면 딸 이야기가 먼저)
+  if (has('heardPhoto') && !has('leftFriend') && ['yield', 'stay'].includes(state.heliChoice)) out.push('민재는 대전에서 딸을 다시 만났다. 사진 속 빠진 앞니 자리에 새 이가 나 있었다고 했다.');
   if (has('leftFriend')) out.push('먼저 간다던 민재의 이름은, 다른 대피소 명단에 있었다.');
-  else if (id === 'republic') out.push('민재는 체육관 공화국의 첫 번째 의사가 되었다.');
+  else if (id === 'republic') out.push('민재는 체육관 공화국의 장부를 맡았다. 회사에서 하던 일 그대로였다.');
   else if (state.heliChoice === 'yield') out.push('민재는 그날의 헬기를 평생 잊지 못했다. 자리를 양보한 사람의 얼굴도.');
   else if (state.heliChoice === 'board') out.push('민재의 소식은 그 뒤로 들리지 않았다.');
   // 하린
@@ -134,7 +136,7 @@ function epilogueLines() {
   // 강 사장
   if (has('joinedGroup')) out.push('강 사장은 체육관에 매점을 열었다. 외상은 안 된다고 했다.');
   // 1402호
-  if (has('reporter')) out.push('1402호 아주머니는 끝까지 당신을 용서하지 않았다.');
+  if (has('reporter')) out.push('1402호 아주머니는 끝까지 나를 용서하지 않았다.');
   // 고양이
   if (state.items.includes('cat') && ENDINGS[id].result === 'rescued') out.push('고양이는 헬기 안에서 내내 잤다.');
   else if (state.lostItems.includes('cat')) out.push('골목으로 사라진 고양이를 가끔 꿈에서 본다.');
@@ -166,6 +168,7 @@ const FAREWELLS = {
     high: { add: '민재가 헬기 문틈으로 주먹을 내밀었다. 당신도 주먹을 맞댔다.' },
     low: { lines: ['민재는 잠시 당신을 보다가, 아무 말 없이 헬기에 올랐다. 고맙다는 말은 끝내 듣지 못했다.'], button: '손을 놓는다' },
     photo: '민재가 지갑 속 사진을 꺼내 한 번 보고, 다시 넣었다.', // 하루 카드 "가족사진" 을 들었으면 (heardPhoto)
+    photoLast: '"대전부터 갈게. 딸한테 꼭 네 얘기 할게."', // heardPhoto 면 맨 마지막 줄
   },
   yieldChild: {
     lines: ['아이가 헬기 창문에 작은 손바닥을 댄다. 이름도 모르는 아이였다.'],
@@ -221,6 +224,7 @@ function farewellOf(key) {
   if (v && v.before) lines.unshift(v.before);
   if (f.photo && state.flags.includes('heardPhoto')) lines.push(f.photo);
   if (v && v.add) lines.push(v.add);
+  if (f.photoLast && state.flags.includes('heardPhoto')) lines.push(f.photoLast);
   return { lines, button: (v && v.button) || f.button };
 }
 
@@ -247,7 +251,7 @@ function relationJournalLines() {
   if (!alone && t >= 4) out.push('20일 동안 내 옆에는 민재가 있었다. 혼자였다면 버티지 못했을 것이다.');
   else if (!alone && t <= 1) out.push('민재와 나 사이에는 끝내 무언가가 남았다.');
   const h = relOf('harin');
-  if (h >= 2) out.push('하린이가 그려준 그림을 아직 가방에 넣고 다닌다.');
+  if (h >= 2) out.push('하린이가 그려 준 그림을 아직 가방에 넣고 다닌다.');
   else if (h === 0 && state.flags.includes('ignoredKid')) out.push('가끔 그 문 두드리는 소리가 꿈에 나온다.');
   return out;
 }

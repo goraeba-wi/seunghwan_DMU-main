@@ -7,7 +7,7 @@
 // P1: 본문 뒤, 선택지 전에 ⏱️ USB 꽂기 (튜토리얼: 실패해도 변화 없음)
 STEP1_QUESTIONS[0].minigame = {
   type: 'timing', stat: 'calm',
-  intro: 'USB를 꽂아라! 초록색일 때 탭',
+  intro: '다시 꽂아라! 초록색일 때 탭',
   fallback: { stat: '침착', min: 45 },
   success: { effects: { calm: 5 } },
 };
@@ -19,7 +19,7 @@ const GATE = {
     '1층 로비를 뛰쳐나가 정문에 닿았을 때, 버스는 이미 큰길 끝으로 멀어지고 있었다.',
     '정문엔 차단기 대신 철조망이 쳐져 있다. 군인들이 총을 고쳐 잡는다.',
     '[확성기] 이 단지는 감염 의심 구역으로 봉쇄되었습니다. 주민 여러분은 즉시 귀가하십시오.',
-    '뒤에서 누군가 소리친다. "1402호 때문이잖아!"',
+    '뒤에서 누군가 소리친다. "누가 물렸대! 위층 사람이래!"',
   ],
   choices: [
     {
@@ -28,7 +28,7 @@ const GATE = {
         stat: '협동', min: 55,
         success: {
           effects: { coop: 5 }, addItem: 'can',
-          resultText: '젊은 병사가 주위를 살피더니, 철조망 너머로 통조림 하나를 밀어줬다. "꼭 버티세요."',
+          resultText: '젊은 병사가 주위를 살피더니, 철조망 너머로 통조림 하나를 밀어 줬다. "꼭 버티세요."',
         },
         fail: {
           effects: { mind: -8, calm: -10 },
@@ -192,6 +192,10 @@ const ZOMBIE_CHASE = {
         text: '🚩 13층 1301호로', requires: { flags: ['helpedKid'] }, safe: true, effects: { coop: 5, mind: 10 }, rel: { harin: 1 },
         success: { text: '문을 두드리기도 전에 문이 열렸다. 하린이였다. "아까부터 소리 들었어요. 빨리요!"' },
       },
+      {
+        text: '🚩 베란다 칸막이를 차고 옆집으로', requires: { flags: ['checkedVeranda'] }, safe: true, // 판정 없이 안전 · 숨기 건너뜀
+        success: { text: '칸막이를 걷어차고 옆집으로 넘어갔다. 빈집이었다. 날이 밝을 때까지 숨을 죽였다.' },
+      },
     ],
   },
   hide: {
@@ -202,6 +206,8 @@ const ZOMBIE_CHASE = {
     fail: { effects: { health: -20, mind: -10 }, text: '들켰다! 다시 달려 다른 층 복도로 숨었다.' },
   },
   end: '해가 뜰 무렵 집으로 돌아왔다. 현관문은 활짝 열려 있었고, 집 안엔 아무도 없었다.',
+  footprints: '현관에서 계단 쪽으로 끈적한 발자국이 이어져 있었다.',
+  doorFix: '부서진 문은 신발장을 밀어 막았다.', // 문이 부서진 경로 (doorBroken)
   flag: 'chased',
 };
 

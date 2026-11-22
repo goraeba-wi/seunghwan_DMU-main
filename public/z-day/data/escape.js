@@ -41,16 +41,16 @@ ESCAPE_SCENE.choices[2].variants = [{ when: { flags: ['knowsGym'] }, tag: '📻 
 const ROUTE_SCENES = [
   {
     key: 'routeSubway', flag: 'routeSubway',
-    day: 5, time: '오후 1시', image: 'escape', place: 'subway', mood: 'lonely', photoDim: true,
+    day: 5, time: '오후 1시', image: 'station', place: 'subway', mood: 'lonely', photoDim: true,
     text: ['다음 역 대합실에 노인 한 명이 신문지를 덮고 누워 있었다. \'체육관? 하수도로 가면 큰길을 안 건너도 돼.\''],
     choices: [
       {
         text: '같이 가자고 한다', effects: { coop: 5, mind: 8, supply: -5 }, setsFlag: 'oldManMap', recall: '대합실의 노인에게 같이 가자고 했다.',
-        resultText: '노인은 고개를 저었다. \'나는 여기서 기다릴 사람이 있어.\' 대신 손바닥에 길을 그려줬다.',
+        resultText: '노인은 고개를 저었다. \'나는 여기서 기다릴 사람이 있어.\' 대신 손바닥에 길을 그려 줬다.',
       },
       {
         text: '지도만 받는다', setsFlag: 'oldManMap', recall: '대합실 노인에게 하수도 길을 받아 적었다.',
-        resultText: '노인이 볼펜으로 신문지 귀퉁이에 길을 그려줬다.',
+        resultText: '노인이 볼펜으로 신문지 귀퉁이에 길을 그려 줬다.',
       },
     ],
   },
@@ -66,13 +66,13 @@ const ROUTE_SCENES = [
       },
       {
         text: '트렁크를 연다', addItemPick: ['bat', 'firstAid'], recall: '경찰차 트렁크에서 하나를 골라 들었다.',
-        resultText: '트렁크 안에 진압봉과 구급 가방이 있었다. 하나만 들고 갈 수 있었다.',
+        resultText: '트렁크 안에 야구 배트 하나와 구급 가방이 있었다. 하나만 들고 갈 수 있었다.',
       },
     ],
   },
   {
     key: 'routeRoof', flag: 'routeRoof',
-    day: 5, time: '오후 1시', image: 'supply', place: 'roof', mood: 'lonely', photoDim: true,
+    day: 5, time: '오후 1시', image: 'tent', place: 'roof', mood: 'lonely', photoDim: true,
     text: ['건너편 옥상에 텐트 하나가 있었다. 사람은 없고, 침낭 위에 수첩 한 권이 놓여 있다.'],
     choices: [
       {
@@ -87,7 +87,7 @@ const ROUTE_SCENES = [
   },
 ];
 
-// ⑧ 숨겨진 선택지: 대합실 노인이 알려준 하수도 길 (사망 없음 · 체육관 문 건너뜀)
+// ⑧ 숨겨진 선택지: 대합실 노인이 알려 준 하수도 길 (사망 없음 · 체육관 문 건너뜀)
 STEP3_SITUATIONS.find((q) => q.image === 'gym').choices.push({
   text: '🚩 노인이 말한 하수도 길로 간다', recall: '노인이 그려 준 하수도 길로 체육관에 닿았다.', effects: { judgment: 5 },
   requires: { flags: ['oldManMap'] }, setsFlag: 'sewer',
@@ -121,7 +121,8 @@ const STOREROOM = {
   text: [
     '강 사장이 창고 문을 턱짓했다. 번호 자물쇠가 걸려 있다.',
     '"비번 아는 알바 놈이 사흘 전에 사라졌어. 손에 붕대 감고 다니던 놈."',
-    '"열면 안에 있는 거, 반 나눠주지."',
+    { when: { flags: ['hasClue'] }, text: '그날 밤 길을 알려 준 그 알바생이었다.' },
+    '"열면 안에 있는 거, 반 나눠 주지."',
     { when: { flags: ['hasClue'] }, text: '영수증 지도 구석의 숫자가 떠오른다. {code1}.' },
   ],
   game: { type: 'code', stat: 'judgment', untimed: true, intro: '자물쇠 번호 3자리. 기회는 5번' },
@@ -132,6 +133,7 @@ const STOREROOM = {
 // 야간 경계 (D+12, 일지 12 다음 · ⑦ 앞): 창문에 나타나는 그림자 쫓기 (day12-cough 사진의 아래쪽 창문 4개)
 const NIGHT_WATCH = {
   day: 12, time: '밤 10시', image: 'cough', place: 'hideout', mood: 'lonely',
+  variants: [{ when: { flags: ['joinedGroup'] }, image: 'store', place: 'store' }], // 장면 사진만 (창문 미니게임 사진은 그대로)
   text: [
     { when: { flags: ['joinedGroup'] }, text: '무리와 교대로 창가를 지키기로 했다. 오늘은 민재와 내 차례다.' },
     { when: { not: { flags: ['joinedGroup'] } }, text: '민재와 교대로 창가를 지키기로 했다.' },

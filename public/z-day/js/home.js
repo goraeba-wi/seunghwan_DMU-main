@@ -297,6 +297,7 @@ async function runZombieChase(staminaBefore, opts = {}) {
   state.locked = true;
   updateJournalBtn();
   addTo(state.flags, z.flag); // ④ 추격을 겪었음 (일지 10)
+  if (opts.fromRun) addTo(state.flags, 'doorBroken'); // 문이 부서진 경로
   addMemory(opts.fromRun ? '문이 부서졌다. 맨발로 복도를 달렸다.' : '현관 안으로 들어온 그것을 밀쳐내고 달렸다.', 5);
   let host;
   let ok;
@@ -341,7 +342,7 @@ async function chaseRunAndAfter(z) {
   // 5. 집으로
   setMood('unease');
   showScene(`
-    <h2 class="q-text"><span class="q-line">${z.end}</span></h2>
+    <h2 class="q-text"><span class="q-line">${[z.end, z.footprints, state.flags.includes('doorBroken') ? z.doorFix : ''].filter(Boolean).join(' ')}</span></h2>
     <div class="actions"><button class="btn" id="sceneNext">${TEXT.next}</button></div>
   `, '', { photo: 'handle', cap: 0.42 });
   setScenePhoto('handle');
@@ -383,7 +384,7 @@ function chaseEscape() {
       }
       const out = ok ? c.success : c.fail;
       applyEffects(c.safe ? c.effects : null);
-      if (c.safe) achState().harin += 1; // 도전 과제: 하린이의 도움
+      if (c.safe && c.rel && c.rel.harin) achState().harin += 1; // 도전 과제: 하린이의 도움
       addRel(c.rel);
       applyOut(out);
       await chaseResult(document.getElementById('choices'), out.text, c.check ? ok : null);
