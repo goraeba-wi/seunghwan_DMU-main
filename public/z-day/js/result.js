@@ -98,9 +98,15 @@ function renderResult() {
   setupRecall();
   setupBarChart(r.history);
   document.getElementById('journalBtn').addEventListener('click', () => openJournal(false));
-  document.getElementById('shareBtn').addEventListener('click', () => shareResult(r));
+  document.getElementById('shareBtn').addEventListener('click', () => {
+    gaEvent('share_click', { type: 'text' });
+    shareResult(r);
+  });
   const cardBtn = document.getElementById('cardBtn');
-  cardBtn.addEventListener('click', () => saveResultCard(r, cardBtn));
+  cardBtn.addEventListener('click', () => {
+    gaEvent('share_click', { type: 'image' });
+    saveResultCard(r, cardBtn);
+  });
   document.getElementById('retryBtn').addEventListener('click', () => {
     friend = null;
     state = null;

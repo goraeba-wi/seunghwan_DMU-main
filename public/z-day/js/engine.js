@@ -446,6 +446,7 @@ function rollDeath(death) {
 function die(cause) {
   state.died = true;
   state.deathCause = cause;
+  gaEvent('death', { cause, day: state.day });
 }
 
 // 2026년 11월 3일이 D+0
@@ -651,6 +652,7 @@ function renderStep() {
   const step = state.steps[state.index];
   // 자동 저장: 이 단계가 시작되기 직전 상태 (새로고침 → 이어하기로 같은 장면을 같은 난수로 다시 시작)
   autoSave(step);
+  gaEvent('scene_reach', { scene_id: step.key || step.kind, day: state.day });
   // 🩹 긁힌 상처 + 💊 → 이 단계로 넘어가기 전에 응급처치 (끝나면 renderStep 을 다시 부름)
   if (state.firstAidPending && !state.died) {
     if (state.items.includes('firstAid') && state.status.includes('scratched')) {

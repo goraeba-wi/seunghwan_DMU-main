@@ -49,6 +49,7 @@ function renderStart() {
     Depth.unlock(); // 아이폰 기울기 권한 (거절하면 숨 쉬듯 저절로 흔들림)
     clearSave();
     state = newState();
+    gaEvent('game_start', { mode: 'new', start_day: state.day });
     runColdOpen(() => renderStep());
   };
   if (save) {
@@ -337,6 +338,8 @@ function onChoose(choice, btn, forced) {
   state.locked = true;
   stopChoiceTimer();
   recordProloguePick(state.steps[state.index], choice);
+  const destFlag = toList(choice.setsFlag).find((f) => f.startsWith('dest'));
+  if (destFlag) gaEvent('destination_choice', { destination: destFlag });
 
   updateJournalBtn();
   btn.classList.add('picked');

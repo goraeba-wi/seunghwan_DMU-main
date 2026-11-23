@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
+import Script from "next/script";
 import "./globals.css";
 import { siteDescription, siteTitle, siteUrl } from "./site";
+
+// GA4 측정 ID. 광고 스크립트가 아닌 애널리틱스 전용 (app/(content)/layout.tsx 의 애드센스 스크립트와는 별개)
+const GA_MEASUREMENT_ID = "G-CRTPM9TP0Z";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -69,7 +73,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="ko"
       className={`${geistSans.variable} ${geistMono.variable} ${displayFont.variable} ${penFont.variable} ${batangFont.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {/* GA4 플레이 통계 (gtag.js). 개인을 알아볼 수 있는 정보는 보내지 않음 */}
+        <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`} strategy="afterInteractive" />
+        <Script id="ga4-init" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('set', 'allow_google_signals', false);
+            gtag('set', 'allow_ad_personalization_signals', false);
+            gtag('config', '${GA_MEASUREMENT_ID}');
+          `}
+        </Script>
+        {children}
+      </body>
     </html>
   );
 }

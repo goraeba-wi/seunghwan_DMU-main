@@ -54,6 +54,7 @@ function resumeGame() {
   state.locked = false;
   state.panicking = false;
   rngState = s.rng >>> 0;
+  gaEvent('game_start', { mode: state.day >= 5 ? 'continue_day5' : 'continue', start_day: state.day });
   renderStep();
   return true;
 }

@@ -118,13 +118,13 @@ export const policyPages = [
     path: "/privacy",
     title: "개인정보처리방침",
     description: "Z-DAY 개인정보처리방침. 게임 저장과 엔딩 도감을 브라우저에만 두는 방식, Google 애드센스 광고 쿠키와 맞춤 광고를 끄는 방법, 문의처를 안내한다.",
-    updated: "2026-11-16T12:00:00+09:00",
+    updated: "2026-11-23T12:00:00+09:00",
   },
   {
     path: "/privacy-disclosure",
     title: "개인정보공시",
     description: "Z-DAY가 수집하는 개인정보와 브라우저 저장소, 광고 쿠키 사용 현황을 한눈에 볼 수 있게 표로 공개한다.",
-    updated: "2026-11-16T12:00:00+09:00",
+    updated: "2026-11-23T12:00:00+09:00",
   },
 ];
 

@@ -13,7 +13,7 @@ export default function PrivacyPage() {
   return (
     <>
       <h1>개인정보처리방침</h1>
-      <p className="policy-date">시행일: 2026년 11월 16일</p>
+      <p className="policy-date">시행일: 2026년 11월 23일</p>
 
       <p>
         {siteTitle}(이하 &lsquo;사이트&rsquo;)는 「개인정보 보호법」을 지키며,
@@ -83,20 +83,32 @@ export default function PrivacyPage() {
         에서 확인할 수 있습니다.
       </p>
 
-      <h2>4. 자동으로 남는 접속 기록</h2>
+      <h2>4. Google 애널리틱스</h2>
+      <p>
+        이 사이트는 Google 애널리틱스를 사용해 방문과 게임 이용에 관한 익명
+        통계(방문한 페이지, 게임 진행 단계, 엔딩 등)를 수집합니다. 개인을 식별할
+        수 있는 정보는 수집하지 않습니다. 브라우저 설정이나 Google 애널리틱스
+        차단 부가기능(
+        <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">
+          https://tools.google.com/dlpage/gaoptout
+        </a>
+        )으로 수집을 거부할 수 있습니다.
+      </p>
+
+      <h2>5. 자동으로 남는 접속 기록</h2>
       <p>
         사이트를 운영하는 호스팅 서비스가 보안과 안정적인 운영을 위해 IP 주소,
         접속 시간, 브라우저 정보 같은 접속 기록을 자동으로 남길 수 있습니다.
         운영자는 이 기록을 따로 수집하거나 다른 목적으로 이용하지 않습니다.
       </p>
 
-      <h2>5. 이용자의 권리</h2>
+      <h2>6. 이용자의 권리</h2>
       <p>
         개인정보와 관련한 문의, 열람·정정·삭제 요청은 아래 개인정보
         보호책임자에게 메일로 보내 주시면 지체 없이 처리하겠습니다.
       </p>
 
-      <h2>6. 개인정보 보호책임자와 문의처</h2>
+      <h2>7. 개인정보 보호책임자와 문의처</h2>
       <ul>
         <li>성명: {creator.name}</li>
         <li>
@@ -104,10 +116,10 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
-      <h2>7. 방침의 변경</h2>
+      <h2>8. 방침의 변경</h2>
       <p>
         이 방침이 바뀌면 시행일과 함께 이 페이지에 알립니다. 이전 방침의 시행일은
-        2026년 10월 26일입니다.
+        2026년 11월 16일입니다.
       </p>
     </>
   );

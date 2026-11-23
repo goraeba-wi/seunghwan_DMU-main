@@ -172,6 +172,11 @@ function renderEnding() {
   const id = endingId();
   const e = ENDINGS[id];
   state.endingId = id;
+  gaEvent('ending', {
+    ending_id: id,
+    survival_days: state.died ? state.day : RESCUE_DAY,
+    destination: state.flags.find((f) => f && f.startsWith('dest')) || null,
+  });
   clearSave(); // 엔딩(사망 포함)에 도달하면 이어하기 저장 삭제 (도감 · 최고 기록 · 설정 · 프롤로그 선택은 유지)
   stopChoiceTimer();
   hideHud();

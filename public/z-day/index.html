@@ -13,6 +13,16 @@
 <link rel="canonical" href="https://www.zombisurvival.com/z-day">
 <!-- 게임 화면에는 광고를 넣지 않음. 애드센스 사이트 확인용 메타만 (광고 스크립트 아님) -->
 <meta name="google-adsense-account" content="ca-pub-9404845199595375">
+<!-- GA4 플레이 통계 (gtag.js, 광고 스크립트 아님). 개인을 알아볼 수 있는 정보는 보내지 않음 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-CRTPM9TP0Z"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() { dataLayer.push(arguments); }
+gtag('js', new Date());
+gtag('set', 'allow_google_signals', false);
+gtag('set', 'allow_ad_personalization_signals', false);
+gtag('config', 'G-CRTPM9TP0Z');
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- 시작 화면 제목 "Z-DAY" 글자만 담은 작은 글꼴 (Black Han Sans, OFL): 바로 불러와서 첫 화면이 늦게 바뀌지 않게 -->
@@ -20,7 +30,7 @@
 <!-- 글꼴은 화면 그리기를 막지 않게 나중에 적용 (그 전엔 시스템 글꼴) -->
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&display=swap"></noscript>
-<link rel="stylesheet" href="/z-day/css/game.css?v=20261122k">
+<link rel="stylesheet" href="/z-day/css/game.css?v=20261123a">
 </head>
 <body>
   <div id="stage" aria-hidden="true">
@@ -169,39 +179,40 @@
   <p id="itemSr" class="sr-only" aria-live="polite"></p>
 
 <!-- 게임 스크립트: 데이터(data/) → 엔진·화면(js/) 순서로 로드. 순서를 바꾸면 안 됨 -->
-<script defer src="/z-day/data/core.js?v=20261122k"></script>
-<script defer src="/z-day/data/scenes.js?v=20261122k"></script>
-<script defer src="/z-day/data/early.js?v=20261122k"></script>
-<script defer src="/z-day/data/escape.js?v=20261122k"></script>
-<script defer src="/z-day/data/cards.js?v=20261122k"></script>
-<script defer src="/z-day/data/explore.js?v=20261122k"></script>
-<script defer src="/z-day/data/routes.js?v=20261122k"></script>
-<script defer src="/z-day/data/events.js?v=20261122k"></script>
-<script defer src="/z-day/data/items.js?v=20261122k"></script>
-<script defer src="/z-day/data/endings.js?v=20261122k"></script>
-<script defer src="/z-day/data/hints.js?v=20261122k"></script>
-<script defer src="/z-day/data/images.js?v=20261122k"></script>
-<script defer src="/z-day/data/journals.js?v=20261122k"></script>
-<script defer src="/z-day/data/text.js?v=20261122k"></script>
-<script defer src="/z-day/data/achievements.js?v=20261122k"></script>
-<script defer src="/z-day/js/engine.js?v=20261122k"></script>
-<script defer src="/z-day/js/survival.js?v=20261122k"></script>
-<script defer src="/z-day/js/explore.js?v=20261122k"></script>
-<script defer src="/z-day/js/routes.js?v=20261122k"></script>
-<script defer src="/z-day/js/advice.js?v=20261122k"></script>
-<script defer src="/z-day/js/ui.js?v=20261122k"></script>
-<script defer src="/z-day/js/audio.js?v=20261122k"></script>
-<script defer src="/z-day/js/depth.js?v=20261122k"></script>
-<script defer src="/z-day/js/scenes.js?v=20261122k"></script>
-<script defer src="/z-day/js/early.js?v=20261122k"></script>
-<script defer src="/z-day/js/home.js?v=20261122k"></script>
-<script defer src="/z-day/js/escape.js?v=20261122k"></script>
-<script defer src="/z-day/js/minigames.js?v=20261122k"></script>
-<script defer src="/z-day/js/endings.js?v=20261122k"></script>
-<script defer src="/z-day/js/save.js?v=20261122k"></script>
-<script defer src="/z-day/js/result.js?v=20261122k"></script>
-<script defer src="/z-day/js/achievements.js?v=20261122k"></script>
-<script defer src="/z-day/js/resultcard.js?v=20261122k"></script>
-<script defer src="/z-day/js/main.js?v=20261122k"></script>
+<script defer src="/z-day/data/core.js?v=20261123a"></script>
+<script defer src="/z-day/data/scenes.js?v=20261123a"></script>
+<script defer src="/z-day/data/early.js?v=20261123a"></script>
+<script defer src="/z-day/data/escape.js?v=20261123a"></script>
+<script defer src="/z-day/data/cards.js?v=20261123a"></script>
+<script defer src="/z-day/data/explore.js?v=20261123a"></script>
+<script defer src="/z-day/data/routes.js?v=20261123a"></script>
+<script defer src="/z-day/data/events.js?v=20261123a"></script>
+<script defer src="/z-day/data/items.js?v=20261123a"></script>
+<script defer src="/z-day/data/endings.js?v=20261123a"></script>
+<script defer src="/z-day/data/hints.js?v=20261123a"></script>
+<script defer src="/z-day/data/images.js?v=20261123a"></script>
+<script defer src="/z-day/data/journals.js?v=20261123a"></script>
+<script defer src="/z-day/data/text.js?v=20261123a"></script>
+<script defer src="/z-day/data/achievements.js?v=20261123a"></script>
+<script defer src="/z-day/js/ga.js?v=20261123a"></script>
+<script defer src="/z-day/js/engine.js?v=20261123a"></script>
+<script defer src="/z-day/js/survival.js?v=20261123a"></script>
+<script defer src="/z-day/js/explore.js?v=20261123a"></script>
+<script defer src="/z-day/js/routes.js?v=20261123a"></script>
+<script defer src="/z-day/js/advice.js?v=20261123a"></script>
+<script defer src="/z-day/js/ui.js?v=20261123a"></script>
+<script defer src="/z-day/js/audio.js?v=20261123a"></script>
+<script defer src="/z-day/js/depth.js?v=20261123a"></script>
+<script defer src="/z-day/js/scenes.js?v=20261123a"></script>
+<script defer src="/z-day/js/early.js?v=20261123a"></script>
+<script defer src="/z-day/js/home.js?v=20261123a"></script>
+<script defer src="/z-day/js/escape.js?v=20261123a"></script>
+<script defer src="/z-day/js/minigames.js?v=20261123a"></script>
+<script defer src="/z-day/js/endings.js?v=20261123a"></script>
+<script defer src="/z-day/js/save.js?v=20261123a"></script>
+<script defer src="/z-day/js/result.js?v=20261123a"></script>
+<script defer src="/z-day/js/achievements.js?v=20261123a"></script>
+<script defer src="/z-day/js/resultcard.js?v=20261123a"></script>
+<script defer src="/z-day/js/main.js?v=20261123a"></script>
 </body>
 </html>

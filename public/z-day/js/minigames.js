@@ -168,6 +168,7 @@ function runMinigameNow(host, def, seen) {
         game.classList.add('done');
         game.querySelectorAll('button').forEach((b) => { b.disabled = true; });
         achNoteMinigame(ok); // 도전 과제: 이번 판 미니게임 성공 · 실패
+        gaEvent('minigame_result', { type: def.type, success: ok });
         Sound.sfx(ok ? 'ok' : 'fail');
         if (!ok) vibrate(200);
         game.insertAdjacentHTML('beforeend', `<p class="run-verdict ${ok ? 'ok' : 'fail'}" role="status">${ok ? '성공!' : '실패'}</p>`);

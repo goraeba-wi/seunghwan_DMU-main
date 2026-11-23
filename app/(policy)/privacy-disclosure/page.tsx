@@ -22,6 +22,10 @@ const rows = [
     value: "있음. 글 페이지의 Google 애드센스 광고에서 Google 등 제3자 광고 업체가 광고 쿠키를 사용할 수 있음",
   },
   {
+    label: "Google 애널리틱스",
+    value: "방문과 게임 이용에 관한 익명 통계(방문한 페이지, 게임 진행 단계, 엔딩 등) 수집. 개인 식별 정보 없음. 거부: https://tools.google.com/dlpage/gaoptout",
+  },
+  {
     label: "맞춤 광고 끄기",
     value: "Google 광고 설정(https://adssettings.google.com), www.aboutads.info",
   },
@@ -33,7 +37,7 @@ export default function PrivacyDisclosurePage() {
   return (
     <>
       <h1>개인정보공시</h1>
-      <p className="policy-date">기준일: 2026년 11월 16일</p>
+      <p className="policy-date">기준일: 2026년 11월 23일</p>
 
       <p>{siteTitle}의 개인정보 처리 현황을 다음과 같이 공개합니다.</p>
 
