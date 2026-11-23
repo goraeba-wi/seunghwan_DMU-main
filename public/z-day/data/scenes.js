@@ -103,7 +103,7 @@ const STEP1_QUESTIONS = [
         resultText: '가방이 가볍다. 마음도 가볍다. 아직은.',
       },
       {
-        text: '보조배터리', effects: { prep: 5, judgment: 5 },
+        text: '보조배터리', effects: { prep: 5, judgment: 5 }, setsFlag: 'prologuePower',
         resultText: '100% 충전해서 넣어뒀다. 오늘 밤 유일하게 잘한 일이다.',
       },
       {

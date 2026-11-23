@@ -17,6 +17,7 @@ const PARTY = {
 const PARTY_ORDER = ['minjae', 'harin', 'cat', 'kongi'];
 const PARTY_STATUS = { with: '함께', away: '오늘은 안 보임', gone: '떠남', dead: '잃음' };
 const PARTY_COST = { minjae: 1, harin: 1, kongi: 1 }; // 하루 식량 추가 감소
+const PARTY_COST_CAP = 2; // 동료가 여럿이어도 하루 추가 식량 비용은 이 값을 넘지 않음 (무리 합류 시 0)
 const PARTY_FX = {
   harinMind: 2,       // 하린이가 있으면 하루 🧠 감소가 이만큼 줄어듦
   catAway: 0.1,       // 고양이가 하루 사라질 확률

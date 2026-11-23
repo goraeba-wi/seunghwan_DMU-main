@@ -15,7 +15,8 @@ function renderPacking(step) {
 
   const ids = Object.keys(PACKING.spots);
   const spots = ids.map((id) => ({ x: PACKING.spots[id][0], y: PACKING.spots[id][1], label: `${ITEMS[id].name} (${ITEMS[id].size}칸)` }));
-  const packed = [];
+  // 프롤로그 P4 에서 보조배터리를 골랐으면 이미 챙긴 것으로 (1칸 차지, 눌러서 뺄 수도 있음)
+  const packed = state.flags.includes('prologuePower') ? ['powerbank'] : [];
   let endAt = Date.now() + PACKING.seconds * 1000;
   let started = false; // 설명 카드를 닫아야 15초가 흐름
   let view = 'photo';

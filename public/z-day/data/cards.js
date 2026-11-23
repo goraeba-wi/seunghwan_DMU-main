@@ -407,13 +407,11 @@ const CARD_SCHEDULE = [
   { after: 's5', deck: 'road', day: 6, when: { not: { flags: ['lateStart'] } } },
   { after: 's5', deck: 'road', day: 7 },
   { after: 's5', kind: 'march', day: 8, when: { flags: ['lateStart'] } },
-  { after: 's6', deck: 'shelter', day: 9 },
-  { after: 's6', deck: 'shelter', day: 11, days: 2 },
-  { after: 's7', deck: 'shelter', day: 14, days: 2 },
-  { after: 's7', deck: 'shelter', day: 16, days: 2 },
+  { after: 's6', deck: 'shelter', day: 11, days: 4 },
+  { after: 's7', deck: 'shelter', day: 16, days: 5 },
   { after: 's7', deck: 'shelter', day: 19, days: 3 },
 ];
-const DAYS_PASSED = { 2: '이틀이 흘렀다', 3: '사흘이 흘렀다' };
+const DAYS_PASSED = { 2: '이틀이 흘렀다', 3: '사흘이 흘렀다', 4: '나흘이 흘렀다', 5: '닷새가 흘렀다' };
 
 // 빈 놀이터: 집에 두고 온 고양이(catLeft)면 성공 결과가 바뀜
 (() => {

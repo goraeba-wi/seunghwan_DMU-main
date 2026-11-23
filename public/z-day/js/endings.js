@@ -39,10 +39,29 @@ function addMemory(text, w = 4) {
   state.memories.push({ day: state.day, photo: bgPhoto.key || state.lastPhoto || null, text, w, seq: state.memories.length });
 }
 
-// 최대 5개: 무게 순으로 고른 뒤 시간순
+// 이번 판 목적지와 관련된 낱말이면 회상 카드에서 조금 더 우선
+const DEST_RECALL_WORDS = {
+  destGym: ['헬기', '체육관'],
+  destRiver: ['배', '한강', '부산', '선착장'],
+  destCheckpoint: ['검문소', '캠프'],
+  destStay: ['15층', '이웃', '지킨다'],
+};
+function destRecallBoost(text) {
+  const dest = ['destGym', 'destRiver', 'destCheckpoint', 'destStay'].find((f) => state.flags.includes(f));
+  const words = DEST_RECALL_WORDS[dest] || [];
+  return words.some((w) => text.includes(w)) ? 1 : 0;
+}
+// 이번 판에서 만나지 않은 인물(민재 · 하린이)의 선택은 빼고 고름
+function recallMet(text) {
+  if (text.includes('민재') && !partyStatus('minjae')) return false;
+  if (text.includes('하린') && !partyStatus('harin')) return false;
+  return true;
+}
+
+// 최대 5개: 이번 판 목적지·만난 인물을 우선해 무게 순으로 고른 뒤 시간순
 function pickMemories(max = 5) {
-  return (state.memories || []).slice()
-    .sort((a, b) => b.w - a.w || b.seq - a.seq)
+  return (state.memories || []).filter((m) => recallMet(m.text)).slice()
+    .sort((a, b) => (b.w + destRecallBoost(b.text)) - (a.w + destRecallBoost(a.text)) || b.seq - a.seq)
     .slice(0, max)
     .sort((a, b) => a.seq - b.seq);
 }
@@ -76,7 +95,33 @@ function endingId() {
 }
 
 function endingText(id) {
-  return ENDINGS[id].text.replace('{when}', SCRATCH_WHEN[state.scratchFrom] || SCRATCH_WHEN.door);
+  let text = ENDINGS[id].text.replace('{when}', SCRATCH_WHEN[state.scratchFrom] || SCRATCH_WHEN.door);
+  if (id === 'roofNight') text += ` ${roofNightReason()}`;
+  if (id === 'camp' && !PARTY_ORDER.some(partyWith)) {
+    text = text.replace('같이 온 사람들은 다른 줄에 섰다.', '혼자 선 줄은 생각보다 길었다.');
+  }
+  return text;
+}
+
+// 옥상의 밤: 왜 헬기를 놓치고 남았는지 한 줄
+function roofNightReason() {
+  if (state.heliChoice === 'yield') {
+    const who = state.flags.includes('withMinjae') ? '민재' : state.flags.includes('withHarin') ? '하린이' : '아이';
+    return `${who}에게 자리를 내주고 남았다.`;
+  }
+  return '망설이는 사이 헬기는 떠났다.';
+}
+
+// 굶주림 사망: 마지막 날의 상황을 한 줄 반영
+function starvationLine() {
+  if (state.day >= 15) return '20일을 거의 다 채웠다. 음식이 하루만 더 있었다면.';
+  if (state.day >= 8) return '중간 어디쯤에서 멈췄다. 마지막으로 먹은 게 언제였는지 기억나지 않는다.';
+  return '얼마 버티지 못했다. 짐을 더 챙겼어야 했다.';
+}
+
+function deathFinalText(cause) {
+  const base = DEATH_CAUSES[cause].finalText;
+  return cause === 'starvation' ? `${base} ${starvationLine()}` : base;
 }
 
 /* ---------- 닫히는 체육관 문 ---------- */

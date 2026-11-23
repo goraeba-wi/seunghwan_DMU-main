@@ -14,6 +14,7 @@ function renderStart() {
   const save = loadSave();
   const dex = loadDex();
 
+  const day5 = !save && canStartDay5();
   const mainButtons = save ? `
       ${continueButtonHtml(save.state)}
       <button type="button" class="start-new" id="newBtn">${TEXT.newButton}</button>
@@ -22,7 +23,8 @@ function renderStart() {
         <button type="button" class="btn btn-ghost" id="confirmYes">${TEXT.newConfirmYes}</button>
         <button type="button" class="start-new" id="confirmNo">취소</button>
       </div>`
-    : `<button class="btn btn-pulse" id="startBtn">${friend ? TEXT.startButtonFriend : TEXT.startButton}</button>`;
+    : `<button class="btn btn-pulse" id="startBtn">${friend ? TEXT.startButtonFriend : TEXT.startButton}</button>
+      ${day5 ? '<button type="button" class="start-new" id="day5Btn">지난 판의 5일차부터</button>' : ''}`;
 
   show(`
     ${friendCard}
@@ -69,6 +71,13 @@ function renderStart() {
     document.getElementById('confirmYes').addEventListener('click', startNew);
   } else {
     document.getElementById('startBtn').addEventListener('click', startNew);
+    if (day5) {
+      document.getElementById('day5Btn').addEventListener('click', () => {
+        Sound.unlock();
+        Depth.unlock();
+        if (!startFromDay5()) renderStart();
+      });
+    }
   }
   document.getElementById('achBtn').addEventListener('click', openAchPanel);
   document.getElementById('dexBtn').addEventListener('click', () => {

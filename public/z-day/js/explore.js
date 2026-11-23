@@ -47,6 +47,9 @@ function partyJoin(id) {
   partyBook()[id] = 'with';
   syncParty();
   renderParty();
+  const p = PARTY[id];
+  toast(`${p.emoji} ${p.name} 합류 · ${p.perk} · ${p.cost}`);
+  showOnce('party', '🤝 동료는 짐이 아니라 힘이 된다. 하루 식량이 조금 더 들지만, 저마다 도움이 된다.');
 }
 
 // 동물 동료를 잃음 (예고 문장을 먼저 보여 준 뒤에만 부름)
@@ -66,8 +69,12 @@ function bagCap() {
 
 // 하루가 지날 때 동료 몫 (passDay 에서): 식량 추가 감소 · 하린이 🧠 · 고양이 외출
 function partyDay() {
-  const cost = Object.entries(PARTY_COST).reduce((s, [id, v]) => s + (partyWith(id) ? v : 0), 0);
-  if (cost && state.bars.supply > 0) changeBar('supply', -cost);
+  // 무리(joinedGroup)에 합류하면 동료 몫은 공동 식량에 포함되어 추가 비용 없음
+  if (!state.flags.includes('joinedGroup')) {
+    const raw = Object.entries(PARTY_COST).reduce((s, [id, v]) => s + (partyWith(id) ? v : 0), 0);
+    const cost = Math.min(raw, PARTY_COST_CAP);
+    if (cost && state.bars.supply > 0) changeBar('supply', -cost);
+  }
   if (partyWith('harin')) changeBar('mind', PARTY_FX.harinMind);
   if (state.items.includes('cat') && partyBook().cat !== 'dead') {
     if (state.catAwayDay === state.day - 1) state.catBack = true;
@@ -107,6 +114,14 @@ function exploreTarget(target) {
   return Math.round(target + Math.max(0, state.day - EXPLORE.startDay) * EXPLORE.perDay);
 }
 
+// 장소의 주된 판정 능력 (가장 먼저 나오는 roll 선택지 기준): 같은 위험도끼리도 다르게 보이도록
+function locationStatHint(loc) {
+  const c = loc.choices.find((ch) => ch.roll);
+  if (!c) return RISK_HINTS[loc.risk];
+  const st = statInfo(c.roll.stat);
+  return `${st.emoji} ${st.label} 판정`;
+}
+
 // 오늘은 어디로? 장소 2~3곳 + [쉰다]
 function renderExplore(step) {
   state.time = '';
@@ -114,6 +129,7 @@ function renderExplore(step) {
   setHud(3);
   const d = deckInfo(step.deck);
   setMood(d.mood);
+  showOnce('explore', '🧭 오늘 어디로 갈지 골라보자. 위험할수록 얻는 것도 크다.');
   const period = PERIOD_OF[step.deck] || 'home';
   const used = state.visited || (state.visited = []);
   const pool = LOCATIONS.filter((l) => (period === 'stay' ? ['home', 'shelter'].includes(l.period) : l.period === period) && !used.includes(l.id));
@@ -132,7 +148,7 @@ function renderExplore(step) {
   if (partyStatus('cat') === 'away') notes.push(PARTY_LINES.catAway);
   showScene(`
     <div class="day-card">
-      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>탐색</span>${passed ? `<b>${passed}</b>` : ''}</p>
+      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>탐색</span>${passed ? `<b>${passed}${barDeltaText(state.dayDelta) ? ` · ${barDeltaText(state.dayDelta)}` : ''}</b>` : ''}</p>
       <h2 class="q-text explore-q"><span class="q-line">오늘은 어디로 갈까?${opts.length ? '' : ` ${EXPLORE.empty}`}</span></h2>
       ${notes.map((n) => `<p class="party-note">${n}</p>`).join('')}
     </div>
@@ -143,7 +159,7 @@ function renderExplore(step) {
           <span class="choice-key" aria-hidden="true">${String.fromCharCode(65 + i)}</span>
           <span class="choice-body">
             <span class="loc-name">${l.emoji} ${l.name}</span>
-            <span class="loc-meta"><b class="loc-risk" aria-label="위험도 ${l.risk}">${'☠'.repeat(l.risk)}</b><span class="loc-loot" aria-label="얻을 것">${l.loot.join('')}</span>${locationNeed(l) ? NEED_TAG : ''}<span class="loc-hint">${RISK_HINTS[l.risk]}</span></span>
+            <span class="loc-meta"><b class="loc-risk" aria-label="위험도 ${l.risk}">${'☠'.repeat(l.risk)}</b><span class="loc-loot" aria-label="얻을 것">${l.loot.join('')}</span>${locationNeed(l) ? NEED_TAG : ''}<span class="loc-hint">${locationStatHint(l)}</span></span>
             ${l.risk >= 3 && partyWith('harin') ? '<span class="choice-note">👧 하린이는 데려갈 수 없다</span>' : ''}
           </span>
         </button>`).join('')}
@@ -175,13 +191,37 @@ function locationNeed(l) {
   return (n.food && l.loot.includes('🥫')) || (n.heal && (l.loot.includes('💊') || l.loot.includes('❤️'))) || (n.mind && l.loot.includes('🧠'));
 }
 
+// 연속으로 쉬는 날은 한 화면에서 며칠 쉴지 고름 (1~3일)
+const REST_DAY_WORD = { 2: '이틀', 3: '사흘' };
+
 function exploreRest(step) {
   state.locked = true;
   $app.querySelectorAll('.choice').forEach((b) => { b.disabled = true; });
-  changeBar('health', EXPLORE.rest.health);
-  changeBar('mind', EXPLORE.rest.mind);
-  cardLog(EXPLORE.rest.text);
-  exploreResult(step, EXPLORE.rest.text, null, []);
+  const box = document.getElementById('choices');
+  box.insertAdjacentHTML('afterend', `
+    <p class="q-text rest-ask" role="status">며칠 쉴까?</p>
+    <div class="choices" id="restDays">
+      ${[1, 2, 3].map((n) => `<button class="choice rest-day" data-n="${n}">${n}일</button>`).join('')}
+    </div>`);
+  const host = document.getElementById('restDays');
+  revealButton(host);
+  host.querySelectorAll('.rest-day').forEach((b) => b.addEventListener('click', () => doRest(step, Number(b.dataset.n))));
+}
+
+function doRest(step, n) {
+  const ask = document.querySelector('.rest-ask');
+  const picker = document.getElementById('restDays');
+  if (ask) ask.remove();
+  if (picker) picker.remove();
+  const before = snapshotBars();
+  for (let i = 1; i < n; i += 1) passDay();
+  const scale = 1 + (n - 1) * 0.6;
+  changeBar('health', Math.round(EXPLORE.rest.health * scale));
+  changeBar('mind', Math.round(EXPLORE.rest.mind * scale));
+  const delta = { supply: state.bars.supply - before.supply, health: state.bars.health - before.health };
+  const text = n === 1 ? EXPLORE.rest.text : `${REST_DAY_WORD[n]} 동안 꼬박 쉬었다. 문을 잠그고 몸을 추슬렀다.`;
+  cardLog(text);
+  exploreResult(step, `${text}${barDeltaText(delta) ? ` (${barDeltaText(delta)})` : ''}`, null, []);
 }
 
 // 장소 장면: 본문 → 선택 2개 (하린이가 있으면 숨겨진 선택지) → 결과
@@ -265,7 +305,8 @@ function onLocationChoose(step, loc, choice, btn, harinLeft) {
     };
     if (!choice.roll) { finish(choice, null); return; }
     const roll = { ...choice.roll, target: exploreTarget(choice.roll.target) };
-    const ok = rollCheck(roll);
+    let ok = rollCheck(roll);
+    if (!ok && partyWith('minjae')) ok = rollCheck(roll); // 민재: 탐색 판정 실패하면 한 번 더 (더 좋은 쪽)
     const out = ok ? roll.success : roll.fail;
     await judgeBelowChoices(roll.stat, ok);
     if (!ok && out.game && !settings.noTimer) {

@@ -11,6 +11,8 @@ const SAVE_KEY = 'zday-save';
 const SAVE_VERSION = 5; // 단계 목록이 바뀌면 올림 (예전 저장은 무시)
 const PROLOGUE_KEY = 'zday-prologue'; // 지난 판의 프롤로그 선택 [{ key: 'P1', i: 선택지 번호 }]
 const INTRO_KEY = 'zday-intro-seen';  // 콜드 오픈을 끝까지 본 적 있음 → [건너뛰기]
+const DAY5_KEY = 'zday-day5'; // 떠날 결심(5일차) 직전 상태 스냅샷 (지난 판의 5일차부터 시작용)
+const SEEN_KEY = 'zday-seen'; // 처음 보는 시스템 안내를 한 번만 보여 주기 위한 기록
 const NO_SAVE_KINDS = ['ending', 'epilogue', 'result'];
 // 저장하지 않는 상태 (다시 만들거나, 화면에만 쓰는 값)
 const UNSAVED_KEYS = ['steps', 'locked', 'panicking', 'situation', 'dexResult'];
@@ -25,6 +27,15 @@ function storageSet(key, value) {
 
 function storageRemove(key) {
   try { window.localStorage.removeItem(key); } catch (e) { /* 무시 */ }
+}
+
+// 처음 보는 시스템(동료 · 하루 탐색 · 목적지 갈림길 · 필요 표시)을 한 번만 안내
+function showOnce(id, text) {
+  const seen = storageGet(SEEN_KEY) || {};
+  if (seen[id]) return;
+  seen[id] = 1;
+  storageSet(SEEN_KEY, seen);
+  toast(text);
 }
 
 function autoSave(step) {
@@ -55,6 +66,39 @@ function resumeGame() {
   state.panicking = false;
   rngState = s.rng >>> 0;
   gaEvent('game_start', { mode: state.day >= 5 ? 'continue_day5' : 'continue', start_day: state.day });
+  renderStep();
+  return true;
+}
+
+/* ---------- 지난 판의 5일차(떠날 결심)부터 다시 시작 ---------- */
+
+// '떠날 결심' 단계에 처음 들어설 때 그 상태를 찍어 둠 (프롤로그~4일차 선택·아이템·동료·플래그 그대로)
+function saveDay5Snapshot() {
+  if (!state || state.died) return;
+  const data = {};
+  Object.keys(state).forEach((k) => { if (!UNSAVED_KEYS.includes(k)) data[k] = state[k]; });
+  storageSet(DAY5_KEY, { v: SAVE_VERSION, state: data });
+}
+
+function loadDay5() {
+  const s = storageGet(DAY5_KEY);
+  if (!s || s.v !== SAVE_VERSION || !s.state || typeof s.state.index !== 'number') return null;
+  return s;
+}
+
+// 엔딩을 한 번이라도 봤고, 5일차 스냅샷이 남아 있으면 시작 화면에 버튼을 보여줄 수 있음
+function canStartDay5() {
+  return foundCount(loadDex()) > 0 && !!loadDay5();
+}
+
+function startFromDay5() {
+  const s = loadDay5();
+  if (!s) return false;
+  state = { ...newState(), ...s.state };
+  state.steps = buildSteps();
+  state.locked = false;
+  state.panicking = false;
+  gaEvent('game_start', { mode: 'day5_quickstart', start_day: state.day });
   renderStep();
   return true;
 }

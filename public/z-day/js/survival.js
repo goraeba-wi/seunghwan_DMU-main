@@ -170,7 +170,7 @@ function renderCard(step, forced) { // forced: 밤 사건 카드 (js/explore.js)
   const choices = card.choices.map(resolve);
   showScene(`
     <div class="day-card">
-      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>${forced ? '🌙 밤' : d.label}</span>${passed ? `<b>${passed}</b>` : ''}</p>
+      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>${forced ? '🌙 밤' : d.label}</span>${passed ? `<b>${passed}${barDeltaText(state.dayDelta) ? ` · ${barDeltaText(state.dayDelta)}` : ''}</b>` : ''}</p>
       <h2 class="q-text">${storyLines(cardText).map((l) => `<span class="q-line">${l}</span>`).join('')}</h2>
     </div>
     ${partySayHtml(sceneContext({ mood: d.mood }, choices))}
@@ -315,7 +315,7 @@ function renderDeath() {
     <div class="event event-bad death-card">
       <p class="event-title">💀 ${esc(cause.name)}</p>
       <div class="event-icon" aria-hidden="true">💀</div>
-      <p class="event-text">${esc(cause.finalText)}</p>
+      <p class="event-text">${esc(deathFinalText(state.deathCause))}</p>
     </div>
     <div class="actions">
       <button class="btn" id="deathNext">${TEXT.next}</button>

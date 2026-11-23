@@ -449,6 +449,15 @@ function die(cause) {
   gaEvent('death', { cause, day: state.day });
 }
 
+// "며칠이 흘렀다" 요약에 붙는 식량·건강 변화 한 줄 (0 이면 빈 문자열)
+function barDeltaText(delta) {
+  if (!delta) return '';
+  const parts = [];
+  if (delta.supply) parts.push(`🥫${delta.supply > 0 ? '+' : ''}${delta.supply}`);
+  if (delta.health) parts.push(`❤️${delta.health > 0 ? '+' : ''}${delta.health}`);
+  return parts.join(' ');
+}
+
 // 2026년 11월 3일이 D+0
 function fullDate(day) {
   const d = new Date(2026, 10, 3 + day);
@@ -652,6 +661,7 @@ function renderStep() {
   const step = state.steps[state.index];
   // 자동 저장: 이 단계가 시작되기 직전 상태 (새로고침 → 이어하기로 같은 장면을 같은 난수로 다시 시작)
   autoSave(step);
+  if (step.key === 'decision') saveDay5Snapshot();
   gaEvent('scene_reach', { scene_id: step.key || step.kind, day: state.day });
   // 🩹 긁힌 상처 + 💊 → 이 단계로 넘어가기 전에 응급처치 (끝나면 renderStep 을 다시 부름)
   if (state.firstAidPending && !state.died) {
@@ -664,7 +674,13 @@ function renderStep() {
   if (step.kind === 'news') saveProloguePicks();
   updateSkipPrologue();
   // 날짜가 지나면 하루마다 🥫 · ❤️ 변화. ❤️ 0 이면 사망
-  if (!state.died && step.kind !== 'result') advanceTo(stepDay(step));
+  if (!state.died && step.kind !== 'result') {
+    const beforeBars = snapshotBars();
+    advanceTo(stepDay(step));
+    // 여러 날이 한 번에 묶인 "며칠이 흘렀다" 요약에 붙일 식량·건강 변화
+    state.dayDelta = { supply: state.bars.supply - beforeBars.supply, health: state.bars.health - beforeBars.health };
+  }
+  if (step.key === 'dest') showOnce('dest', '🧭 이 선택이 남은 경로를 정한다. 신중하게 골라야 한다.');
   state.rescueArrive = false;
   if (!state.died && state.bars.health <= 0) {
     die(healthDeathCause());

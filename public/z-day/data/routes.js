@@ -187,14 +187,12 @@ const STAY_END = {
 
 // 🏠 남은 날 탐색 일정 (집 · 동네 장소) / ⛴️ 강으로 가는 길 탐색 일정
 const STAY_SCHEDULE = [
-  { kind: 'card', deck: 'home', day: 6 },
-  { kind: 'card', deck: 'home', day: 8, days: 2 },
+  { kind: 'card', deck: 'home', day: 8, days: 3 },
   { kind: 'raid', i: 0 },
-  { kind: 'card', deck: 'stay', day: 11, days: 2 },
+  { kind: 'card', deck: 'stay', day: 11, days: 3 },
   { kind: 'card', deck: 'stay', day: 13, days: 2 },
   { kind: 'raid', i: 1 },
-  { kind: 'card', deck: 'stay', day: 16, days: 2 },
-  { kind: 'card', deck: 'stay', day: 18, days: 2 },
+  { kind: 'card', deck: 'stay', day: 18, days: 5 },
   { kind: 'raid', i: 2 },
 ];
 const RIVER_SCHEDULE = [

@@ -10,7 +10,7 @@ function dailyFoodLoss() {
   const group = state.flags.includes('joinedGroup');
   const long = state.flags.includes('destGym') || state.flags.includes('destStay');
   const base = group ? SURVIVAL.dailySupplyGroup : long ? SURVIVAL.dailySupplyLong : SURVIVAL.dailySupply;
-  const party = Object.entries(PARTY_COST).reduce((s, [id, v]) => s + (partyWith(id) ? v : 0), 0);
+  const party = group ? 0 : Math.min(PARTY_COST_CAP, Object.entries(PARTY_COST).reduce((s, [id, v]) => s + (partyWith(id) ? v : 0), 0));
   return base + party;
 }
 
@@ -49,6 +49,7 @@ const $hudNeed = document.getElementById('hudNeed');
 function renderNeed() {
   if (!$hudNeed) return;
   if (!state || !state.countdownOn) { $hudNeed.hidden = true; return; }
+  showOnce('need', '🎯 화면 위 한 줄이 지금 가장 급한 것을 알려 준다. ⭐ 표시가 붙은 선택지가 그걸 채워 준다.');
   const parts = [goalText()];
   if (state.unpacked) {
     const d = foodDays();
@@ -112,11 +113,16 @@ function lossWords(o) {
   Object.entries(o.rel || {}).filter(([, v]) => v < 0).forEach(([k]) => w.push(`${REL[k].label}${objSubject(REL[k].label)} 멀어진다`));
   return w;
 }
+// 숫자 느낌 대신 이야기 느낌으로 ("침착함이 자란다" → "당황하지 않는 사람이 된다")
 function traitWords(o) {
   const e = (o && o.effects) || {};
   const up = Object.keys(TRAIT).filter((k) => (e[k] || 0) > 0).map((k) => TRAIT[k]);
   const down = Object.keys(TRAIT).filter((k) => (e[k] || 0) < 0).map((k) => TRAIT[k]);
-  return [up.length ? `${up.join('·')}이 자란다` : '', down.length ? `${down.join('·')}이 흐려진다` : ''].filter(Boolean).join(', ');
+  const last = (arr) => arr[arr.length - 1];
+  return [
+    up.length ? `${up.join('·')}${objSubject(last(up))} 조금씩 몸에 밴다` : '',
+    down.length ? `${down.join('·')}${objSubject(last(down))} 자꾸 흔들린다` : '',
+  ].filter(Boolean).join(', ');
 }
 
 // 받침에 맞는 조사: 목록 + 을/를, 이름 + 은/는
