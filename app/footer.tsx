@@ -9,6 +9,7 @@ const familySites = [
   { href: "https://www.itcert-study.kr", label: "Study License" },
   { href: "https://www.1q2w3e4r5t.com", label: "우리 강아지 행복하개? 3D" },
   { href: "https://www.carryaout.co.kr", label: "오늘 저녁 뭐 먹지" },
+  { href: "https://www.giftfinder.kr", label: "GiftFinder" },
 ];
 
 export default function Footer() {
