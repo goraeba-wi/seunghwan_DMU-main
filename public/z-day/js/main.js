@@ -7,6 +7,17 @@
 friend = readFriendResult();
 renderStart();
 
+/* ---------- FAMILY SITE: 바깥 누름 · Esc 로 닫기 ---------- */
+document.addEventListener('click', (e) => {
+  const d = document.getElementById('familySite');
+  if (d && d.open && !d.contains(e.target)) d.removeAttribute('open');
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  const d = document.getElementById('familySite');
+  if (d && d.open) d.removeAttribute('open');
+});
+
 /* ---------- 탭을 닫기 직전: 마지막 장면 지점 기록 ---------- */
 function reportQuitPoint() {
   if (!state || !state.steps) return;

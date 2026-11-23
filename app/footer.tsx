@@ -1,6 +1,37 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import { creator, policyLinks, siteTitle } from "./site";
 
+// 수업 미션: 푸터 맨 아래 패밀리 사이트 메뉴 (이 순서대로)
+const familySites = [
+  { href: "https://oneclickai.co.kr", label: "원클릭에이아이" },
+  { href: "https://www.itcert-study.kr", label: "Study License" },
+  { href: "https://www.1q2w3e4r5t.com", label: "우리 강아지 행복하개? 3D" },
+  { href: "https://www.carryaout.co.kr", label: "오늘 저녁 뭐 먹지" },
+];
+
 export default function Footer() {
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+
+  // 바깥을 누르거나 Esc 를 누르면 닫힘 (details 는 기본으로 지원하지 않음)
+  useEffect(() => {
+    const onPointerDown = (e: MouseEvent) => {
+      const d = detailsRef.current;
+      if (d && d.open && !d.contains(e.target as Node)) d.removeAttribute("open");
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      const d = detailsRef.current;
+      if (e.key === "Escape" && d && d.open) d.removeAttribute("open");
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, []);
+
   return (
     <footer className="relative z-10 w-full border-t border-border px-6 py-8 text-center text-sm text-muted">
       {/* 광고가 있는 글 페이지 ↔ 광고 없는 정책 페이지를 오가므로 <a> 로 새로 불러옴 (광고 스크립트가 따라가지 않게) */}
@@ -29,6 +60,21 @@ export default function Footer() {
         </a>
       </p>
       <p className="mt-2">© 2026 {siteTitle}</p>
+
+      <details ref={detailsRef} className="family-site">
+        <summary>
+          FAMILY SITE <span className="fs-arrow" aria-hidden />
+        </summary>
+        <ul role="menu">
+          {familySites.map((s) => (
+            <li key={s.href} role="none">
+              <a role="menuitem" href={s.href} target="_blank" rel="noopener">
+                {s.label} ↗
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
     </footer>
   );
 }

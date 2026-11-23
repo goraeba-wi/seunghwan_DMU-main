@@ -889,6 +889,28 @@
   .site-footer p a { color: inherit; }
   .site-footer a:hover { color: var(--red); }
 
+  /* ---------- FAMILY SITE 드롭다운 ---------- */
+  .family-site { position: relative; display: inline-block; margin-top: 10px; }
+  .family-site summary {
+    display: inline-flex; align-items: center; gap: 4px; cursor: pointer; list-style: none;
+    color: var(--text); font-weight: 700; font-size: 12px; padding: 6px 10px; border-radius: 99px; border: 1px solid var(--line);
+  }
+  .family-site summary::-webkit-details-marker { display: none; }
+  .family-site summary::marker { content: ''; }
+  .family-site summary:hover { color: var(--red); border-color: var(--red); }
+  .family-site .fs-arrow::before { content: '▾'; }
+  .family-site[open] .fs-arrow::before { content: '▴'; }
+  .family-site ul {
+    position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+    margin: 0; padding: 6px; list-style: none; z-index: 30;
+    background: var(--panel-strong); border: 1px solid var(--line); border-radius: var(--radius);
+    width: max-content; max-width: calc(100vw - 32px); box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+  }
+  .family-site li a {
+    display: block; padding: 10px 14px; white-space: nowrap; color: var(--text); text-decoration: none; font-size: 13px; border-radius: 10px;
+  }
+  .family-site li a:hover, .family-site li a:focus-visible { background: rgba(255, 255, 255, 0.08); color: var(--red); }
+
   /* ---------- 기억 알림 (memoryText) ---------- */
 
   #memory {
