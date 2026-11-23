@@ -100,6 +100,10 @@ function endingText(id) {
   if (id === 'camp' && !PARTY_ORDER.some(partyWith)) {
     text = text.replace('같이 온 사람들은 다른 줄에 섰다.', '혼자 선 줄은 생각보다 길었다.');
   }
+  if (id === 'petLeft') {
+    if (state.flags.includes('petGiven')) text = '휴게소에 남긴 그 아이는 지금 어디서 누구와 있을까.';
+    else if (state.flags.includes('petHideFail')) text = '방호복이 가방을 열었을 때, 나는 아무 말도 하지 못했다.';
+  }
   return text;
 }
 

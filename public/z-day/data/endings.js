@@ -150,6 +150,7 @@ function epilogueLines() {
   if (has('ignoredKid') && !has('helpedKid')) out.push('그 문 너머의 아이가 어떻게 되었는지, 끝내 알지 못했다.');
   if (has('joinedGroup') && ENDINGS[id].dest === 'gym') out.push('강 사장은 체육관에 매점을 열었다. 외상은 안 된다고 했다.');
   if (has('reporter')) out.push('1402호 아주머니는 끝까지 나를 용서하지 않았다.');
+  if (has('ajummaWith') && ENDINGS[id].dest === 'checkpoint') out.push('1402호 아주머니는 격리 캠프에서 남편의 이름을 명단에 적었다.');
   return out.slice(0, EPILOGUE_MAX);
 }
 

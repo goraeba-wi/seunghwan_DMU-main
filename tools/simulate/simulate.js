@@ -57,7 +57,7 @@ function mulberry32(a) {
 }
 const nativeRandom = Math.random;
 const IGNORE = /Not implemented: HTMLCanvasElement|Not implemented: window.scrollTo/;
-const NEXT_IDS = ['sceneNext', 'chaseNext', 'aidNext', 'fwNext', 'gambleNext', 'newsNext', 'packNext', 'unpackNext', 'cardNext', 'marchNext', 'deathNext', 'eventNext', 'foodNext', 'gymNext', 'roofNext', 'epiNext'];
+const NEXT_IDS = ['sceneNext', 'chaseNext', 'aidNext', 'fwNext', 'gambleNext', 'newsNext', 'packNext', 'unpackNext', 'cardNext', 'marchNext', 'deathNext', 'eventNext', 'foodNext', 'gymNext', 'roofNext', 'epiNext', 'petNext'];
 
 async function playOne(seed) {
   Math.random = mulberry32(seed); // 가상 플레이어 쪽 무작위

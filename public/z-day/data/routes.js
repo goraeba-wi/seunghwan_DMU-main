@@ -55,6 +55,15 @@ const CP_ROAD = {
         success: { resultText: '좀비들이 등을 돌릴 때마다 한 대씩 트럭을 건넜다. 고가도로 끝에 철조망과 서치라이트가 보였다.' },
         fail: { plus: { health: -20 }, resultText: '돌아본 좀비와 눈이 마주쳤다. 트럭 아래로 굴러 빠져나왔지만 팔꿈치가 다 까졌다.' },
       },
+      // 1402호 아주머니가 같이 가면 미리 길을 알려줘 트럭 하나는 건너뛸 수 있음
+      variants: [{
+        when: { flags: ['ajummaWith'] },
+        minigame: {
+          type: 'stealth', stat: 'calm', image: 'checkpoint', zombies: [[35, 46], [68, 47]], fallback: { stat: '침착', min: 50 },
+          success: { resultText: '아주머니가 미리 트럭이 서 있던 자리를 일러 줬다. 좀비들이 등을 돌릴 때마다 건넜다. 고가도로 끝에 철조망과 서치라이트가 보였다.' },
+          fail: { plus: { health: -20 }, resultText: '돌아본 좀비와 눈이 마주쳤다. 트럭 아래로 굴러 빠져나왔지만 팔꿈치가 다 까졌다.' },
+        },
+      }],
     },
     {
       text: '고가도로 아래 하천길로 돌아간다', effects: { health: -8, mind: -5 },
@@ -62,8 +71,35 @@ const CP_ROAD = {
     },
   ],
 };
+
+// 국도 휴게소: 1402호 아주머니 (검문소 길)
+const CP_REST = {
+  day: 7, lateDay: 9, time: '오전 9시', image: 'store', imageFocus: '50% 45%', place: 'checkpoint', mood: 'unease',
+  text: [
+    '셔터가 내려간 휴게소 앞 벤치에 1402호 아주머니가 혼자 앉아 있다.',
+    '남편의 사진을 품에 안고 있다.',
+    { when: { flags: ['reporter'] }, text: '아주머니가 먼저 나를 알아봤다. 아무 말도 하지 않았다.' },
+  ],
+  choices: [
+    {
+      text: '같이 간다', effects: { supply: -5, coop: 5 }, setsFlag: 'ajummaWith',
+      resultText: '아주머니는 내 뒤를 반 걸음 떨어져 걸었다.',
+    },
+    {
+      text: '혼자 보낸다',
+      resultText: '아주머니는 고개를 끄덕이고 반대 방향으로 걸어갔다.',
+    },
+  ],
+};
+
+// 이별 장면 (검문 직전, 동물 동료가 있을 때만): js/routes.js renderPetFarewell 에서 소비
+const PET_FAREWELL = {
+  day: 8, lateDay: 10, time: '오전 9시 30분', image: 'checkpoint', place: 'checkpoint', mood: 'unease',
+  text: ['방호복을 입은 사람이 말한다.', '"동물은 안 됩니다."'],
+};
+
 const CHECKPOINT = {
-  day: 7, lateDay: 9, time: '오전 10시', image: 'checkpoint', place: 'checkpoint', mood: 'unease',
+  day: 9, lateDay: 11, time: '오전 10시', image: 'checkpoint', place: 'checkpoint', mood: 'unease',
   text: ['철조망 앞에 방호복을 입은 군인들이 줄을 세운다.', '"한 사람씩! 팔 걷으세요. 동물은 들어갈 수 없습니다!"'],
   pass: '하얀 텐트 안은 따뜻했다. 군인이 체온계를 이마에 댔다.',
   others: '민재와 하린이는 다른 줄로 안내되었다. 손을 흔들 틈도 없었다.',
@@ -72,6 +108,45 @@ const CHECKPOINT = {
 };
 
 /* ---------- ⛴️ 한강 구조선: 강변 도로 → 선착장 앞 좀비 무리 → 승선 (11월 18일 정오) ---------- */
+
+// 다리 위의 버스
+const RIVER_BUS = {
+  day: 9, time: '오전 11시', image: 'escape', place: 'river', mood: 'chase',
+  text: [
+    '다리 한가운데 멈춘 시내버스. 안에서 사람들이 창문을 두드리고, 바깥에서는 좀비들이 버스를 둘러싸고 있다.',
+    '문은 바깥에서 막대로 걸려 있다.',
+  ],
+  choices: [
+    {
+      text: '문을 열어 준다', setsFlag: 'busFreed',
+      minigame: {
+        type: 'run', stat: 'stamina', goalLabel: '🚪 막대 뽑기', intro: '좀비들이 몰려온다! 좌우 버튼을 번갈아 눌러 막대를 뽑아라', fallback: { stat: '체력', min: 50 },
+        success: { plus: { mind: 10 }, resultText: '막대를 뽑아내자 사람들이 쏟아져 나왔다. 한 남자가 "선착장에서 보자"고 했다.' },
+        fail: { plus: { health: -15 }, resultText: '막대가 꼼짝하지 않았다. 좀비들이 다가오자 손을 놓고 물러섰다.' },
+      },
+    },
+    {
+      text: '지나친다', setsFlag: 'busLeft',
+      resultText: '버스를 등지고 걸었다. 창문 두드리는 소리가 다리 끝까지 따라왔다.',
+    },
+  ],
+};
+
+// 엄마의 음성 메시지
+const RIVER_MOM_VOICE = {
+  day: 12, time: '밤 11시 40분', image: 'chat', photoDim: true, place: 'river', mood: 'lonely',
+  text: [
+    '꺼져 가던 휴대폰이 진동했다. "음성 메시지 1건."',
+    { when: { items: ['powerbank'] }, text: '"얘야, 엄마 부산 대피소야. 전화가 안 돼서… 밥 꼭 챙겨 먹고. 주말에 온다며. 엄마 기다릴게."' },
+    { when: { not: { items: ['powerbank'] } }, text: '"얘야, 엄마 부산 대피소야. 밥 꼭 챙겨 먹고… 주말에…" 화면이 꺼졌다.' },
+    { when: { flags: ['repliedMom'] }, text: '주말에 간다고 했던 그 메시지를, 엄마는 읽었을까.' },
+    { when: { not: { flags: ['repliedMom'] } }, text: '답장을 하지 않은 그날 밤이 떠올랐다.' },
+  ],
+  choices: [
+    { text: '휴대폰을 다시 가방에 넣는다', effects: { mind: 15 }, setsFlag: 'heardMomVoice', resultText: '화면을 끄고 가방 깊숙이 넣었다.' },
+  ],
+};
+
 const RIVER_ROAD = {
   day: 13, time: '오후 2시', image: 'escape', place: 'river', mood: 'unease',
   text: ['강변 도로에 올라서자 멀리 한강이 보였다. 선착장까지 하루 거리.', '출항까지 이틀. 둑 아래로 가면 안전하지만 하루가 더 걸린다.'],
@@ -102,6 +177,15 @@ const RIVER_PIER = {
         success: { resultText: '좀비들이 등을 돌린 사이 매표소 뒤로 붙었다. 부두 끝에 회색 배가 보였다.' },
         fail: { plus: { health: -20 }, setsFlag: 'riverSlow2', resultText: '들켰다. 계단 아래 창고로 숨어들어 밤이 될 때까지 나오지 못했다.' },
       },
+      // 버스에서 나온 사람들이 반대편에서 좀비를 끌어감
+      variants: [{
+        when: { flags: ['busFreed'] },
+        minigame: {
+          type: 'stealth', stat: 'calm', image: 'pier', zombies: [[30, 52], [66, 53]], fallback: { stat: '침착', min: 50 },
+          success: { resultText: '버스에서 나온 사람들이 반대편에서 소리를 질러 좀비들을 끌어갔다. 그 틈에 매표소 뒤로 붙었다.' },
+          fail: { plus: { health: -20 }, setsFlag: 'riverSlow2', resultText: '들켰다. 계단 아래 창고로 숨어들어 밤이 될 때까지 나오지 못했다.' },
+        },
+      }],
     },
     {
       text: '🏃 부두까지 단숨에 달린다',
@@ -126,6 +210,38 @@ const LAST_RUN = {
 };
 
 /* ---------- 🏠 남아서 지킨다: 요새화 → 밤 습격 3번 → 마을 ---------- */
+
+// 1401호의 부탁
+const REST_1401 = {
+  day: 8, time: '오후 3시', image: 'corridor', place: 'home', mood: 'unease',
+  text: [
+    '1401호 아저씨가 문을 두드린다.',
+    '"집사람 혈압약이 지하 주차장 차 안에 있어요. 혼자서는 무서워서…"',
+  ],
+  choices: [
+    {
+      text: '같이 간다',
+      minigame: {
+        type: 'hold', stat: 'calm', intro: '숨을 죽여라! 꾹 누르고 버텨라', fallback: { stat: '침착', min: 50 },
+        success: { plus: { coop: 10 }, setsFlag: 'helped1401', resultText: '숨을 죽이고 기다렸다가 차 안에서 약통을 찾았다. 아저씨가 몇 번이나 고개를 숙였다.' },
+        fail: { plus: { health: -10 }, setsFlag: 'helped1401', resultText: '내려가는 길에 넘어져 무릎이 까졌다. 그래도 약은 찾았다.' },
+      },
+    },
+    {
+      text: '대신 다녀온다',
+      minigame: {
+        type: 'run', stat: 'stamina', goalLabel: '🚪 다시 15층까지', intro: '좌우 버튼을 번갈아 눌러 달려라!', fallback: { stat: '체력', min: 50 },
+        success: { plus: { mind: 5 }, setsFlag: 'helped1401', resultText: '지하 주차장까지 뛰어 내려가 약통을 찾아 왔다. 아저씨가 약통을 꼭 쥐었다.' },
+        fail: { plus: { health: -15 }, setsFlag: 'helped1401', resultText: '좀비 하나와 마주쳐 숨이 끊어질 듯 뛰어 돌아왔다. 늦었지만 약은 찾았다.' },
+      },
+    },
+    {
+      text: '거절한다', setsFlag: 'refused1401',
+      resultText: '아저씨는 한참 문 앞에 서 있다가 돌아갔다.',
+    },
+  ],
+};
+
 const FORT_SCENE = {
   time: '오후 2시', image: 'robbed', place: 'home', mood: 'warm',
   text: [
@@ -153,13 +269,22 @@ const FORT_SCENE = {
 const RAIDS = [
   {
     day: 9, time: '새벽 3시', image: 'handle', place: 'home', mood: 'dread', moodFx: { pulse: 'strong' },
-    text: ['새벽, 계단 쪽에서 바리케이드가 밀리는 소리.', '좀비들이 방화문에 몸을 부딪친다. 이번에 뚫리면 누군가 다친다.'],
+    text: [
+      '새벽, 계단 쪽에서 바리케이드가 밀리는 소리.', '좀비들이 방화문에 몸을 부딪친다. 이번에 뚫리면 누군가 다친다.',
+      { when: { flags: ['stairBlock'] }, text: '막아 둔 14층 계단에서 무리가 한참 막혔다.' },
+    ],
     game: { type: 'mash', stat: 'stamina', intro: '문을 밀어라! 빠르게 연타', fallback: { stat: '체력', min: 55 } },
     success: '문이 다시 닫혔다. 1401호 아저씨가 손바닥을 마주쳤다.',
   },
   {
     day: 14, time: '밤 11시', image: 'corridor', place: 'home', mood: 'dread', moodFx: { pulse: 'strong' },
-    text: ['복도 불이 깜빡인다. 막아 둔 계단 틈으로 회색 손들이 비집고 들어온다.', '숨을 죽이고 지나가길 기다려야 한다. 들키면 누군가 다친다.'],
+    text: [
+      '복도 불이 깜빡인다. 막아 둔 계단 틈으로 회색 손들이 비집고 들어온다.',
+      '계단을 올라오는 무리 맨 앞에, 잠옷 차림의 1402호 아저씨가 있었다.',
+      '숨을 죽이고 지나가길 기다려야 한다. 들키면 누군가 다친다.',
+      { when: { flags: ['helped1401'] }, text: '1401호 아저씨가 끝까지 옆을 지켰다.' },
+      { when: { flags: ['refused1401'] }, text: '1401호 문이 열려 있었다. 아저씨네는 밤사이 떠났다.' },
+    ],
     game: { type: 'hold', stat: 'calm', intro: '숨을 죽여라! 꾹 누르고 버텨라', fallback: { stat: '침착', min: 50 } },
     success: '발소리가 아래층으로 멀어졌다. 옆집 아주머니가 떨리는 손으로 물을 건넸다.',
   },

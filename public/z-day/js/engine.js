@@ -196,6 +196,7 @@ function buildSteps() {
       // 🏠 남아서 지킨다: 요새화 → 탐색 · 밤 습격 3번 → 구조
       branch = { flags: ['destStay'] };
       add({ kind: 'question', key: 'fort', stage: 3, data: FORT_SCENE });
+      add({ kind: 'question', key: 'rest1401', stage: 3, data: REST_1401 }); // 1401호의 부탁
       STAY_SCHEDULE.forEach((c) => add(c.kind === 'raid' ? { kind: 'raid', i: c.i, key: `raid${c.i + 1}`, stage: 3 } : cardStep(c)));
       add({ kind: 'stayEnd', key: 'stayEnd', stage: 3 });
       branch = { not: { flags: ['destStay'] } };
@@ -209,13 +210,17 @@ function buildSteps() {
       // 🛂 군 검문소: 위험한 이틀 → 검문
       branch = { flags: ['destCheckpoint'] };
       add({ kind: 'question', key: 'cpRoad', stage: 3, data: CP_ROAD });
+      add({ kind: 'question', key: 'cpRest', stage: 3, data: CP_REST }); // 국도 휴게소: 1402호 아주머니
+      add({ kind: 'petFarewell', key: 'petFarewell', stage: 3 }); // 이별 장면: 동물 동료가 있을 때만
       add({ kind: 'checkpoint', key: 'checkpoint', stage: 3 });
       // 🚁 · ⛴️ : 길 시기 탐색
       branch = { not: { flags: ['destStay', 'destCheckpoint'] } };
       addCards('s5');
       // ⛴️ 한강: 탐색 → 강변 도로 → 선착장 → 승선 (늦으면 체육관 마지막 달리기)
       branch = { flags: ['destRiver'] };
+      add({ kind: 'question', key: 'riverBus', stage: 3, data: RIVER_BUS }); // 다리 위의 버스
       RIVER_SCHEDULE.forEach((c) => add(cardStep(c)));
+      add({ kind: 'question', key: 'riverMomVoice', stage: 3, data: RIVER_MOM_VOICE }); // 엄마의 음성 메시지
       add({ kind: 'question', key: 'riverRoad', stage: 3, data: RIVER_ROAD });
       add({ kind: 'question', key: 'riverPier', stage: 3, data: RIVER_PIER });
       add({ kind: 'riverBoard', key: 'riverBoard', stage: 3 });
@@ -272,6 +277,7 @@ function stepDay(step) {
   if (step.kind === 'gymdoor' || step.kind === 'roof' || step.kind === 'farewell' || step.kind === 'lastRun' || step.kind === 'stayEnd') return RESCUE_DAY;
   if (step.kind === 'raid') return RAIDS[step.i].day;
   if (step.kind === 'checkpoint') return state.flags.includes('lateStart') ? CHECKPOINT.lateDay : CHECKPOINT.day;
+  if (step.kind === 'petFarewell') return state.flags.includes('lateStart') ? PET_FAREWELL.lateDay : PET_FAREWELL.day;
   if (step.kind === 'riverBoard') return RIVER_BOARD.day;
   if (step.kind === 'news') return NEWS.day;
   if (step.kind === 'packing' || step.kind === 'unpack') return PACKING.day;
@@ -719,6 +725,7 @@ function renderStep() {
   else if (step.kind === 'raid') renderRaid(step); // 목적지 갈래 (js/routes.js)
   else if (step.kind === 'stayEnd') renderStayEnd();
   else if (step.kind === 'checkpoint') renderCheckpoint();
+  else if (step.kind === 'petFarewell') renderPetFarewell();
   else if (step.kind === 'riverBoard') renderRiverBoard();
   else if (step.kind === 'lastRun') renderLastRun();
   else if (step.kind === 'watch') renderWatch();

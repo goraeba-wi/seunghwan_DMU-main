@@ -30,8 +30,24 @@ function routeScene(data, lines, extra = '') {
 function renderRaid(step) {
   const r = RAIDS[step.i];
   const host = showGameScene({ ...r, text: storyLines(r.text) });
+  // 베란다 칸막이를 봐 뒀으면(verandaChecked) 마지막 습격에서 숨겨진 선택지로 피할 수 있음
+  if (step.i === 2 && state.flags.includes('verandaChecked')) {
+    host.insertAdjacentHTML('beforeend', '<button type="button" class="choice secret" id="verandaEscape">🔓 베란다 통로로 1401호를 데리고 나온다</button>');
+    const escBtn = document.getElementById('verandaEscape');
+    if (escBtn) escBtn.addEventListener('click', () => {
+      addTo(state.flags, 'verandaEscape');
+      addMemory('마지막 밤, 베란다 통로로 빠져나왔다.', 7);
+      state.raidsWon = (state.raidsWon || 0) + 1;
+      renderHudInv();
+      if (host.isConnected) showSceneNext(host, '베란다 통로로 1401호와 함께 빠져나왔다. 마지막 바리케이드까지 가지 않아도 됐다.', true);
+    }, { once: true });
+  }
   const base = r.game || { ...DOOR_SCENE.choices.find((c) => c.setsFlag === 'barricade').minigame, intro: '가구를 끌어 현관을 막아라!' };
-  const def = { ...base, harder: state.flags.includes('fortified') ? 0.85 : 1 };
+  const easier = state.flags.includes('fortified')
+    || (step.i === 0 && state.flags.includes('stairBlock'))
+    || (step.i === 1 && state.flags.includes('helped1401'));
+  const harder2 = step.i === 1 && state.flags.includes('refused1401');
+  const def = { ...base, harder: easier ? 0.85 : harder2 ? 1.15 : 1 };
   runMinigame(host, def).then((ok) => {
     const lines = [];
     if (ok) {
@@ -63,27 +79,110 @@ function renderStayEnd() {
 function renderCheckpoint() {
   if (quarantineGate()) return;
   const c = CHECKPOINT;
-  const pets = ['cat', 'kongi'].filter(partyWith);
   const lines = [...c.text];
-  if (pets.length) {
-    const who = pets.map((p) => c.petsWho[p]).join('와 ');
-    lines.push(c.petBye.replace('{who}', who).replace('{을}', objParticle(who)));
-    pets.forEach((id) => {
-      partyBook()[id] = 'gone';
-      if (id === 'cat') { removeFrom(state.items, 'cat'); addTo(state.lostItems, 'cat'); }
-    });
-    state.ending = 'petLeft';
-    addMemory(`철조망 밖에 ${who}${objParticle(who)} 두고 검문소에 들어갔다.`, 10);
-  } else {
-    state.ending = 'camp';
-    addMemory('검문을 통과해 격리 캠프에 들어갔다.', 10);
+  if (!state.petResolved) { // 이별 장면에서 이미 정했으면(ending·기억 포함) 다시 묻지 않음
+    const pets = ['cat', 'kongi'].filter(partyWith);
+    if (pets.length) {
+      const who = pets.map((p) => c.petsWho[p]).join('와 ');
+      lines.push(c.petBye.replace('{who}', who).replace('{을}', objParticle(who)));
+      pets.forEach((id) => {
+        partyBook()[id] = 'gone';
+        if (id === 'cat') { removeFrom(state.items, 'cat'); addTo(state.lostItems, 'cat'); }
+      });
+      state.ending = 'petLeft';
+      addMemory(`철조망 밖에 ${who}${objParticle(who)} 두고 검문소에 들어갔다.`, 10);
+    } else {
+      state.ending = 'camp';
+      addMemory('검문을 통과해 격리 캠프에 들어갔다.', 10);
+    }
   }
   lines.push(c.pass);
   if (partyWith('minjae') || partyWith('harin')) lines.push(c.others);
+  // 격리 첫날
+  lines.push(PARTY_ORDER.some(partyWith)
+    ? `같이 온 사람들은 다른 줄로 불려 갔다. 텐트 사이로 ${PARTY_ORDER.filter(partyWith).map((id) => PARTY[id].name).join('·')}가 손을 흔들었다.`
+    : '하얀 텐트 안에서 처음으로 신발을 벗고 잤다.');
   state.endDay = state.day;
   syncParty();
   renderHudInv();
   routeScene({ ...c, mood: 'warm' }, lines);
+}
+
+/* ---------- 이별 장면 (검문 직전, 동물 동료가 있을 때만) ---------- */
+const PET_FAREWELL_LINES = {
+  give: { cat: '휴게소에 남겠다는 노부부가 고양이를 받아 안았다.', kongi: '휴게소에 남겠다는 노부부가 콩이의 목줄을 받아 쥐었다.' },
+  free: '뒤돌아보지 않으려고 했다. 세 걸음 만에 뒤를 돌아봤다.',
+  hideOk: '가방 속에서 작게 우는 소리를 모두 못 들은 척해 주었다.',
+  hideFail: { cat: '방호복이 가방을 열었다. 고양이가 품에서 떨어져 나갔다.', kongi: '방호복이 가방을 열었다. 콩이가 품에서 떨어져 나갔다.' },
+};
+
+function renderPetFarewell() {
+  if (!['cat', 'kongi'].some(partyWith)) { next(); return; }
+  const id = partyWith('cat') ? 'cat' : 'kongi';
+  const d = PET_FAREWELL;
+  state.time = d.time;
+  setHud(3);
+  setMood(d.mood);
+  showScene(`
+    <h2 class="q-text">${storyLines(d.text).map((l) => `<span class="q-line">${l}</span>`).join('')}</h2>
+    <div class="choices" id="choices">
+      <button class="choice" data-c="give">휴게소 사람에게 맡긴다</button>
+      <button class="choice" data-c="free">철조망 밖에 풀어 준다</button>
+      <button class="choice" data-c="hide">몰래 가방에 숨긴다</button>
+    </div>
+  `, '', { photo: d.image, cap: 0.42 });
+  setScenePhoto(d.image);
+  document.getElementById('choices').addEventListener('click', (e) => {
+    const b = e.target.closest('.choice');
+    if (!b || state.locked) return;
+    state.locked = true;
+    $app.querySelectorAll('.choice').forEach((x) => { x.disabled = true; });
+    resolvePetFarewell(id, b.dataset.c);
+  });
+}
+
+function resolvePetFarewell(id, choice) {
+  let text;
+  const letGo = () => {
+    partyBook()[id] = 'gone';
+    if (id === 'cat') { removeFrom(state.items, 'cat'); addTo(state.lostItems, 'cat'); }
+  };
+  if (choice === 'give') {
+    letGo();
+    addTo(state.flags, 'petGiven');
+    state.ending = 'petLeft';
+    addMemory(`${PARTY[id].name}${objParticle(PARTY[id].name)} 휴게소에 맡기고 검문소로 향했다.`, 10);
+    text = PET_FAREWELL_LINES.give[id];
+  } else if (choice === 'free') {
+    letGo();
+    addTo(state.flags, 'petFreed');
+    state.ending = 'petLeft';
+    addMemory(`철조망 밖에 ${PARTY[id].name}${objParticle(PARTY[id].name)} 풀어 주고 검문소에 들어갔다.`, 10);
+    text = PET_FAREWELL_LINES.free;
+  } else {
+    const ok = rollCheck({ stat: 'calm', target: 55 });
+    addTo(state.flags, 'petHidden');
+    if (ok) {
+      state.ending = 'camp';
+      addMemory('가방 속에 숨겨 함께 검문소를 통과했다.', 10);
+      text = PET_FAREWELL_LINES.hideOk;
+    } else {
+      letGo();
+      addTo(state.flags, 'petHideFail');
+      state.ending = 'petLeft';
+      addMemory(`가방을 연 방호복에게 ${PARTY[id].name}${objParticle(PARTY[id].name)} 빼앗겼다.`, 10);
+      text = PET_FAREWELL_LINES.hideFail[id];
+    }
+  }
+  state.petResolved = true;
+  syncParty();
+  renderHudInv();
+  cardLog(text);
+  showChoiceResult(esc(text));
+  document.getElementById('choices').parentNode.insertAdjacentHTML('beforeend', `<div class="actions"><button class="btn" id="petNext">${TEXT.next}</button></div>`);
+  const b = document.getElementById('petNext');
+  b.addEventListener('click', next, { once: true });
+  revealButton(b);
 }
 
 /* ---------- ⛴️ 승선 · 떠나는 배 ---------- */
@@ -100,7 +199,9 @@ function renderRiverBoard() {
   state.ending = state.flags.includes('repliedMom') ? 'kimchi' : partyWith('kongi') ? 'kongiSea' : 'lateReply';
   state.endDay = r.day;
   addMemory('부산행 마지막 배에 올랐다.', 10);
-  routeScene({ ...r, mood: 'warm' }, [r.board]);
+  const lines = [r.board];
+  if (state.flags.includes('heardMomVoice')) lines.push('부두에서 들은 목소리는 음성 메시지와 똑같았다.');
+  routeScene({ ...r, mood: 'warm' }, lines);
 }
 
 function renderLastRun() {

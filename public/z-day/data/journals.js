@@ -153,6 +153,54 @@ const JOURNALS = [
       '~~무섭다.~~ 마지막 200m. 신발 끈을 두 번 묶었다.',
     ],
   },
+  // ---------- 경로 전용 일지 (목적지가 정해진 뒤) ----------
+  {
+    before: 'riverBus', date: '2026년 11월 12일 목요일', weather: '바람, 흐림', dday: 'D+9',
+    lines: [
+      '엄마가 있는 곳으로 간다. 그것만 생각하면 다리가 움직였다.',
+      '한강까지는 아직 멀다. 선착장에 닿는 것 말고는 아무것도 생각하지 않기로 했다.',
+    ],
+  },
+  {
+    before: 'riverMomVoice', date: '2026년 11월 15일 일요일', weather: '맑음', dday: 'D+12',
+    lines: [
+      { when: { flags: ['busFreed'] }, text: '다리 위 버스에서 나온 사람들 중 누군가도 부산으로 가고 있을 것이다.' },
+      { when: { flags: ['busLeft'] }, text: '그 버스가 자꾸 꿈에 나온다.' },
+      '선착장까지 사흘. 엄마는 거기서 기다리고 있을까.',
+    ],
+  },
+  {
+    before: 'cpRest', date: '2026년 11월 10일 화요일', weather: '흐림', dday: 'D+7',
+    lines: [
+      '검문소까지 가면 끝이라고 생각했다. 그런데 자꾸 뒤를 돌아보게 된다.',
+      { when: { flags: ['reporter'] }, text: '1402호 아주머니 얼굴이 자꾸 떠오른다.' },
+      { when: { not: { flags: ['reporter'] } }, text: '여기까지 혼자 온 사람이 또 있을까.' },
+    ],
+  },
+  {
+    before: 'checkpoint', date: '2026년 11월 11일 수요일', weather: '흐림, 바람', dday: 'D+8',
+    lines: [
+      { when: { flags: ['ajummaWith'] }, text: '아주머니 덕분에 길을 하나 덜 돌았다.' },
+      '검문소 철조망이 보인다. 이제 한 사람씩 들어간다고 했다.',
+      { when: { flags: ['withCat'] }, text: '가방 속 고양이가 조용하다. 그게 더 불안하다.' },
+      { when: { flags: ['withKongi'] }, text: '콩이가 자꾸 내 발치를 맴돈다.' },
+    ],
+  },
+  {
+    before: 'rest1401', date: '2026년 11월 11일 수요일', weather: '흐림', dday: 'D+8',
+    lines: [
+      '떠나지 않기로 한 뒤로, 이웃들 얼굴을 더 자주 본다.',
+      '1401호 아저씨는 여전히 혈압약 걱정뿐이다. 아주머니 걱정이 아저씨를 버티게 하는 것 같다.',
+    ],
+  },
+  {
+    before: 'raid2', date: '2026년 11월 17일 화요일', weather: '흐림, 밤', dday: 'D+14',
+    lines: [
+      { when: { flags: ['helped1401'] }, text: '1401호 아저씨가 아직 옆에 있다는 게 다행이다.' },
+      { when: { flags: ['refused1401'] }, text: '그날 문을 열어 줬어야 했나, 자꾸 생각한다.' },
+      '복도 불빛이 깜빡일 때마다, 그 안에 누가 있을지 더는 궁금하지 않다.',
+    ],
+  },
 ];
 
 const JOURNAL_LINE_MS = 120;     // 일지 문장이 한 줄씩 나타나는 간격
