@@ -212,6 +212,7 @@ function buildSteps() {
       add({ kind: 'question', key: 'cpRoad', stage: 3, data: CP_ROAD });
       add({ kind: 'question', key: 'cpRest', stage: 3, data: CP_REST }); // 국도 휴게소: 1402호 아주머니
       add({ kind: 'petFarewell', key: 'petFarewell', stage: 3 }); // 이별 장면: 동물 동료가 있을 때만
+      add({ kind: 'question', key: 'cpQueue', stage: 3, data: CP_QUEUE }); // 검문 전날 밤: 대기 줄의 기침
       add({ kind: 'checkpoint', key: 'checkpoint', stage: 3 });
       // 🚁 · ⛴️ : 길 시기 탐색
       branch = { not: { flags: ['destStay', 'destCheckpoint'] } };
@@ -679,6 +680,8 @@ function renderStep() {
   }
   if (step.kind === 'news') saveProloguePicks();
   updateSkipPrologue();
+  // 쉬느라 이미 지나간 탐색 날은 건너뜀 (쉬기 N일 = 정확히 N일)
+  if (step.kind === 'card' && state.restUntil != null && step.day < state.day) { next(); return; }
   // 날짜가 지나면 하루마다 🥫 · ❤️ 변화. ❤️ 0 이면 사망
   if (!state.died && step.kind !== 'result') {
     const beforeBars = snapshotBars();
@@ -997,7 +1000,7 @@ function renderJournal(step) {
   // 지난 카드 결과(연필) → 원래 일지 → 막대 경고(붉은 펜)
   const logs = state.pendingLog.splice(0);
   const warns = BARS
-    .filter((b) => state.bars[b.key] <= SURVIVAL.lowAt && (b.key !== 'supply' || state.unpacked))
+    .filter((b) => state.bars[b.key] <= (b.key === 'supply' ? Math.min(SURVIVAL.lowAt, SURVIVAL.warnSupplyAt) : SURVIVAL.lowAt) && (b.key !== 'supply' || state.unpacked))
     .map((b) => SURVIVAL.warnings[b.key]);
   state.journal.push({
     date: j.date,

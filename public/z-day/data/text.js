@@ -19,7 +19,7 @@ const TEXT = {
   achButton: '🏅 업적',
   dexButton: '📖 엔딩 도감',
   startButtonFriend: '나도 해보기',
-  startMeta: '엔딩 20개 · 약 10분 · 자동 저장',
+  startMeta: '엔딩 20개 · 약 15분 · 자동 저장',
   disclaimer: '※ 엔터테인먼트용 가상 테스트입니다.',
   friendLabel: '친구의 결과',
   next: '계속',

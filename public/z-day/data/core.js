@@ -43,6 +43,7 @@ const BAR_KEYS = BARS.map((b) => b.key);
 
 const SURVIVAL = {
   dailySupply: 6,       // 하루가 지날 때마다 🥫 감소
+  dailySupplyEarly: 3,  // 떠날 결심 전(아파트에서 버티는 0~5일차)
   dailySupplyLong: 5,   // 🚁 체육관 · 🏠 남아서 지킨다 갈래 (긴 경로)
   dailySupplyGroup: 3,  // joinedGroup 이면 이만큼만
   dailyMind: 4,         // 하루가 지날 때마다 🧠 감소
@@ -50,6 +51,7 @@ const SURVIVAL = {
   foodFirstAt: 20,      // 🥫이 이 값 이하면 다음 하루 카드는 음식을 얻을 기회가 있는 카드를 먼저 뽑음
   starveHealth: 12,     // 하루가 지날 때 🥫이 0이면 ❤️ 감소
   lowAt: 25,            // 이 값 이하면 막대가 천천히 깜빡이고 다음 일지에 경고 줄
+  warnSupplyAt: 30,     // 일지의 '먹을 게 바닥나고 있다'는 🥫 이 값 이하일 때만
   panicReset: 15,       // 패닉이 지나간 뒤 🧠 회복값
   bigIcon: 15,          // 선택지의 막대 아이콘: 변화량이 이 값 이상이면 크게
   flashMs: 400,

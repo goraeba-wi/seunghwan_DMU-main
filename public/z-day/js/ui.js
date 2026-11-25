@@ -352,12 +352,12 @@ function gainSupply(emoji, name, amount) {
 }
 
 // 가방 속 아이템 → 🥫 막대 (짐 풀기)
-function itemToSupply(id) {
+function itemToSupply(id, amount = FOOD_SUPPLY[id]) {
   const it = info(ITEMS, id);
   const from = slotRect(id);
   removeFrom(state.items, id);
   const landed = fxToBar(it, 'supply', from, () => renderBag());
-  changeBar('supply', FOOD_SUPPLY[id], { delay: landed });
+  changeBar('supply', amount, { delay: landed });
   return landed;
 }
 

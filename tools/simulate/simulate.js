@@ -285,6 +285,13 @@ async function calibrate(per) {
     late: `${pct(late.filter((r) => !r.died).length, late.length)} (${late.length}판) / 바로 출발 ${pct(now.filter((r) => !r.died).length, now.length)} (${now.length}판)`,
     endings: Object.entries(runs.reduce((m, r) => { m[r.ending] = (m[r.ending] || 0) + 1; return m; }, {}))
       .sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${pct(v, N)}`).join(', '),
+    starveOfDeaths: pct(causes.starvation || 0, dead.length),
+    // 동료 3명 이상 합류한 판의 결말 분포
+    big3: (() => {
+      const big = runs.filter((r) => r.party.filter(([, v]) => v).length >= 3);
+      return `${big.length}판: ` + Object.entries(big.reduce((m, r) => { m[r.ending] = (m[r.ending] || 0) + 1; return m; }, {}))
+        .sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${pct(v, big.length)}`).join(', ');
+    })(),
     minigames: (() => {
       const all = {};
       runs.forEach((r) => Object.entries(r.mgStats).forEach(([t, list]) => { all[t] = (all[t] || []).concat(list); }));

@@ -38,7 +38,7 @@ const HELI = {
   day: RESCUE_DAY, time: '낮 12시 10분', image: 'heli', place: 'roof', mood: 'warm',
   text: [
     '체육관 옥상, 헬기가 내려앉았다. 프로펠러 바람에 눈을 뜰 수 없다.',
-    '조종사가 외친다. "세 자리 남았습니다! 10초 안에 정하세요!"',
+    '조종사가 외친다. "두 자리 남았습니다! 10초 안에 정하세요!"',
     '다리를 다친 민재가 당신을 본다.',
     { when: { flags: ['withHarin'] }, text: '하린이가 내 손을 꼭 잡고 헬기를 올려다본다.' },
   ],
@@ -46,7 +46,7 @@ const HELI = {
     when: { flags: ['leftFriend'] },
     text: [
       '체육관 옥상, 헬기가 내려앉았다. 프로펠러 바람에 눈을 뜰 수 없다.',
-      '조종사가 외친다. "세 자리 남았습니다! 10초 안에 정하세요!"',
+      '조종사가 외친다. "두 자리 남았습니다! 10초 안에 정하세요!"',
       { when: { not: { flags: ['joinedGroup', 'withHarin'] } }, text: '당신 주변엔 아무도 없다. 옆에서 낯선 아이가 울고 있다.' },
       { when: { flags: ['withHarin'], not: { flags: ['joinedGroup'] } }, text: '민재는 없다. 하린이가 내 손을 꼭 잡고 헬기를 올려다본다.' },
       { when: { flags: ['joinedGroup'] }, text: '민재는 없다. 강 사장 무리는 아래층 계단을 지키고 있다. 옆에서 낯선 아이가 울고 있다.' },
@@ -56,7 +56,7 @@ const HELI = {
     when: { flags: ['ranAlone'] },
     text: [
       '체육관 옥상, 헬기가 내려앉았다. 프로펠러 바람에 눈을 뜰 수 없다.',
-      '조종사가 외친다. "세 자리 남았습니다! 10초 안에 정하세요!"',
+      '조종사가 외친다. "두 자리 남았습니다! 10초 안에 정하세요!"',
       { when: { flags: ['joinedGroup'] }, text: '다리를 다친 민재가 당신을 본다. 강 사장 무리가 업어서 들여왔다고 했다. 민재는 그 얘기를 하지 않았다.' },
       { when: { not: { flags: ['joinedGroup'] } }, text: '다리를 다친 민재가 당신을 본다. 무릎과 손바닥이 다 까져 있다. 혼자 기어서 문을 넘었다고 했다.' },
     ],
@@ -321,6 +321,8 @@ function trustTier() {
 // 일지 마지막 장의 관계 줄 (생존 계열 엔딩, 마지막 문구 앞)
 function relationJournalLines() {
   const out = [];
+  Object.entries(typeof CP_QUEUE_LINES !== 'undefined' ? CP_QUEUE_LINES : {}).forEach(([fl, line]) => { if (state.flags.includes(fl)) out.push(line); }); // 🛂 대기 줄의 밤
+  if (partyStatus('minjae')) out.push(state.flags.includes('leftFriend') ? '민재의 기침은 그냥 감기였다고, 나중에 들었다.' : '민재의 기침은 그냥 감기였다. 그 감기 하나 때문에 우리는 서로를 의심했다.');
   const alone = state.flags.includes('leftFriend') || !partyStatus('minjae'); // 민재를 못 만난 갈래(🏠 · ⛴️ · 🛂)도
   const t = relOf('minjae');
   if (!alone && t >= 4) out.push('그 길 내내 내 옆에는 민재가 있었다. 혼자였다면 버티지 못했을 것이다.');
@@ -419,12 +421,19 @@ function survivorTitle(id) {
 // ⑨ 한 명을 남기고 탈 때: 누구를 남길까
 const SEAT_PICK = {
   day: RESCUE_DAY, time: '낮 12시 10분', image: 'heli', place: 'roof', mood: 'warm',
-  text: ['세 자리. 한 자리가 모자라다.', '누구를 남길까?'],
+  text: ['두 자리. 한 사람이 모자라다. 고양이는 가방에, 콩이는 무릎에 앉히면 된다.', '누구를 남길까?'],
   noPartySay: true, // 누구를 남길지 고르는 화면에서는 동료가 한가한 말을 하지 않음
   choices: [
     { text: '민재를 남긴다', requires: { flags: ['withMinjae'] }, seatLeft: 'minjae', recall: '헬기에 민재를 남기고 탔다.', recallW: 10 },
     { text: '하린이를 남긴다', requires: { flags: ['withHarin'] }, seatLeft: 'harin', recall: '헬기에 하린이를 남기고 탔다.', recallW: 10 },
-    { text: '고양이를 남긴다', requires: { flags: ['withCat'] }, seatLeft: 'cat', recall: '헬기에 고양이를 남기고 탔다.', recallW: 10 },
-    { text: '콩이를 남긴다', requires: { flags: ['withKongi'] }, seatLeft: 'kongi', recall: '헬기에 콩이를 남기고 탔다.', recallW: 10 },
   ],
 };
+
+// 결과 배지: 목적지에 맞는 그림 (배 ⛴️ · 검문소 🛂 · 그 밖은 결과별 기본)
+function resultBadge(id) {
+  const e = ENDINGS[id];
+  const base = ENDING_RESULTS[e.result];
+  if (e.result === 'rescued' && e.dest === 'river' && id !== 'boatGone') return '⛴️ 구조 성공';
+  if (e.result === 'rescued' && e.dest === 'checkpoint') return '🛂 구조 성공';
+  return base.badge;
+}

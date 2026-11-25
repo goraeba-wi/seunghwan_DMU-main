@@ -160,7 +160,8 @@ function renderQuestion(step) {
     const keep = choices.filter((c) => c.secretRank).sort((a, b) => a.secretRank - b.secretRank).slice(0, q.secretMax);
     choices = choices.filter((c) => !c.secretRank || keep.includes(c));
   }
-  const compact = choices.length >= 6; // 선택지가 많으면 설명 줄 · 동료 말풍선 없이 간결하게 (한 화면)
+  const compact = choices.length >= 6;
+  setNeedBest(choices); // 선택지가 많으면 설명 줄 · 동료 말풍선 없이 간결하게 (한 화면)
   // 선택지 앞 작은 선택 (P4 엄마 문자): 고르면 본래 선택지가 나타남
   const preKey = `${step.key}:pre`;
   const pre = q.preChoice && !(state.mgDone || (state.mgDone = {}))[preKey] ? q.preChoice : null;

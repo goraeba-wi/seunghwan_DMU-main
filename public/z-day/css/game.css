@@ -3312,3 +3312,6 @@ body .panel .choices.choices-compact { gap: 7px; }
 body .panel .choices.choices-compact .choice { min-height: 0; padding-top: 9px; padding-bottom: 9px; font-size: 15.5px; }
 body .panel .choices.choices-compact .choice-key { width: 28px; height: 28px; font-size: 14px; }
 body .panel .choices.choices-compact .choice-secret { display: none; }
+
+.pass-reason { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
+.judge-tag.fled { background: rgba(255, 176, 32, 0.16); color: var(--amber); }

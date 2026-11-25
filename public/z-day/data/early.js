@@ -23,7 +23,7 @@ const GATE = {
   ],
   choices: [
     {
-      text: '"버스 한 대만 더 보내주세요!" 군인에게 사정한다', setsFlag: 'knowsCheckpoint',
+      text: '"버스 한 대만 더 보내주세요!" 군인에게 사정한다', setsFlag: ['knowsCheckpoint', 'pleaded'],
       check: {
         stat: '협동', min: 55,
         success: {
@@ -70,7 +70,7 @@ const STAIRS = {
     { when: { flags: ['cupRamen'] }, text: '또 계단이다. 그날 밤엔 컵라면이나 먹으며 기다렸는데.' },
   ],
   floors: 15,
-  heavyPenalty: 0.2, // 2칸 아이템 하나당 한 번에 가는 거리 20% 감소
+  heavyPenalty: 0.15, // 2칸 아이템 하나당 한 번에 가는 거리 15% 감소
   game: {
     type: 'run', stat: 'stamina',
     intro: '좌우 버튼을 번갈아 눌러 계단을 올라라!',
@@ -78,7 +78,11 @@ const STAIRS = {
   fallbackMin: 50, // ⚙️ 시간 제한 끄기: 숨겨진 체력 - (2칸 아이템 수 × 10) 이 이 값 이상이면 성공
   fallbackPerHeavy: 10,
   success: '한 번도 쉬지 않고 15층까지 올랐다.',
-  fail: { effects: { health: -10 }, text: '11층에서 주저앉았다. 결국 {item}{을} 계단에 두고 왔다.', textEmpty: '11층에서 주저앉았다. 한참을 쉬고서야 다시 일어났다.' },
+  fail: {
+    effects: { health: -10 }, textEmpty: '11층에서 주저앉았다. 한참을 쉬고서야 다시 일어났다.',
+    textHalf: '11층에서 주저앉았다. 라면 절반을 계단에 두고 왔다.', // 라면 박스: 짐 풀기 때 식량이 반만
+    textHeavy: '11층에서 주저앉았다. {item}{을} 끌다시피 올라왔다. 손바닥이 다 까졌다.', // 다른 2칸 물건: 잃지 않고 ❤️ -5 더
+  },
 };
 
 // 📦 옥상 보급 상자 (D+1, 일지 7 다음 · ② 앞)

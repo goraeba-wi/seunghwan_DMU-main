@@ -38,8 +38,8 @@ function syncParty() {
     if (on && !has) state.flags.push(flag);
     if (!on && has) state.flags.splice(state.flags.indexOf(flag), 1);
   });
-  // 헬기 세 자리: 주인공 + 동료가 3을 넘으면 누군가를 남겨야 함
-  const big = PARTY_ORDER.filter(partyWith).length >= 3;
+  // 헬기 두 자리: 주인공 + 사람 동료가 2를 넘으면 누군가를 남겨야 함 (동물은 자리를 차지하지 않음)
+  const big = ['minjae', 'harin'].filter(partyWith).length >= 2; // 헬기 자리는 사람만 셈 (고양이는 가방, 콩이는 무릎)
   if (big !== state.flags.includes('partyBig')) { if (big) state.flags.push('partyBig'); else state.flags.splice(state.flags.indexOf('partyBig'), 1); }
 }
 
@@ -143,12 +143,14 @@ function renderExplore(step) {
   }
   while (opts.length < count) opts.push(left.splice(Math.floor(rand() * left.length), 1)[0]);
   const passed = DAYS_PASSED[step.days];
+  const needPick = exploreNeedBest(opts);
   const notes = [];
   if (state.catBack) { notes.push(PARTY_LINES.catBack); state.catBack = false; }
   if (partyStatus('cat') === 'away') notes.push(PARTY_LINES.catAway);
   showScene(`
     <div class="day-card">
       <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>탐색</span>${passed ? `<b>${passed}${barDeltaText(state.dayDelta) ? ` · ${barDeltaText(state.dayDelta)}` : ''}</b>` : ''}</p>
+      ${passed ? `<p class="pass-reason">${passReason()}</p>` : ''}
       <h2 class="q-text explore-q"><span class="q-line">오늘은 어디로 갈까?${opts.length ? '' : ` ${EXPLORE.empty}`}</span></h2>
       ${notes.map((n) => `<p class="party-note">${n}</p>`).join('')}
     </div>
@@ -159,13 +161,13 @@ function renderExplore(step) {
           <span class="choice-key" aria-hidden="true">${String.fromCharCode(65 + i)}</span>
           <span class="choice-body">
             <span class="loc-name">${l.emoji} ${l.name}</span>
-            <span class="loc-meta"><b class="loc-risk" aria-label="위험도 ${l.risk}">${'☠'.repeat(l.risk)}</b><span class="loc-loot" aria-label="얻을 것">${l.loot.join('')}</span>${locationNeed(l) ? NEED_TAG : ''}<span class="loc-hint">${locationStatHint(l)}</span></span>
+            <span class="loc-meta"><b class="loc-risk" aria-label="위험도 ${l.risk}">${'☠'.repeat(l.risk)}</b><span class="loc-loot" aria-label="얻을 것">${l.loot.join('')}</span>${needPick === l.id ? NEED_TAG : ''}<span class="loc-hint">${locationStatHint(l)}</span></span>
             ${l.risk >= 3 && partyWith('harin') ? '<span class="choice-note">👧 하린이는 데려갈 수 없다</span>' : ''}
           </span>
         </button>`).join('')}
       <button class="choice explore-rest" data-loc="rest">
         <span class="choice-key" aria-hidden="true">💤</span>
-        <span class="choice-body"><span class="loc-name">쉰다</span><span class="choice-why">${(needState().heal || needState().mind) ? NEED_TAG : ''}${CHOICE_HINTS['쉰다']}</span></span>
+        <span class="choice-body"><span class="loc-name">쉰다</span><span class="choice-why">${needPick === 'rest' ? NEED_TAG : ''}${CHOICE_HINTS['쉰다']}</span></span>
       </button>
     </div>
   `, 'daycard explore', { photo: d.image, cap: 0.42 });
@@ -186,9 +188,34 @@ function locationGivesFood(loc) {
 }
 
 // 장소의 얻을 것 아이콘이 지금 필요한 것과 맞는지
+function locationNeedScore(l) {
+  const n = needState();
+  return (n.food && l.loot.includes('🥫') ? 2 : 0) + (n.heal && (l.loot.includes('💊') || l.loot.includes('❤️')) ? 1.5 : 0) + (n.mind && l.loot.includes('🧠') ? 1 : 0) - l.risk * 0.1;
+}
+// 목록에서 ⭐ 를 붙일 하나 (장소 id 또는 'rest')
+function exploreNeedBest(opts) {
+  const n = needState();
+  let best = null;
+  let top = 0;
+  opts.forEach((l) => { const s = locationNeedScore(l); if (s > top) { top = s; best = l.id; } });
+  const rest = (n.heal ? 1.5 : 0) + (n.mind ? 1 : 0);
+  if (rest > top) best = 'rest';
+  return best;
+}
 function locationNeed(l) {
   const n = needState();
   return (n.food && l.loot.includes('🥫')) || (n.heal && (l.loot.includes('💊') || l.loot.includes('❤️'))) || (n.mind && l.loot.includes('🧠'));
+}
+
+// 쉴 수 있는 날: 다음 이야기 장면(탐색이 아닌 단계)의 날짜를 넘지 않게, 최대 3일
+function restLimit() {
+  for (let i = state.index + 1; i < state.steps.length; i += 1) {
+    const s = state.steps[i];
+    if (stepSkipped(s) || s.kind === 'card' || s.kind === 'journal') continue;
+    const d = stepDay(s);
+    if (d != null) return Math.max(1, Math.min(3, d - state.day));
+  }
+  return 3;
 }
 
 // 연속으로 쉬는 날은 한 화면에서 며칠 쉴지 고름 (1~3일)
@@ -201,7 +228,7 @@ function exploreRest(step) {
   box.insertAdjacentHTML('afterend', `
     <p class="q-text rest-ask" role="status">며칠 쉴까?</p>
     <div class="choices" id="restDays">
-      ${[1, 2, 3].map((n) => `<button class="choice rest-day" data-n="${n}">${n}일</button>`).join('')}
+      ${[1, 2, 3].filter((n) => n <= restLimit()).map((n) => `<button class="choice rest-day" data-n="${n}">${n}일</button>`).join('')}
     </div>`);
   const host = document.getElementById('restDays');
   revealButton(host);
@@ -214,13 +241,14 @@ function doRest(step, n) {
   if (ask) ask.remove();
   if (picker) picker.remove();
   const before = snapshotBars();
-  for (let i = 1; i < n; i += 1) passDay();
+  for (let i = 0; i < n; i += 1) passDay(); // 정확히 n일
+  state.restUntil = state.day;
   const scale = 1 + (n - 1) * 0.6;
   changeBar('health', Math.round(EXPLORE.rest.health * scale));
   changeBar('mind', Math.round(EXPLORE.rest.mind * scale));
   const delta = { supply: state.bars.supply - before.supply, health: state.bars.health - before.health };
   const text = n === 1 ? EXPLORE.rest.text : `${REST_DAY_WORD[n]} 동안 꼬박 쉬었다. 숨죽인 채 몸을 추슬렀다.`;
-  cardLog(text);
+  cardLog(n === 1 ? '하루를 쉬었다. 몸이 조금 나아졌다.' : `${REST_DAY_WORD[n]}을 쉬었다. 몸이 조금 나아졌다.`);
   exploreResult(step, `${text}${barDeltaText(delta) ? ` (${barDeltaText(delta)})` : ''}`, null, []);
 }
 
@@ -236,6 +264,7 @@ function renderLocation(step, loc) {
   const pre = [];
   if (harinLeft) pre.push(PARTY_LINES.harinStays);
   const choices = loc.choices.map(resolve);
+  setNeedBest(choices);
   const gap = partyWith('harin') && !harinLeft && loc.harinGap ? loc.harinGap : null;
   showScene(`
     <div class="day-card">
@@ -300,7 +329,7 @@ function onLocationChoose(step, loc, choice, btn, harinLeft) {
     if (choice.recall) addMemory(choice.recall, 4);
     const finish = (out, ok) => {
       const text = out.result || '';
-      if (text) cardLog(text);
+      if (text) journalDay(loc.name, sumEffects(choice.effects, out !== choice && out.effects));
       exploreResult(step, text, ok, notes, harinLeft);
     };
     if (!choice.roll) { finish(choice, null); return; }
@@ -332,7 +361,7 @@ function onLocationChoose(step, loc, choice, btn, harinLeft) {
         const id = at[0];
         notes.push(partyLose(id, id === 'kongi' ? PARTY_LINES.kongiDead : PARTY_LINES.catDead));
       }
-      finish(g, won);
+      finish(g, won ? 'fled' : false);
       return;
     }
     applyEffects(exploreEffects(out.effects, notes));
@@ -351,7 +380,7 @@ function exploreResult(step, text, ok, notes, harinLeft) {
   renderHudInv();
   const box = document.getElementById('choices');
   if (!box) return;
-  const tag = ok == null ? '' : `<b class="judge-tag ${ok ? 'ok' : 'fail'}">${ok ? '성공' : '실패'}</b> `;
+  const tag = ok == null ? '' : ok === 'fled' ? '<b class="judge-tag fled">도망쳤다 · 빈손</b> ' : `<b class="judge-tag ${ok ? 'ok' : 'fail'}">${ok ? '성공' : '실패'}</b> `;
   showChoiceResult(`${tag}${esc(text || '하루가 지나갔다.')}`);
   const extra = [...notes, ...(harinLeft ? [PARTY_LINES.harinWaiting] : [])];
   box.parentNode.insertAdjacentHTML('beforeend', `
@@ -372,10 +401,23 @@ function afterExplore(step) {
     && !(c.deck === 'group' && !group) && !(c.deck === 'solo' && group));
   const dog = pool.find((c) => c.id === 'dog' && !state.flags.includes('kongi'));
   let card = null;
+  const cat = pool.find((c) => c.id === 'catKnows');
+  const radio = pool.find((c) => c.id === 'wallRadio');
   if (dog && rand() < EXPLORE.dogChance) card = dog;
+  else if (cat && rand() < 0.5) card = cat;
+  else if (radio && rand() < 0.5) card = radio;
   else if (pool.length && rand() < EXPLORE.nightChance) card = pool[Math.floor(rand() * pool.length)];
   if (!card) { next(); return; }
   state.usedCards.push(card.id);
   state.locked = false;
   renderCard(step, card);
+}
+
+// "이틀이 흘렀다" 같은 자동 경과에 붙는 이유 한 줄 (최대 3일)
+function passReason() {
+  if (state.bars.health <= 35) return '열이 내릴 때까지 누워 있었다.';
+  if (state.bars.mind <= 30) return '아무것도 할 수가 없어서, 그냥 시간을 보냈다.';
+  if (state.bars.supply <= 15) return '움직일 힘을 아끼려고 최대한 누워 있었다.';
+  const pool = ['비가 그칠 때까지 움직이지 않았다.', '근처를 맴도는 좀비 떼가 지나갈 때까지 숨어 있었다.', '밤마다 바깥이 시끄러워 낮에만 잠깐씩 움직였다.'];
+  return pool[state.day % pool.length];
 }

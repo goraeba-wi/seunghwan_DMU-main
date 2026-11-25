@@ -7,7 +7,7 @@ const ACH_KEY = 'zday-achievements'; // { got: { id: '2026-11-15' } }
 
 const ACHIEVEMENTS = [
   { id: 'darkPass', emoji: '🌑', name: '어둠 속의 감', desc: '손전등 없이 지하철 선로를 통과했다', hint: '불빛이 없어도 길은 있다' },
-  { id: 'steadyHand', emoji: '🎯', name: '흔들림 없는 손', desc: '판정을 한 번도 실패하지 않고 구조됐다', hint: '단 한 번도 흔들리지 않고' },
+  { id: 'steadyHand', emoji: '🎯', name: '흔들림 없는 손', desc: '능력치 판정을 한 번도 실패하지 않고 구조됐다', hint: '단 한 번도 흔들리지 않고' },
   { id: 'safeCracker', emoji: '🔐', name: '금고털이', desc: '창고 자물쇠를 두 번 안에 열었다', hint: '숫자는 처음부터 곁에 있었다' },
   { id: 'withCat', emoji: '🐱', name: '끝까지 함께', desc: '고양이와 함께 구조됐다', hint: '가방 속 작은 동행' },
   { id: 'harinDebt', emoji: '🚩', name: '은혜 갚은 아이', desc: '하린이에게 두 번 이상 도움을 받았다', hint: '베푼 것은 돌아온다' },

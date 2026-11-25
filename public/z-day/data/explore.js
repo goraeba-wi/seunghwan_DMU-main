@@ -82,7 +82,7 @@ const HARIN_GO = {
  */
 const EXPLORE = {
   perDay: 0.8, startDay: 5, hardFrom: 13,
-  foodScale: 2.18, // 탐색에서 얻는 식량 배수 (밸런스)
+  foodScale: 2.40, // 탐색에서 얻는 식량 배수 (밸런스)
   rest: { health: 10, mind: 8, text: '하루를 꼬박 쉬었다. 숨죽인 채 눈을 붙이자 몸이 조금 풀렸다.' },
   nightChance: 0.45,
   dogChance: 0.75, // 길 시기에 아직 개를 못 만났으면
@@ -98,7 +98,7 @@ const LOCATIONS = [
     id: 'apt1301', period: 'home', name: '1201호 빈집', emoji: '🚪', risk: 1, loot: ['🥫', '💊'], image: 'robbed', imageFocus: '50% 55%', // 문 사진은 우리 집(1502호)이라 급히 떠난 집 사진으로
     text: ['12층 1201호 문이 반쯤 열려 있다. 급히 떠난 흔적.', '식탁 위에 먹다 만 밥공기가 그대로 있다.'],
     choices: [
-      { text: '찬장을 뒤진다', effects: { supply: 12 }, result: '찬장 맨 위 칸에서 통조림 몇 개를 찾았다. 냉장고에 붙은 가족사진 속 아이는 하린이 또래였다.' },
+      { text: '찬장을 뒤진다', effects: { supply: 7 }, result: '찬장 맨 위 칸에서 통조림 몇 개를 찾았다. 냉장고에 붙은 가족사진 속 아이는 하린이 또래였다.' },
       {
         text: '안방 서랍을 연다',
         roll: {
@@ -118,7 +118,7 @@ const LOCATIONS = [
         text: '차 트렁크들을 뒤진다',
         roll: {
           stat: 'calm', target: 50,
-          success: { effects: { supply: 15 }, result: '트렁크 세 개째에서 생수 묶음을 찾았다. 비상등이 꺼질 때마다 숨을 멈췄다.' },
+          success: { effects: { supply: 20 }, result: '트렁크 세 개째에서 생수 묶음을 찾았다. 비상등이 꺼질 때마다 숨을 멈췄다.' },
           fail: {
             effects: { health: -12, mind: -5 }, result: '트렁크 문이 쾅 닫혔다. 경비복 좀비가 고개를 꺾으며 다가왔다. 생수병을 던지고 계단으로 뛰었다.',
             game: ZOMBIE_RUN('🏃 계단까지', '좀비가 다가온다! 좌우 버튼을 번갈아 눌러 달려라',
@@ -149,7 +149,7 @@ const LOCATIONS = [
           fail: { effects: { mind: -5 }, result: '사물함마다 비어 있었다. 누군가 먼저 다녀갔다.' },
         },
       },
-      { text: '방송 마이크를 켜 본다', effects: { mind: 8 }, result: '마이크에 대고 "15층, 살아 있습니다"라고 말했다. 몇 분 뒤 위층 어딘가에서 창문을 두드리는 소리가 났다.' },
+      { text: '방송 마이크를 켜 본다', effects: { mind: 5 }, result: '마이크에 대고 "15층, 살아 있습니다"라고 말했다. 몇 분 뒤 위층 어딘가에서 창문을 두드리는 소리가 났다.' },
     ],
     harinGap: { effects: { mind: 5 }, result: '하린이가 책상 밑에서 관리실 아저씨의 사탕 통을 찾았다. 둘이 하나씩 나눠 먹었다.' },
   },
@@ -157,12 +157,12 @@ const LOCATIONS = [
     id: 'tank', period: 'home', name: '옥상 물탱크', emoji: '💧', risk: 2, loot: ['🥫'], image: 'supply', imageFocus: '50% 45%',
     text: ['옥상 물탱크 뚜껑이 조금 열려 있다.', '난간 너머, 아래층 베란다에 걸린 좀비 하나가 하얗게 탁한 눈으로 이쪽을 올려다본다.'],
     choices: [
-      { text: '물을 길어 끓인다', effects: { supply: 10, mind: -3 }, result: '양동이로 물을 길어 끓였다. 쇠 맛이 났다. 그래도 한 컵을 비우자 목이 덜 탔다.' },
+      { text: '물을 길어 끓인다', effects: { supply: 6, mind: -3 }, result: '양동이로 물을 길어 끓였다. 쇠 맛이 났다. 그래도 한 컵을 비우자 목이 덜 탔다.' },
       {
         text: '탱크 안 사다리로 내려가 본다',
         roll: {
           stat: 'stamina', target: 55,
-          success: { effects: { supply: 18 }, result: '탱크 바닥 선반에 누군가 숨겨 둔 생수 상자가 있었다. 사다리를 다시 오르는 동안 팔이 후들거렸다.' },
+          success: { effects: { supply: 24 }, result: '탱크 바닥 선반에 누군가 숨겨 둔 생수 상자가 있었다. 사다리를 다시 오르는 동안 팔이 후들거렸다.' },
           fail: { effects: { health: -15 }, result: '젖은 사다리에서 미끄러졌다. 무릎을 부여잡은 채 겨우 기어 올라왔다.' },
         },
       },
@@ -182,7 +182,7 @@ const LOCATIONS = [
         text: '안으로 들어간다',
         roll: {
           stat: 'luck', target: 50,
-          success: { effects: { supply: 15 }, result: '선반 아래에 컵라면 한 상자가 깔려 있었다. 계산대 위로 영수증이 길게 늘어져 있었다. 마지막 손님이 무엇을 샀는지는 읽지 않았다.' },
+          success: { effects: { supply: 20 }, result: '선반 아래에 컵라면 한 상자가 깔려 있었다. 계산대 위로 영수증이 길게 늘어져 있었다. 마지막 손님이 무엇을 샀는지는 읽지 않았다.' },
           fail: {
             effects: { health: -18 }, result: '어둠 속에서 점원 좀비가 일어섰다. 쓰러진 진열대가 정강이를 찍었다. 셔터 밑으로 기어 나온 뒤에야 다리가 욱신거렸다.',
             game: {
@@ -224,7 +224,7 @@ const LOCATIONS = [
         text: '급식실 창고까지 들어간다',
         roll: {
           stat: 'stamina', target: 58,
-          success: { effects: { supply: 26 }, result: '창고 선반에 통조림과 즉석밥 상자가 그대로 있었다. 가방이 터질 때까지 채웠다.' },
+          success: { effects: { supply: 32 }, result: '창고 선반에 통조림과 즉석밥 상자가 그대로 있었다. 가방이 터질 때까지 채웠다.' },
           fail: {
             effects: { health: -15, mind: -5 }, result: '창고 문이 삐걱 열리자 복도의 좀비들이 일제히 고개를 돌렸다.',
             game: ZOMBIE_RUN('🏃 운동장까지', '좀비들이 쏟아진다! 좌우 버튼을 번갈아 눌러 달려라',
@@ -274,7 +274,7 @@ const LOCATIONS = [
           fail: { effects: { mind: -10 }, result: '밤새 셔터를 긁는 소리가 났다. 옷더미 사이에 웅크려 귀를 막았다. 아침에 보니 셔터에 하얀 줄이 수십 개 나 있었다.' },
         },
       },
-      { text: '두꺼운 옷만 챙긴다', effects: { health: 5, mind: 3 }, result: '패딩 하나를 골라 입었다. 주머니에서 세탁 영수증이 나왔다. 찾으러 올 사람은 없을 것이다.' },
+      { text: '두꺼운 옷만 챙긴다', effects: { health: 3, mind: 2 }, result: '패딩 하나를 골라 입었다. 주머니에서 세탁 영수증이 나왔다. 찾으러 올 사람은 없을 것이다.' },
     ],
     harinGap: { effects: { mind: 6 }, result: '하린이가 카운터 밑에서 주인이 키우던 금붕어 어항을 찾아냈다. 물을 갈아 주고 한참 들여다봤다.' },
   },
@@ -289,7 +289,7 @@ const LOCATIONS = [
         text: '안까지 들어간다',
         roll: {
           stat: 'stamina', target: 55,
-          success: { effects: { supply: 22 }, result: '카트 두 대를 가득 채워 돌아왔다. 바퀴 소리가 거리에 너무 크게 울려 내내 뒤를 돌아봤다. 문이 닫히고 나서야 웃었다.' },
+          success: { effects: { supply: 28 }, result: '카트 두 대를 가득 채워 돌아왔다. 바퀴 소리가 거리에 너무 크게 울려 내내 뒤를 돌아봤다. 문이 닫히고 나서야 웃었다.' },
           fail: {
             effects: { health: -23 }, result: '마트 주차장에서 좀비들이 쏟아져 나왔다. 카트를 버리고 거처까지 뛰다가 넘어져 정강이가 아스팔트에 쓸렸다.',
             game: ZOMBIE_RUN('🚪 거처 문까지', '마트 주차장에서 좀비들이 쏟아진다! 좌우 버튼을 번갈아 눌러 달려라',
@@ -298,7 +298,7 @@ const LOCATIONS = [
           },
         },
       },
-      { text: '입구 매대만 털고 나온다', effects: { supply: 6, mind: -3 }, result: '입구 매대의 과자 몇 봉지만 쓸어 담았다. 안쪽 깊숙한 곳의 어둠은 끝내 들어가지 못했다.' },
+      { text: '입구 매대만 털고 나온다', effects: { supply: 4, mind: -3 }, result: '입구 매대의 과자 몇 봉지만 쓸어 담았다. 안쪽 깊숙한 곳의 어둠은 끝내 들어가지 못했다.' },
     ],
   },
   {
@@ -325,11 +325,11 @@ const LOCATIONS = [
         text: '발전기를 고쳐 본다',
         roll: {
           stat: 'judgment', target: 55,
-          success: { effects: { mind: 10, supply: 5 }, result: '시동 줄을 몇 번 당기자 발전기가 기침하듯 돌기 시작했다. 형광등 아래 찬장에서 통조림 몇 개가 보였다.' },
+          success: { effects: { mind: 12, supply: 8 }, result: '시동 줄을 몇 번 당기자 발전기가 기침하듯 돌기 시작했다. 형광등 아래 찬장에서 통조림 몇 개가 보였다.' },
           fail: { effects: { health: -8 }, result: '전선을 잇는 순간 불꽃이 튀었다. 손등에 동전만 한 화상이 남았다.' },
         },
       },
-      { text: '예배실에 앉아 쉬어 간다', effects: { mind: 10 }, result: '나무 의자에 앉아 눈을 감았다. 아무것도 빌지 않았다. 그래도 일어설 때는 조금 가벼웠다.' },
+      { text: '예배실에 앉아 쉬어 간다', effects: { mind: 6 }, result: '나무 의자에 앉아 눈을 감았다. 아무것도 빌지 않았다. 그래도 일어설 때는 조금 가벼웠다.' },
     ],
     harinGap: { effects: { supply: 6 }, result: '하린이가 강대상 밑 틈에서 성탄절 선물 상자를 꺼냈다. 안에 초코파이가 들어 있었다.' },
   },
@@ -345,7 +345,7 @@ const LOCATIONS = [
           fail: { effects: { health: -12, mind: -5 }, result: '서류 더미가 무너지는 소리에 직원 좀비가 돌아섰다. 의자를 던지고 뛰쳐나왔다.' },
         },
       },
-      { text: '벽의 대피소 목록을 읽는다', effects: { mind: 6, judgment: 5 }, result: '목록 맨 아래에 ○○고등학교 체육관이 적혀 있었다. 누군가 볼펜으로 \'헬기 옴\'이라고 덧써 놓았다.' },
+      { text: '벽의 대피소 목록을 읽는다', effects: { mind: 4, judgment: 5 }, result: '목록 맨 아래에 ○○고등학교 체육관이 적혀 있었다. 누군가 볼펜으로 \'헬기 옴\'이라고 덧써 놓았다.' },
     ],
     harinGap: { effects: { mind: 5 }, result: '하린이가 창구 밑 틈으로 들어가 사탕 바구니를 꺼냈다. 민원실 직원 책상마다 하나씩 있던 거였다.' },
   },

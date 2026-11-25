@@ -36,7 +36,8 @@ function passDay() {
       state.supplyHitZero = true;
     } else {
       const long = state.flags.includes('destGym') || state.flags.includes('destStay'); // 긴 경로는 조금 덜 줄어듦
-      changeBar('supply', -(group ? SURVIVAL.dailySupplyGroup : long ? SURVIVAL.dailySupplyLong : SURVIVAL.dailySupply));
+      const early = state.day <= 5 && !state.flags.includes('lateStart') && !['destGym', 'destRiver', 'destCheckpoint', 'destStay'].some((f) => state.flags.includes(f));
+      changeBar('supply', -(group ? SURVIVAL.dailySupplyGroup : early ? SURVIVAL.dailySupplyEarly : long ? SURVIVAL.dailySupplyLong : SURVIVAL.dailySupply));
     }
     changeBar('mind', -(group ? SURVIVAL.dailyMindGroup : SURVIVAL.dailyMind));
     // 이틀 더 버틴 날: 물 없이 버틴 대가
@@ -63,6 +64,11 @@ function healthDeathCause() {
 
 /* ---------- 짐 풀기 (15층 계단 직후) ---------- */
 
+// 계단에서 라면 절반을 두고 왔으면 라면 박스는 🥫 +10
+function foodValue(id) {
+  return id === 'ramen' && state.flags.includes('ramenHalf') ? 10 : FOOD_SUPPLY[id];
+}
+
 // 가방 속 음식이 🥫 막대로 날아가 바뀜. 이후 음식은 가방에 안 들어감
 function renderUnpack() {
   state.day = UNPACK.day;
@@ -71,7 +77,7 @@ function renderUnpack() {
   setMood(UNPACK.mood);
   const foods = state.items.filter((id) => FOOD_SUPPLY[id]);
   const rows = [
-    ...foods.map((id) => ({ emoji: ITEMS[id].emoji, name: ITEMS[id].name, v: FOOD_SUPPLY[id] })),
+    ...foods.map((id) => ({ emoji: ITEMS[id].emoji, name: id === 'ramen' && state.flags.includes('ramenHalf') ? `${ITEMS[id].name} (절반)` : ITEMS[id].name, v: foodValue(id) })),
     { emoji: '🏠', name: UNPACK.homeLabel, v: HOME_SUPPLY },
   ];
   showScene(`
@@ -93,7 +99,7 @@ function renderUnpack() {
     await wait(REDUCED_MOTION ? 0 : 500);
     // 음식 아이템 → 🥫 (한 개씩), 마지막으로 집에 있던 것
     let last = Promise.resolve();
-    foods.forEach((id) => { last = itemToSupply(id); });
+    foods.forEach((id) => { last = itemToSupply(id, foodValue(id)); });
     last = gainSupply('🏠', UNPACK.homeLabel, HOME_SUPPLY);
     await last;
     state.history[0] = snapshotBars();
@@ -142,6 +148,24 @@ function cardLog(text) {
   state.pendingLog.push(`${dateLabel(state.day)}. ${text}`);
 }
 
+// 결과 대신 그날을 돌아보는 한 줄 (장소 · 막대 변화)
+function dayFeel(eff = {}) {
+  if ((eff.health || 0) <= -10) return '몸 여기저기가 욱신거린다.';
+  if ((eff.supply || 0) > 0) return '오늘은 조금 배를 채웠다.';
+  if ((eff.mind || 0) < 0) return '마음이 무겁다.';
+  if ((eff.mind || 0) > 0) return '조금 숨이 쉬어졌다.';
+  if ((eff.health || 0) > 0) return '몸이 조금 나아졌다.';
+  return '별일 없이 하루가 갔다.';
+}
+function sumEffects(...list) {
+  const out = {};
+  list.filter(Boolean).forEach((e) => Object.entries(e).forEach(([k, v]) => { out[k] = (out[k] || 0) + v; }));
+  return out;
+}
+function journalDay(place, eff) {
+  cardLog(`${place ? `${place}에 다녀왔다. ` : ''}${dayFeel(eff)}`);
+}
+
 // 판정 성공 확률: 50% + (능력치 - 목표) × 2%, 15% ~ 85%
 function rollChance(roll) {
   const p = ROLL.base + (val(roll.stat) - roll.target) * ROLL.perPoint + (roll.stat === 'judgment' && partyWith('minjae') ? PARTY_FX.minjaeJudge : 0);
@@ -168,6 +192,7 @@ function renderCard(step, forced) { // forced: 밤 사건 카드 (js/explore.js)
     cardText = ['노인이 그려 준 길을 따라 걸었다.', ...toList(card.text)];
   }
   const choices = card.choices.map(resolve);
+  setNeedBest(choices);
   showScene(`
     <div class="day-card">
       <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>${forced ? '🌙 밤' : d.label}</span>${passed ? `<b>${passed}${barDeltaText(state.dayDelta) ? ` · ${barDeltaText(state.dayDelta)}` : ''}</b>` : ''}</p>
@@ -219,7 +244,8 @@ function onCardChoose(choice, btn, forced) {
 
   const finish = (outcome) => {
     const text = outcome.result || '';
-    if (text || outcome.log) cardLog(outcome.log || text);
+    if (outcome.log) cardLog(outcome.log);
+    else if (text) cardLog(`밤에 ${dayFeel(sumEffects(choice.effects, outcome !== choice && outcome.effects))}`);
     return text;
   };
 
@@ -261,12 +287,13 @@ function playCardGame(game, finish) {
     applyEffects(out.effects);
     gainItems(out.addItem);
     const text = finish(out);
-    if (document.getElementById('choices')) showCardResult(text, won);
+    if (document.getElementById('choices')) showCardResult(text, won ? 'fled' : false);
   });
 }
 
 function showCardResult(text, ok) {
-  showChoiceResult(`${ok == null ? '' : `<b class="judge-tag ${ok ? 'ok' : 'fail'}">${ok ? '성공' : '실패'}</b> `}${esc(text || '하루가 지나갔다.')}`);
+  const tag = ok == null ? '' : ok === 'fled' ? '<b class="judge-tag fled">도망쳤다 · 빈손</b> ' : `<b class="judge-tag ${ok ? 'ok' : 'fail'}">${ok ? '성공' : '실패'}</b> `;
+  showChoiceResult(`${tag}${esc(text || '하루가 지나갔다.')}`);
   document.getElementById('choices').parentNode.insertAdjacentHTML('beforeend',
     `<div class="actions"><button class="btn" id="cardNext">${TEXT.next}</button></div>`);
   const b = document.getElementById('cardNext');
@@ -299,7 +326,7 @@ function renderMarch(step) {
   `, 'daycard', { photo: d.image, cap: 0.42 });
   setScenePhoto(d.image, d.imageFocus);
   applyEffects(MARCH.effects);
-  cardLog(MARCH.text);
+  cardLog('발바닥이 아직 욱신거린다. 그래도 걸었다.');
   document.getElementById('marchNext').addEventListener('click', next);
   revealButton(document.getElementById('marchNext'));
 }

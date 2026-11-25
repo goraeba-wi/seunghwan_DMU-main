@@ -16,6 +16,7 @@ const SCENE_IMAGES = {
   robbed:  { file: 'day0-robbed.webp',  alt: '누군가 뒤지고 간 거실', fallback: 'packing' },
   station: { file: 'day5-station.webp', alt: '불 꺼진 지하철 대합실', fallback: 'escape' },
   tent:    { file: 'day5-tent.webp',    alt: '건너편 옥상의 빈 텐트', fallback: 'supply' },
+  bus:     { file: 'day12-bus.webp',    alt: '다리 위에 멈춘 버스', fallback: 'escape' },
   supply:  { file: 'day1-supply.webp',  alt: '옥상 난간에 걸린 낙하산 보급 상자' },
   chat:    { file: 'day1-chat.webp',    alt: '어둠 속 휴대폰 불빛' },
   door:    { file: 'day2-door.webp',    alt: '현관문 아래 작은 그림자' },

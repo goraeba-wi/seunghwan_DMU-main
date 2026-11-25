@@ -110,7 +110,7 @@ const CHECKPOINT = {
 
 // 다리 위의 버스
 const RIVER_BUS = {
-  day: 9, time: '오전 11시', image: 'escape', place: 'river', mood: 'chase',
+  day: 9, time: '오전 11시', image: 'bus', place: 'river', mood: 'chase',
   text: [
     '다리 한가운데 멈춘 시내버스. 안에서 사람들이 창문을 두드리고, 바깥에서는 좀비들이 버스를 둘러싸고 있다.',
     '문은 바깥에서 막대로 걸려 있다.',
@@ -297,6 +297,7 @@ const RAIDS = [
   },
 ];
 const RAID_LINES = {
+  saved1401: '틈이 뚫렸다. 1401호 아저씨와 둘이 어깨로 문을 밀어 다시 닫았다. 어깨가 빠질 듯 아팠지만, 아무도 잃지 않았다.',
   harin: ['👧 하린이가 이불을 뒤집어쓴 채 내 손을 꽉 잡고 있었다.', '👧 하린이가 숨소리도 내지 않고 내 등 뒤에 붙어 있었다.', '👧 하린이가 "이제 끝났어요?" 하고 작게 물었다. 끝났다고 말해 줬다.'],
   cat: ['🐱 고양이가 먼저 현관 쪽을 보며 털을 세웠다.', '🐱 고양이가 계단 쪽을 노려보다 내 무릎으로 올라왔다.', '🐱 고양이가 문틈에 코를 대고 오래 냄새를 맡았다.'],
   fortified: ['🧰 보강해 둔 문이 버텼다.', '🧰 쇠파이프를 건 방화문은 꿈쩍도 하지 않았다.', '🧰 나사를 박아 둔 경첩이 마지막까지 버텼다.'],
@@ -352,3 +353,50 @@ DEST_SCENE.destInfo = true;
     return out;
   }
 })();
+
+// 밤 사건 (data/explore.js 의 NIGHT_EVENTS 에서 고름)
+CARDS.push(
+  {
+    id: 'catKnows', deck: 'night', when: { items: ['cat'] },
+    text: ['한밤중, 고양이가 털을 세우고 문을 노려봤다.', '꼬리가 두 배로 부풀어 있다.'],
+    choices: [
+      { text: '고양이를 믿고 문을 열지 않는다', effects: { mind: 5 }, recall: '고양이가 먼저 알았다. 그날 밤 문을 열지 않았다.', result: '문을 열지 않았다. 다음 날 아침, 문 앞에 끈적한 발자국이 있었다.' },
+      { text: '문틈으로 내다본다', effects: { mind: -8 }, result: '문틈 너머 복도에 회색 얼굴이 서 있었다. 숨을 참고 문을 닫았다. 고양이가 옳았다.' },
+    ],
+  },
+  {
+    id: 'wallRadio', deck: 'night', when: { not: { flags: ['knowsBoat'] } },
+    text: ['새벽, 벽 너머 1401호에서 라디오 소리가 새어 나온다.', '잡음 사이로 끊기는 목소리.'],
+    choices: [
+      { text: '벽에 귀를 댄다', setsFlag: 'knowsBoat', recall: '벽 너머 라디오에서 한강 배 소식을 들었다.', result: '"…한강 선착장… 18일 정오… 부산…" 손바닥에 날짜를 적었다. 벽 너머의 라디오가 꺼졌다.' },
+      { text: '이불을 뒤집어쓴다', effects: { mind: -3 }, result: '목소리가 잦아들 때까지 이불 속에서 숨을 죽였다. 무슨 말이었는지는 끝내 모른다.' },
+    ],
+  },
+);
+NIGHT_EVENTS.home.push('catKnows', 'wallRadio');
+NIGHT_EVENTS.road.push('catKnows');
+NIGHT_EVENTS.shelter.push('catKnows');
+
+// 🛂 검문 전날 밤: 대기 줄의 기침 (사진 checkpoint 어둡게)
+const CP_QUEUE = {
+  day: 8, lateDay: 10, time: '밤 10시', image: 'checkpoint', place: 'checkpoint', mood: 'dread', photoDim: true,
+  text: ['검문을 기다리는 줄에서 밤을 샌다.', '줄 앞의 남자가 소매로 입을 막고 기침을 삼킨다. 눈이 마주치자 고개를 젓는다.'],
+  choices: [
+    { text: '알린다', effects: { mind: -10 }, setsFlag: 'cpReported', recall: '대기 줄에서 기침하는 남자를 알렸다.', resultText: '방호복들이 남자를 데려갔다. 줄이 조용해졌다. 아무도 나를 보지 않았다.' },
+    { text: '모른 척한다', effects: { mind: -5 }, setsFlag: 'cpIgnored', recall: '기침 소리를 모른 척했다.', resultText: '밤새 기침 소리를 세었다. 열네 번이었다.' },
+    {
+      text: '💊 물과 약을 건넨다', requires: { items: ['firstAid'] }, removeItem: 'firstAid', effects: { mind: 10 }, setsFlag: 'cpHelped',
+      recall: '줄 앞의 남자에게 물과 약을 건넸다.', resultText: '남자는 고맙다는 말 대신 자기 자리를 내게 양보했다.',
+    },
+  ],
+};
+// 검문 장면 안: 0일차 정문에서 군인에게 사정했으면 그 군인
+CHECKPOINT.soldier = '검문 막사에 그날 정문의 군인이 있었다. "아, 그때 그…" 검사가 빨리 끝났다.';
+CHECKPOINT.front = '어젯밤 그 남자가 내준 자리 덕분에 줄 맨 앞에 섰다.';
+CHECKPOINT.lucky = '군인이 팔의 상처를 한참 보더니, 소독약을 바르고 줄을 넘겼다.';
+// 결말 일지에 대기 줄의 밤을 한 줄
+const CP_QUEUE_LINES = {
+  cpReported: '그날 밤 줄에서 사라진 남자의 얼굴을 아직 기억한다.',
+  cpIgnored: '열네 번의 기침 소리가 가끔 꿈에 나온다.',
+  cpHelped: '줄 맨 앞의 자리를 내준 남자는 다른 텐트로 갔다. 이름은 끝내 묻지 못했다.',
+};

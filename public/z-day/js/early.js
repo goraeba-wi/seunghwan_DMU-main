@@ -133,13 +133,16 @@ function renderStairs() {
       return;
     }
     applyEffects(s.fail.effects);
-    // 가장 무거운 것 (2칸 우선, 없으면 반려묘를 뺀 한 칸짜리)
-    const lost = heavyItems()[0] || state.items.find((id) => id !== 'cat');
+    // 2칸 물건을 통째로 잃지 않음: 라면 박스는 절반을 두고 옴(짐 풀기 때 식량 반), 그 밖의 2칸 물건은 끌고 올라오느라 ❤️ -5
+    const heavyNow = heavyItems();
     let text = s.fail.textEmpty;
-    if (lost) {
-      const it = info(ITEMS, lost);
-      text = fillText(s.fail.text, { item: `${it.emoji} ${it.name}` });
-      loseItem(lost);
+    if (heavyNow.includes('ramen')) {
+      addTo(state.flags, 'ramenHalf');
+      text = s.fail.textHalf;
+    } else if (heavyNow.length) {
+      const it = info(ITEMS, heavyNow[0]);
+      applyEffects({ health: -5 });
+      text = fillText(s.fail.textHeavy, { item: `${it.emoji} ${it.name}` });
     }
     renderHudInv();
     showSceneNext(host, text, false);

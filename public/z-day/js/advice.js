@@ -73,6 +73,18 @@ function needMatches(fills) {
   return (n.food && fills.food) || (n.heal && fills.heal) || (n.mind && fills.mind);
 }
 const NEED_TAG = '<span class="need-tag">⭐ 지금 필요한 것</span>';
+// 한 화면에 ⭐ 는 가장 맞는 하나에만: setNeedBest(선택지 목록) 뒤 choiceMetaHtml 이 그 하나에만 붙임
+let needBest = null;
+function needScore(fills) {
+  const n = needState();
+  return (n.food && fills.food ? 2 : 0) + (n.heal && fills.heal ? 1.5 : 0) + (n.mind && fills.mind ? 1 : 0);
+}
+function setNeedBest(list) {
+  let best = null;
+  let top = 0;
+  list.forEach((c) => { const s = needScore(choiceFills(c)); if (s > top) { top = s; best = c; } });
+  needBest = best;
+}
 
 /* ---------- 선택지 한 줄 설명 (숫자 없이, 무엇을 걸고 무엇을 얻는지) ---------- */
 
@@ -185,7 +197,7 @@ function usesHtml(c) {
 // 선택지 몸통 아래에 붙는 것: ⭐ · 물건 · 한 줄 설명
 function choiceMetaHtml(c) {
   const hint = choiceHint(c);
-  const star = needMatches(choiceFills(c)) ? NEED_TAG : '';
+  const star = c === needBest ? NEED_TAG : '';
   const uses = usesHtml(c);
   return star || uses || hint ? `<span class="choice-why">${star}${uses}${esc(hint)}</span>` : '';
 }
@@ -200,10 +212,10 @@ const PARTY_SAY = {
     calm: ['여긴 괜찮을 거야. 아마도.', '이럴 때 회사 엑셀이 그립네.', '잠깐 앉았다 가자.'],
   },
   harin: {
-    danger: ['무서워요… 다른 데로 가면 안 돼요?', '저기 뭐가 움직였어요.', '저 손 꼭 잡고 있을게요.'],
-    help: ['그 사람 도와주면 안 돼요?', '혼자 있으면 무서울 거예요.', '엄마도 누가 도와줬으면 좋겠어요.'],
-    hungry: ['배고파요…', '라면 냄새 나는 것 같아요.', '저 조금만 먹어도 돼요.'],
-    calm: ['저 오늘은 안 울었어요.', '엄마도 지금 밥 먹고 있을까요?', '저 이제 안 무서워요. 조금.'],
+    danger: ['무서워요… 다른 데로 가면 안 돼요?', '저기 뭐가 움직였어요.', '저 손 꼭 잡고 있을게요.', '발소리 들려요. 쉿…', '저 뒤에 있을게요. 진짜 조용히 할게요.', '눈 감고 있으면 금방 끝나요?', '거기 들어가면 안 될 것 같아요.'],
+    help: ['그 사람 도와주면 안 돼요?', '혼자 있으면 무서울 거예요.', '엄마도 누가 도와줬으면 좋겠어요.', '저도 도울 수 있어요. 작으니까 틈으로 들어갈 수 있어요.', '엄마가 그랬어요. 아픈 사람은 그냥 지나치면 안 된대요.', '우리 라면 반 줄까요?'],
+    hungry: ['배고파요…', '라면 냄새 나는 것 같아요.', '저 조금만 먹어도 돼요.', '배에서 자꾸 소리 나요. 미안해요.', '저 아까 사탕 하나 숨겨 놨어요. 같이 먹어요.', '물만 마셔도 괜찮아요. 진짜로요.'],
+    calm: ['저 오늘은 안 울었어요.', '엄마도 지금 밥 먹고 있을까요?', '저 이제 안 무서워요. 조금.', '구름이 꼭 토끼 같아요.', '엄마는 간호사라서 아픈 사람 다 고쳐요.', '나중에 우리 집 놀러 와요. 엄마가 떡볶이 해 줄 거예요.', '저 이름 쓸 줄 알아요. 하. 린.', '오늘은 별이 보여요.'],
   },
   kongi: {
     danger: ['콩이가 낮게 으르렁거린다.', '콩이가 귀를 납작하게 눕히고 뒷걸음질 친다.', '콩이가 앞발로 땅을 긁으며 한쪽만 노려본다.'],

@@ -58,6 +58,10 @@ function renderRaid(step) {
       if (partyWith('cat')) lines.push(RAID_LINES.cat[step.i]);
       if (state.flags.includes('fortified')) lines.push(RAID_LINES.fortified[step.i]);
       state.raidsWon = (state.raidsWon || 0) + 1;
+    } else if (step.i === 0 && state.flags.includes('helped1401')) { // 1401호를 도왔으면 둘이서 다시 막아 냄 (부상)
+      applyEffects({ health: -20 });
+      lines.push(RAID_LINES.saved1401);
+      addMemory('첫 습격, 1401호 아저씨와 어깨로 문을 밀어 다시 닫았다.', 7);
     } else {
       applyEffects({ health: -15, mind: -10 });
       addTo(state.flags, 'raidLoss');
@@ -80,9 +84,17 @@ function renderStayEnd() {
 
 /* ---------- 🛂 검문 ---------- */
 function renderCheckpoint() {
-  if (quarantineGate()) return;
   const c = CHECKPOINT;
-  const lines = [...c.text];
+  const f = state.flags;
+  const pre = [];
+  if (f.includes('pleaded')) pre.push(c.soldier);
+  if (f.includes('cpHelped')) pre.push(c.front);
+  // 상처가 있으면 검역. 정문의 그 군인 · 알림 · 앞자리면 그냥 넘어갈 수도 있음
+  if (!state.died && state.status.includes('scratched')) {
+    const pass = Math.min(0.8, (f.includes('pleaded') ? 0.5 : 0) + (f.includes('cpReported') ? 0.3 : 0) + (f.includes('cpHelped') ? 0.2 : 0));
+    if (pass > 0 && rand() < pass) { removeFrom(state.status, 'scratched'); pre.push(c.lucky); } else if (quarantineGate()) return;
+  }
+  const lines = [...c.text, ...pre];
   if (!state.petResolved) { // 이별 장면에서 이미 정했으면(ending·기억 포함) 다시 묻지 않음
     const pets = ['cat', 'kongi'].filter(partyWith);
     if (pets.length) {
@@ -179,8 +191,7 @@ function resolvePetFarewell(id, choice) {
   state.petResolved = true;
   syncParty();
   renderHudInv();
-  cardLog(text);
-  showChoiceResult(esc(text));
+  showChoiceResult(esc(text)); // 일지에는 다시 쓰지 않음 (결말 일지 · 회상 카드에 남음)
   document.getElementById('choices').parentNode.insertAdjacentHTML('beforeend', `<div class="actions"><button class="btn" id="petNext">${TEXT.next}</button></div>`);
   const b = document.getElementById('petNext');
   b.addEventListener('click', next, { once: true });

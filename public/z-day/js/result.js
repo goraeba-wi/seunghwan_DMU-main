@@ -43,7 +43,7 @@ function renderResult() {
 
   show(`
     <div class="res-head res-${e.result}">
-      <p class="res-badge">${res.badge}</p>
+      <p class="res-badge">${resultBadge(id)}</p>
       <div class="res-emoji" aria-hidden="true">${e.emoji}</div>
       <h1 class="res-name">${esc(e.name)}</h1>
       <p class="res-stars" aria-label="희귀도 ${e.stars}">${starText(e.stars)}</p>
@@ -393,7 +393,7 @@ function readFriendResult() {
 function friendCardHtml(f) {
   if (f.endingId) {
     const e = ENDINGS[f.endingId];
-    const head = e.result === 'dead' ? `💀 ${f.days ? `${f.days}일 생존 후 사망` : '첫날을 넘기지 못하고 사망'} · 사인: ${esc(e.name)}` : `${ENDING_RESULTS[e.result].badge} · ${f.days}일 생존`;
+    const head = e.result === 'dead' ? `💀 ${f.days ? `${f.days}일 생존 후 사망` : '첫날을 넘기지 못하고 사망'} · 사인: ${esc(e.name)}` : `${resultBadge(f.endingId)} · ${f.days}일 생존`;
     return `
     <div class="friend">
       <p class="friend-label">${TEXT.friendLabel}</p>

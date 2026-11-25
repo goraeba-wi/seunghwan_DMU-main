@@ -139,7 +139,7 @@ async function makeResultCard(r) {
   // 결과 배지
   ctx.font = `bold 40px ${CARD_FONT.sans}`;
   ctx.fillStyle = CARD.tone[e.result];
-  ctx.fillText(ENDING_RESULTS[e.result].badge, mid, y);
+  ctx.fillText(resultBadge(r.endingId), mid, y);
   y += 160;
   // 엔딩 이모지 · 이름 · 희귀도
   ctx.font = `130px ${CARD_FONT.sans}`;
