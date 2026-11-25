@@ -220,10 +220,11 @@ const ROBBED_SCENE = {
 //  variants: [{ when: 조건, ...덮어쓸 속성 }]
 //    조건이 맞는 첫 번째 variant의 속성이 원래 값을 덮어씀
 //    (상황은 화면을 그릴 때, 선택지는 고르는 순간의 상태로 판단)
-// ⑥ 무리에 합류하면 강 사장이 주는 선물 (라디오가 없으면 📻, 있으면 💊)
+// ⑥ 무리에 합류하면 강 사장이 주는 선물 (라디오가 없으면 📻, 있으면 💊, 둘 다 있으면 말만)
 const GROUP_GIFT = [
   { when: { not: { items: ['radio'] } }, addItem: 'radio', text: '강 사장이 무언가를 던져 줬다. "신입 선물이야."' },
-  { when: { items: ['radio'] }, addItem: 'firstAid', text: '강 사장이 무언가를 던져 줬다. "신입 선물이야."' },
+  { when: { items: ['radio'], not: { items: ['firstAid'] } }, addItem: 'firstAid', text: '강 사장이 무언가를 던져 줬다. "신입 선물이야."' },
+  { when: { items: ['radio', 'firstAid'] }, text: '강 사장이 내 가방을 힐끗 보더니 어깨를 툭 쳤다. "챙길 건 다 챙겼네. 신입 환영해."' }, // 둘 다 있으면 줄 게 없음
 ];
 
 const STEP3_SITUATIONS = [

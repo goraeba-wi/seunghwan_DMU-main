@@ -42,7 +42,10 @@ function autoSave(step) {
   if (!state || state.died || NO_SAVE_KINDS.includes(step.kind)) return;
   const data = {};
   Object.keys(state).forEach((k) => { if (!UNSAVED_KEYS.includes(k)) data[k] = state[k]; });
-  storageSet(SAVE_KEY, { v: SAVE_VERSION, at: Date.now(), rng: rngState, state: data });
+  // 이어하기 버튼의 날짜: state.day 는 이 단계를 그릴 때 바뀌므로, 이어서 시작할 단계의 날짜를 따로 적어 둠
+  let shownDay = null;
+  try { shownDay = stepDay(step); } catch (e) { /* 날짜 없는 단계 */ }
+  storageSet(SAVE_KEY, { v: SAVE_VERSION, at: Date.now(), rng: rngState, state: data, day: shownDay == null ? state.day : shownDay });
 }
 
 // 쓸 수 있는 저장이 있으면 돌려줌 (버전이 다르거나 깨졌으면 null)

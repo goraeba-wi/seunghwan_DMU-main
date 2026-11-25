@@ -97,6 +97,8 @@ function endingId() {
 function endingText(id) {
   let text = ENDINGS[id].text.replace('{when}', SCRATCH_WHEN[state.scratchFrom] || SCRATCH_WHEN.door);
   if (id === 'roofNight') text += ` ${roofNightReason()}`;
+  // 남겨진 자리: 동물을 남겼으면 "손을 흔드는 얼굴" 대신
+  if (id === 'seatLeft' && (state.seatLeft === 'cat' || state.seatLeft === 'kongi')) text = '옥상 끝까지 따라 달려온 작은 몸이 점점 작아졌다.';
   if (id === 'camp' && !PARTY_ORDER.some(partyWith)) {
     text = text.replace('같이 온 사람들은 다른 줄에 섰다.', '혼자 선 줄은 생각보다 길었다.');
   }
@@ -119,7 +121,7 @@ function roofNightReason() {
 // 굶주림 사망: 마지막 날의 상황을 한 줄 반영
 function starvationLine() {
   if (state.day >= 15) return '20일을 거의 다 채웠다. 음식이 하루만 더 있었다면.';
-  if (state.day >= 8) return '중간 어디쯤에서 멈췄다. 마지막으로 먹은 게 언제였는지 기억나지 않는다.';
+  if (state.day >= 8) return state.flags.includes('destStay') ? '지키기로 한 집의 부엌 바닥에서 멈췄다. 마지막으로 먹은 게 언제였는지 기억나지 않는다.' : '중간 어디쯤에서 멈췄다. 마지막으로 먹은 게 언제였는지 기억나지 않는다.';
   return '얼마 버티지 못했다. 짐을 더 챙겼어야 했다.';
 }
 
@@ -223,7 +225,7 @@ function renderEnding() {
   state.endingId = id;
   gaEvent('ending', {
     ending_id: id,
-    survival_days: state.died ? state.day : RESCUE_DAY,
+    survival_days: state.died ? state.day : (state.endDay || RESCUE_DAY),
     destination: state.flags.find((f) => f && f.startsWith('dest')) || null,
   });
   clearSave(); // 엔딩(사망 포함)에 도달하면 이어하기 저장 삭제 (도감 · 최고 기록 · 설정 · 프롤로그 선택은 유지)
@@ -241,14 +243,18 @@ function renderEnding() {
     ? [cutSentence(text)]
     : [text, ...rel, id === 'quarantine' ? FINAL_JOURNAL.quarantineLine : FINAL_JOURNAL.survivedLine];
   const kinds = dead && id !== 'quarantine' ? ['cut'] : ['', ...rel.map(() => ''), 'pen'];
-  const day = state.died ? state.day : RESCUE_DAY;
+  // 검문소 · 배는 20일보다 일찍 끝남 (state.endDay)
+  const day = state.died ? state.day : (state.endDay || RESCUE_DAY);
+  // 마지막 장 사진: 끝난 곳 (배를 놓치고 체육관 헬기를 탔으면 헬기)
+  //  (결과 이미지 카드 js/resultcard.js 의 photo 와 같은 기준. 옥상의 밤은 헬기를 못 탔으니 체육관)
+  const endImage = id === 'boatGone' ? 'heli' : id === 'roofNight' ? 'gym' : ({ river: 'pier', checkpoint: 'checkpoint', stay: 'robbed' }[e.dest] || 'heli');
   state.journal.push({
     date: fullDate(day),
     weather: state.died ? '' : '맑음',
     dday: `D+${day}`,
     lines: [...logs, ...lines],
     kinds: [...logs.map(() => 'log'), ...kinds],
-    image: dead ? null : 'heli',
+    image: dead ? null : endImage,
     stamp: { text: FINAL_JOURNAL.stamps[e.result], tone: e.result },
   });
   playEndFx(e.result).then(() => openJournal(true));

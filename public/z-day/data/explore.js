@@ -42,13 +42,13 @@ const PARTY_LINES = {
 const HARIN_STAY = {
   day: 2, time: '오후 5시', image: 'door', imageFocus: '50% 45%', place: 'home', mood: 'warm',
   text: [
-    '빈 라면 그릇을 내려놓은 하린이가 문 앞에서 머뭇거린다.',
+    '해가 질 무렵, 하린이가 현관 앞에서 머뭇거린다.',
     '"1301호 아줌마가 같이 있재요… 근데 여기 있으면 안 돼요?"',
   ],
   choices: [
     {
       text: '같이 데리고 있는다', setsFlag: ['harinParty', 'neighborBond'], recall: '하린이를 우리 집에 데리고 있기로 했다.', recallW: 6,
-      resultText: '하린이가 고개를 크게 끄덕였다. 그날 밤, 하린이는 소파에서 금방 잠들었다.',
+      resultText: '하린이가 고개를 크게 끄덕였다. 그날 밤, 하린이는 내 침대에서 금방 잠들었다.',
     },
     {
       text: '1301호에 맡긴다',
@@ -83,7 +83,7 @@ const HARIN_GO = {
 const EXPLORE = {
   perDay: 0.8, startDay: 5, hardFrom: 13,
   foodScale: 2.18, // 탐색에서 얻는 식량 배수 (밸런스)
-  rest: { health: 10, mind: 8, text: '하루를 꼬박 쉬었다. 문을 잠그고 눈을 붙이자 몸이 조금 풀렸다.' },
+  rest: { health: 10, mind: 8, text: '하루를 꼬박 쉬었다. 숨죽인 채 눈을 붙이자 몸이 조금 풀렸다.' },
   nightChance: 0.45,
   dogChance: 0.75, // 길 시기에 아직 개를 못 만났으면
   empty: '갈 만한 곳은 다 가 봤다.',
@@ -95,8 +95,8 @@ const ZOMBIE_RUN = (goal, intro, ok, bad, dmg = -12) => ({
 const LOCATIONS = [
   // ---------- 아파트 시기 ----------
   {
-    id: 'apt1301', period: 'home', name: '1301호 빈집', emoji: '🚪', risk: 1, loot: ['🥫', '💊'], image: 'door', imageFocus: '50% 45%',
-    text: ['13층 1301호 문이 반쯤 열려 있다. 급히 떠난 흔적.', '식탁 위에 먹다 만 밥공기가 그대로 있다.'],
+    id: 'apt1301', period: 'home', name: '1201호 빈집', emoji: '🚪', risk: 1, loot: ['🥫', '💊'], image: 'robbed', imageFocus: '50% 55%', // 문 사진은 우리 집(1502호)이라 급히 떠난 집 사진으로
+    text: ['12층 1201호 문이 반쯤 열려 있다. 급히 떠난 흔적.', '식탁 위에 먹다 만 밥공기가 그대로 있다.'],
     choices: [
       { text: '찬장을 뒤진다', effects: { supply: 12 }, result: '찬장 맨 위 칸에서 통조림 몇 개를 찾았다. 냉장고에 붙은 가족사진 속 아이는 하린이 또래였다.' },
       {
@@ -263,7 +263,7 @@ const LOCATIONS = [
     harinGap: { addItem: 'powerbank', result: '하린이가 세차장 부스 틈으로 들어가 보조배터리를 들고 나왔다. 화면에 불이 들어왔다.' },
   },
   {
-    id: 'laundry', period: 'road', name: '세탁소', emoji: '👔', risk: 1, loot: ['❤️', '🧠'], image: 'door', imageFocus: '50% 45%',
+    id: 'laundry', period: 'road', name: '세탁소', emoji: '👔', risk: 1, loot: ['❤️', '🧠'], image: 'store', // 셔터 내린 가게 (문 사진은 우리 집 현관)
     text: ['셔터를 내린 세탁소. 옷걸이마다 비닐 커버를 씌운 옷들이 흔들린다.', '주인을 기다리는 옷들 사이는 이상할 만큼 조용하다.'],
     choices: [
       {

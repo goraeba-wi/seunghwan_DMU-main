@@ -16,7 +16,7 @@ function renderStart() {
 
   const day5 = !save && canStartDay5();
   const mainButtons = save ? `
-      ${continueButtonHtml(save.state)}
+      ${continueButtonHtml(save.day != null ? { ...save.state, day: save.day } : save.state)}
       <button type="button" class="start-new" id="newBtn">${TEXT.newButton}</button>
       <div class="confirm-new" id="confirmNew" hidden>
         <p>${TEXT.newConfirm}</p>
@@ -193,7 +193,7 @@ function renderQuestion(step) {
     ${chatHtml}
     <h2 class="q-text${reveal ? ' reveal' : ''}">${textHtml}</h2>
     ${stagedHtml}
-    ${compact ? '' : partySayHtml(sceneContext(q, choices))}
+    ${compact || q.noPartySay ? '' : partySayHtml(sceneContext(q, choices))}
     ${q.destInfo ? `<ul class="dest-list" aria-label="갈 수 있는 곳">${DEST_LIST.map((d) => {
       const open = meets(d.when);
       return `<li class="${open ? 'open' : 'locked'}"><b>${d.emoji} ${d.name}</b>${open ? '' : `<span>${d.hint}</span>`}</li>`;
@@ -437,16 +437,35 @@ function resolveChoice(picked, btn, mgOk) {
       const text = got ? x.text : (x.textDeclined || x.text);
       if (text) texts.push(text);
     }
-    let delay = 420;
     const mgText = mgOk == null ? '' : `<b class="judge-tag ${mgOk ? 'ok' : 'fail'}">${mgOk ? '성공' : '실패'}</b>`;
     const resultText = fillText([mgText, checkText, picked.resultText, ...texts].filter(Boolean).join(' '));
+    state.answered += 1;
     if (resultText) {
       showChoiceResult(resultText);
-      delay = RESULT_TEXT_MS;
+      nextAfterResult(resultText);
+      return;
     }
-    state.answered += 1;
-    setTimeout(next, delay);
+    setTimeout(next, 420);
   })();
+}
+
+// 결과 문구를 읽을 만큼(글자 수에 비례) 보여 준 뒤 다음 장면으로. 그 전에 화면을 탭하면 바로 넘어감
+function nextAfterResult(text) {
+  const len = String(text || '').replace(/<[^>]*>/g, '').length;
+  const ms = Math.max(RESULT_TEXT_MS, Math.min(RESULT_TEXT_MAX_MS, RESULT_TEXT_BASE_MS + len * RESULT_TEXT_CHAR_MS));
+  let done = false;
+  let armed = false; // 고른 직후의 탭이 바로 넘기지 않게 잠깐 기다림
+  const go = () => {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    $app.removeEventListener('click', onTap);
+    next();
+  };
+  const onTap = () => { if (armed) go(); };
+  const timer = setTimeout(go, ms);
+  setTimeout(() => { armed = true; }, 400);
+  $app.addEventListener('click', onTap);
 }
 
 // 운명을 바꾼 순간 후보: 엔딩에 영향을 주는 플래그 · 아이템 덕분에 열린 선택 · 죽음을 부른 선택

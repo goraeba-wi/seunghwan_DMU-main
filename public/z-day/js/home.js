@@ -326,7 +326,8 @@ async function runZombieChase(staminaBefore, opts = {}) {
 
 // 2. 달리기 → 3. 도망칠 곳 → 4. 숨죽이기 → 5. 집으로
 async function chaseRunAndAfter(z) {
-  let host = chasePhase(z.run);
+  const withHarin = state.flags.includes('harinParty'); // 하린이가 집에 있으면 데리고 도망침
+  let host = chasePhase(withHarin ? { ...z.run, text: z.runTextHarin } : z.run);
   let ok;
   ok = await runMinigame(host, z.run.game);
   applyOut(ok ? z.run.success : z.run.fail);
@@ -343,7 +344,7 @@ async function chaseRunAndAfter(z) {
   // 5. 집으로
   setMood('unease');
   showScene(`
-    <h2 class="q-text"><span class="q-line">${[z.end, z.footprints, state.flags.includes('doorBroken') ? z.doorFix : ''].filter(Boolean).join(' ')}</span></h2>
+    <h2 class="q-text"><span class="q-line">${[withHarin ? z.endHarin : z.end, z.footprints, state.flags.includes('doorBroken') ? z.doorFix : ''].filter(Boolean).join(' ')}</span></h2>
     <div class="actions"><button class="btn" id="sceneNext">${TEXT.next}</button></div>
   `, '', { photo: 'handle', cap: 0.42 });
   setScenePhoto('handle');

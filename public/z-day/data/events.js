@@ -2,8 +2,12 @@
 // (일반 script 태그로 index.html 의 순서대로 로드. 최상위 const · function 은 모든 파일이 함께 씀)
 'use strict';
 
-// resultText 가 있는 선택지는 문구를 이만큼 보여 준 뒤 넘어감
+// resultText 가 있는 선택지는 문구를 읽을 만큼 보여 준 뒤 넘어감 (화면을 탭하면 바로)
+//  보여 주는 시간 = BASE + 글자 수 × CHAR (최소 RESULT_TEXT_MS · 최대 RESULT_TEXT_MAX_MS)
 const RESULT_TEXT_MS = 1500;
+const RESULT_TEXT_BASE_MS = 1000;
+const RESULT_TEXT_CHAR_MS = 45;
+const RESULT_TEXT_MAX_MS = 5500;
 // 사망했을 때 마지막 문구를 보여 주는 시간
 const DEATH_TEXT_MS = 2600;
 
@@ -147,7 +151,7 @@ const EVENTS = {
       },
       {
         id: 'strap', icon: '🎒', effects: { prep: -10 },
-        text: { home: '가방 끈이 끊어졌다.', road: '가방 끈이 끊어졌다.', shelter: '가방 끈이 끊어졌다.' },
+        text: { home: '가방 끈이 끊어졌다. 테이프로 감았지만 언제 또 끊어질지 모른다.', road: '걷다가 가방 끈이 끊어졌다. 한쪽 어깨로만 메고 걸었다.', shelter: '가방 끈이 끊어졌다. 테이프로 감았지만 언제 또 끊어질지 모른다.' },
       },
     ],
   },

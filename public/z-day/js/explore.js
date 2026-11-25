@@ -78,7 +78,7 @@ function partyDay() {
   if (partyWith('harin')) changeBar('mind', PARTY_FX.harinMind);
   if (state.items.includes('cat') && partyBook().cat !== 'dead') {
     if (state.catAwayDay === state.day - 1) state.catBack = true;
-    if (rand() < PARTY_FX.catAway) state.catAwayDay = state.day;
+    if (rand() < PARTY_FX.catAway) { state.catAwayDay = state.day; state.catBack = false; } // 오늘 또 사라지면 "돌아왔다"는 말은 하지 않음
   }
   syncParty();
 }
@@ -219,7 +219,7 @@ function doRest(step, n) {
   changeBar('health', Math.round(EXPLORE.rest.health * scale));
   changeBar('mind', Math.round(EXPLORE.rest.mind * scale));
   const delta = { supply: state.bars.supply - before.supply, health: state.bars.health - before.health };
-  const text = n === 1 ? EXPLORE.rest.text : `${REST_DAY_WORD[n]} 동안 꼬박 쉬었다. 문을 잠그고 몸을 추슬렀다.`;
+  const text = n === 1 ? EXPLORE.rest.text : `${REST_DAY_WORD[n]} 동안 꼬박 쉬었다. 숨죽인 채 몸을 추슬렀다.`;
   cardLog(text);
   exploreResult(step, `${text}${barDeltaText(delta) ? ` (${barDeltaText(delta)})` : ''}`, null, []);
 }

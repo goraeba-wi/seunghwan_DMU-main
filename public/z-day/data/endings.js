@@ -1,4 +1,4 @@
-// Z-DAY · 피날레(체육관 문 · 옥상 · ⑨ 헬기) · 엔딩 15개 · 에필로그 · 운명을 바꾼 순간
+// Z-DAY · 피날레(체육관 문 · 옥상 · ⑨ 헬기) · 엔딩 20개 · 에필로그 · 운명을 바꾼 순간
 // (일반 script 태그로 index.html 의 순서대로 로드. 최상위 const · function 은 모든 파일이 함께 씀)
 'use strict';
 
@@ -174,7 +174,7 @@ function companionEpilogue(id) {
     if (left === 'harin') out.push('하린이는 다음 헬기를 탔다. 크레파스로 내 이름을 적은 종이를 들고 있었다.');
     else out.push({
       river: '하린이는 부산 대피소 명단에서 엄마의 이름을 찾았다.',
-      stay: '하린이는 1301호 문에 크레파스로 "우리 집"이라고 써 붙였다.',
+      stay: '하린이는 우리 집 현관문에 크레파스로 "우리 집"이라고 써 붙였다.',
       checkpoint: '하린이는 아이들 텐트에서 지냈다. 매일 아침 철조망 너머로 손을 흔들었다.',
     }[dest] || '하린이는 다음 헬기에서 엄마를 만났다. 간호사 가운을 입은 채 달려왔다고 했다.');
   } else if (state.flags.includes('helpedKid') && id !== 'nextHeli') out.push(dest === 'stay' ? '하린이는 1301호 가족과 함께 지냈다. 가끔 15층 쪽을 올려다봤다.' : '하린이는 1301호 가족과 체육관에서 엄마를 기다렸다.');
@@ -323,7 +323,7 @@ function relationJournalLines() {
   const out = [];
   const alone = state.flags.includes('leftFriend') || !partyStatus('minjae'); // 민재를 못 만난 갈래(🏠 · ⛴️ · 🛂)도
   const t = relOf('minjae');
-  if (!alone && t >= 4) out.push('20일 동안 내 옆에는 민재가 있었다. 혼자였다면 버티지 못했을 것이다.');
+  if (!alone && t >= 4) out.push('그 길 내내 내 옆에는 민재가 있었다. 혼자였다면 버티지 못했을 것이다.');
   else if (!alone && t <= 1) out.push('민재와 나 사이에는 끝내 무언가가 남았다.');
   const h = relOf('harin');
   if (h >= 2) out.push('하린이가 그려 준 그림을 아직 가방에 넣고 다닌다.');
@@ -420,6 +420,7 @@ function survivorTitle(id) {
 const SEAT_PICK = {
   day: RESCUE_DAY, time: '낮 12시 10분', image: 'heli', place: 'roof', mood: 'warm',
   text: ['세 자리. 한 자리가 모자라다.', '누구를 남길까?'],
+  noPartySay: true, // 누구를 남길지 고르는 화면에서는 동료가 한가한 말을 하지 않음
   choices: [
     { text: '민재를 남긴다', requires: { flags: ['withMinjae'] }, seatLeft: 'minjae', recall: '헬기에 민재를 남기고 탔다.', recallW: 10 },
     { text: '하린이를 남긴다', requires: { flags: ['withHarin'] }, seatLeft: 'harin', recall: '헬기에 하린이를 남기고 탔다.', recallW: 10 },

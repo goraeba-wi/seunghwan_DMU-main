@@ -842,7 +842,7 @@ function onChoiceTimeout(tl, choices) {
   renderHudInv();
   showChoiceResult(tl.resultText + lossText);
   state.answered += 1;
-  setTimeout(next, RESULT_TEXT_MS);
+  nextAfterResult(tl.resultText + lossText);
 }
 
 applySettings();

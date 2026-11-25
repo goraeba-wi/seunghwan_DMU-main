@@ -203,38 +203,46 @@ const PARTY_SAY = {
     danger: ['무서워요… 다른 데로 가면 안 돼요?', '저기 뭐가 움직였어요.', '저 손 꼭 잡고 있을게요.'],
     help: ['그 사람 도와주면 안 돼요?', '혼자 있으면 무서울 거예요.', '엄마도 누가 도와줬으면 좋겠어요.'],
     hungry: ['배고파요…', '라면 냄새 나는 것 같아요.', '저 조금만 먹어도 돼요.'],
-    calm: ['오늘은 조용하네요.', '엄마도 지금 밥 먹고 있을까요?', '저 이제 안 무서워요. 조금.'],
+    calm: ['저 오늘은 안 울었어요.', '엄마도 지금 밥 먹고 있을까요?', '저 이제 안 무서워요. 조금.'],
   },
   kongi: {
     danger: ['콩이가 낮게 으르렁거린다.', '콩이가 귀를 납작하게 눕히고 뒷걸음질 친다.', '콩이가 앞발로 땅을 긁으며 한쪽만 노려본다.'],
     help: ['콩이가 꼬리를 흔들며 그쪽으로 코를 내민다.'],
     hungry: ['콩이가 빈 그릇을 코로 민다.', '콩이가 가방 냄새를 킁킁 맡는다.'],
-    calm: ['콩이가 꼬리를 흔들며 앞장선다.', '콩이가 내 발치에 엎드린다.'],
+    calm: ['콩이가 꼬리를 천천히 흔든다.', '콩이가 내 발치에 엎드린다.'],
   },
   cat: {
     danger: ['고양이가 털을 곤두세우고 가방 속으로 숨는다.', '고양이가 한쪽을 노려보며 꼬리를 부풀린다.'],
     help: ['고양이가 그쪽을 한 번 보고 하품을 한다.'],
     hungry: ['고양이가 작게 울며 발목에 머리를 비빈다.'],
-    calm: ['고양이가 햇볕 드는 쪽으로 몸을 길게 늘인다.', '고양이가 가방 위에서 눈을 가늘게 뜬다.'],
+    calm: ['고양이가 가방 위에서 눈을 가늘게 뜬다.', '고양이가 가방 속에서 고개만 내밀고 주위를 살핀다.'],
   },
 };
 const ANIMAL = { kongi: true, cat: true };
 const saidLines = new Set();
+const lastSaid = {}; // 동료마다 바로 전에 한 말 (같은 말을 연달아 하지 않게)
 
-// danger: 위험한 장면인지 · help: 누군가를 돕는 선택이 있는지
-function partySayHtml({ danger = false, help = false } = {}) {
+// danger: 위험한 장면인지 · help: 누군가를 돕는 선택이 있는지 · helped: 도움을 받는 동료 (그 동료는 "도와주자"고 말하지 않음)
+function partySayHtml({ danger = false, help = false, helped = [] } = {}) {
   if (!state) return '';
   const ids = PARTY_ORDER.filter(partyWith);
   if (!ids.length) return '';
   let mood = needState().food ? 'hungry' : danger ? 'danger' : help ? 'help' : 'calm';
-  if (Math.random() < 0.2) mood = mood === 'danger' ? 'calm' : mood === 'calm' ? 'danger' : mood; // 동료도 가끔 틀림
+  // 동료도 가끔 틀림: 조용한 장면에서 괜히 경계함 (위험한 장면에서 "조용하네요"는 하지 않음)
+  if (mood === 'calm' && Math.random() < 0.2) mood = 'danger';
   const order = mood === 'help' || mood === 'hungry' ? ['harin', 'minjae', 'kongi', 'cat'] : mood === 'danger' ? ['kongi', 'cat', 'minjae', 'harin'] : ids;
-  const cands = order.filter((id) => ids.includes(id));
+  let cands = order.filter((id) => ids.includes(id) && !(mood === 'help' && helped.includes(id)));
+  if (!cands.length) { mood = 'calm'; cands = ids; }
   const who = Math.random() < 0.6 ? cands[0] : cands[Math.floor(Math.random() * cands.length)];
-  const pool = (PARTY_SAY[who][mood] || PARTY_SAY[who].calm).filter((l) => !saidLines.has(l));
-  const line = (pool.length ? pool : PARTY_SAY[who][mood] || PARTY_SAY[who].calm)[Math.floor(Math.random() * (pool.length || 1))];
+  const all = PARTY_SAY[who][mood] || PARTY_SAY[who].calm;
+  const pool = all.filter((l) => !saidLines.has(l));
+  // 다 한 말이면 그 동료의 말만 다시 쓰되, 바로 전에 한 말은 빼고
+  const pick = pool.length ? pool : all.filter((l) => l !== lastSaid[who]);
+  const line = (pick.length ? pick : all)[Math.floor(Math.random() * (pick.length || all.length))];
   if (!line) return '';
+  if (!pool.length) all.forEach((l) => saidLines.delete(l));
   saidLines.add(line);
+  lastSaid[who] = line;
   if (saidLines.size > 30) saidLines.clear();
   const p = PARTY[who];
   return ANIMAL[who]
@@ -246,5 +254,6 @@ function partySayHtml({ danger = false, help = false } = {}) {
 function sceneContext(q, choices) {
   const danger = ['dread', 'chase'].includes(q.mood) || choices.some((c) => (c.death && meets(c.death.when)) || c.gamble || (c.roll && c.roll.fail && c.roll.fail.game));
   const help = choices.some((c) => Object.values(c.rel || {}).some((v) => v > 0) || toList(c.setsFlag).includes('helpedKid'));
-  return { danger, help };
+  const helped = [...new Set(choices.flatMap((c) => Object.entries(c.rel || {}).filter(([, v]) => v > 0).map(([k]) => k)))];
+  return { danger, help, helped };
 }

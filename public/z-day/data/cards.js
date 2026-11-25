@@ -84,7 +84,7 @@ const CARDS = [
     ],
   },
   {
-    id: 'barter', deck: 'home', image: 'chat',
+    id: 'barter', deck: 'home', image: 'chat', when: { not: { flags: ['lost1401'] } }, // 첫 습격에서 1401호 아저씨를 잃었으면 나오지 않음
     text: ['단톡방에 1401호 아저씨가 글을 올렸다.', '"약이랑 먹을 거 바꾸실 분."'],
     // 단톡방을 나갔으면 현관 쪽지로
     variants: [{ when: { flags: ['leftChat'] }, text: ['현관문 아래로 쪽지가 들어왔다. 1401호 아저씨의 글씨다.', '"약이랑 먹을 거 바꾸실 분. 단톡방에 안 보이셔서요."'] }],
@@ -222,7 +222,7 @@ const CARDS = [
     id: 'dog', deck: 'road', routes: ['road', 'subway'],
     text: ['목줄을 단 개가 꼬리를 흔들며 따라온다.'],
     choices: [
-      { text: '데려간다', recall: '따라오던 개 콩이를 데려갔다.', setsFlag: 'kongi', effects: { mind: 10, supply: -5 }, result: '통조림 반을 덜어 주자 개가 그릇 바닥까지 핥았다. 밤에는 내 발치에 몸을 말고 잤다. 목줄에 적힌 이름은 \'콩이\'였다.' },
+      { text: '데려간다', recall: '따라오던 개 콩이를 데려갔다.', setsFlag: 'kongi', effects: { mind: 10, supply: -5 }, result: '먹을 것을 조금 덜어 주자 개가 그릇 바닥까지 핥았다. 밤에는 내 발치에 몸을 말고 잤다. 목줄에 적힌 이름은 \'콩이\'였다.' },
       { text: '쫓아 보낸다', effects: { mind: -8 }, result: '돌을 던지는 시늉을 하자 개가 멈춰 섰다. 모퉁이를 돌 때까지 낑낑대는 소리가 따라왔다. 그 소리가 밤까지 귀에 남았다.' },
     ],
   },
@@ -380,7 +380,7 @@ const CARDS = [
     ],
   },
   {
-    id: 'radioVoice', deck: 'common', rare: true,
+    id: 'radioVoice', deck: 'common', rare: true, when: { items: ['radio'] }, // 라디오가 있어야 들림
     text: ['라디오에서 잡음 섞인 목소리가 들린다.', '"…여기는 부산…"'],
     choices: [
       { text: '답신을 보낸다', setsFlag: 'knowsBoat', recall: '라디오에 "여기 사람 있다"고 세 번 말했다.', effects: { mind: 10 }, result: '엄마 목소리일 리 없다. 그래도 한참을 귀에 대고 있었다. 송신 버튼을 누르고 "여기 사람 있다"고 세 번 말했다. 한참 뒤 잡음 사이로 대답이 돌아왔다. "…한강 ○○ 선착장, 18일 정오, 부산행 마지막 배…"' },

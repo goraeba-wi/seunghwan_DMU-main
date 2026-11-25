@@ -32,14 +32,16 @@ function renderRaid(step) {
   const host = showGameScene({ ...r, text: storyLines(r.text) });
   // 베란다 칸막이를 봐 뒀으면(verandaChecked) 마지막 습격에서 숨겨진 선택지로 피할 수 있음
   if (step.i === 2 && state.flags.includes('verandaChecked')) {
-    host.insertAdjacentHTML('beforeend', '<button type="button" class="choice secret" id="verandaEscape">🔓 베란다 통로로 1401호를 데리고 나온다</button>');
+    // 1401호가 습격에서 돌아오지 못했거나 이미 떠났으면 옆집 아주머니와
+    const who = state.flags.includes('lost1401') || state.flags.includes('refused1401') ? '옆집 아주머니' : '1401호';
+    host.insertAdjacentHTML('beforeend', `<button type="button" class="choice secret" id="verandaEscape">🔓 베란다 통로로 ${who}를 데리고 나온다</button>`);
     const escBtn = document.getElementById('verandaEscape');
     if (escBtn) escBtn.addEventListener('click', () => {
       addTo(state.flags, 'verandaEscape');
       addMemory('마지막 밤, 베란다 통로로 빠져나왔다.', 7);
       state.raidsWon = (state.raidsWon || 0) + 1;
       renderHudInv();
-      if (host.isConnected) showSceneNext(host, '베란다 통로로 1401호와 함께 빠져나왔다. 마지막 바리케이드까지 가지 않아도 됐다.', true);
+      if (host.isConnected) showSceneNext(host, `베란다 통로로 ${who}와 함께 빠져나왔다. 마지막 바리케이드까지 가지 않아도 됐다.`, true);
     }, { once: true });
   }
   const base = r.game || { ...DOOR_SCENE.choices.find((c) => c.setsFlag === 'barricade').minigame, intro: '가구를 끌어 현관을 막아라!' };
@@ -59,6 +61,7 @@ function renderRaid(step) {
     } else {
       applyEffects({ health: -15, mind: -10 });
       addTo(state.flags, 'raidLoss');
+      if (step.i === 0) addTo(state.flags, 'lost1401'); // 첫 습격에서 1401호 아저씨를 잃음 → 뒤의 1401호 문장이 나오지 않게
       lines.push(RAID_LINES.loss[step.i]);
       addMemory(['습격 날 밤, 1401호 아저씨가 돌아오지 못했다.', '습격 날 밤, 14층 아저씨를 잃었다.', '마지막 습격에서 옆집 아주머니를 잃었다.'][step.i], 8);
     }
@@ -97,7 +100,6 @@ function renderCheckpoint() {
     }
   }
   lines.push(c.pass);
-  if (partyWith('minjae') || partyWith('harin')) lines.push(c.others);
   // 격리 첫날
   lines.push(PARTY_ORDER.some(partyWith)
     ? `같이 온 사람들은 다른 줄로 불려 갔다. 텐트 사이로 ${PARTY_ORDER.filter(partyWith).map((id) => PARTY[id].name).join('·')}가 손을 흔들었다.`
@@ -200,7 +202,7 @@ function renderRiverBoard() {
   state.endDay = r.day;
   addMemory('부산행 마지막 배에 올랐다.', 10);
   const lines = [r.board];
-  if (state.flags.includes('heardMomVoice')) lines.push('부두에서 들은 목소리는 음성 메시지와 똑같았다.');
+  if (state.flags.includes('heardMomVoice')) lines.push('다음 날 아침, 부산 부두에서 들은 목소리는 음성 메시지와 똑같았다.');
   routeScene({ ...r, mood: 'warm' }, lines);
 }
 

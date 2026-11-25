@@ -10,7 +10,7 @@ export const siteUrl = (
 
 export const siteTitle = "Z-DAY : 좀비 사태 생존 게임";
 export const siteDescription =
-  "좀비 사태 발생. 20일 뒤, 구조 헬기가 온다. 15초 짐 싸기부터 마지막 헬기 한 자리까지, 당신의 선택이 생존을 결정하는 스토리 게임. 엔딩 15개.";
+  "좀비 사태 발생. 20일 뒤, 구조 헬기가 온다. 15초 짐 싸기부터 마지막 헬기 한 자리까지, 당신의 선택이 생존을 결정하는 스토리 게임. 엔딩 20개.";
 
 // 제작자 정보 (푸터, 개인정보 페이지에서 사용)
 export const creator = { name: "이승환", email: "swl0912star@gmail.com" };
@@ -143,8 +143,8 @@ export const series = [
 export const articles = [
   {
     path: "/articles/endings-guide",
-    title: "Z-DAY 엔딩 15개 가이드",
-    description: "Z-DAY의 엔딩 15개를 생존, 반전, 사망으로 나눠 분위기와 힌트 위주로 정리했다. 결정적인 조건은 접어 두었으니 스포일러가 싫다면 펼치지 말자.",
+    title: "Z-DAY 엔딩 20개 가이드",
+    description: "Z-DAY의 엔딩 20개를 목적지별 결말과 사망으로 나눠 분위기와 힌트 위주로 정리했다. 결정적인 조건은 접어 두었으니 스포일러가 싫다면 펼치지 말자.",
     blurb: "생존·반전·사망, 15개 엔딩의 분위기와 힌트",
     icon: "🏁",
     image: "/z-day/scenes/day20-heli.webp",

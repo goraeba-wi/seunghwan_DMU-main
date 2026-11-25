@@ -32,9 +32,9 @@ const DEST_SCENE = {
       resultText: '부산. 엄마가 있는 곳이다. 강 쪽으로 방향을 틀었다.',
     },
     {
-      text: '🛂 군 검문소 (11월 10일쯤 도착)', setsFlag: 'destCheckpoint', recall: '군 검문소로 가기로 했다.', recallW: 7,
+      text: '🛂 군 검문소 (11월 11일쯤 도착)', setsFlag: 'destCheckpoint', recall: '군 검문소로 가기로 했다.', recallW: 7,
       enabledIf: { flags: ['knowsCheckpoint'] }, disabledText: '🔒 그날 정문에서 군인과 마주쳤다면…',
-      resultText: '정문의 군인들이 말한 검문소. 이틀이면 닿는다.',
+      resultText: '정문의 군인들이 지키던 남쪽 고가 너머의 검문소. 사흘이면 닿는다.',
     },
   ],
 };
@@ -82,7 +82,7 @@ const CP_REST = {
   ],
   choices: [
     {
-      text: '같이 간다', effects: { supply: -5, coop: 5 }, setsFlag: 'ajummaWith',
+      text: '같이 간다', effects: { supply: -5, coop: 5 }, setsFlag: 'ajummaWith', hint: '아주머니와 함께 걷는다 · 먹을 것을 조금 나눈다',
       resultText: '아주머니는 내 뒤를 반 걸음 떨어져 걸었다.',
     },
     {
@@ -102,7 +102,6 @@ const CHECKPOINT = {
   day: 9, lateDay: 11, time: '오전 10시', image: 'checkpoint', place: 'checkpoint', mood: 'unease',
   text: ['철조망 앞에 방호복을 입은 군인들이 줄을 세운다.', '"한 사람씩! 팔 걷으세요. 동물은 들어갈 수 없습니다!"'],
   pass: '하얀 텐트 안은 따뜻했다. 군인이 체온계를 이마에 댔다.',
-  others: '민재와 하린이는 다른 줄로 안내되었다. 손을 흔들 틈도 없었다.',
   petsWho: { cat: '고양이', kongi: '콩이' },
   petBye: '{who}{을} 철조망 밖에 두고 들어가야 한다. 마지막으로 머리를 쓰다듬었다.',
 };
@@ -247,8 +246,10 @@ const FORT_SCENE = {
   text: [
     '떠나지 않기로 했다. 그렇다면 15층을 성으로 만들어야 한다.',
     { when: { flags: ['withHarin'] }, text: '하린이가 테이프를 들고 따라다닌다. "저도 할래요."' },
-    { when: { flags: ['helpedKid'], not: { flags: ['harinSent'] } }, text: '1301호 아주머니가 계단 쪽에서 손을 흔든다. "우리도 같이 막아요."' },
+    { when: { flags: ['helpedKid'], not: { flags: ['harinParty'] } }, text: '1301호 아주머니가 계단 쪽에서 손을 흔든다. "우리도 같이 막아요."' },
     { when: { not: { flags: ['helpedKid'] } }, text: '1401호 아저씨가 공구 상자를 들고 올라왔다. "혼자는 못 막아요. 같이 합시다."' },
+    // 하린이를 데리고 있으면 1301호 가족은 그날 아침 체육관으로 떠났음
+    { when: { flags: ['harinParty'] }, text: '1401호 아저씨가 공구 상자를 들고 올라왔다. "혼자는 못 막아요. 같이 합시다."' },
   ],
   choices: [
     {
@@ -282,7 +283,7 @@ const RAIDS = [
       '복도 불이 깜빡인다. 막아 둔 계단 틈으로 회색 손들이 비집고 들어온다.',
       '계단을 올라오는 무리 맨 앞에, 잠옷 차림의 1402호 아저씨가 있었다.',
       '숨을 죽이고 지나가길 기다려야 한다. 들키면 누군가 다친다.',
-      { when: { flags: ['helped1401'] }, text: '1401호 아저씨가 끝까지 옆을 지켰다.' },
+      { when: { flags: ['helped1401'], not: { flags: ['lost1401'] } }, text: '1401호 아저씨가 끝까지 옆을 지켰다.' },
       { when: { flags: ['refused1401'] }, text: '1401호 문이 열려 있었다. 아저씨네는 밤사이 떠났다.' },
     ],
     game: { type: 'hold', stat: 'calm', intro: '숨을 죽여라! 꾹 누르고 버텨라', fallback: { stat: '침착', min: 50 } },

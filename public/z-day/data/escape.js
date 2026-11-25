@@ -35,7 +35,7 @@ const ROOF_BALANCE = {
   fail: { plus: { health: -20 }, resultText: '판자가 미끄러졌다. 아래층 지붕에 옆구리부터 떨어져 한동안 숨이 쉬어지지 않았다. 한참 뒤에야 판자가 땅에 부딪히는 소리가 들렸다.' },
 };
 ESCAPE_SCENE.choices[2].minigame = ROOF_BALANCE;
-ESCAPE_SCENE.choices[2].variants = [{ when: { flags: ['knowsGym'] }, tag: '📻 라디오에서 들은 길', minigame: { ...ROOF_BALANCE, slow: 0.7 } }];
+ESCAPE_SCENE.choices[2].variants = [{ when: { flags: ['knowsGym'] }, tag: '📻 체육관 방향을 안다', minigame: { ...ROOF_BALANCE, slow: 0.7 } }];
 
 // ⑤ 미니게임에 성공한 경로마다 짧은 장면 (길 카드 전). 플래그 routeSubway · routeRoad · routeRoof
 const ROUTE_SCENES = [
