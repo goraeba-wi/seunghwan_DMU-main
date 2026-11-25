@@ -81,6 +81,7 @@ function runMinigame(host, def) {
   if (def.type === 'hold' && partyWith('kongi') && rand() < PARTY_FX.kongiBark) { // 콩이가 끙끙거려 조금 더 오래
     def = { ...def, seconds: (def.seconds || 5) * 1.2, intro: PARTY_LINES.kongiBark };
   }
+  if (def.photo) setScenePhoto(def.photo); // 미니게임 동안 바뀌는 배경 사진 (⑤ 옥상 판자 등)
   state.locked = true;
   updateJournalBtn();
   if (settings.noTimer && !def.untimed) { // untimed(자물쇠 등 시간 제한 없는 것)는 그대로 진행

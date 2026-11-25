@@ -28,7 +28,7 @@ ESCAPE_SCENE.choices[1].minigame = {
 };
 // ⑤ 옥상 → 판자 건너기
 const ROOF_BALANCE = {
-  type: 'balance', stat: 'calm', lateHarder: true,
+  type: 'balance', stat: 'calm', lateHarder: true, photo: 'plank',
   intro: '판자를 건너라! 좌우로 끌어서 중심을 잡아라',
   fallback: { stat: '침착', min: 50 },
   success: { setsFlag: 'routeRoof' },
