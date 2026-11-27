@@ -23,9 +23,10 @@ function needState() {
   const n = { food: false, heal: false, mind: false, warn: '' };
   if (!state || !state.unpacked) return n;
   n.food = foodDays() <= 2;
-  n.heal = state.status.includes('scratched') || state.bars.health <= 35;
+  n.heal = state.status.includes('scratched') || state.status.includes('wounded') || state.bars.health <= 35;
   n.mind = state.bars.mind <= 30;
-  if (state.status.includes('scratched')) n.warn = '⚠️ 상처 치료 필요';
+  if (state.status.includes('wounded')) n.warn = '🤕 중상 · 쉬어야 한다';
+  else if (state.status.includes('scratched')) n.warn = '⚠️ 상처 치료 필요';
   else if (state.bars.health <= 25) n.warn = '⚠️ 건강 위험';
   else if (state.bars.mind <= 25) n.warn = '⚠️ 정신력 위험';
   else if (partyWith('minjae') && state.day >= 9 && state.day <= 12 && !state.flags.includes('gaveMeds')) n.warn = '⚠️ 민재가 기침한다';
@@ -171,7 +172,7 @@ function choiceHint(c) {
     else if (l.length) s = `얻는 것 없이 ${l.join(', ')}`;
     else s = traitWords(c);
   }
-  if (c.death && meets(c.death.when)) s = `목숨이 걸린 선택 · ${s}`;
+  if (c.death && meets(c.death.when)) s = `${isWounded() ? '💀 다친 몸으로는 목숨이 걸린다' : '실패하면 크게 다친다'} · ${s}`;
   return s.trim();
 }
 

@@ -198,7 +198,7 @@ function exCardHtml(l, c, img, i, n, star) {
   const loot = [...(food ? [food >= 2 ? '🥫 식량 많이' : '🥫 식량 조금'] : []), ...[...new Set(l.loot.filter((x) => x !== '🥫'))].map((x) => EX_LOOT[x] || x)];
   const roll = l.choices.find((ch) => ch.roll);
   const stat = roll ? EX_STAT[statKey(roll.roll.stat)] : '🙂 누구나 해 볼 만하다';
-  const warn = l.risk >= 3 && partyWith('harin') ? '⚠️ 하린이는 데려갈 수 없다' : '';
+  const warn = [l.risk >= 3 && partyWith('harin') ? '⚠️ 하린이는 데려갈 수 없다' : '', l.risk >= 2 && isWounded() ? '🤕 다친 몸으로는 위험하다' : ''].filter(Boolean).join('<br>');
   return `
     <article class="ex-card" data-i="${i}" aria-label="${i + 1}/${n} ${esc(l.name)}">
       <div class="ex-photo"><img src="${SCENE_IMG_BASE + im.file}" alt="${esc(im.alt)}" draggable="false" loading="${i ? 'lazy' : 'eager'}">${star ? NEED_TAG : ''}<span class="ex-count">${i + 1} / ${n}</span></div>
@@ -312,6 +312,7 @@ function doRest(step, n) {
   state.exBefore = { bars: before, items: state.items.slice(), party: PARTY_ORDER.filter(partyWith), loc: null };
   step.restTitle = `💤 ${n === 1 ? '하루' : REST_DAY_WORD[n]}를 쉬었다`;
   for (let i = 0; i < n; i += 1) passDay(); // 정확히 n일
+  if (state.status.includes('wounded')) { removeFrom(state.status, 'wounded'); state.exHealed = true; } // 쉬면 중상이 나음
   state.restUntil = state.day;
   const scale = 1 + (n - 1) * 0.6;
   changeBar('health', Math.round(EXPLORE.rest.health * scale));
@@ -332,6 +333,7 @@ function renderLocation(step, loc) {
   }
   const pre = [];
   if (harinLeft) pre.push(PARTY_LINES.harinStays);
+  const warn = dangerWarnHtml(LOCATION_DANGER[loc.id] && loc.risk >= 2 ? LOCATION_DANGER[loc.id].warn : '');
   const choices = loc.choices.map(resolve);
   setNeedBest(choices);
   const gap = partyWith('harin') && !harinLeft && loc.harinGap ? loc.harinGap : null;
@@ -341,12 +343,12 @@ function renderLocation(step, loc) {
       ${pre.map((n) => `<p class="party-note">${n}</p>`).join('')}
       <h2 class="q-text">${lines.map((l) => `<span class="q-line">${l}</span>`).join('')}</h2>
     </div>
-    ${partySayHtml({ danger: loc.risk >= 2 })}
+    ${warn || partySayHtml({ danger: loc.risk >= 2 })}
     <div class="choices" id="choices">
       ${choices.map((c, i) => `
         <button class="choice" data-i="${i}">
           <span class="choice-key" aria-hidden="true">${String.fromCharCode(65 + i)}</span>
-          <span class="choice-body"><span>${c.text}</span>${choiceMetaHtml(c, stakeHint(c))}</span>
+          <span class="choice-body"><span>${c.text}</span>${choiceMetaHtml(c, stakeHint(c, loc))}</span>
           ${choiceBarsHtml(c)}${checkIconHtml(c.roll && c.roll.stat)}
         </button>`).join('')}
       ${gap ? `
@@ -365,19 +367,38 @@ function renderLocation(step, loc) {
 }
 
 // 장소 선택지: "무엇을 걸고 → 무엇을 얻는지" 한 줄
-function stakeHint(c) {
+// 위험한 선택 직전의 경고: 함께 있는 동료의 말, 없으면 묘사 한 줄. 중상이면 한 줄 더
+function dangerWarnHtml(desc) {
+  if (!desc && !isWounded()) return '';
+  const who = PARTY_ORDER.filter(partyWith);
+  const lines = [];
+  if (desc) {
+    if (who.length) {
+      const id = who[Math.floor(rand() * who.length)];
+      const say = PARTY_WARN[id][Math.floor(rand() * PARTY_WARN[id].length)];
+      lines.push(ANIMAL[id] ? say : `<b>${PARTY[id].emoji} ${PARTY[id].name}</b> "${say}"`);
+    } else lines.push(`⚠️ ${desc}`);
+  }
+  if (isWounded()) lines.push(WOUND.warn);
+  return lines.map((l) => `<p class="party-note danger" role="note">${l}</p>`).join('');
+}
+
+function stakeHint(c, loc) {
   const join = (arr) => arr.join(' · ');
+  const deadly = loc && loc.risk >= 2 && LOCATION_DANGER[loc.id];
   if (c.roll) {
     const st = statInfo(c.roll.stat);
     const g = gainWords(c.roll.success).concat(gainWords(c));
     const f = c.roll.fail || {};
     const l = lossWords(f);
     if (f.game) l.push('들키면 도망쳐야 한다');
+    if (deadly) l.push(isWounded() ? '💀 목숨이 위험하다' : '크게 다칠 수 있다');
     return `${st.emoji} ${TRAIT[st.key]}${objParticle(TRAIT[st.key])} 걸고 → ${g.length ? join(g) : '일이 잘 풀린다'}${l.length ? ` · 실패하면 ${l.join(', ')}` : ' · 실패하면 빈손'}`;
   }
   const g = gainWords(c);
   const l = lossWords(c);
-  return `${l.length ? `${l.join(', ')} 대신` : '🛡️ 걸 것 없이'} → ${g.length ? join(g) : traitWords(c) || '하루가 간다'}`;
+  if (!g.length) return l.length ? `${l.join(', ')} · 대신 판정 없이 지나간다` : `🛡️ 걸 것 없이 → ${traitWords(c) || '무사히 지나간다'}`;
+  return `${l.length ? `${l.join(', ')} 대신` : '🛡️ 걸 것 없이'} → ${join(g)}`;
 }
 
 // 효과 다듬기: 콩이(식량 +30%) · 고양이(하루 한 번 피해 절반)
@@ -447,13 +468,23 @@ function onLocationChoose(step, loc, choice, btn, harinLeft) {
         const id = at[0];
         notes.push(partyLose(id, id === 'kongi' ? PARTY_LINES.kongiDead : PARTY_LINES.catDead));
       }
+      if (!won) exploreDanger(loc, notes);
       finish(g, won ? 'fled' : false);
       return;
     }
     applyEffects(exploreEffects(out.effects, notes));
     if (out.addItem) await gainItems(out.addItem);
+    if (!ok) exploreDanger(loc, notes);
     finish(out, ok);
   })();
+}
+
+// 위험한 장소의 실패: 처음엔 중상, 이미 중상이면 사망 (사인 · 마지막 문장은 LOCATION_DANGER)
+function exploreDanger(loc, notes) {
+  const d = loc.risk >= 2 && LOCATION_DANGER[loc.id];
+  if (!d) return;
+  if (dangerFail(d)) notes.push(`💀 ${d.text}`);
+  else notes.push(WOUND.text);
 }
 
 // 받침에 따라 이/가
@@ -479,6 +510,7 @@ function exploreResult(step, text, ok, notes, harinLeft) {
   before.party.filter((id) => !partyWith(id) && partyStatus(id) !== 'away').forEach((id) => loss.push(`${PARTY[id].emoji} ${PARTY[id].name}`));
   const tag = ok == null ? '' : ok === 'fled' ? '<b class="judge-tag fled">도망쳤다 · 빈손</b> ' : `<b class="judge-tag ${ok ? 'ok' : 'fail'}">${ok ? '성공' : '실패'}</b> `;
   const extra = [...notes, ...(harinLeft ? [PARTY_LINES.harinWaiting] : [])];
+  if (state.exHealed) { extra.push(`🩹 ${WOUND.heal}`); state.exHealed = false; }
   const mood = loss.some((x) => x.startsWith('❤️')) ? 'bad' : gain.length ? 'good' : 'empty';
   const who = PARTY_ORDER.filter(partyWith);
   const react = who.length ? who[Math.floor(rand() * who.length)] : null;
@@ -493,14 +525,14 @@ function exploreResult(step, text, ok, notes, harinLeft) {
         <div class="ex-res-col gain"><b>얻은 것</b>${gain.length ? `<ul>${gain.map((x) => `<li>${x}</li>`).join('')}</ul>` : '<p class="ex-empty">빈손으로 돌아왔다</p>'}</div>
         <div class="ex-res-col loss"><b>잃은 것</b>${loss.length ? `<ul>${loss.map((x) => `<li>${x}</li>`).join('')}</ul>` : '<p class="ex-empty">없음</p>'}</div>
       </div>
-      ${extra.map((n) => `<p class="party-note">${esc(n)}</p>`).join('')}
-      ${line ? (ANIMAL[react] ? `<p class="party-say animal">${esc(line)}</p>` : `<p class="party-say"><b>${PARTY[react].emoji} ${PARTY[react].name}</b> "${esc(line)}"</p>`) : ''}
+      ${extra.map((n) => `<p class="party-note${n.startsWith('💀') || n.startsWith('🤕') ? ' danger' : ''}">${esc(n)}</p>`).join('')}
+      ${line && !state.died ? (ANIMAL[react] ? `<p class="party-say animal">${esc(line)}</p>` : `<p class="party-say"><b>${PARTY[react].emoji} ${PARTY[react].name}</b> "${esc(line)}"</p>`) : ''}
     </div>
     <div class="actions"><button class="btn" id="cardNext">${TEXT.next}</button></div>
   `, 'daycard ex-result-screen', loc ? { photo: loc.image, cap: 0.34 } : {});
   if (loc) setScenePhoto(loc.image, loc.imageFocus); else clearScenePhoto();
   const b = document.getElementById('cardNext');
-  b.addEventListener('click', () => afterExplore(step), { once: true });
+  b.addEventListener('click', () => (state.died ? renderDeath() : afterExplore(step)), { once: true });
   revealButton(b);
 }
 
@@ -516,11 +548,17 @@ function afterExplore(step) {
   let card = null;
   const cat = pool.find((c) => c.id === 'catKnows');
   const radio = pool.find((c) => c.id === 'wallRadio');
+  const raid = pool.filter((c) => c.raid);
+  // 같은 종류의 화면이 세 번 이어지지 않게: 탐색이 두 번 연달아 이어졌으면 밤 사건이나 짧은 장면을 꼭 끼움
+  const force = (state.exStreak || 0) >= 1;
   if (dog && rand() < EXPLORE.dogChance) card = dog;
+  else if (raid.length && rand() < EXPLORE.raidChance) card = raid[Math.floor(rand() * raid.length)];
   else if (cat && rand() < 0.5) card = cat;
   else if (radio && rand() < 0.5) card = radio;
   else if (pool.length && rand() < EXPLORE.nightChance) card = pool[Math.floor(rand() * pool.length)];
-  if (!card) { next(); return; }
+  if (!card && force) card = pool.length ? pool[Math.floor(rand() * pool.length)] : INTERLUDES.find((c) => !state.usedCards.includes(c.id) && meets(c.when));
+  if (!card) { state.exStreak = (state.exStreak || 0) + 1; next(); return; }
+  state.exStreak = 0;
   state.usedCards.push(card.id);
   state.locked = false;
   renderCard(step, card);

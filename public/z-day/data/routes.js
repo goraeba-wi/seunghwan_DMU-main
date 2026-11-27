@@ -400,3 +400,174 @@ const CP_QUEUE_LINES = {
   cpIgnored: '열네 번의 기침 소리가 가끔 꿈에 나온다.',
   cpHelped: '줄 맨 앞의 자리를 내준 남자는 다른 텐트로 갔다. 이름은 끝내 묻지 못했다.',
 };
+
+// 밤 습격형 사건: 잠든 사이 문이 덜컹 → 짧은 미니게임. 실패하면 중상, 다친 채 또 실패하면 사망
+CARDS.push(
+  {
+    id: 'raidDoor', deck: 'night', raid: true, image: 'handle',
+    warn: '문이 밀린다. 버티지 못하면 들어온다.',
+    text: ['새벽 3시. 현관문이 덜컹거린다.', '문틈으로 택배 조끼를 입은 어깨가 보인다. 천천히, 계속 민다.'],
+    choices: [
+      {
+        text: '등으로 문을 막는다',
+        game: {
+          type: 'mash', stat: 'stamina', image: 'handle', intro: '문이 밀린다! 빠르게 연타해 버텨라', fallback: { stat: '체력', min: 50 },
+          danger: { cause: 'curiosity', text: '문이 한 뼘 열렸다. 택배 조끼가 그 틈으로 어깨를 밀어 넣었다.' },
+          success: { effects: { mind: -5 }, result: '한참을 밀고 버텼다. 날이 밝을 무렵 문 너머가 조용해졌다.' },
+          fail: { effects: { health: -10 }, result: '문이 한 뼘 열렸다. 의자를 집어 던지고서야 겨우 다시 닫았다.' },
+        },
+      },
+      {
+        text: '불을 끄고 숨을 죽인다',
+        game: {
+          type: 'hold', stat: 'calm', image: 'handle', intro: '숨을 죽여라! 꾹 누르고 버텨라', fallback: { stat: '침착', min: 50 },
+          danger: { cause: 'darkness', text: '불 꺼진 방 안에서 숨소리가 새어 나갔다. 문은 생각보다 약했다.' },
+          success: { effects: { mind: -3 }, result: '숨을 참는 동안 문 두드리는 소리가 조금씩 멀어졌다.' },
+          fail: { effects: { health: -8, mind: -5 }, result: '숨이 터졌다. 문이 더 세게 흔들렸다. 아침까지 문고리를 붙잡고 있었다.' },
+        },
+      },
+    ],
+  },
+  {
+    id: 'raidWindow', deck: 'night', raid: true, image: 'escape',
+    warn: '창틀이 버티지 못한다. 들키면 맨발로 뛰어야 한다.',
+    text: ['잠든 사이, 창문 유리를 무언가 끼익 긁는다.', '형광 조끼를 입은 둘이 창틀에 손을 얹고 들여다본다.'],
+    choices: [
+      {
+        text: '뒷문으로 빠져나간다',
+        game: {
+          type: 'run', stat: 'stamina', goalLabel: '🏃 옆 건물까지', intro: '창문이 깨졌다! 좌우 버튼을 번갈아 눌러 달려라', fallback: { stat: '체력', min: 50 },
+          danger: { cause: 'chase', text: '맨발로 뛰었다. 형광 조끼 둘이 골목 끝을 먼저 막았다.' },
+          success: { effects: { mind: -5 }, result: '깨진 유리 소리를 뒤로하고 옆 건물 계단참까지 뛰었다. 신발 한 짝을 두고 왔다.' },
+          fail: { effects: { health: -10 }, result: '계단에서 굴렀다. 다리를 끌고 옆 건물 보일러실에 숨었다.' },
+        },
+      },
+      {
+        text: '커튼 뒤에서 숨을 죽인다',
+        game: {
+          type: 'hold', stat: 'calm', image: 'escape', intro: '들키면 끝이다. 꾹 누르고 버텨라', fallback: { stat: '침착', min: 50 },
+          danger: { cause: 'darkness', text: '커튼이 흔들렸다. 어둠 속에서 손이 먼저 닿았다.' },
+          success: { effects: { mind: -3 }, result: '형광 조끼들은 한참 들여다보다 다른 창문으로 옮겨 갔다.' },
+          fail: { effects: { health: -8 }, result: '유리가 깨졌다. 커튼째 끌려 나가기 직전에 겨우 몸을 뺐다.' },
+        },
+      },
+    ],
+  },
+  {
+    id: 'raidShutter', deck: 'night', raid: true, image: 'store',
+    warn: '셔터가 휘고 있다. 무너지면 다 같이 끝이다.',
+    text: ['거처의 셔터가 쾅쾅 흔들린다.', '정장 차림의 좀비들이 줄지어 서서, 출근하듯 셔터를 두드린다.'],
+    choices: [
+      {
+        text: '셔터를 붙잡고 버틴다',
+        game: {
+          type: 'mash', stat: 'stamina', image: 'store', intro: '셔터가 들린다! 빠르게 연타해 붙잡아라', fallback: { stat: '체력', min: 50 },
+          danger: { cause: 'curiosity', text: '셔터 아래 틈이 한 뼘 벌어졌다. 넥타이가 먼저 들어왔다.' },
+          success: { effects: { mind: -5 }, result: '팔이 저릴 때까지 셔터를 눌렀다. 새벽이 되자 두드리는 소리가 그쳤다.' },
+          fail: { effects: { health: -10 }, result: '셔터가 한 뼘 들렸다. 쇠막대를 끼워 넣고서야 멈췄다.' },
+        },
+      },
+      {
+        text: '안쪽 창고로 숨는다',
+        game: {
+          type: 'hold', stat: 'calm', image: 'store', intro: '숨을 죽여라! 꾹 누르고 버텨라', fallback: { stat: '침착', min: 50 },
+          danger: { cause: 'darkness', text: '창고 안은 칠흑이었다. 문 열리는 소리가 들렸을 때는 이미 늦었다.' },
+          success: { effects: { mind: -3 }, result: '창고 선반 사이에서 아침을 기다렸다. 셔터는 끝내 버텼다.' },
+          fail: { effects: { health: -8, mind: -5 }, result: '창고 문이 열렸다. 선반을 넘어뜨리고 뒷문으로 빠져나왔다.' },
+        },
+      },
+    ],
+  },
+);
+NIGHT_EVENTS.home.push('raidDoor');
+NIGHT_EVENTS.road.push('raidWindow');
+NIGHT_EVENTS.shelter.push('raidShutter', 'raidDoor');
+// 탐색이 이어질 때 끼우는 짧은 장면 (밤 사건이 남아 있지 않을 때)
+const INTERLUDES = [
+  {
+    id: 'interRadio', deck: 'night', image: 'chat',
+    text: ['잠이 오지 않아 휴대폰을 켰다. 신호가 한 칸 떴다가 사라진다.', '마지막으로 온 단체 문자는 사흘 전이다.'],
+    choices: [
+      { text: '엄마에게 문자를 써 둔다', effects: { mind: 5 }, result: '보내지지 않을 문자를 길게 썼다. 전송 실패 표시가 떠도 지우지 않았다.' },
+      { text: '배터리를 아낀다', effects: { mind: -2 }, result: '화면을 껐다. 어둠이 더 진해졌다.' },
+    ],
+  },
+  {
+    id: 'interLights', deck: 'night', image: 'tent',
+    text: ['멀리 아파트 한 채에 불이 하나 켜져 있다.', '누군가 아직 거기 산다.'],
+    choices: [
+      { text: '불빛을 오래 본다', effects: { mind: 4 }, result: '불은 자정쯤 꺼졌다. 그래도 그 사람이 살아 있다는 걸 알았다.' },
+      { text: '창을 가린다', result: '저쪽에서도 이쪽 불빛이 보일 것이다. 담요로 창을 막았다.' },
+    ],
+  },
+  {
+    id: 'interRain', deck: 'night', image: 'corridor',
+    text: ['비가 온다. 빗소리에 발소리가 묻힌다.', '좋은 일인지 나쁜 일인지 알 수 없다.'],
+    choices: [
+      { text: '빗물을 받는다', effects: { supply: 3 }, result: '냄비 두 개에 빗물을 받았다. 끓여 마시니 목이 덜 탔다.' },
+      { text: '문 앞을 지킨다', effects: { mind: -3 }, result: '밤새 빗소리 사이의 다른 소리를 골라내려 애썼다.' },
+    ],
+  },
+];
+CARDS.push(...INTERLUDES);
+
+// 목적지 도착 하루 전의 위기 (경로마다 다르게). 실패하면 중상, 다친 채 실패하면 사망
+const CRISIS_DEATH = { chance: 1, survivePenalty: false };
+const CRISIS = {
+  gym: {
+    day: 19, time: '밤 11시', image: 'gym', place: 'hideout', mood: 'dread', moodFx: { pulse: 'strong' },
+    text: ['체육관 불빛이 보이는 마지막 밤. 숨어 있던 상가 셔터를 무언가 두드린다.', '셔터 틈으로 보이는 건 체육복 차림의 좀비들이다. 체육관에서 나온 것들이다.'],
+    choices: [
+      {
+        text: '불을 끄고 숨을 죽인다', death: { cause: 'darkness', ...CRISIS_DEATH }, deathText: '불 꺼진 상가 안에서, 셔터 틈으로 들어온 손을 끝내 보지 못했다.',
+        minigame: { type: 'hold', stat: 'calm', image: 'gym', intro: '숨을 죽여라! 꾹 누르고 버텨라', fallback: { stat: '침착', min: 50 }, success: { death: null, resultText: '두드리는 소리가 새벽에야 멎었다. 내일이면 헬기가 온다.' }, fail: { plus: { health: -10 }, resultText: '셔터가 휘었다. 진열대를 밀어 막고 아침까지 버텼다.' } },
+      },
+      {
+        text: '뒷문으로 빠져나가 다른 곳에 숨는다', death: { cause: 'chase', ...CRISIS_DEATH }, deathText: '체육관 불빛이 보이는 골목 끝에서 다리가 풀렸다.',
+        minigame: { type: 'run', stat: 'stamina', goalLabel: '🏃 옆 골목까지', intro: '들켰다! 좌우 버튼을 번갈아 눌러 달려라', fallback: { stat: '체력', min: 50 }, success: { death: null, resultText: '옆 골목 세탁소에 숨어들었다. 체육관까지 한 블록이다.' }, fail: { plus: { health: -10 }, resultText: '넘어져 무릎을 찧었다. 쓰레기통 뒤에서 날이 밝기를 기다렸다.' } },
+      },
+    ],
+  },
+  river: {
+    day: 14, time: '새벽 5시', image: 'escape', place: 'river', mood: 'dread', moodFx: { pulse: 'strong' },
+    text: ['강변 둔치의 버려진 캠핑카에서 눈을 붙였다.', '창밖, 낚시 조끼를 입은 좀비들이 물가에서 하나둘 올라온다. 선착장까지는 반나절.'],
+    choices: [
+      {
+        text: '캠핑카 문을 붙잡고 버틴다', death: { cause: 'curiosity', ...CRISIS_DEATH }, deathText: '캠핑카 문이 열렸다. 낚시 조끼들이 먼저 안을 들여다봤다.',
+        minigame: { type: 'mash', stat: 'stamina', intro: '문이 흔들린다! 빠르게 연타해 버텨라', fallback: { stat: '체력', min: 50 }, success: { death: null, resultText: '해가 뜨자 그것들은 다시 물가로 내려갔다.' }, fail: { plus: { health: -10 }, resultText: '문짝이 뜯겼다. 반대편 창문으로 기어 나왔다.' } },
+      },
+      {
+        text: '둑 위로 기어오른다', death: { cause: 'darkness', ...CRISIS_DEATH }, deathText: '새벽 어둠 속 둑에서 발을 헛디뎠다. 물소리가 가까워졌다.',
+        minigame: { type: 'balance', stat: 'calm', intro: '젖은 둑을 올라라! 좌우로 끌어서 중심을 잡아라', fallback: { stat: '침착', min: 50 }, success: { death: null, resultText: '둑 위 자전거길에 올라섰다. 멀리 선착장 크레인이 보였다.' }, fail: { plus: { health: -10 }, resultText: '미끄러져 무릎까지 물에 빠졌다. 겨우 기어 올라왔다.' } },
+      },
+    ],
+  },
+  checkpoint: {
+    day: 8, lateDay: 10, time: '오후 3시', image: 'checkpoint', place: 'checkpoint', mood: 'chase',
+    text: ['검문소 2km 앞, 멈춰 선 피난 차량 행렬.', '앞 트럭 짐칸의 방수포가 들썩인다. 군복 차림의 좀비가 몸을 일으킨다. 행렬 전체가 깨어나기 시작한다.'],
+    choices: [
+      {
+        text: '차 사이로 숨어 지나간다', death: { cause: 'chase', ...CRISIS_DEATH }, deathText: '철조망이 보이는 곳에서, 군복 차림의 손이 발목을 잡았다.',
+        minigame: { type: 'stealth', stat: 'calm', image: 'checkpoint', zombies: [[30, 46], [55, 44], [76, 47]], fallback: { stat: '침착', min: 50 }, success: { death: null, resultText: '차와 차 사이를 기어 행렬 끝까지 빠져나왔다. 철조망이 보였다.' }, fail: { plus: { health: -10 }, resultText: '들켰다. 트럭 밑으로 굴러 반대편으로 빠져나왔다.' } },
+      },
+      {
+        text: '방수포를 다시 덮어 묶는다', death: { cause: 'curiosity', ...CRISIS_DEATH }, deathText: '방수포 끈을 당기는 순간, 그 아래에서 손이 먼저 뻗어 나왔다.',
+        minigame: { type: 'mash', stat: 'stamina', intro: '방수포를 눌러라! 빠르게 연타해 묶어라', fallback: { stat: '체력', min: 50 }, success: { death: null, resultText: '끈을 세 번 감아 묶었다. 방수포 아래가 조용해졌다.' }, fail: { plus: { health: -10 }, resultText: '방수포가 찢어졌다. 뒷걸음질 쳐 행렬 반대쪽으로 돌아갔다.' } },
+      },
+    ],
+  },
+  stay: {
+    day: 19, time: '새벽 2시', image: 'corridor', place: 'home', mood: 'dread', moodFx: { pulse: 'strong' },
+    text: ['구조 전날 밤, 15층 복도 비상등이 꺼졌다.', '계단 쪽 방화문이 천천히 밀린다. 경비복 차림의 좀비가 문틈에 어깨를 끼운다. 내일이면 끝인데.'],
+    choices: [
+      {
+        text: '방화문을 밀어 닫는다', death: { cause: 'neighbor', ...CRISIS_DEATH }, deathText: '이웃들과 함께 문을 밀었다. 누군가 먼저 손을 놓았다.',
+        minigame: { type: 'mash', stat: 'stamina', intro: '문이 밀린다! 빠르게 연타해 밀어 닫아라', fallback: { stat: '체력', min: 50 }, success: { death: null, resultText: '문이 닫혔다. 이웃들과 소화기를 받쳐 놓고 날이 밝기를 기다렸다.' }, fail: { plus: { health: -10 }, resultText: '문이 열렸다 닫혔다를 반복했다. 새벽에야 겨우 걸쇠를 걸었다.' } },
+      },
+      {
+        text: '집에 숨어 숨을 죽인다', death: { cause: 'darkness', ...CRISIS_DEATH }, deathText: '비상등 꺼진 복도에서 발소리가 현관 앞에 멈췄다.',
+        minigame: { type: 'hold', stat: 'calm', image: 'corridor', intro: '숨을 죽여라! 꾹 누르고 버텨라', fallback: { stat: '침착', min: 50 }, success: { death: null, resultText: '발소리가 복도 끝까지 갔다가 계단으로 사라졌다.' }, fail: { plus: { health: -10 }, resultText: '현관문이 흔들렸다. 신발장을 밀어 막고 아침을 기다렸다.' } },
+      },
+    ],
+  },
+};

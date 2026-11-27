@@ -45,6 +45,11 @@ function passDay() {
       Object.entries(DECISION.lateStay.effects).forEach(([k, v]) => changeBar(k, v));
     }
     partyDay(); // 동료: 식량 추가 감소 · 하린이 🧠 · 고양이 외출 (js/explore.js)
+    // 중상: 하루마다 덧나고, 며칠 지나면 아묾
+    if (state.status.includes('wounded')) {
+      changeBar('health', WOUND.bleed);
+      if (state.day - (state.woundDay || 0) >= WOUND.days) removeFrom(state.status, 'wounded');
+    }
   }
   state.history[state.day] = snapshotBars();
 }
@@ -172,6 +177,14 @@ function rollChance(roll) {
   return Math.max(ROLL.min, Math.min(ROLL.max, p));
 }
 
+// 습격 · 위험한 선택 앞의 경고 (동료 말 또는 묘사) · 습격 때 동물이 먼저 깨워 줌
+function cardWarnHtml(card, choices) {
+  const risky = card.raid || choices.some((c) => c.game || (c.roll && c.roll.fail && c.roll.fail.game));
+  if (!risky) return '';
+  const wake = card.raid && petWakes() ? `<p class="party-note">${partyWith('kongi') ? '🐕 콩이가 먼저 낑낑거려 깨워 줬다. 몇 초 먼저 일어났다.' : '🐱 고양이가 얼굴을 밟고 지나가 먼저 깼다. 몇 초 먼저 일어났다.'}</p>` : '';
+  return wake + dangerWarnHtml(card.warn || '잘못되면 크게 다칠 수 있다.');
+}
+
 function renderCard(step, forced) { // forced: 밤 사건 카드 (js/explore.js)
   state.time = '';
   state.situation = null;
@@ -198,7 +211,7 @@ function renderCard(step, forced) { // forced: 밤 사건 카드 (js/explore.js)
       <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>${forced ? '🌙 밤' : d.label}</span>${passed ? `<b>${passed}${barDeltaText(state.dayDelta) ? ` · ${barDeltaText(state.dayDelta)}` : ''}</b>` : ''}</p>
       <h2 class="q-text">${storyLines(cardText).map((l) => `<span class="q-line">${l}</span>`).join('')}</h2>
     </div>
-    ${partySayHtml(sceneContext({ mood: d.mood }, choices))}
+    ${cardWarnHtml(card, choices) || partySayHtml(sceneContext({ mood: d.mood }, choices))}
     <div class="choices" id="choices">
       ${choices.map((c, i) => {
         const locked = !meets(c.enabledIf);
@@ -249,6 +262,11 @@ function onCardChoose(choice, btn, forced) {
     return text;
   };
 
+  if (choice.game) { // 밤 습격: 고르자마자 미니게임 (고양이 · 콩이가 먼저 깨워 주면 조금 쉬움)
+    applyEffects(choice.effects);
+    playCardGame({ ...choice.game, harder: (choice.game.harder || 1) * (petWakes() ? 0.8 : 1) }, finish);
+    return;
+  }
   if (!choice.roll) {
     const text = finish(choice);
     showCardResult(text);
@@ -272,6 +290,13 @@ function onCardChoose(choice, btn, forced) {
   });
 }
 
+// 미니게임 종류별 기본 사인 (game.danger 가 없을 때)
+const GAME_DANGER = { run: 'chase', stealth: 'chase', balance: 'chase', mash: 'curiosity', hold: 'darkness', light: 'darkness', timing: 'curiosity' };
+// 밤 습격에서 고양이 · 콩이가 먼저 깨워 줌
+function petWakes() {
+  return partyWith('cat') || partyWith('kongi');
+}
+
 // 하루 카드 미니게임: game = { type, stat, intro, image(장면 사진 키), fallback, success: { effects, result }, fail: { ... } }
 function playCardGame(game, finish) {
   const choices = document.getElementById('choices');
@@ -286,7 +311,12 @@ function playCardGame(game, finish) {
     const out = won ? game.success : game.fail;
     applyEffects(out.effects);
     gainItems(out.addItem);
-    const text = finish(out);
+    let text = finish(out);
+    // 위험한 순간의 실패: 처음엔 중상, 이미 중상이면 사망 (game.danger 가 없으면 미니게임 종류로 사인)
+    if (!won) {
+      const d = game.danger || { cause: GAME_DANGER[game.type] || 'chase' };
+      text = dangerFail(d) ? `${text} 💀 ${deathFinalText(d.cause)}` : `${text} ${WOUND.text}`;
+    }
     if (document.getElementById('choices')) showCardResult(text, won ? 'fled' : false);
   });
 }
@@ -297,7 +327,7 @@ function showCardResult(text, ok) {
   document.getElementById('choices').parentNode.insertAdjacentHTML('beforeend',
     `<div class="actions"><button class="btn" id="cardNext">${TEXT.next}</button></div>`);
   const b = document.getElementById('cardNext');
-  b.addEventListener('click', next);
+  b.addEventListener('click', () => (state.died ? renderDeath() : next()));
   b.focus({ preventScroll: true });
   revealButton(b);
 }

@@ -197,12 +197,16 @@ function buildSteps() {
       branch = { flags: ['destStay'] };
       add({ kind: 'question', key: 'fort', stage: 3, data: FORT_SCENE });
       add({ kind: 'question', key: 'rest1401', stage: 3, data: REST_1401 }); // 1401호의 부탁
-      STAY_SCHEDULE.forEach((c) => add(c.kind === 'raid' ? { kind: 'raid', i: c.i, key: `raid${c.i + 1}`, stage: 3 } : cardStep(c)));
+      STAY_SCHEDULE.forEach((c) => {
+        if (c.kind === 'raid' && c.i === 2) add({ kind: 'question', key: 'crisisStay', stage: 3, data: CRISIS.stay }); // 구조 전날 밤의 위기 (마지막 습격 직전)
+        add(c.kind === 'raid' ? { kind: 'raid', i: c.i, key: `raid${c.i + 1}`, stage: 3 } : cardStep(c));
+      });
       add({ kind: 'stayEnd', key: 'stayEnd', stage: 3 });
       branch = { not: { flags: ['destStay'] } };
     }
     if (no === 6) branch = { flags: ['destGym'] }; // ⑥ 부터는 🚁 체육관 갈래
     if (no === 7) add({ kind: 'watch', key: 'watch', stage: 3 }); // 야간 경계 (일지 12 와 ⑦ 사이)
+    if (no === 8) add({ kind: 'question', key: 'crisisGym', stage: 3, data: CRISIS.gym }); // 헬기 전날 밤의 위기
     add({ kind: 'question', key: `s${no}`, stage: 3, tag: `상황 ${CIRCLED[no - 1]}`, num: ++num, data: q });
     if (no === 5) {
       ROUTE_SCENES.forEach((r) => add({ kind: 'question', key: r.key, stage: 3, when: { flags: [r.flag] }, data: r })); // 경로별 장면
@@ -212,6 +216,7 @@ function buildSteps() {
       add({ kind: 'question', key: 'cpRoad', stage: 3, data: CP_ROAD });
       add({ kind: 'question', key: 'cpRest', stage: 3, data: CP_REST }); // 국도 휴게소: 1402호 아주머니
       add({ kind: 'petFarewell', key: 'petFarewell', stage: 3 }); // 이별 장면: 동물 동료가 있을 때만
+      add({ kind: 'question', key: 'crisisCp', stage: 3, data: CRISIS.checkpoint }); // 도착 전날의 위기: 깨어나는 피난 행렬
       add({ kind: 'question', key: 'cpQueue', stage: 3, data: CP_QUEUE }); // 검문 전날 밤: 대기 줄의 기침
       add({ kind: 'checkpoint', key: 'checkpoint', stage: 3 });
       // 🚁 · ⛴️ : 길 시기 탐색
@@ -223,6 +228,7 @@ function buildSteps() {
       RIVER_SCHEDULE.forEach((c) => add(cardStep(c)));
       add({ kind: 'question', key: 'riverMomVoice', stage: 3, data: RIVER_MOM_VOICE }); // 엄마의 음성 메시지
       add({ kind: 'question', key: 'riverRoad', stage: 3, data: RIVER_ROAD });
+      add({ kind: 'question', key: 'crisisRiver', stage: 3, data: CRISIS.river }); // 도착 전날의 위기
       add({ kind: 'question', key: 'riverPier', stage: 3, data: RIVER_PIER });
       add({ kind: 'riverBoard', key: 'riverBoard', stage: 3 });
       add({ kind: 'lastRun', key: 'lastRun', stage: 3, when: { flags: ['boatMissed'] } });
@@ -445,8 +451,35 @@ function rollDeath(death) {
   toList(state.situation && state.situation.deathChance).forEach((m) => {
     if (meets(m.when)) chance *= m.times;
   });
-  if (rand() < chance) return true;
+  if (rand() < chance) {
+    // 갑자기 죽지 않게: 첫 번째는 중상, 이미 중상이면 사망 (WOUND)
+    if (isWounded()) return true;
+    woundPlayer();
+    return false;
+  }
   if (death.survivePenalty !== false) applyEffects(DEATH_SURVIVED);
+  return false;
+}
+
+function isWounded() {
+  return !!state && state.status.includes('wounded');
+}
+// 중상: ❤️ 크게 감소 + 상태 (쉬거나 WOUND.days 가 지나면 나음)
+function woundPlayer() {
+  if (!state.status.includes('wounded')) state.status.push('wounded');
+  state.woundDay = state.day;
+  changeBar('health', WOUND.extra);
+  if (typeof toast === 'function') toast(WOUND.text);
+  addMemory('크게 다쳤다. 그래도 일어났다.', 6);
+}
+// 탐색 · 밤 습격 · 위기 장면의 실패: 중상이면 사망(true), 아니면 중상(false). d = { cause, text }
+function dangerFail(d) {
+  if (isWounded()) {
+    state.deathText = d.text || null;
+    die(d.cause);
+    return true;
+  }
+  woundPlayer();
   return false;
 }
 
@@ -680,6 +713,7 @@ function renderStep() {
   }
   if (step.kind === 'news') saveProloguePicks();
   updateSkipPrologue();
+  if (step.kind !== 'card' && step.kind !== 'journal') state.exStreak = 0; // 탐색 연속 카운트 (긴장의 리듬)
   // 쉬느라 이미 지나간 탐색 날은 건너뜀 (쉬기 N일 = 정확히 N일)
   if (step.kind === 'card' && state.restUntil != null && step.day < state.day) { next(); return; }
   // 날짜가 지나면 하루마다 🥫 · ❤️ 변화. ❤️ 0 이면 사망

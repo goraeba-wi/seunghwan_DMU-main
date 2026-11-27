@@ -398,14 +398,15 @@ function resolveChoice(picked, btn, mgOk) {
   if (picked.ending) setEnding(picked.ending, picked.text);
 
   const judgeStat = check ? check.stat
-    : risky ? ((picked.death.chance != null && picked.death.chance < 1) ? 'luck' : Object.keys(picked.death.when.below || {})[0] || 'luck')
+    : risky ? ((picked.death.chance != null && picked.death.chance < 1) ? 'luck' : Object.keys((picked.death.when || {}).below || {})[0] || 'luck')
       : null;
   const judged = judgeStat ? judgeBelowChoices(judgeStat, check ? checkOk : !dead) : Promise.resolve();
 
   if (dead) {
+    state.deathText = picked.deathText || null;
     die(picked.death.cause);
     judged.then(() => {
-      showChoiceResult(`💀 ${DEATH_CAUSES[picked.death.cause].finalText}`, 'death');
+      showChoiceResult(`💀 ${deathFinalText(picked.death.cause)}`, 'death');
       setTimeout(endGame, DEATH_TEXT_MS);
     });
     return;

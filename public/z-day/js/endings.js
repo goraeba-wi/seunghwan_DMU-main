@@ -126,6 +126,7 @@ function starvationLine() {
 }
 
 function deathFinalText(cause) {
+  if (state.deathText) return state.deathText; // 장소 · 장면마다 다른 마지막 문장
   const base = DEATH_CAUSES[cause].finalText;
   return cause === 'starvation' ? `${base} ${starvationLine()}` : base;
 }
@@ -234,7 +235,7 @@ function renderEnding() {
   setMood(null);
   setScenePhoto(null);
   show('<p class="sr-only" role="status">이야기가 끝났다.</p>', 'ending-blank');
-  const text = state.died && DEATH_CAUSES[state.deathCause] ? DEATH_CAUSES[state.deathCause].finalText : endingText(id); // 묶인 사인도 그 사인의 문장
+  const text = state.died && DEATH_CAUSES[state.deathCause] ? (state.deathText || DEATH_CAUSES[state.deathCause].finalText) : endingText(id); // 묶인 사인도 그 사인의 문장
   const logs = state.pendingLog.splice(0);
   const dead = e.result === 'dead';
   // 생존 계열 엔딩: 마지막 문구 앞에 관계 한 줄씩 (민재 · 하린이)

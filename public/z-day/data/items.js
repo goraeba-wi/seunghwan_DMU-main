@@ -25,6 +25,7 @@ const BAG_SLOTS = 5; // 가방 칸 수 (짐 싸기와 같음)
 //  (예전 '부상'은 ❤️ -10, '굶주림'은 🥫 막대 규칙으로 대체. STATUS_TO_BAR 참고)
 const STATUSES = {
   scratched: { emoji: '🩸', name: '긁힌 상처', curedBy: 'firstAid', cureText: '구급상자로 상처를 소독했다' },
+  wounded: { emoji: '🤕', name: '중상' }, // 위험한 실패의 첫 대가. 쉬면 낫고, 다친 채 또 실패하면 사망 (WOUND)
 };
 
 // 플래그 (setsFlag / 조건의 flags 에 쓰는 ID). 화면에는 보이지 않으며, 이 이름만 사용합니다.

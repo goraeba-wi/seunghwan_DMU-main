@@ -86,6 +86,7 @@ const EXPLORE = {
   rest: { health: 10, mind: 8, text: '하루를 꼬박 쉬었다. 숨죽인 채 눈을 붙이자 몸이 조금 풀렸다.' },
   nightChance: 0.45,
   dogChance: 0.75, // 길 시기에 아직 개를 못 만났으면
+  raidChance: 0.35, // 밤 습격형 사건 (raid) 이 남아 있으면 먼저 뽑을 확률
   empty: '갈 만한 곳은 다 가 봤다.',
 };
 const ZOMBIE_RUN = (goal, intro, ok, bad, dmg = -12) => ({
@@ -217,7 +218,7 @@ const LOCATIONS = [
     id: 'school', period: 'road', name: '초등학교 급식실', emoji: '🍱', risk: 3, loot: ['🥫', '🥫'], image: 'gym',
     text: [
       '운동장 그네가 혼자 흔들린다. 급식실 창문 너머로 대용량 냉동고가 보인다.',
-      '복도에는 작업복과 앞치마 차림의 좀비들이 서로 어깨를 부딪치며 발을 끈다. 열 명은 넘는다.',
+      '복도에는 하얀 위생모와 앞치마 차림의 좀비들이 서로 어깨를 부딪치며 발을 끈다. 열 명은 넘는다.',
     ],
     choices: [
       {
@@ -244,7 +245,7 @@ const LOCATIONS = [
   },
   {
     id: 'gas', period: 'road', name: '주유소', emoji: '⛽', risk: 2, loot: ['🔦', '🔋'], image: 'escape',
-    text: ['주유소 매장 문이 열려 있다. 계산대 뒤 선반에 손전등과 건전지가 걸려 있다.', '세워진 차의 경보가 갑자기 울린다. 길 건너편에서 출근복 차림의 좀비들이 일제히 고개를 든다.'],
+    text: ['주유소 매장 문이 열려 있다. 계산대 뒤 선반에 손전등과 건전지가 걸려 있다.', '세워진 차의 경보가 갑자기 울린다. 주유기 사이에서 형광 조끼를 입은 주유원 좀비들이 일제히 고개를 든다.'],
     choices: [
       {
         text: '매장으로 뛰어든다',
@@ -283,7 +284,7 @@ const LOCATIONS = [
     id: 'mart', period: 'shelter', name: '대형마트', emoji: '🛒', risk: 3, loot: ['🥫', '🥫', '💊'], image: 'store',
     text: [
       { when: { flags: ['joinedGroup'] }, text: '강 사장 말로는 두 블록 건너 대형마트가 아직 안 털렸다.' },
-      { when: { not: { flags: ['joinedGroup'] } }, text: '두 블록 건너 대형마트가 아직 안 털렸다는 소문이 돌았다.' }, '주차장에는 찢어진 출근복 차림의 좀비들이 카트 사이를 맴돈다. 스무 명은 넘어 보인다.'],
+      { when: { not: { flags: ['joinedGroup'] } }, text: '두 블록 건너 대형마트가 아직 안 털렸다는 소문이 돌았다.' }, '주차장에는 마트 유니폼과 출근복 차림의 좀비들이 카트 사이를 맴돈다. 스무 명은 넘어 보인다.'],
     choices: [
       {
         text: '안까지 들어간다',
@@ -319,7 +320,7 @@ const LOCATIONS = [
   },
   {
     id: 'church', period: 'shelter', name: '교회 지하', emoji: '⛪', risk: 1, loot: ['🧠', '🥫'], image: 'cough',
-    text: ['교회 지하 예배실에 촛불 몇 개가 타다 남아 있다.', '구석에 녹슨 발전기와 성경책 더미가 있다.'],
+    text: ['교회 지하 예배실에 촛불 몇 개가 타다 남아 있다.', '맨 뒷줄에 정장 차림의 좀비 하나가 고개를 숙인 채 앉아 있다. 기도하는 것처럼. 구석에 녹슨 발전기가 있다.'],
     choices: [
       {
         text: '발전기를 고쳐 본다',
@@ -367,6 +368,61 @@ LOCATIONS.push({
   ],
   harinGap: { effects: { mind: 5 }, result: '하린이가 배관 사이로 들어가 경비 아저씨의 손전등과 사탕 통을 꺼내 왔다.' },
 });
+LOCATIONS.push(
+  // ---------- 위험한 생존자 (강 사장 무리와 다른 사람들) ----------
+  {
+    id: 'terminal', period: 'road', name: '고속버스 터미널', emoji: '🚌', risk: 2, loot: ['🥫', '🔧'], image: 'bus',
+    text: ['멈춘 고속버스 사이, 대합실에 불이 켜져 있다.', '쇠파이프를 든 남자 셋이 남의 짐을 뒤지다 고개를 든다. "가방 내려놓고 가."'],
+    choices: [
+      { text: '🥫 식량을 나눠 준다', effects: { supply: -8, mind: -5 }, result: '통조림을 바닥에 내려놓았다. 남자들은 웃지도 않고 길을 비켜 줬다. 걷는 내내 등이 따가웠다.' },
+      {
+        text: '버스 밑으로 숨는다',
+        roll: {
+          stat: 'calm', target: 55,
+          success: { effects: { supply: 12 }, result: '버스 밑에서 그들이 떠나기를 기다렸다. 그들이 흘리고 간 배낭에 통조림이 남아 있었다.' },
+          fail: {
+            effects: { health: -8 }, result: '운동화 끝이 보였다. 누군가 버스 밑을 들여다봤다.',
+            game: { type: 'run', stat: 'stamina', goalLabel: '🏃 터미널 밖까지', intro: '들켰다! 좌우 버튼을 번갈아 눌러 달려라', fallback: { stat: '체력', min: 50 }, success: { result: '쇠파이프가 버스 옆구리를 때렸다. 뒤도 안 보고 뛰었다.' }, fail: { effects: { health: -8 }, result: '옷깃을 붙잡혔다. 가방을 던져 주고서야 빠져나왔다.' } },
+          },
+        },
+      },
+      {
+        text: '협상한다',
+        roll: {
+          stat: 'coop', target: 55,
+          success: { addItem: 'toolbox', result: '"공구함이랑 통조림 둘. 그거면 됐어." 남자는 정말로 거래를 지켰다. 이상하게 그게 더 무서웠다.' },
+          fail: { effects: { health: -10, supply: -6 }, result: '"좋아, 거래하자." 가방을 여는 순간 뒤에서 누군가 밀쳤다. 통조림이 바닥에 굴렀다.' },
+        },
+      },
+    ],
+  },
+  {
+    id: 'rooftop', period: 'shelter', name: '건너편 옥상 텐트', emoji: '⛺', risk: 2, loot: ['🥫', '💊'], image: 'tent',
+    text: ['건너편 옥상 텐트에서 라디오 소리가 난다.', '텐트 앞에 앉은 남자가 무릎 위의 무언가를 쓰다듬으며 웃는다. "손님이네. 뭐 가져왔어?"'],
+    choices: [
+      { text: '🥫 식량을 나눠 준다', effects: { supply: -8, health: 5 }, result: '통조림 두 개를 건넸다. 남자는 진통제 두 알을 던져 주고 다시 라디오를 켰다.' },
+      {
+        text: '물탱크 뒤에 숨어 텐트를 살핀다',
+        roll: {
+          stat: 'calm', target: 55,
+          success: { effects: { supply: 14 }, result: '남자가 라디오를 들고 계단으로 내려간 사이, 텐트 뒤 상자에서 통조림을 챙겨 나왔다.' },
+          fail: {
+            effects: { health: -8 }, result: '라디오가 꺼졌다. "거기 누구야."',
+            game: { type: 'hold', stat: 'calm', intro: '숨을 죽여라! 꾹 누르고 버텨라', fallback: { stat: '침착', min: 50 }, success: { result: '남자는 한참 두리번거리다 텐트로 돌아갔다. 빈손으로 내려왔다.' }, fail: { effects: { health: -8 }, result: '남자가 다가왔다. 난간을 넘어 옆 건물로 뛰었다.' } },
+          },
+        },
+      },
+      {
+        text: '협상한다',
+        roll: {
+          stat: 'judgment', target: 55,
+          success: { addItem: 'firstAid', result: '"배 시간 알아?" 남자에게 18일 배 이야기를 해 줬다. 남자는 구급상자를 내밀었다.' },
+          fail: { effects: { health: -10, mind: -5 }, result: '남자는 끝까지 웃으며 듣다가, 갑자기 일어섰다. 계단까지 뒷걸음질 쳐서 겨우 내려왔다.' },
+        },
+      },
+    ],
+  },
+);
 
 /* ---------- 밤 사건 (탐색 뒤 가끔) · 이야기성이 강한 하루 카드 ---------- */
 const NIGHT_EVENTS = {
@@ -398,6 +454,8 @@ const LOCATION_CARD = {
   church:   { mood: '촛불이 타다 남은 지하 예배실. 잠시 숨을 돌릴 수 있다.', alt: 'hide' },
   cityhall: { mood: '벽의 대피소 목록과 창구 뒤 무전기. 바깥 소식이 있을지도.', alt: 'checkpoint' },
   boiler:   { mood: '김이 새는 보일러실. 공구와 구급함이 굴러다닐지도 모른다.', alt: 'corridor' },
+  terminal: { mood: '멈춘 버스 사이, 대합실에 누군가 불을 켜 두었다. 사람이 있다.', alt: 'escape' },
+  rooftop:  { mood: '건너편 옥상 텐트에서 라디오 소리. 거기 사는 사람이 있다.', alt: 'plank' },
 };
 const EX_RISK = { 1: { cls: 'low', text: '🟢 위험 낮음' }, 2: { cls: 'mid', text: '🟡 위험 보통' }, 3: { cls: 'high', text: '🔴 위험 높음' } };
 const EX_LOOT = {
@@ -422,4 +480,27 @@ const PARTY_REACT = {
   },
   cat: { good: ['고양이가 가방 냄새를 한참 맡았다.'], bad: ['고양이가 다친 팔을 조용히 핥았다.'], empty: ['고양이가 빈 가방 안에 들어가 웅크렸다.'] },
   kongi: { good: ['콩이가 꼬리를 세차게 흔들었다.'], bad: ['콩이가 낑낑거리며 곁을 떠나지 않았다.'], empty: ['콩이가 빈손을 핥고 고개를 갸웃했다.'] },
+};
+
+// 위험한 장소(☠☠ 이상): 실패했을 때의 사인 · 마지막 문장 · 들어가기 전 경고
+const LOCATION_DANGER = {
+  parking:  { cause: 'darkness',  warn: '비상등이 언제 꺼질지 모른다.', text: '비상등이 꺼졌다. 마지막으로 본 것은 경비복 소매였다.' },
+  tank:     { cause: 'curiosity', warn: '사다리 아래는 보이지 않는다.', text: '탱크 안 사다리에서 손이 미끄러졌다. 아래층 베란다의 그것이 끝까지 올려다보고 있었다.' },
+  store:    { cause: 'curiosity', warn: '계산대 뒤에서 발 끄는 소리가 난다.', text: '창고 문을 연 순간 점원 조끼가 문을 막아섰다. 다친 다리로는 물러설 수 없었다.' },
+  clinic:   { cause: 'curiosity', warn: '대기실의 환자복들이 문 쪽으로 고개를 돌린다.', text: '진료실 문을 열었다. 환자복 둘이 동시에 돌아섰다.' },
+  school:   { cause: 'chase',     warn: '위생모를 쓴 무리가 열 명은 넘는다. 들키면 담장까지 뛰어야 한다.', text: '위생모를 쓴 무리가 운동장을 메웠다. 담장은 너무 멀었다.' },
+  gas:      { cause: 'chase',     warn: '탁 트인 곳이다. 들키면 숨을 데가 없다.', text: '형광 조끼들이 경보 소리보다 빨랐다.' },
+  mart:     { cause: 'chase',     warn: '주차장에만 스무 명이 넘는다. 출구는 하나다.', text: '카트 사이로 달렸지만, 마트 유니폼들이 출구를 먼저 막았다.' },
+  pharmacy: { cause: 'curiosity', warn: '쇠사슬 안쪽에서 무언가 선반을 두드린다.', text: '쇠사슬을 푼 순간 흰 가운이 문을 밀고 나왔다.' },
+  cityhall: { cause: 'curiosity', warn: '창구 뒤의 직원 좀비가 서류를 밟으며 이쪽으로 온다.', text: '창구 안쪽 서랍을 뒤지다 명찰 단 손에 손목을 붙잡혔다.' },
+  boiler:   { cause: 'darkness',  warn: '김 때문에 한 걸음 앞도 보이지 않는다.', text: '보일러 김 속에서, 작업복이 먼저 나를 찾았다.' },
+  terminal: { cause: 'neighbor',  warn: '쇠파이프를 든 남자 셋. 좀비보다 사람이 더 무섭다.', text: '"거래하자"던 남자의 웃음소리가 마지막으로 들렸다.' },
+  rooftop:  { cause: 'neighbor',  warn: '남자는 웃고 있지만, 무릎 위의 것에서 손을 떼지 않는다.', text: '"손님"이라던 남자는 끝까지 웃고 있었다.' },
+};
+// 위험한 장소 · 밤 습격 앞의 동료 경고
+const PARTY_WARN = {
+  minjae: ['…여기, 잘못되면 크게 다쳐. 알지?', '안쪽에서 소리 났어. 들어갈 거면 각오해.', '나 먼저 볼게. 신호하면 뛰어.'],
+  harin: ['저기 뭔가 있어요… 진짜로요.', '가지 마요. 무서운 소리 나요.', '저 여기서 기다릴게요. 꼭 돌아와요.'],
+  kongi: ['🐕 콩이가 귀를 납작 붙이고 낮게 으르렁거린다.'],
+  cat: ['🐱 고양이가 가방 속으로 파고들어 꼼짝도 하지 않는다.'],
 };
