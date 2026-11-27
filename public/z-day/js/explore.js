@@ -147,38 +147,106 @@ function renderExplore(step) {
   const notes = [];
   if (state.catBack) { notes.push(PARTY_LINES.catBack); state.catBack = false; }
   if (partyStatus('cat') === 'away') notes.push(PARTY_LINES.catAway);
+  const used2 = [];
+  const cards = opts.map((l) => {
+    const c = LOCATION_CARD[l.id] || {};
+    let img = l.image;
+    if (used2.includes(img) && c.alt) img = c.alt; // 같은 사진이 연달아 나오지 않게
+    used2.push(img);
+    return { l, c, img };
+  });
   showScene(`
-    <div class="day-card">
+    <div class="day-card ex-head">
       <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>탐색</span>${passed ? `<b>${passed}${barDeltaText(state.dayDelta) ? ` · ${barDeltaText(state.dayDelta)}` : ''}</b>` : ''}</p>
       ${passed ? `<p class="pass-reason">${passReason()}</p>` : ''}
       <h2 class="q-text explore-q"><span class="q-line">오늘은 어디로 갈까?${opts.length ? '' : ` ${EXPLORE.empty}`}</span></h2>
       ${notes.map((n) => `<p class="party-note">${n}</p>`).join('')}
     </div>
-    ${opts.length <= 2 ? partySayHtml({ danger: opts.some((l) => l.risk >= 3) }) : ''}
-    <div class="choices explore-list" id="choices">
-      ${opts.map((l, i) => `
-        <button class="choice explore-loc" data-loc="${l.id}">
-          <span class="choice-key" aria-hidden="true">${String.fromCharCode(65 + i)}</span>
-          <span class="choice-body">
-            <span class="loc-name">${l.emoji} ${l.name}</span>
-            <span class="loc-meta"><b class="loc-risk" aria-label="위험도 ${l.risk}">${'☠'.repeat(l.risk)}</b><span class="loc-loot" aria-label="얻을 것">${l.loot.join('')}</span>${needPick === l.id ? NEED_TAG : ''}<span class="loc-hint">${locationStatHint(l)}</span></span>
-            ${l.risk >= 3 && partyWith('harin') ? '<span class="choice-note">👧 하린이는 데려갈 수 없다</span>' : ''}
-          </span>
-        </button>`).join('')}
-      <button class="choice explore-rest" data-loc="rest">
-        <span class="choice-key" aria-hidden="true">💤</span>
-        <span class="choice-body"><span class="loc-name">쉰다</span><span class="choice-why">${needPick === 'rest' ? NEED_TAG : ''}${CHOICE_HINTS['쉰다']}</span></span>
-      </button>
+    ${opts.length ? `
+    <div class="ex-carousel">
+      <button type="button" class="ex-arrow prev" aria-label="이전 장소">‹</button>
+      <div class="ex-track" id="exTrack" tabindex="0" aria-label="갈 수 있는 장소 ${opts.length}곳 (좌우로 넘기기)">
+        ${cards.map(({ l, c, img }, i) => exCardHtml(l, c, img, i, opts.length, needPick === l.id)).join('')}
+      </div>
+      <button type="button" class="ex-arrow next" aria-label="다음 장소">›</button>
     </div>
-  `, 'daycard explore', { photo: d.image, cap: 0.42 });
-  setScenePhoto(d.image, d.imageFocus);
-  $app.querySelectorAll('.explore-list .choice').forEach((b) => b.addEventListener('click', () => {
+    <p class="ex-dots" aria-hidden="true">${opts.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</p>` : ''}
+    <button type="button" class="ex-rest" data-loc="rest">
+      <b>💤 오늘은 쉰다${needPick === 'rest' ? ` ${NEED_TAG}` : ''}</b>
+      <span>❤️ 건강과 🧠 정신력 회복 · 식량만 준다</span>
+    </button>
+    ${partySayHtml({ danger: opts.some((l) => l.risk >= 3) })}
+  `, 'daycard explore ex-screen', {});
+  clearScenePhoto();
+  const track = document.getElementById('exTrack');
+  if (track) exCarousel(track);
+  $app.querySelectorAll('.ex-go, .ex-rest').forEach((b) => b.addEventListener('click', () => {
     if (state.locked) return;
     const id = b.dataset.loc;
     if (id === 'rest') { exploreRest(step); return; }
     used.push(id);
-    renderLocation(step, LOCATIONS.find((l) => l.id === id));
+    const card = cards.find((x) => x.l.id === id);
+    renderLocation(step, { ...card.l, image: card.img });
   }));
+}
+
+// 장소 카드 한 장: 사진 · 이름 · 분위기 · 위험/얻을 것(글자+색) · 중요한 능력 · 동료 제한 · [여기로 간다]
+function exCardHtml(l, c, img, i, n, star) {
+  const im = SCENE_IMAGES[img] || SCENE_IMAGES[l.image];
+  const r = EX_RISK[l.risk];
+  const food = l.loot.filter((x) => x === '🥫').length;
+  const loot = [...(food ? [food >= 2 ? '🥫 식량 많이' : '🥫 식량 조금'] : []), ...[...new Set(l.loot.filter((x) => x !== '🥫'))].map((x) => EX_LOOT[x] || x)];
+  const roll = l.choices.find((ch) => ch.roll);
+  const stat = roll ? EX_STAT[statKey(roll.roll.stat)] : '🙂 누구나 해 볼 만하다';
+  const warn = l.risk >= 3 && partyWith('harin') ? '⚠️ 하린이는 데려갈 수 없다' : '';
+  return `
+    <article class="ex-card" data-i="${i}" aria-label="${i + 1}/${n} ${esc(l.name)}">
+      <div class="ex-photo"><img src="${SCENE_IMG_BASE + im.file}" alt="${esc(im.alt)}" draggable="false" loading="${i ? 'lazy' : 'eager'}">${star ? NEED_TAG : ''}<span class="ex-count">${i + 1} / ${n}</span></div>
+      <div class="ex-body">
+        <h3 class="ex-name">${l.emoji} ${l.name}</h3>
+        ${c.mood ? `<p class="ex-mood">${c.mood}</p>` : ''}
+        <p class="ex-tags"><span class="ex-risk ${r.cls}">${r.text}</span>${loot.map((x) => `<span class="ex-loot">${x}</span>`).join('')}</p>
+        <p class="ex-stat">${stat}</p>
+        ${warn ? `<p class="ex-warn">${warn}</p>` : ''}
+        <button type="button" class="btn ex-go" data-loc="${l.id}">여기로 간다</button>
+      </div>
+    </article>`;
+}
+
+// 좌우로 넘기기: 모바일은 스와이프(스크롤 스냅), PC 는 화살표 버튼 · ← → 키. 아래 점이 지금 장소
+function exCarousel(track) {
+  const cards = [...track.querySelectorAll('.ex-card')];
+  const dots = [...document.querySelectorAll('.ex-dots i')];
+  const prev = document.querySelector('.ex-arrow.prev');
+  const nextB = document.querySelector('.ex-arrow.next');
+  let at = 0;
+  const sync = () => {
+    const mid = track.scrollLeft + track.clientWidth / 2;
+    let best = 0;
+    cards.forEach((c, i) => { if (Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) < Math.abs(cards[best].offsetLeft + cards[best].offsetWidth / 2 - mid)) best = i; });
+    at = best;
+    dots.forEach((d, i) => d.classList.toggle('on', i === at));
+    cards.forEach((c, i) => c.classList.toggle('on', i === at));
+    if (prev) prev.disabled = at === 0;
+    if (nextB) nextB.disabled = at === cards.length - 1;
+  };
+  const go = (i) => {
+    const c = cards[Math.max(0, Math.min(cards.length - 1, i))];
+    const left = c.offsetLeft - (track.clientWidth - c.offsetWidth) / 2;
+    if (track.scrollTo) track.scrollTo({ left, behavior: 'smooth' }); else track.scrollLeft = left;
+  };
+  track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
+  if (prev) prev.addEventListener('click', () => go(at - 1));
+  if (nextB) nextB.addEventListener('click', () => go(at + 1));
+  const key = (e) => {
+    if (!track.isConnected) { document.removeEventListener('keydown', key); return; }
+    if (state.locked || (typeof jv !== 'undefined' && jv.open)) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(at - 1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); go(at + 1); }
+  };
+  document.addEventListener('keydown', key);
+  cards.forEach((c, i) => c.addEventListener('click', (e) => { if (i !== at && !e.target.closest('.ex-go')) { e.preventDefault(); go(i); } })); // 옆 카드를 누르면 그 카드로
+  sync();
 }
 
 // 🥫 를 얻을 수 있는 장소 (선택지 · 판정 성공 · 하린이 틈)
@@ -223,8 +291,8 @@ const REST_DAY_WORD = { 2: '이틀', 3: '사흘' };
 
 function exploreRest(step) {
   state.locked = true;
-  $app.querySelectorAll('.choice').forEach((b) => { b.disabled = true; });
-  const box = document.getElementById('choices');
+  $app.querySelectorAll('.ex-go, .ex-rest, .ex-arrow').forEach((b) => { b.disabled = true; });
+  const box = document.querySelector('.ex-rest');
   box.insertAdjacentHTML('afterend', `
     <p class="q-text rest-ask" role="status">며칠 쉴까?</p>
     <div class="choices" id="restDays">
@@ -241,15 +309,16 @@ function doRest(step, n) {
   if (ask) ask.remove();
   if (picker) picker.remove();
   const before = snapshotBars();
+  state.exBefore = { bars: before, items: state.items.slice(), party: PARTY_ORDER.filter(partyWith), loc: null };
+  step.restTitle = `💤 ${n === 1 ? '하루' : REST_DAY_WORD[n]}를 쉬었다`;
   for (let i = 0; i < n; i += 1) passDay(); // 정확히 n일
   state.restUntil = state.day;
   const scale = 1 + (n - 1) * 0.6;
   changeBar('health', Math.round(EXPLORE.rest.health * scale));
   changeBar('mind', Math.round(EXPLORE.rest.mind * scale));
-  const delta = { supply: state.bars.supply - before.supply, health: state.bars.health - before.health };
   const text = n === 1 ? EXPLORE.rest.text : `${REST_DAY_WORD[n]} 동안 꼬박 쉬었다. 숨죽인 채 몸을 추슬렀다.`;
   cardLog(n === 1 ? '하루를 쉬었다. 몸이 조금 나아졌다.' : `${REST_DAY_WORD[n]}을 쉬었다. 몸이 조금 나아졌다.`);
-  exploreResult(step, `${text}${barDeltaText(delta) ? ` (${barDeltaText(delta)})` : ''}`, null, []);
+  exploreResult(step, text, null, []);
 }
 
 // 장소 장면: 본문 → 선택 2개 (하린이가 있으면 숨겨진 선택지) → 결과
@@ -277,7 +346,7 @@ function renderLocation(step, loc) {
       ${choices.map((c, i) => `
         <button class="choice" data-i="${i}">
           <span class="choice-key" aria-hidden="true">${String.fromCharCode(65 + i)}</span>
-          <span class="choice-body"><span>${c.text}</span>${choiceMetaHtml(c)}</span>
+          <span class="choice-body"><span>${c.text}</span>${choiceMetaHtml(c, stakeHint(c))}</span>
           ${choiceBarsHtml(c)}${checkIconHtml(c.roll && c.roll.stat)}
         </button>`).join('')}
       ${gap ? `
@@ -293,6 +362,22 @@ function renderLocation(step, loc) {
     onLocationChoose(step, loc, c, b, harinLeft);
   }));
   if (state.panicPending) runPanic(choices, (c, b) => onLocationChoose(step, loc, c, b, harinLeft));
+}
+
+// 장소 선택지: "무엇을 걸고 → 무엇을 얻는지" 한 줄
+function stakeHint(c) {
+  const join = (arr) => arr.join(' · ');
+  if (c.roll) {
+    const st = statInfo(c.roll.stat);
+    const g = gainWords(c.roll.success).concat(gainWords(c));
+    const f = c.roll.fail || {};
+    const l = lossWords(f);
+    if (f.game) l.push('들키면 도망쳐야 한다');
+    return `${st.emoji} ${TRAIT[st.key]}${objParticle(TRAIT[st.key])} 걸고 → ${g.length ? join(g) : '일이 잘 풀린다'}${l.length ? ` · 실패하면 ${l.join(', ')}` : ' · 실패하면 빈손'}`;
+  }
+  const g = gainWords(c);
+  const l = lossWords(c);
+  return `${l.length ? `${l.join(', ')} 대신` : '🛡️ 걸 것 없이'} → ${g.length ? join(g) : traitWords(c) || '하루가 간다'}`;
 }
 
 // 효과 다듬기: 콩이(식량 +30%) · 고양이(하루 한 번 피해 절반)
@@ -320,6 +405,7 @@ function onLocationChoose(step, loc, choice, btn, harinLeft) {
   btn.classList.add('picked');
   $app.querySelectorAll('.choice').forEach((b) => { b.disabled = true; if (b !== btn) b.classList.add('dim'); });
   const notes = [];
+  state.exBefore = { bars: snapshotBars(), items: state.items.slice(), party: PARTY_ORDER.filter(partyWith), loc };
   applyEffects(exploreEffects(choice.effects, notes));
   addTo(state.flags, choice.setsFlag);
   addRel(choice.rel);
@@ -378,14 +464,41 @@ function objSubject(word) {
 
 function exploreResult(step, text, ok, notes, harinLeft) {
   renderHudInv();
-  const box = document.getElementById('choices');
-  if (!box) return;
+  const before = state.exBefore || { bars: snapshotBars(), items: state.items.slice(), party: PARTY_ORDER.filter(partyWith) };
+  const loc = before.loc;
+  state.exBefore = null;
+  const gain = [];
+  const loss = [];
+  const d = (k) => state.bars[k] - before.bars[k];
+  const bar = (k, up, down) => { const v = d(k); if (v > 0) gain.push(`${up} (+${v})`); else if (v < 0) loss.push(`${down} (${v})`); };
+  bar('supply', '🥫 식량', '🥫 식량이 줄었다');
+  bar('health', '❤️ 몸이 나아졌다', '❤️ 몸을 다쳤다');
+  bar('mind', '🧠 마음이 놓였다', '🧠 마음이 무거워졌다');
+  state.items.filter((id) => !before.items.includes(id)).forEach((id) => ITEMS[id] && gain.push(`${ITEMS[id].emoji} ${ITEMS[id].name}`));
+  before.items.filter((id) => !state.items.includes(id)).forEach((id) => ITEMS[id] && loss.push(`${ITEMS[id].emoji} ${ITEMS[id].name}`));
+  before.party.filter((id) => !partyWith(id) && partyStatus(id) !== 'away').forEach((id) => loss.push(`${PARTY[id].emoji} ${PARTY[id].name}`));
   const tag = ok == null ? '' : ok === 'fled' ? '<b class="judge-tag fled">도망쳤다 · 빈손</b> ' : `<b class="judge-tag ${ok ? 'ok' : 'fail'}">${ok ? '성공' : '실패'}</b> `;
-  showChoiceResult(`${tag}${esc(text || '하루가 지나갔다.')}`);
   const extra = [...notes, ...(harinLeft ? [PARTY_LINES.harinWaiting] : [])];
-  box.parentNode.insertAdjacentHTML('beforeend', `
-    ${extra.map((n) => `<p class="party-note">${esc(n)}</p>`).join('')}
-    <div class="actions"><button class="btn" id="cardNext">${TEXT.next}</button></div>`);
+  const mood = loss.some((x) => x.startsWith('❤️')) ? 'bad' : gain.length ? 'good' : 'empty';
+  const who = PARTY_ORDER.filter(partyWith);
+  const react = who.length ? who[Math.floor(rand() * who.length)] : null;
+  const line = react ? PARTY_REACT[react][mood][Math.floor(rand() * PARTY_REACT[react][mood].length)] : '';
+  const title = loc ? `${loc.emoji} ${loc.name}에서 돌아왔다` : (step.restTitle || '💤 쉬었다');
+  showScene(`
+    <div class="day-card ex-result">
+      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>${loc ? '탐색' : '휴식'}</span></p>
+      <h2 class="ex-res-title">${title}</h2>
+      <p class="ex-res-text">${tag}${esc(text || '하루가 지나갔다.')}</p>
+      <div class="ex-res-cols">
+        <div class="ex-res-col gain"><b>얻은 것</b>${gain.length ? `<ul>${gain.map((x) => `<li>${x}</li>`).join('')}</ul>` : '<p class="ex-empty">빈손으로 돌아왔다</p>'}</div>
+        <div class="ex-res-col loss"><b>잃은 것</b>${loss.length ? `<ul>${loss.map((x) => `<li>${x}</li>`).join('')}</ul>` : '<p class="ex-empty">없음</p>'}</div>
+      </div>
+      ${extra.map((n) => `<p class="party-note">${esc(n)}</p>`).join('')}
+      ${line ? (ANIMAL[react] ? `<p class="party-say animal">${esc(line)}</p>` : `<p class="party-say"><b>${PARTY[react].emoji} ${PARTY[react].name}</b> "${esc(line)}"</p>`) : ''}
+    </div>
+    <div class="actions"><button class="btn" id="cardNext">${TEXT.next}</button></div>
+  `, 'daycard ex-result-screen', loc ? { photo: loc.image, cap: 0.34 } : {});
+  if (loc) setScenePhoto(loc.image, loc.imageFocus); else clearScenePhoto();
   const b = document.getElementById('cardNext');
   b.addEventListener('click', () => afterExplore(step), { once: true });
   revealButton(b);

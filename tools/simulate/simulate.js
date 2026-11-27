@@ -159,7 +159,7 @@ async function playOne(seed) {
       click($('packGo'));
       continue;
     }
-    const choices = [...d.querySelectorAll('#app .choice')].filter((b) => !b.disabled);
+    const choices = [...d.querySelectorAll('#app .choice, #app .ex-go, #app .ex-rest')].filter((b) => !b.disabled); // 탐색 사진 카드: [여기로 간다] · [오늘은 쉰다]
     if (choices.length) { click(choices[Math.floor(Math.random() * choices.length)]); continue; }
     for (const id of NEXT_IDS) if (visible($(id))) { click($(id)); break; }
   }

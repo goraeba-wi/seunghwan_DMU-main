@@ -195,8 +195,8 @@ function usesHtml(c) {
 }
 
 // 선택지 몸통 아래에 붙는 것: ⭐ · 물건 · 한 줄 설명
-function choiceMetaHtml(c) {
-  const hint = choiceHint(c);
+function choiceMetaHtml(c, hintOverride) {
+  const hint = hintOverride || choiceHint(c);
   const star = c === needBest ? NEED_TAG : '';
   const uses = usesHtml(c);
   return star || uses || hint ? `<span class="choice-why">${star}${uses}${esc(hint)}</span>` : '';

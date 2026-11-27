@@ -380,3 +380,46 @@ STORE_SCENE.choices.forEach((c) => { c.joins = 'minjae'; });
 COUGH_SCENE.choices.filter((c) => [].concat(c.setsFlag || []).includes('leftFriend')).forEach((c) => { c.leaves = 'minjae'; });
 // ⑧ 시간 초과: 콩이가 함께면 잃음 (본문에 예고 줄)
 STEP3_SITUATIONS.find((q) => q.image === 'gym').timeLimit.partyLoss = 'kongi';
+
+/* ---------- 탐색 사진 카드 (js/explore.js renderExplore) ---------- */
+// 장소마다 카드에 쓰는 분위기 한 줄 · 같은 사진이 연달아 나오면 대신 쓸 사진(alt)
+const LOCATION_CARD = {
+  apt1301:  { mood: '급히 떠난 집. 찬장과 서랍은 아직 그대로일지도 모른다.', alt: 'packing' },
+  parking:  { mood: '비상등만 깜빡이는 지하. 열린 차 트렁크마다 누군가의 피난 짐이 있다.', alt: 'hide' },
+  office:   { mood: '깨진 유리창 너머 방송 장비와 비상 배터리가 남아 있다.', alt: 'chat' },
+  tank:     { mood: '물탱크 아래 선반에 누군가 비상식량을 숨겨 뒀다는 소문.', alt: 'plank' },
+  store:    { mood: '이미 털린 가게. 하지만 안쪽 창고까지 들어간 사람은 없어 보인다.', alt: 'escape' },
+  clinic:   { mood: '녹슨 자물쇠 너머 약장. 대기실에서 무언가 맴돈다.', alt: 'hide' },
+  school:   { mood: '급식실 창고에는 수백 명분의 식량. 그만큼 많은 것들이 남아 있다.', alt: 'escape' },
+  gas:      { mood: '계산대 뒤에 손전등과 건전지. 탁 트여서 숨을 곳이 없다.', alt: 'bus' },
+  laundry:  { mood: '셔터 내린 세탁소. 따뜻한 옷과 잠깐의 고요.', alt: 'robbed' },
+  mart:     { mood: '카트를 가득 채울 수 있는 곳. 그래서 무리가 몰려 있다.', alt: 'escape' },
+  pharmacy: { mood: '쇠사슬 감긴 약국 창고. 진통제와 소독약이 남아 있을지도.', alt: 'cough' },
+  church:   { mood: '촛불이 타다 남은 지하 예배실. 잠시 숨을 돌릴 수 있다.', alt: 'hide' },
+  cityhall: { mood: '벽의 대피소 목록과 창구 뒤 무전기. 바깥 소식이 있을지도.', alt: 'checkpoint' },
+  boiler:   { mood: '김이 새는 보일러실. 공구와 구급함이 굴러다닐지도 모른다.', alt: 'corridor' },
+};
+const EX_RISK = { 1: { cls: 'low', text: '🟢 위험 낮음' }, 2: { cls: 'mid', text: '🟡 위험 보통' }, 3: { cls: 'high', text: '🔴 위험 높음' } };
+const EX_LOOT = {
+  '💊': '💊 약이 있을지도', '🔧': '🔧 도구', '🔦': '🔦 손전등', '🔋': '🔋 배터리',
+  '🧠': '🧠 마음이 쉴 곳', '❤️': '❤️ 몸을 녹일 곳', '📻': '📻 바깥 소식',
+};
+const EX_STAT = {
+  stamina: '💪 체력이 중요', luck: '🍀 운이 따라야', calm: '😐 침착해야', judgment: '🧠 판단이 중요',
+  prep: '🎒 준비가 중요', coop: '🤝 손발이 맞아야',
+};
+// 탐색에서 돌아왔을 때 동료의 반응 (good: 얻은 것 · bad: 다침 · empty: 빈손)
+const PARTY_REACT = {
+  minjae: {
+    good: ['이 정도면 며칠은 버티겠다.', '잘했어. 오늘은 좀 편히 자자.'],
+    bad: ['괜찮아? 팔 좀 보여 줘.', '다음엔 내가 먼저 들어갈게.'],
+    empty: ['오늘은 운이 없었네. 내일 다시 가 보자.', '다친 데 없으면 됐어.'],
+  },
+  harin: {
+    good: ['우와, 오늘은 배부르게 먹어요?', '제가 반 들어 줄게요!'],
+    bad: ['피 나요… 제가 호 해 줄게요.', '다음엔 같이 가면 안 돼요?'],
+    empty: ['괜찮아요. 저 배 별로 안 고파요.', '내일은 찾을 거예요. 진짜로요.'],
+  },
+  cat: { good: ['고양이가 가방 냄새를 한참 맡았다.'], bad: ['고양이가 다친 팔을 조용히 핥았다.'], empty: ['고양이가 빈 가방 안에 들어가 웅크렸다.'] },
+  kongi: { good: ['콩이가 꼬리를 세차게 흔들었다.'], bad: ['콩이가 낑낑거리며 곁을 떠나지 않았다.'], empty: ['콩이가 빈손을 핥고 고개를 갸웃했다.'] },
+};
