@@ -3380,3 +3380,41 @@ body .panel .choices.choices-compact .choice-secret { display: none; }
 @media (max-width: 370px) { .ex-name { font-size: 19px; } .ex-res-col ul { font-size: 13.5px; } }
 
 .party-note.danger b { color: var(--text); }
+
+/* ---------- 본문은 항상 전부: 넘치면 화면 전체가 스크롤 (패널 안 스크롤 · ↑ 다시 보기 없앰) ---------- */
+body.portrait.in-scene .wrap,
+body.portrait.in-scene.has-bag .wrap { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+body.portrait.in-scene #app { min-height: 0; }
+body.portrait .panel { flex: 1 0 auto; overflow: visible; }
+.q-text.reveal ~ .choices .choice { animation-delay: calc(var(--choices-delay, 0s) + var(--i-delay, 0s)); }
+.q-text.reveal ~ .choices { --i-delay: 0s; }
+/* 하단 가방 바가 마지막 선택지를 가리지 않게 (모든 화면) */
+body.has-bag .screen:not(.scene) { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+body.portrait.in-scene.has-bag .panel { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+
+.bar-num { min-width: 20px; font: 700 12px/1 var(--font-mono); color: var(--text); opacity: 0.85; text-align: left; }
+.hud-bar.low .bar-num { color: #ff6b78; opacity: 1; }
+.hud-bars { gap: 8px; }
+.bar-track { width: 40px; }
+/* 동료 아이콘: 겹치지 않게 간격 */
+.hud-party { gap: 8px; }
+.party-ico { display: inline-flex; align-items: center; justify-content: center; overflow: hidden; }
+/* 화면을 가로지르는 붉은 빛(불안 분위기): 아주 은은하게 */
+body[data-mood="unease"] .mo-beacon { opacity: 0.12; }
+/* 살금살금: 사진 위 좀비는 붉은 윤곽선만, 돌아볼 때 윤곽이 밝아짐 (눈알 표시 없앰) */
+.st-zombie { box-shadow: 0 0 0 1.5px rgba(255, 51, 68, 0.35); }
+.mg-pic[data-phase="twitch"] .st-zombie { box-shadow: 0 0 0 2px rgba(255, 51, 68, 0.6); }
+.mg-pic[data-phase="look"] .st-zombie { box-shadow: 0 0 0 2.5px rgba(255, 70, 85, 1), 0 0 22px 6px rgba(255, 51, 68, 0.55); }
+.mg-pic[data-phase="look"] .st-zombie::after { content: none; }
+/* 알림(동료 정보 등): 다른 패널과 같은 어두운 카드, 글자 잘림 없이 */
+#toast {
+  width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 12px 16px; border-radius: 14px;
+  background: var(--panel-strong); color: var(--text); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  font-weight: 600; font-size: 14.5px; line-height: 1.45; text-align: left; white-space: normal; word-break: keep-all;
+}
+#toast { white-space: pre-line; }
+body .choices .choice.locked { opacity: 0.5 !important; filter: grayscale(1) !important; }
+.choice.locked .choice-note { color: var(--muted); }
+
+/* 설명 줄은 잘리지 않게 (화면이 스크롤되므로 줄임표 대신 줄바꿈) */
+.panel .choice-why, body.portrait .panel .choice-why, .choices-compact .choice-why { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; display: block !important; -webkit-line-clamp: unset !important; }

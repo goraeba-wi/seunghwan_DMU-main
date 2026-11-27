@@ -169,8 +169,8 @@ function renderQuestion(step) {
   // shakeOn 문장이 나올 때 화면을 흔듦
   const lines = storyLines(q.text);
   const LINE_S = 0.45;
-  const staged = isPortrait();
-  const reveal = staged || !!fx.shakeOn;
+  const staged = false; // 본문은 항상 전부 보임 (예전 세로 2단계 · ↑ 다시 보기 없앰)
+  const reveal = isPortrait() || !!fx.shakeOn;
   const lineStart = staged && q.chat ? q.chat.length * 0.35 + 0.15 : 0; // 말풍선이 먼저 나옴
   const textHtml = lines.map((l, i) => {
     const delay = `animation-delay:${(lineStart + i * LINE_S).toFixed(2)}s`;
@@ -179,7 +179,7 @@ function renderQuestion(step) {
       ? `<span class="q-line megaphone" style="${delay}"><i aria-hidden="true">📢</i><span><span class="sr-only">확성기: </span>${l.slice(mega[0].length)}</span></span>`
       : `<span class="q-line" style="${delay}">${fillText(l)}</span>`;
   }).join('');
-  const stagedHtml = staged ? `
+  const stagedHtml = false ? `
     <button type="button" class="tap-hint">탭하여 선택 ▼</button>
     <div class="story-mini">
       <span class="story-mini-text">${lines[lines.length - 1] || ''}</span>
@@ -219,7 +219,7 @@ function renderQuestion(step) {
             ${secret ? '<span class="choice-secret">🔓 숨겨진 선택지</span>' : ''}
             <span>${label}</span>
             ${c.tag ? `<span class="choice-tag">${c.tag}</span>` : ''}
-            ${locked && c.disabledText ? `<span class="choice-note">${c.disabledText}</span>` : ''}
+            ${locked && c.disabledText ? `<span class="choice-note">${c.disabledText.replace(/^🔒\s*/, '')}</span>` : ''}
             ${c.warn && meets(c.warn.when) ? `<span class="choice-warn">${c.warn.text}</span>` : ''}
             ${locked || compact ? '' : choiceMetaHtml(c)}
           </span>
@@ -253,6 +253,7 @@ function renderQuestion(step) {
   }
   setScenePhoto(q.image, q.imageFocus);
   if (staged) setupStaged(lineStart + lines.length * LINE_S + 0.3);
+  else if (reveal) { const box = document.getElementById('choices'); if (box) box.style.setProperty('--choices-delay', `${Math.min(2.4, lineStart + lines.length * LINE_S * 0.8).toFixed(2)}s`); }
 
   if (fx.shakeOn) {
     const at = lines.findIndex((l) => l.includes(fx.shakeOn));

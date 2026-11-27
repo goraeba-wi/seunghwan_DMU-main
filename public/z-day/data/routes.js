@@ -335,7 +335,6 @@ const DEST_LIST = [
   { emoji: '🏠', name: '남아서 지킨다', when: { flags: ['neighborBond'] }, hint: '🔒 이웃과 가까워졌다면 남을 수 있었다' },
 ];
 DECISION.destInfo = true;
-DEST_SCENE.destInfo = true;
 
 // 목적지를 정한 뒤의 "먼 목소리": 배 소식 없이 (이미 갈 길이 정해짐 · 18일이 지났을 수도)
 (() => {

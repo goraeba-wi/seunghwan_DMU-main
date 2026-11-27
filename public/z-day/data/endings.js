@@ -322,6 +322,7 @@ function trustTier() {
 function relationJournalLines() {
   const out = [];
   Object.entries(typeof CP_QUEUE_LINES !== 'undefined' ? CP_QUEUE_LINES : {}).forEach(([fl, line]) => { if (state.flags.includes(fl)) out.push(line); }); // 🛂 대기 줄의 밤
+  if (typeof ECHO_LINES !== 'undefined') Object.entries(ECHO_LINES).filter(([fl]) => state.flags.includes(fl)).slice(-2).forEach(([, line]) => out.push(line)); // 작은 선택이 돌아옴 (data/hints.js)
   if (partyStatus('minjae')) out.push(state.flags.includes('leftFriend') ? '민재의 기침은 그냥 감기였다고, 나중에 들었다.' : '민재의 기침은 그냥 감기였다. 그 감기 하나 때문에 우리는 서로를 의심했다.');
   const alone = state.flags.includes('leftFriend') || !partyStatus('minjae'); // 민재를 못 만난 갈래(🏠 · ⛴️ · 🛂)도
   const t = relOf('minjae');

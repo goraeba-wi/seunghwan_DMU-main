@@ -356,7 +356,7 @@ function toast(msg) {
   $toast.textContent = msg;
   $toast.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $toast.classList.remove('show'), 2000);
+  toastTimer = setTimeout(() => $toast.classList.remove('show'), Math.max(2000, Math.min(4500, msg.length * 55)));
 }
 
 // 기억 알림: 다음 화면으로 넘어가도 잠시 남아 있음

@@ -92,7 +92,7 @@ $hudParty.addEventListener('click', (e) => {
   const id = b.dataset.p;
   const p = PARTY[id];
   const st = partyStatus(id);
-  toast(`${p.emoji} ${p.name} · ${PARTY_STATUS[st]} — ${p.perk} (${p.cost})`);
+  toast(`${p.emoji} ${p.name} · ${PARTY_STATUS[st]}\n도움: ${p.perk}\n비용: ${p.cost}`);
 });
 
 function renderParty() {
@@ -348,7 +348,7 @@ function renderLocation(step, loc) {
       ${choices.map((c, i) => `
         <button class="choice" data-i="${i}">
           <span class="choice-key" aria-hidden="true">${String.fromCharCode(65 + i)}</span>
-          <span class="choice-body"><span>${c.text}</span>${choiceMetaHtml(c, stakeHint(c, loc))}</span>
+          <span class="choice-body"><span>${c.text}</span>${choiceMetaHtml(c, c.hint || stakeHint(c, loc))}</span>
           ${choiceBarsHtml(c)}${checkIconHtml(c.roll && c.roll.stat)}
         </button>`).join('')}
       ${gap ? `

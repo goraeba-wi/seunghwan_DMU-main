@@ -636,11 +636,14 @@ function renderBars(flash = {}) {
     const el = $hudBars.querySelector(`[data-bar="${b.key}"]`);
     const v = state.bars[b.key];
     el.querySelector('.bar-fill').style.width = `${v}%`;
+    let num = el.querySelector('.bar-num');
+    if (!num) { num = document.createElement('b'); num.className = 'bar-num'; num.setAttribute('aria-hidden', 'true'); el.appendChild(num); }
+    num.textContent = Math.round(v);
     // 식량은 짐을 풀기 전엔 비어 있는 게 정상이라 경고하지 않음
     const low = v <= SURVIVAL.lowAt && (b.key !== 'supply' || state.unpacked);
     if (low && !el.classList.contains('low') && flash[b.key] === 'down') Sound.sfx('warn');
     el.classList.toggle('low', low);
-    el.setAttribute('aria-label', `${b.label} ${v <= SURVIVAL.lowAt ? '위험' : v < 60 ? '보통' : '좋음'}`);
+    el.setAttribute('aria-label', `${b.label} ${Math.round(v)} (${v <= SURVIVAL.lowAt ? '위험' : v < 60 ? '보통' : '좋음'})`);
     if (!flash[b.key]) return;
     el.classList.remove('flash-up', 'flash-down');
     void el.offsetWidth;
@@ -813,7 +816,7 @@ const stageLayers = [...$stage.querySelectorAll('.stage-layer')];
 const bgPhoto = { key: null, active: 0, token: 0, focus: { x: 0.5, y: 0.5 }, space: 0 };
 const PORTRAIT_RATIO = 0.8; // 폭이 높이의 이 배수 이하이면 세로 화면 레이아웃
 const PHOTO_CAP = 0.5;      // 세로 화면에서 사진 최대 높이 (화면 높이 비율)
-const PHOTO_MIN = 0.3;      // 글이 길면 사진을 이만큼까지 줄여서 스크롤 없이 보이게
+const PHOTO_MIN = 0.2;      // 글이 길면 사진을 이만큼까지 줄여서 스크롤 없이 보이게 (그래도 넘치면 화면 전체가 스크롤)
 const curScene = { key: null, cap: PHOTO_CAP };
 
 function isPortrait() {
