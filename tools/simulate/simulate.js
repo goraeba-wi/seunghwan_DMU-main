@@ -296,6 +296,7 @@ async function calibrate(per) {
       .sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${pct(v, N)}`).join(', '),
     starveOfDeaths: pct(causes.starvation || 0, dead.length),
     screensAvg: (runs.reduce((n, r) => n + r.screens, 0) / N).toFixed(0),
+    screensAlive: (alive.reduce((n, r) => n + r.screens, 0) / Math.max(1, alive.length)).toFixed(0),
     rescued: pct(runs.filter((r) => !r.died && ['allAboard', 'seatLeft', 'kimchi', 'lateReply', 'kongiSea', 'boatGone', 'camp', 'petLeft', 'ourTown', 'lastBarricade', 'alone15', 'nextHeli', 'roofNight'].includes(r.ending)).length, N),
     // 동료 3명 이상 합류한 판의 결말 분포
     big3: (() => {

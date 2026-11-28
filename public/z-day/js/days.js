@@ -140,12 +140,14 @@ function renderQuickDay(step) {
   passDay({ autoEat: false });
   startDay();
   if (state.bars.health <= 0) { die(healthDeathCause()); renderDeath(); return; }
-  renderMorning(step, true);
+  // 빠른 날이 이틀 이어지면 한 화면으로 (식량이 넉넉하고 사람 동료가 없을 때만: 누구를 먹일지가 중요하지 않을 때)
+  const pair = state.day < stepDay(step) - 1 && daysLeft() > 2 && !['minjae', 'harin'].some(partyWith);
+  renderMorning(step, true, pair);
 }
 
 /* ---------- 🌅 아침 ---------- */
 
-function renderMorning(step, quick) {
+function renderMorning(step, quick, pair = false) {
   state.time = '아침';
   state.situation = null;
   setHud(3);
@@ -157,14 +159,14 @@ function renderMorning(step, quick) {
   const pool = MORNING_LINES[period] || MORNING_LINES.home;
   showScene(`
     <div class="day-card morning">
-      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>🌅 아침</span></p>
-      <h2 class="q-text"><span class="q-line">🍚 ${mealText(meals())} 남았다.${e > 1 ? ` 오늘은 ${mealText(e)}가 필요하다.` : ''}</span><span class="q-line">${pool[state.day % pool.length]}</span></h2>
+      <p class="day-card-head"><span>${dateLabel(state.day)}${pair ? ` ~ ${dateLabel(state.day + 1)}` : ''}</span><span>🌅 아침</span></p>
+      <h2 class="q-text"><span class="q-line">🍚 ${mealText(meals())} 남았다.${e > 1 ? ` ${pair ? '하루에' : '오늘은'} ${mealText(e)}가 필요하다.` : ''}</span><span class="q-line">${pool[state.day % pool.length]}</span>${pair ? '<span class="q-line">조용한 이틀이 이어진다. 이틀 동안 어떻게 먹을까?</span>' : ''}</h2>
     </div>
     <div class="choices" id="choices">
       ${opts.map((o, i) => `
         <button class="choice" data-i="${i}"${i === 0 ? ' data-pref="1"' : ''}>
           <span class="choice-key" aria-hidden="true">${String.fromCharCode(65 + i)}</span>
-          <span class="choice-body"><span>${o.text}</span><span class="choice-why">${esc(o.hint)}</span></span>
+          <span class="choice-body"><span>${o.text}</span><span class="choice-why">${pair ? '이틀 모두 · ' : ''}${esc(o.hint)}</span></span>
         </button>`).join('')}
     </div>
   `, 'daycard', {});
@@ -188,14 +190,32 @@ function renderMorning(step, quick) {
       return;
     }
     let extra = '';
-    if (quick) {
+    const quickDay = () => { // 빠른 날 하나: 한 줄 + 밤 + 일지
       const pool2 = QUICK_DAY_LINES[dayPeriod(step)] || QUICK_DAY_LINES.home;
       const dayLine = pool2[(state.day + 1) % pool2.length];
       const night = quietNight();
-      if (!PARTY_ORDER.some(partyWith)) changeBar('mind', 0); // 혼자인 날의 🧠 감소는 하루가 넘어갈 때
       const journal = `${state.dayLog.morning} ${dayLine}. ${night}`;
       finishDayLog(journal);
-      extra = `<p class="day-line">☀️ ${dayLine}.</p><p class="day-line">🌙 ${night}</p><p class="day-journal">📓 ${esc(journal)}</p>`;
+      return { dayLine, night, journal };
+    };
+    if (quick && pair) { // 둘째 날: 같은 방식으로 먹음 (모자라면 가능한 첫 번째)
+      const d1 = quickDay();
+      const day1 = dateLabel(state.day);
+      passDay({ autoEat: false });
+      startDay();
+      const opts2 = morningOptions();
+      const id = opts[Number(b.dataset.i)].id;
+      const r2 = applyMorning(opts2.some((o) => o.id === id) ? id : opts2[0].id);
+      state.dayLog.morning = MORNING_LOG[r2.kind];
+      const h2 = hungerScene();
+      if (h2) { lines.push(`<p class="choice-result hunger">${esc(h2.text)}</p>`); state.dayLog.morning += ` ${h2.log}`; }
+      renderHudInv();
+      if (state.bars.health <= 0) { die(healthDeathCause()); setTimeout(renderDeath, 900); return; }
+      const d2 = quickDay();
+      extra = `<p class="day-line"><b>${day1}</b> ☀️ ${d1.dayLine}. 🌙 ${d1.night}</p><p class="day-line"><b>${dateLabel(state.day)}</b> ☀️ ${d2.dayLine}. 🌙 ${d2.night}</p><p class="day-journal">📓 ${esc(d1.journal)}<br>📓 ${esc(d2.journal)}</p>`;
+    } else if (quick) {
+      const d1 = quickDay();
+      extra = `<p class="day-line">☀️ ${d1.dayLine}.</p><p class="day-line">🌙 ${d1.night}</p><p class="day-journal">📓 ${esc(d1.journal)}</p>`;
     }
     $app.querySelector('#choices').insertAdjacentHTML('afterend', `${lines.join('')}${extra}
       <div class="actions"><button class="btn" id="${quick ? 'dayNext' : 'mornNext'}">${quick ? '다음 날 ▶' : '☀️ 오늘 할 일'}</button></div>`);
