@@ -15,14 +15,14 @@ function dailyFoodLoss() {
 }
 
 function foodDays() {
-  return Math.floor(state.bars.supply / Math.max(1, dailyFoodLoss()));
+  return daysLeft(); // 🍚 끼니 ÷ 오늘 먹을 입 (js/days.js)
 }
 
 // { food, heal, mind } 지금 급한 것 · warn: ⚠️ 한 줄 (가장 급한 것 하나)
 function needState() {
   const n = { food: false, heal: false, mind: false, warn: '' };
   if (!state || !state.unpacked) return n;
-  n.food = foodDays() <= 2;
+  n.food = foodDays() <= 1;
   n.heal = state.status.includes('scratched') || state.status.includes('wounded') || state.bars.health <= 35;
   n.mind = state.bars.mind <= 30;
   if (state.status.includes('wounded')) n.warn = '🤕 중상 · 쉬어야 한다';
@@ -54,7 +54,7 @@ function renderNeed() {
   const parts = [goalText()];
   if (state.unpacked) {
     const d = foodDays();
-    parts.push(`<span class="${d <= 2 ? 'need-low' : ''}">🥫 약 ${d}일치</span>`);
+    parts.push(`<span class="${d <= 2 ? 'need-low' : ''}">🍚 약 ${d}일치</span>`);
   }
   const w = needState().warn;
   if (w) parts.push(`<span class="need-warn">${w}</span>`);

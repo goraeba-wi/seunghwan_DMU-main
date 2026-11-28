@@ -45,7 +45,8 @@ function renderRaid(step) {
     }, { once: true });
   }
   const base = r.game || { ...DOOR_SCENE.choices.find((c) => c.setsFlag === 'barricade').minigame, intro: '가구를 끌어 현관을 막아라!' };
-  const easier = state.flags.includes('fortified')
+  const fortRecent = !!state.fort && state.fort.day >= state.day - 1;
+  const easier = state.flags.includes('fortified') || fortRecent
     || (step.i === 0 && state.flags.includes('stairBlock'))
     || (step.i === 1 && state.flags.includes('helped1401'));
   const harder2 = step.i === 1 && state.flags.includes('refused1401');
@@ -57,6 +58,7 @@ function renderRaid(step) {
       if (partyWith('harin')) lines.push(RAID_LINES.harin[step.i]);
       if (partyWith('cat')) lines.push(RAID_LINES.cat[step.i]);
       if (state.flags.includes('fortified')) lines.push(RAID_LINES.fortified[step.i]);
+      else if (fortRecent) lines.push(FORT_LINES.held);
       state.raidsWon = (state.raidsWon || 0) + 1;
     } else if (step.i === 0 && state.flags.includes('helped1401')) { // 1401호를 도왔으면 둘이서 다시 막아 냄 (부상)
       applyEffects({ health: -20 });

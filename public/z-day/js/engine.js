@@ -493,7 +493,7 @@ function die(cause) {
 function barDeltaText(delta) {
   if (!delta) return '';
   const parts = [];
-  if (delta.supply) parts.push(`🥫${delta.supply > 0 ? '+' : ''}${delta.supply}`);
+  if (delta.supply) { const m = Math.round((delta.supply / MEAL) * 2) / 2; if (m) parts.push(`🍚${m > 0 ? '+' : ''}${m}끼`); }
   if (delta.health) parts.push(`❤️${delta.health > 0 ? '+' : ''}${delta.health}`);
   return parts.join(' ');
 }
@@ -598,6 +598,7 @@ function show(html, extraClass = '') {
   // 미리 그려 둔 시작 화면(index.html)을 바꿀 때는 나타나는 연출을 다시 하지 않음 (깜빡임 방지)
   const pre = !!$app.querySelector('.screen.pre');
   $app.innerHTML = `<section class="screen ${extraClass}${pre ? ' no-anim' : ''}">${html}</section>`;
+  if (typeof state !== 'undefined' && state) state.screens = (state.screens || 0) + 1;
   document.body.classList.toggle('in-scene', /(^|\s)scene(\s|$)/.test(extraClass));
   window.scrollTo(0, 0);
   const focusTarget = $app.querySelector('h1, h2, .event-text, .alert-msg');
@@ -638,9 +639,10 @@ function renderBars(flash = {}) {
     el.querySelector('.bar-fill').style.width = `${v}%`;
     let num = el.querySelector('.bar-num');
     if (!num) { num = document.createElement('b'); num.className = 'bar-num'; num.setAttribute('aria-hidden', 'true'); el.appendChild(num); }
-    num.textContent = Math.round(v);
+    num.textContent = b.key === 'supply' ? mealText(meals()) : Math.round(v);
+    if (b.key === 'supply') el.querySelector('.bar-fill').style.width = `${Math.min(100, (meals() / Math.max(1, eaters() * 5)) * 100)}%`;
     // 식량은 짐을 풀기 전엔 비어 있는 게 정상이라 경고하지 않음
-    const low = v <= SURVIVAL.lowAt && (b.key !== 'supply' || state.unpacked);
+    const low = b.key === 'supply' ? state.unpacked && daysLeft() <= 1 : v <= SURVIVAL.lowAt;
     if (low && !el.classList.contains('low') && flash[b.key] === 'down') Sound.sfx('warn');
     el.classList.toggle('low', low);
     el.setAttribute('aria-label', `${b.label} ${Math.round(v)} (${v <= SURVIVAL.lowAt ? '위험' : v < 60 ? '보통' : '좋음'})`);
@@ -717,6 +719,7 @@ function renderStep() {
   if (step.kind === 'news') saveProloguePicks();
   updateSkipPrologue();
   if (step.kind !== 'card' && step.kind !== 'journal') state.exStreak = 0; // 탐색 연속 카운트 (긴장의 리듬)
+  if (dayFlow(step)) return; // 🌅 아침 → ☀️ 낮 → 🌙 밤 (js/days.js): 빈 날은 하루씩, 탐색 단계는 하루로
   // 쉬느라 이미 지나간 탐색 날은 건너뜀 (쉬기 N일 = 정확히 N일)
   if (step.kind === 'card' && state.restUntil != null && step.day < state.day) { next(); return; }
   // 날짜가 지나면 하루마다 🥫 · ❤️ 변화. ❤️ 0 이면 사망
@@ -938,7 +941,10 @@ function fitPortrait() {
   const need = inner ? inner.offsetHeight : 0;
   const availAtMax = H - hudHeight() - maxSpace - pad;
   const space = Math.max(minSpace, Math.min(maxSpace, maxSpace - Math.max(0, need - availAtMax)));
-  bgPhoto.space = Math.round(space);
+  // HUD 가 두 줄 이상으로 길어지면(경고 줄 등) 글이 HUD 밑에 깔리지 않게 그만큼 내림
+  const appTop = $app.getBoundingClientRect().top + ($app.closest('.wrap') ? $app.closest('.wrap').scrollTop : 0);
+  const under = Math.max(0, hudHeight() - appTop);
+  bgPhoto.space = Math.round(Math.max(space, hasPhoto ? 0 : under + 8));
   document.body.style.setProperty('--photo-space', `${bgPhoto.space}px`);
   if (bgPhoto.key) layoutPhoto(stageLayers[bgPhoto.active]);
 }

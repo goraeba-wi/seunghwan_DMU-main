@@ -82,11 +82,11 @@ const HARIN_GO = {
  */
 const EXPLORE = {
   perDay: 0.8, startDay: 5, hardFrom: 13,
-  foodScale: 2.40, // 탐색에서 얻는 식량 배수 (밸런스)
+  foodScale: 3.20, // 탐색에서 얻는 식량 배수 (밸런스)
   rest: { health: 10, mind: 8, text: '하루를 꼬박 쉬었다. 숨죽인 채 눈을 붙이자 몸이 조금 풀렸다.' },
-  nightChance: 0.45,
+  nightChance: 0.55,
   dogChance: 0.75, // 길 시기에 아직 개를 못 만났으면
-  raidChance: 0.35, // 밤 습격형 사건 (raid) 이 남아 있으면 먼저 뽑을 확률
+  raidChance: 0.5, // 밤 습격형 사건 (raid) 이 남아 있으면 먼저 뽑을 확률
   empty: '갈 만한 곳은 다 가 봤다.',
 };
 const ZOMBIE_RUN = (goal, intro, ok, bad, dmg = -12) => ({

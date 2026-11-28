@@ -3418,3 +3418,9 @@ body .choices .choice.locked { opacity: 0.5 !important; filter: grayscale(1) !im
 
 /* 설명 줄은 잘리지 않게 (화면이 스크롤되므로 줄임표 대신 줄바꿈) */
 .panel .choice-why, body.portrait .panel .choice-why, .choices-compact .choice-why { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; display: block !important; -webkit-line-clamp: unset !important; }
+
+/* ---------- 하루의 흐름 ---------- */
+.day-line { margin: 8px 0 0; color: var(--text); font-size: 14.5px; line-height: 1.5; }
+.day-journal { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: rgba(245, 236, 222, 0.06); border: 1px dashed var(--line); color: var(--muted); font-size: 14px; line-height: 1.55; }
+.choice-result.hunger { border-color: var(--amber); }
+[data-bar="supply"] .bar-num { min-width: 34px; }

@@ -57,7 +57,7 @@ function mulberry32(a) {
 }
 const nativeRandom = Math.random;
 const IGNORE = /Not implemented: HTMLCanvasElement|Not implemented: window.scrollTo/;
-const NEXT_IDS = ['sceneNext', 'chaseNext', 'aidNext', 'fwNext', 'gambleNext', 'newsNext', 'packNext', 'unpackNext', 'cardNext', 'marchNext', 'deathNext', 'eventNext', 'foodNext', 'gymNext', 'roofNext', 'epiNext', 'petNext'];
+const NEXT_IDS = ['dayNext', 'mornNext', 'sceneNext', 'chaseNext', 'aidNext', 'fwNext', 'gambleNext', 'newsNext', 'packNext', 'unpackNext', 'cardNext', 'marchNext', 'deathNext', 'eventNext', 'foodNext', 'gymNext', 'roofNext', 'epiNext', 'petNext'];
 
 async function playOne(seed) {
   Math.random = mulberry32(seed); // 가상 플레이어 쪽 무작위
@@ -159,7 +159,16 @@ async function playOne(seed) {
       click($('packGo'));
       continue;
     }
-    const choices = [...d.querySelectorAll('#app .choice, #app .ex-go, #app .ex-rest')].filter((b) => !b.disabled); // 탐색 사진 카드: [여기로 간다] · [오늘은 쉰다]
+    // 아침(누구를 먹일까): 사람은 보통 다 같이 먹음 → 80% 는 첫 선택지
+    const pref = d.querySelector('#app .day-card.morning') && d.querySelector('#app .choice[data-pref]:not([disabled])');
+    if (pref && Math.random() < 0.8) { click(pref); continue; }
+    // 낮 할 일: 사람은 절반쯤은 탐색을 고름 (나머지는 보강 · 이야기 · 쉬기 중 아무거나)
+    const exploreAct = d.querySelector('#app .day-act[data-act="explore"]:not([disabled])');
+    if (exploreAct && Math.random() < 0.5) { click(exploreAct); continue; }
+    // ⭐ 지금 필요한 것: 사람은 대개 표시를 따름 (60%)
+    const star = [...d.querySelectorAll('#app .choice:not([disabled]), #app .ex-card.on .ex-go')].find((b) => b.querySelector('.need-tag') || (b.closest('.ex-card') && b.closest('.ex-card').querySelector('.need-tag')));
+    if (star && Math.random() < 0.6) { click(star); continue; }
+    const choices = [...d.querySelectorAll('#app .choice, #app .ex-go')].filter((b) => !b.disabled && !b.classList.contains('ex-back-choice')); // 탐색 사진 카드: [여기로 간다]
     if (choices.length) { click(choices[Math.floor(Math.random() * choices.length)]); continue; }
     for (const id of NEXT_IDS) if (visible($(id))) { click($(id)); break; }
   }
@@ -181,7 +190,7 @@ async function playOne(seed) {
   st = st || { flags: [], died: true, deathCause: 'error' };
   if (errors.length && process.env.SHOW_ERR) console.error(errors[0]);
   const r = {
-    seed, finished, errors, where, guard: lastGuard,
+    seed, finished, errors, where, guard: lastGuard, screens: st.screens || 0,
     died: st.died, cause: st.deathCause, day: st.day,
     zero: !!st.supplyHitZero, panics: st.panics || 0,
     late: st.flags.includes('lateStart'), minMind,
@@ -286,6 +295,8 @@ async function calibrate(per) {
     endings: Object.entries(runs.reduce((m, r) => { m[r.ending] = (m[r.ending] || 0) + 1; return m; }, {}))
       .sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${pct(v, N)}`).join(', '),
     starveOfDeaths: pct(causes.starvation || 0, dead.length),
+    screensAvg: (runs.reduce((n, r) => n + r.screens, 0) / N).toFixed(0),
+    rescued: pct(runs.filter((r) => !r.died && ['allAboard', 'seatLeft', 'kimchi', 'lateReply', 'kongiSea', 'boatGone', 'camp', 'petLeft', 'ourTown', 'lastBarricade', 'alone15', 'nextHeli', 'roofNight'].includes(r.ending)).length, N),
     // 동료 3명 이상 합류한 판의 결말 분포
     big3: (() => {
       const big = runs.filter((r) => r.party.filter(([, v]) => v).length >= 3);

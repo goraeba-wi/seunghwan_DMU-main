@@ -70,12 +70,7 @@ function bagCap() {
 // 하루가 지날 때 동료 몫 (passDay 에서): 식량 추가 감소 · 하린이 🧠 · 고양이 외출
 function partyDay() {
   // 무리(joinedGroup)에 합류하면 동료 몫은 공동 식량에 포함되어 추가 비용 없음
-  if (!state.flags.includes('joinedGroup')) {
-    const raw = Object.entries(PARTY_COST).reduce((s, [id, v]) => s + (partyWith(id) ? v : 0), 0);
-    const cost = Math.min(raw, PARTY_COST_CAP);
-    if (cost && state.bars.supply > 0) changeBar('supply', -cost);
-  }
-  if (partyWith('harin')) changeBar('mind', PARTY_FX.harinMind);
+  // 동료의 식량은 아침 끼니로 (js/days.js eaters)
   if (state.items.includes('cat') && partyBook().cat !== 'dead') {
     if (state.catAwayDay === state.day - 1) state.catBack = true;
     if (rand() < PARTY_FX.catAway) { state.catAwayDay = state.day; state.catBack = false; } // 오늘 또 사라지면 "돌아왔다"는 말은 하지 않음
@@ -157,9 +152,8 @@ function renderExplore(step) {
   });
   showScene(`
     <div class="day-card ex-head">
-      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>탐색</span>${passed ? `<b>${passed}${barDeltaText(state.dayDelta) ? ` · ${barDeltaText(state.dayDelta)}` : ''}</b>` : ''}</p>
-      ${passed ? `<p class="pass-reason">${passReason()}</p>` : ''}
-      <h2 class="q-text explore-q"><span class="q-line">오늘은 어디로 갈까?${opts.length ? '' : ` ${EXPLORE.empty}`}</span></h2>
+      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>🔍 탐색</span></p>
+      <h2 class="q-text explore-q"><span class="q-line">어디로 갈까?${opts.length ? '' : ` ${EXPLORE.empty}`}</span></h2>
       ${notes.map((n) => `<p class="party-note">${n}</p>`).join('')}
     </div>
     ${opts.length ? `
@@ -171,16 +165,18 @@ function renderExplore(step) {
       <button type="button" class="ex-arrow next" aria-label="다음 장소">›</button>
     </div>
     <p class="ex-dots" aria-hidden="true">${opts.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</p>` : ''}
-    <button type="button" class="ex-rest" data-loc="rest">
-      <b>💤 오늘은 쉰다${needPick === 'rest' ? ` ${NEED_TAG}` : ''}</b>
-      <span>❤️ 건강과 🧠 정신력 회복 · 식량만 준다</span>
+    <button type="button" class="ex-rest ex-back">
+      <b>← 다른 일 하기</b>
+      <span>보강 · 이야기 · 쉬기</span>
     </button>
     ${partySayHtml({ danger: opts.some((l) => l.risk >= 3) })}
   `, 'daycard explore ex-screen', {});
   clearScenePhoto();
   const track = document.getElementById('exTrack');
   if (track) exCarousel(track);
-  $app.querySelectorAll('.ex-go, .ex-rest').forEach((b) => b.addEventListener('click', () => {
+  const back = $app.querySelector('.ex-back');
+  if (back) back.addEventListener('click', () => { if (!state.locked) renderDayMenu(step); });
+  $app.querySelectorAll('.ex-go').forEach((b) => b.addEventListener('click', () => {
     if (state.locked) return;
     const id = b.dataset.loc;
     if (id === 'rest') { exploreRest(step); return; }
@@ -310,10 +306,9 @@ function doRest(step, n) {
   if (picker) picker.remove();
   const before = snapshotBars();
   state.exBefore = { bars: before, items: state.items.slice(), party: PARTY_ORDER.filter(partyWith), loc: null };
-  step.restTitle = `💤 ${n === 1 ? '하루' : REST_DAY_WORD[n]}를 쉬었다`;
-  for (let i = 0; i < n; i += 1) passDay(); // 정확히 n일
+  step.restTitle = '😴 하루를 쉬었다';
   if (state.status.includes('wounded')) { removeFrom(state.status, 'wounded'); state.exHealed = true; } // 쉬면 중상이 나음
-  state.restUntil = state.day;
+  if (state.dayLog) state.dayLog.day = '하루 종일 누워 쉬었고';
   const scale = 1 + (n - 1) * 0.6;
   changeBar('health', Math.round(EXPLORE.rest.health * scale));
   changeBar('mind', Math.round(EXPLORE.rest.mind * scale));
@@ -405,7 +400,7 @@ function stakeHint(c, loc) {
 function exploreEffects(eff, notes) {
   if (!eff) return eff;
   const e = { ...eff };
-  if (e.supply > 0) e.supply = Math.round(e.supply * EXPLORE.foodScale * (partyWith('kongi') ? PARTY_FX.kongiFood : 1));
+  if (e.supply > 0) e.supply = Math.round(e.supply * EXPLORE.foodScale * (partyWith('kongi') ? PARTY_FX.kongiFood : 1) * (1 + MEALS.carry * ['minjae', 'harin'].filter(partyWith).length));
   if (e.health < 0 && partyWith('cat') && state.catWarnDay !== state.day) {
     state.catWarnDay = state.day;
     e.health = Math.round(e.health / 2);
@@ -427,6 +422,7 @@ function onLocationChoose(step, loc, choice, btn, harinLeft) {
   $app.querySelectorAll('.choice').forEach((b) => { b.disabled = true; if (b !== btn) b.classList.add('dim'); });
   const notes = [];
   state.exBefore = { bars: snapshotBars(), items: state.items.slice(), party: PARTY_ORDER.filter(partyWith), loc };
+  if (state.dayLog) state.dayLog.day = `${loc.name}에 다녀왔고`;
   applyEffects(exploreEffects(choice.effects, notes));
   addTo(state.flags, choice.setsFlag);
   addRel(choice.rel);
@@ -502,7 +498,7 @@ function exploreResult(step, text, ok, notes, harinLeft) {
   const loss = [];
   const d = (k) => state.bars[k] - before.bars[k];
   const bar = (k, up, down) => { const v = d(k); if (v > 0) gain.push(`${up} (+${v})`); else if (v < 0) loss.push(`${down} (${v})`); };
-  bar('supply', '🥫 식량', '🥫 식량이 줄었다');
+  { const sv = d('supply'); const m = Math.round((Math.abs(sv) / MEAL) * 2) / 2; if (sv > 0 && m) gain.push(`🍚 끼니 (+${mealText(m)})`); else if (sv < 0 && m) loss.push(`🍚 끼니 (-${mealText(m)})`); }
   bar('health', '❤️ 몸이 나아졌다', '❤️ 몸을 다쳤다');
   bar('mind', '🧠 마음이 놓였다', '🧠 마음이 무거워졌다');
   state.items.filter((id) => !before.items.includes(id)).forEach((id) => ITEMS[id] && gain.push(`${ITEMS[id].emoji} ${ITEMS[id].name}`));
@@ -557,7 +553,7 @@ function afterExplore(step) {
   else if (radio && rand() < 0.5) card = radio;
   else if (pool.length && rand() < EXPLORE.nightChance) card = pool[Math.floor(rand() * pool.length)];
   if (!card && force) card = pool.length ? pool[Math.floor(rand() * pool.length)] : INTERLUDES.find((c) => !state.usedCards.includes(c.id) && meets(c.when));
-  if (!card) { state.exStreak = (state.exStreak || 0) + 1; next(); return; }
+  if (!card) { state.exStreak = (state.exStreak || 0) + 1; dayEnd(step, null); return; }
   state.exStreak = 0;
   state.usedCards.push(card.id);
   state.locked = false;

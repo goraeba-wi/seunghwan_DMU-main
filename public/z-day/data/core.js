@@ -36,14 +36,14 @@ const SCORE_WEIGHTS = {
 //  color: 결과 화면 꺾은선 색 (어두운 배경에서 색약 구분 검증을 통과한 3색)
 const BARS = [
   { key: 'health', label: '건강',   emoji: '❤️', start: 80, color: '#ec4f8c' },
-  { key: 'supply', label: '식량',   emoji: '🥫', start: 0,  color: '#b08a12', desc: '먹을 것과 마실 것' },
+  { key: 'supply', label: '끼니',   emoji: '🍚', start: 0,  color: '#b08a12', desc: '먹을 것 (1끼 = 6)' },
   { key: 'mind',   label: '정신력', emoji: '🧠', start: 70, color: '#3a9cd2' },
 ];
 const BAR_KEYS = BARS.map((b) => b.key);
 
 // 위험한 실패: 처음엔 중상(❤️ 크게 감소 · 하루마다 덧남), 중상인 채 또 실패하면 사망. 쉬거나 며칠 지나면 나음
 const WOUND = {
-  extra: -10,  // 실패 대가에 더해지는 ❤️
+  extra: -15,  // 실패 대가에 더해지는 ❤️
   bleed: -4,   // 중상인 동안 하루마다 ❤️
   days: 4,     // 이만큼 지나면 저절로 아묾
   text: '🤕 크게 다쳤다. 쉬지 않으면 상처가 덧난다. 한 번 더 당하면 버티지 못한다.',
@@ -74,8 +74,8 @@ const SURVIVAL = {
 };
 
 // 음식 아이템 → 🥫 식량 (짐 풀기 이후 얻는 음식은 가방 대신 바로 🥫)
-const FOOD_SUPPLY = { ramen: 30, water: 20, can: 12 };
-const HOME_SUPPLY = 10; // 집에 원래 있던 것 (집이 털려 부스러기만 남음)
+const FOOD_SUPPLY = { ramen: 30, water: 18, can: 12 }; // 라면 박스 5끼 · 생수 3끼 · 통조림 2끼 (1끼 = MEAL 6)
+const HOME_SUPPLY = 18; // 3끼 // 집에 원래 있던 것 (집이 털려 부스러기만 남음)
 
 // 기존 상태 → 막대 (예전 '부상' 상태는 ❤️ -10 으로 대체)
 const STATUS_TO_BAR = { injured: { health: -15 } };

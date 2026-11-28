@@ -1,0 +1,415 @@
+// Z-DAY · 하루의 흐름: 🌅 아침 → ☀️ 낮 → 🌙 밤 → 📓 일지 한 줄 (데이터는 data/days.js)
+// (일반 script 태그로 index.html 의 순서대로 로드. 최상위 const · function 은 모든 파일이 함께 씀)
+'use strict';
+
+/* ---------- 끼니 ---------- */
+
+function meals() {
+  return Math.floor((state.bars.supply / MEAL) * 2) / 2;
+}
+function mealText(n) {
+  return `${Number.isInteger(n) ? n : n.toFixed(1)}끼`;
+}
+// 오늘 먹을 입: 나 1 + 사람 동료 1씩 (편의점 무리에 합류했으면 무리가 챙김) + 고양이 · 콩이 0.5씩
+function eaters() {
+  const group = state.flags.includes('joinedGroup');
+  const humans = group ? 0 : ['minjae', 'harin'].filter(partyWith).length;
+  const animals = ['cat', 'kongi'].filter(partyWith).length;
+  return 1 + humans + animals * MEALS.animal;
+}
+function daysLeft() {
+  return Math.floor(meals() / eaters());
+}
+function eatMeals(n) {
+  if (n > 0) changeBar('supply', -Math.round(n * MEAL));
+}
+function dayPeriod(step) {
+  if (step && step.deck) return PERIOD_OF[step.deck] || 'home';
+  const f = state.flags;
+  if (f.includes('destStay')) return 'stay';
+  if (!['destGym', 'destRiver', 'destCheckpoint'].some((x) => f.includes(x))) return 'home';
+  return state.lastDeck === 'shelter' ? 'shelter' : 'road';
+}
+const MORNING_LOG = {
+  all: '아침은 다 같이 먹었다.', skip: '아침에 내 몫은 남겨 두었다.', half: '아침은 반 그릇씩 나눠 먹었다.', none: '아침은 다 같이 굶었다.',
+  eat: '아침을 챙겨 먹었다.', scrap: '남은 부스러기를 나눠 먹었다.', save: '아침은 거르고 끼니를 아꼈다.', starve: '먹을 것이 없어 굶었다.',
+};
+
+// 아침에 고를 수 있는 것 (남은 끼니 · 인원에 따라)
+function morningOptions() {
+  const m = meals();
+  const e = eaters();
+  const half = Math.ceil(e) / 2;
+  const opts = [];
+  if (m < 0.5) return [{ id: 'starve', text: '먹을 것이 없다', hint: `오늘은 굶는다 · ❤️ ${MEALS.starveHealth} 🧠 ${MEALS.starveMind}` }];
+  if (e > 1) {
+    if (m >= e) opts.push({ id: 'all', text: '🍚 다 같이 먹는다', hint: `${mealText(e)}를 쓴다 · 모두 든든하다` });
+    if (m >= e - 1) opts.push({ id: 'skip', text: '나는 굶는다', hint: `${mealText(e - 1)} · 내 ❤️ ${MEALS.skipHealth}, 동료가 고마워한다` });
+    if (m >= half) opts.push({ id: 'half', text: '다 같이 반씩 먹는다', hint: `${mealText(half)} · 모두 🧠 ${MEALS.halfMind}` });
+    if (m < half) opts.push({ id: 'scrap', text: '남은 것을 다 같이 나눠 먹는다', hint: `${mealText(m)} · 모두 조금씩, ❤️ -3 🧠 -3` });
+    opts.push({ id: 'none', text: '오늘은 다 같이 굶는다', hint: `끼니를 아끼고 · 내 ❤️ ${MEALS.skipHealth} 🧠 ${MEALS.halfMind}` });
+  } else {
+    if (m >= 1) opts.push({ id: 'eat', text: '🍚 먹는다', hint: `1끼를 쓴다 · ❤️ +${MEALS.fedHealth}` });
+    else opts.push({ id: 'scrap', text: '남은 반 끼를 먹는다', hint: '조금이라도 먹는다 · ❤️ -3' });
+    opts.push({ id: 'save', text: '아껴 둔다 (굶는다)', hint: `끼니를 아끼는 대신 ❤️ ${MEALS.skipHealth}` });
+  }
+  if (!opts.length) opts.push({ id: 'starve', text: '먹을 것이 없다', hint: `오늘은 굶는다 · ❤️ ${MEALS.starveHealth} 🧠 ${MEALS.starveMind}` });
+  return opts;
+}
+// 아침 결과 적용 → { kind, fed }
+function applyMorning(id) {
+  const e = eaters();
+  let fed = true;
+  if (id === 'all') { eatMeals(e); changeBar('health', MEALS.fedHealth); }
+  else if (id === 'skip') { eatMeals(e - 1); changeBar('health', MEALS.skipHealth); addRel({ minjae: partyWith('minjae') ? 1 : 0, harin: partyWith('harin') ? 1 : 0 }); fed = false; }
+  else if (id === 'half') { eatMeals(Math.ceil(e) / 2); changeBar('mind', MEALS.halfMind); }
+  else if (id === 'none') { changeBar('health', MEALS.skipHealth); changeBar('mind', MEALS.halfMind); fed = false; }
+  else if (id === 'eat') { eatMeals(1); changeBar('health', MEALS.fedHealth); }
+  else if (id === 'scrap') { eatMeals(meals()); changeBar('health', -3); if (eaters() > 1) changeBar('mind', MEALS.halfMind); }
+  else if (id === 'save') { changeBar('health', MEALS.skipHealth); fed = false; }
+  else { changeBar('health', MEALS.starveHealth); changeBar('mind', MEALS.starveMind); state.supplyHitZero = true; fed = false; }
+  state.hungerStreak = fed ? 0 : (state.hungerStreak || 0) + 1;
+  state.mornDay = state.day;
+  return { kind: id, fed };
+}
+// 이야기 장면이 있는 날: 자동으로 먹음 (넉넉하면 다 같이, 아니면 나만, 없으면 굶음)
+function autoEat() {
+  const m = meals();
+  const e = eaters();
+  if (m >= e) return applyMorning(e > 1 ? 'all' : 'eat');
+  if (m >= 1) { eatMeals(1); changeBar('health', MEALS.fedHealth); if (e > 1) changeBar('mind', -2); state.hungerStreak = 0; state.mornDay = state.day; return { kind: 'eat', fed: true }; }
+  return applyMorning('starve');
+}
+function morningSay(kind) {
+  const k = { eat: 'all', save: 'none', starve: 'none' }[kind] || kind;
+  const who = ['harin', 'minjae', 'kongi', 'cat'].filter(partyWith);
+  if (!who.length) return '';
+  const id = who[Math.floor(rand() * who.length)];
+  const pool = MORNING_SAY[id][k] || MORNING_SAY[id].all;
+  const line = pool[Math.floor(rand() * pool.length)];
+  return ANIMAL[id] ? line : `<b>${PARTY[id].emoji} ${PARTY[id].name}</b> "${line}"`;
+}
+// 사흘 연속 굶으면 한 번: 함께 있는 동료가 나섬
+function hungerScene() {
+  if (state.hungerSceneDone || (state.hungerStreak || 0) < MEALS.hungerDays) return null;
+  const id = ['harin', 'minjae', 'kongi', 'cat'].find(partyWith) || 'alone';
+  const h = HUNGER_SCENES[id];
+  state.hungerSceneDone = true;
+  state.hungerStreak = 0;
+  applyEffects(h.effects);
+  addMemory(h.log, 8);
+  return h;
+}
+
+/* ---------- 하루의 시작: 빈 날 채우기 · 탐색 단계를 하루로 ---------- */
+
+// renderStep 에서: 처리했으면 true
+function dayFlow(step) {
+  if (state.died || !state.unpacked || ['result', 'ending', 'epilogue'].includes(step.kind)) return false;
+  const target = stepDay(step);
+  if (target == null || target > RESCUE_DAY) return false;
+  document.body.classList.add('in-game'); // 게임 중: 하단 사이트 메뉴 숨김
+  syncParty();
+  if (state.day >= 0 && state.day < target - 1) { renderQuickDay(step); return true; }
+  if (step.kind === 'card') {
+    if (target < state.day || (target === state.day && state.dayDone === state.day)) { next(); return true; }
+    renderDay(step);
+    return true;
+  }
+  return false;
+}
+
+function startDay() {
+  state.dayLog = { morning: '', day: '', night: '' };
+  state.dayLogStart = state.pendingLog.length;
+}
+
+// 하루 (탐색 단계): 아침 → 낮 메뉴
+function renderDay(step) {
+  state.inDay = step;
+  state.lastDeck = step.deck;
+  if (state.day < step.day) { passDay({ autoEat: false }); startDay(); }
+  if (!state.dayLog) startDay();
+  if (state.bars.health <= 0) { die(healthDeathCause()); renderDeath(); return; }
+  if (state.mornDay !== state.day) { renderMorning(step, false); return; }
+  renderDayMenu(step);
+}
+
+// 빈 날: 아침 + 한 줄로 지나감 (다음 단계 날짜의 전날까지 하루씩)
+function renderQuickDay(step) {
+  passDay({ autoEat: false });
+  startDay();
+  if (state.bars.health <= 0) { die(healthDeathCause()); renderDeath(); return; }
+  renderMorning(step, true);
+}
+
+/* ---------- 🌅 아침 ---------- */
+
+function renderMorning(step, quick) {
+  state.time = '아침';
+  state.situation = null;
+  setHud(3);
+  const period = dayPeriod(step);
+  setMood(period === 'road' ? 'unease' : 'lonely');
+  showOnce('morning', '🌅 아침마다 누구를 먹일지 고른다. 🍚 끼니는 사람 1끼, 고양이·콩이 반 끼.');
+  const opts = morningOptions();
+  const e = eaters();
+  const pool = MORNING_LINES[period] || MORNING_LINES.home;
+  showScene(`
+    <div class="day-card morning">
+      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>🌅 아침</span></p>
+      <h2 class="q-text"><span class="q-line">🍚 ${mealText(meals())} 남았다.${e > 1 ? ` 오늘은 ${mealText(e)}가 필요하다.` : ''}</span><span class="q-line">${pool[state.day % pool.length]}</span></h2>
+    </div>
+    <div class="choices" id="choices">
+      ${opts.map((o, i) => `
+        <button class="choice" data-i="${i}"${i === 0 ? ' data-pref="1"' : ''}>
+          <span class="choice-key" aria-hidden="true">${String.fromCharCode(65 + i)}</span>
+          <span class="choice-body"><span>${o.text}</span><span class="choice-why">${esc(o.hint)}</span></span>
+        </button>`).join('')}
+    </div>
+  `, 'daycard', {});
+  clearScenePhoto();
+  $app.querySelectorAll('#choices .choice').forEach((b) => b.addEventListener('click', () => {
+    if (state.locked) return;
+    state.locked = true;
+    b.classList.add('picked');
+    $app.querySelectorAll('#choices .choice').forEach((x) => { x.disabled = true; if (x !== b) x.classList.add('dim'); });
+    const r = applyMorning(opts[Number(b.dataset.i)].id);
+    state.dayLog.morning = MORNING_LOG[r.kind];
+    renderHudInv();
+    const lines = [];
+    const say = morningSay(r.kind);
+    if (say) lines.push(`<p class="party-say">${say}</p>`);
+    const h = hungerScene();
+    if (h) { lines.push(`<p class="choice-result hunger">${esc(h.text)}</p>`); state.dayLog.morning += ` ${h.log}`; }
+    if (state.bars.health <= 0) {
+      die(healthDeathCause());
+      setTimeout(renderDeath, 900);
+      return;
+    }
+    let extra = '';
+    if (quick) {
+      const pool2 = QUICK_DAY_LINES[dayPeriod(step)] || QUICK_DAY_LINES.home;
+      const dayLine = pool2[(state.day + 1) % pool2.length];
+      const night = quietNight();
+      if (!PARTY_ORDER.some(partyWith)) changeBar('mind', 0); // 혼자인 날의 🧠 감소는 하루가 넘어갈 때
+      const journal = `${state.dayLog.morning} ${dayLine}. ${night}`;
+      finishDayLog(journal);
+      extra = `<p class="day-line">☀️ ${dayLine}.</p><p class="day-line">🌙 ${night}</p><p class="day-journal">📓 ${esc(journal)}</p>`;
+    }
+    $app.querySelector('#choices').insertAdjacentHTML('afterend', `${lines.join('')}${extra}
+      <div class="actions"><button class="btn" id="${quick ? 'dayNext' : 'mornNext'}">${quick ? '다음 날 ▶' : '☀️ 오늘 할 일'}</button></div>`);
+    const nb = document.getElementById(quick ? 'dayNext' : 'mornNext');
+    nb.addEventListener('click', () => {
+      state.locked = false;
+      if (quick) { state.inDay = null; state.dayDone = state.day; renderStep(); } else renderDayMenu(step);
+    }, { once: true });
+    revealButton(nb);
+    autoSave(state.steps[state.index]);
+  }));
+}
+
+function quietNight() {
+  const pools = [QUIET_NIGHT.base];
+  ['harin', 'minjae', 'cat', 'kongi'].filter(partyWith).forEach((id) => pools.push(QUIET_NIGHT[id]));
+  const pool = pools[Math.floor(rand() * pools.length)];
+  return pool[Math.floor(rand() * pool.length)];
+}
+
+/* ---------- ☀️ 낮: 오늘 할 일 ---------- */
+
+function talkOptions() {
+  return Object.entries(TALK_PEOPLE).filter(([, p]) => p.when())
+    .map(([id, p]) => ({ id, p, t: TALKS[id][(state.talkIdx || {})[id] || 0] }))
+    .filter((x) => x.t);
+}
+
+function renderDayMenu(step) {
+  state.inDay = step;
+  state.time = '낮';
+  state.locked = false;
+  setHud(3);
+  const d = deckInfo(step.deck);
+  setMood(d.mood);
+  showOnce('daymenu', '☀️ 낮에는 한 가지를 한다. 탐색 · 보강 · 이야기 · 쉬기.');
+  const talks = talkOptions();
+  const n = needState();
+  const items = [
+    { id: 'explore', key: '🔍', text: '탐색한다', hint: '사진 카드에서 갈 곳을 고른다 · 위험할수록 많이 얻는다', star: n.food },
+    { id: 'fortify', key: '🔨', text: '보강한다', hint: '오늘 밤과 다음 습격을 대비한다' },
+    ...talks.map((x) => ({ id: `talk:${x.id}`, key: '💬', text: `${x.p.emoji} ${x.p.name}와 이야기한다`, hint: `${x.t.hint} · 🧠 +5, 사이가 가까워진다`, star: n.mind })),
+    { id: 'rest', key: '😴', text: '쉰다', hint: isWounded() ? '상처가 아문다 · ❤️ · 🧠 회복' : '❤️ · 🧠 회복 · 끼니는 아침에 먹은 만큼', star: n.heal },
+  ];
+  let starred = false;
+  showScene(`
+    <div class="day-card">
+      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>☀️ 낮</span></p>
+      <h2 class="q-text"><span class="q-line">오늘은 무엇을 할까?</span></h2>
+    </div>
+    <div class="choices" id="choices">
+      ${items.map((it, i) => {
+        const star = it.star && !starred ? (starred = true) : false;
+        return `
+        <button class="choice day-act" data-act="${it.id}"${i === 0 ? ' data-pref="1"' : ''}>
+          <span class="choice-key" aria-hidden="true">${it.key}</span>
+          <span class="choice-body"><span>${it.text}</span><span class="choice-why">${star ? NEED_TAG : ''}${esc(it.hint)}</span></span>
+        </button>`;
+      }).join('')}
+    </div>
+  `, 'daycard', { photo: d.image, cap: 0.3 });
+  setScenePhoto(d.image, d.imageFocus);
+  $app.querySelectorAll('.day-act').forEach((b) => b.addEventListener('click', () => {
+    if (state.locked) return;
+    const a = b.dataset.act;
+    if (a === 'explore') renderExplore(step);
+    else if (a === 'fortify') renderFortify(step);
+    else if (a === 'rest') { state.locked = true; doRest(step, 1); }
+    else renderTalk(step, a.slice(5));
+  }));
+}
+
+/* ---------- 🔨 보강 ---------- */
+
+function renderFortify(step) {
+  state.locked = false;
+  showScene(`
+    <div class="day-card">
+      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>🔨 보강</span></p>
+      <h2 class="q-text"><span class="q-line">해가 지기 전에 무엇을 해 둘까?</span></h2>
+    </div>
+    <div class="choices" id="choices">
+      ${FORTIFY.map((f, i) => `
+        <button class="choice" data-i="${i}">
+          <span class="choice-key" aria-hidden="true">${String.fromCharCode(65 + i)}</span>
+          <span class="choice-body"><span>${f.text}</span><span class="choice-why">${esc(f.hint)}</span></span>
+        </button>`).join('')}
+      <button class="choice ex-back-choice" data-i="back"><span class="choice-key" aria-hidden="true">←</span><span class="choice-body"><span>다른 일 하기</span></span></button>
+    </div>
+  `, 'daycard', {});
+  $app.querySelectorAll('#choices .choice').forEach((b) => b.addEventListener('click', () => {
+    if (state.locked) return;
+    if (b.dataset.i === 'back') { renderDayMenu(step); return; }
+    state.locked = true;
+    const f = FORTIFY[Number(b.dataset.i)];
+    b.classList.add('picked');
+    $app.querySelectorAll('#choices .choice').forEach((x) => { x.disabled = true; if (x !== b) x.classList.add('dim'); });
+    applyEffects(f.effects);
+    if (f.id !== 'water') state.fort = { id: f.id, day: state.day };
+    state.dayLog.day = f.log;
+    renderHudInv();
+    nightButton(step, f.result);
+  }));
+}
+// 오늘 보강했는지 (밤 사건 · 습격에 씀)
+function fortToday(id) {
+  return !!state.fort && state.fort.day === state.day && (!id || state.fort.id === id);
+}
+
+/* ---------- 💬 이야기 ---------- */
+
+function renderTalk(step, id) {
+  state.locked = false;
+  const p = TALK_PEOPLE[id];
+  const idx = (state.talkIdx || {})[id] || 0;
+  const t = TALKS[id][idx];
+  showScene(`
+    <div class="day-card">
+      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>💬 ${p.name}</span></p>
+      <h2 class="q-text">${t.lines.map((l) => `<span class="q-line">${l}</span>`).join('')}</h2>
+    </div>
+    <div class="choices" id="choices">
+      ${t.choices.map((c, i) => `
+        <button class="choice" data-i="${i}">
+          <span class="choice-key" aria-hidden="true">${String.fromCharCode(65 + i)}</span>
+          <span class="choice-body"><span>${c.text}</span></span>
+        </button>`).join('')}
+    </div>
+  `, 'daycard', {});
+  $app.querySelectorAll('#choices .choice').forEach((b) => b.addEventListener('click', () => {
+    if (state.locked) return;
+    state.locked = true;
+    const c = t.choices[Number(b.dataset.i)];
+    b.classList.add('picked');
+    $app.querySelectorAll('#choices .choice').forEach((x) => { x.disabled = true; if (x !== b) x.classList.add('dim'); });
+    state.talkIdx = { ...(state.talkIdx || {}), [id]: idx + 1 };
+    addTo(state.flags, t.flag);
+    if (REL[id]) addRel({ [id]: 1 });
+    changeBar('mind', 5);
+    addMemory(t.echo, 5);
+    state.dayLog.day = `${p.name}${topicAnd(p.name)} 오래 이야기했고`;
+    renderHudInv();
+    nightButton(step, c.result);
+  }));
+}
+function topicAnd(word) {
+  const ch = word.charCodeAt(word.length - 1);
+  return ch >= 0xac00 && ch <= 0xd7a3 && (ch - 0xac00) % 28 !== 0 ? '과' : '와';
+}
+
+// 낮 일의 결과 + [🌙 밤으로]
+function nightButton(step, text) {
+  showChoiceResult(esc(text));
+  const box = document.getElementById('choices');
+  box.parentNode.insertAdjacentHTML('beforeend', '<div class="actions"><button class="btn" id="cardNext">🌙 밤으로</button></div>');
+  const b = document.getElementById('cardNext');
+  b.addEventListener('click', () => afterExplore(step), { once: true });
+  revealButton(b);
+}
+
+/* ---------- 🌙 밤 끝 · 📓 일지 한 줄 ---------- */
+
+function finishDayLog(line) {
+  if (state.dayLogStart != null) state.pendingLog.length = Math.min(state.pendingLog.length, state.dayLogStart);
+  cardLog(line);
+  state.dayLog = null;
+  state.dayLogStart = null;
+}
+
+function dayEnd(step, card) {
+  state.time = '밤';
+  setHud(3);
+  setMood('lonely');
+  const quiet = card ? '' : quietNight();
+  const night = card ? (card.raid ? '밤에는 문이 덜컹거렸다.' : '밤에는 잠을 설쳤다.') : quiet;
+  const log = state.dayLog || { morning: '', day: '' };
+  const journal = [log.morning, log.day ? `${log.day} ${night}` : night].filter(Boolean).join(' ');
+  finishDayLog(journal);
+  showScene(`
+    <div class="day-card">
+      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>🌙 밤</span></p>
+      ${quiet ? `<h2 class="q-text"><span class="q-line">${quiet}</span></h2>` : ''}
+      <p class="day-journal">📓 ${esc(journal)}</p>
+    </div>
+    <div class="actions"><button class="btn" id="dayNext">다음 날 ▶</button></div>
+  `, 'daycard', {});
+  clearScenePhoto();
+  const b = document.getElementById('dayNext');
+  b.addEventListener('click', () => { state.inDay = null; state.dayDone = state.day; next(); }, { once: true });
+  revealButton(b);
+  autoSave(step);
+}
+
+/* ---------- 결말 일지 · 에필로그에 대화가 돌아옴 ---------- */
+
+function talkEchoLines() {
+  return Object.keys(TALKS).map((id) => {
+    const n = (state.talkIdx || {})[id] || 0;
+    return n ? TALKS[id][n - 1].echo : null;
+  }).filter(Boolean);
+}
+(function wrapEndingLines() {
+  const rel = relationJournalLines;
+  relationJournalLines = function relationJournalLinesWithTalks() {
+    return [...rel(), ...talkEchoLines().slice(0, 2)];
+  };
+  const ep = companionEpilogue;
+  companionEpilogue = function companionEpilogueWithTalks(id) {
+    const out = ep(id);
+    const m = (state.talkIdx || {}).minjae || 0;
+    const h = (state.talkIdx || {}).harin || 0;
+    if (m >= 5 && partyStatus('minjae') && partyStatus('minjae') !== 'gone') out.push('민재는 서연이의 운동회에 갔다. 맨 앞줄에서, 꼴찌로 들어오는 딸에게 제일 크게 손뼉을 쳤다고 했다.');
+    if (h >= 5 && partyStatus('harin') && partyStatus('harin') !== 'gone') out.push('하린이 엄마의 떡볶이는 정말 하나도 맵지 않았다. 새끼손가락 약속을 지켰다.');
+    if ((state.talkIdx || {}).kang >= 3) out.push('강 사장은 대구에서 손주를 처음 안았다. 편의점 이야기는 하지 않았다고 했다.');
+    return out;
+  };
+})();

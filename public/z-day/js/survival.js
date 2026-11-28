@@ -8,7 +8,7 @@
 function changeBar(key, delta, opts = {}) {
   if (!delta) return;
   const before = state.bars[key];
-  const after = clamp(before + delta);
+  const after = key === 'supply' ? Math.max(0, Math.min(SUPPLY_MAX, before + delta)) : clamp(before + delta);
   state.bars[key] = after;
   if (key === 'supply' && after === 0 && state.unpacked) state.supplyHitZero = true;
   if (key === 'mind' && after === 0 && before > 0) state.panicPending = true;
@@ -27,19 +27,13 @@ function snapshotBars() {
 }
 
 // 하루가 지날 때: 🥫이 이미 0이면 ❤️ -12, 아니면 🥫 -5 · 🧠 -4 (무리와 함께면 -3 · -2)
-function passDay() {
+// opts.autoEat: false 면 아침 화면에서 직접 고름 (js/days.js). 이야기 장면이 있는 날은 자동으로 먹음
+function passDay(opts = {}) {
   state.day += 1;
   if (state.unpacked) {
-    const group = state.flags.includes('joinedGroup');
-    if (state.bars.supply <= 0) {
-      changeBar('health', -SURVIVAL.starveHealth);
-      state.supplyHitZero = true;
-    } else {
-      const long = state.flags.includes('destGym') || state.flags.includes('destStay'); // 긴 경로는 조금 덜 줄어듦
-      const early = state.day <= 5 && !state.flags.includes('lateStart') && !['destGym', 'destRiver', 'destCheckpoint', 'destStay'].some((f) => state.flags.includes(f));
-      changeBar('supply', -(group ? SURVIVAL.dailySupplyGroup : early ? SURVIVAL.dailySupplyEarly : long ? SURVIVAL.dailySupplyLong : SURVIVAL.dailySupply));
-    }
-    changeBar('mind', -(group ? SURVIVAL.dailyMindGroup : SURVIVAL.dailyMind));
+    if (opts.autoEat !== false) autoEat();
+    // 정신력: 매일 고정 감소 대신 혼자일 때만 조금 (굶주림 · 위험 · 이야기 · 쉬기가 따로 움직임)
+    if (!PARTY_ORDER.some(partyWith) && !state.flags.includes('joinedGroup')) changeBar('mind', MEALS.aloneMind);
     // 이틀 더 버틴 날: 물 없이 버틴 대가
     if (state.flags.includes('lateStart') && DECISION.lateStay.days.includes(state.day)) {
       Object.entries(DECISION.lateStay.effects).forEach(([k, v]) => changeBar(k, v));
@@ -64,7 +58,7 @@ function advanceTo(day) {
 
 // ❤️ 0 → 사망. 🥫이 0인 상태였으면 굶주림, 아니면 탈진
 function healthDeathCause() {
-  return state.bars.supply <= 0 ? 'starvation' : 'exhaustion';
+  return meals() < 1 ? 'starvation' : 'exhaustion';
 }
 
 /* ---------- 짐 풀기 (15층 계단 직후) ---------- */
@@ -205,6 +199,7 @@ function renderCard(step, forced) { // forced: 밤 사건 카드 (js/explore.js)
     cardText = ['노인이 그려 준 길을 따라 걸었다.', ...toList(card.text)];
   }
   const choices = card.choices.map(resolve);
+  state.curCard = card;
   setNeedBest(choices);
   showScene(`
     <div class="day-card">
@@ -264,7 +259,8 @@ function onCardChoose(choice, btn, forced) {
 
   if (choice.game) { // 밤 습격: 고르자마자 미니게임 (고양이 · 콩이가 먼저 깨워 주면 조금 쉬움)
     applyEffects(choice.effects);
-    playCardGame({ ...choice.game, harder: (choice.game.harder || 1) * (petWakes() ? 0.8 : 1) }, finish);
+    const fort = fortToday('barricade') ? 0.75 : fortToday() ? 0.9 : state.curCard && state.curCard.raid ? 1.15 : 1; // 낮에 보강했으면 쉬움, 안 했으면 습격이 어려움
+    playCardGame({ ...choice.game, harder: (choice.game.harder || 1) * (petWakes() ? 0.8 : 1) * fort }, finish);
     return;
   }
   if (!choice.roll) {
@@ -313,8 +309,12 @@ function playCardGame(game, finish) {
     gainItems(out.addItem);
     let text = finish(out);
     // 위험한 순간의 실패: 처음엔 중상, 이미 중상이면 사망 (game.danger 가 없으면 미니게임 종류로 사인)
-    if (!won) {
+    const raid = state.curCard && state.curCard.raid;
+    if (won && raid && fortToday('barricade')) text = `${FORT_LINES.held} ${text}`;
+    if (!won && raid && fortToday('trap')) text = `${text} ${FORT_LINES.trap}`; // 깡통 함정: 먼저 깨서 중상은 피함
+    else if (!won) {
       const d = game.danger || { cause: GAME_DANGER[game.type] || 'chase' };
+      if (raid && !state.fort) text = `${text} ${FORT_LINES.none}`;
       text = dangerFail(d) ? `${text} 💀 ${deathFinalText(d.cause)}` : `${text} ${WOUND.text}`;
     }
     if (document.getElementById('choices')) showCardResult(text, won ? 'fled' : false);
@@ -327,7 +327,7 @@ function showCardResult(text, ok) {
   document.getElementById('choices').parentNode.insertAdjacentHTML('beforeend',
     `<div class="actions"><button class="btn" id="cardNext">${TEXT.next}</button></div>`);
   const b = document.getElementById('cardNext');
-  b.addEventListener('click', () => (state.died ? renderDeath() : next()));
+  b.addEventListener('click', () => (state.died ? renderDeath() : state.inDay ? dayEnd(state.inDay, state.curCard) : next()));
   b.focus({ preventScroll: true });
   revealButton(b);
 }
