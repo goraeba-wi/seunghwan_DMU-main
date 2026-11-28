@@ -30,6 +30,7 @@ function snapshotBars() {
 // opts.autoEat: false 면 아침 화면에서 직접 고름 (js/days.js). 이야기 장면이 있는 날은 자동으로 먹음
 function passDay(opts = {}) {
   state.day += 1;
+  const hp0 = state.bars.health;
   if (state.unpacked) {
     if (opts.autoEat !== false) autoEat();
     // 정신력: 매일 고정 감소 대신 혼자일 때만 조금 (굶주림 · 위험 · 이야기 · 쉬기가 따로 움직임)
@@ -44,6 +45,9 @@ function passDay(opts = {}) {
       changeBar('health', WOUND.bleed);
       if (state.day - (state.woundDay || 0) >= WOUND.days) removeFrom(state.status, 'wounded');
     }
+    // 굶주림 · 덧난 상처로 저절로 쓰러지기 전에는 꼭 한 번 경고 (건강 5 에서 멈춤. 다시 30 위로 회복하면 경고도 다시)
+    if (hp0 > 0 && state.bars.health <= 0 && !state.brinkWarned) { state.bars.health = 5; state.brinkWarned = true; state.brinkNote = true; }
+    if (state.bars.health > 30) state.brinkWarned = false;
   }
   state.history[state.day] = snapshotBars();
 }

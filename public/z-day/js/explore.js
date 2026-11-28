@@ -87,7 +87,14 @@ $hudParty.addEventListener('click', (e) => {
   const id = b.dataset.p;
   const p = PARTY[id];
   const st = partyStatus(id);
-  toast(`${p.name} · ${PARTY_STATUS[st]}\n도움: ${p.perk}\n비용: ${p.cost}`);
+  const msg = `${p.name} · ${PARTY_STATUS[st]}\n도움: ${p.perk}\n비용: ${p.cost}`;
+  if (!REL[id]) { toast(msg); return; }
+  // 관계 하트 (민재 5칸 · 하린이 3칸): 숨겨져 있던 마음을 동료 정보에 보여 줌
+  const broken = id === 'minjae' && state.flags.includes('leftFriend');
+  const v = broken ? 0 : relOf(id);
+  const hearts = [...Array(REL[id].max)].map((_, i) => heartIco(i < v ? 'full' : 'empty')).join('');
+  toast(msg);
+  $toast.insertAdjacentHTML('beforeend', `<span class="toast-rel" aria-label="${p.name}의 마음 ${v}/${REL[id].max}">마음 ${hearts}</span>`);
 });
 
 function renderParty() {
@@ -528,6 +535,7 @@ function exploreResult(step, text, ok, notes, harinLeft) {
   const react = who.length ? who[Math.floor(rand() * who.length)] : null;
   const sayLine = react ? PARTY_REACT[react][mood][Math.floor(rand() * PARTY_REACT[react][mood].length)] : '';
   const title = loc ? `${loc.name}에서 돌아왔다` : stripEmoji(step.restTitle || '쉬었다');
+  const nightActs = nightActionsHtml(step);
   showScene(`
     <div class="day-card ex-result">
       <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>${loc ? '탐색' : '휴식'}</span></p>
@@ -540,7 +548,7 @@ function exploreResult(step, text, ok, notes, harinLeft) {
       ${extra.map((n) => `<p class="party-note${n.startsWith('💀') || n.startsWith('🤕') ? ' danger' : ''}">${esc(stripEmoji(n))}</p>`).join('')}
       ${sayLine && !state.died ? (ANIMAL[react] ? `<p class="party-say animal">${esc(stripEmoji(sayLine))}</p>` : `<p class="party-say"><b>${PARTY[react].name}</b> "${esc(sayLine)}"</p>`) : ''}
     </div>
-    <div class="actions"><button class="btn" id="cardNext">${TEXT.next}</button></div>
+    ${nightActs.html}
   `, 'daycard ex-result-screen', loc ? { photo: loc.image, cap: 0.34 } : {});
   if (loc) setScenePhoto(loc.image, loc.imageFocus); else clearScenePhoto();
   const b = document.getElementById('cardNext');
@@ -551,6 +559,14 @@ function exploreResult(step, text, ok, notes, harinLeft) {
 // 탐색 뒤 밤: 가끔 이야기 카드 하나 (길 시기에 아직 개를 못 만났으면 개가 먼저)
 function afterExplore(step) {
   if (state.died) { next(); return; }
+  const card = nightCard(step);
+  if (!card) { dayEnd(step, null); return; }
+  state.locked = false;
+  renderCard(step, card);
+}
+// 오늘 밤: 사건 카드 하나 또는 null (조용한 밤). 고른 카드는 쓴 것으로 표시
+function nightCard(step) {
+  if (state.nightPick && state.nightPick.day === state.day) return state.nightPick.card;
   const period = PERIOD_OF[step.deck] || 'home';
   const group = state.flags.includes('joinedGroup');
   const ids = (NIGHT_EVENTS[period] || NIGHT_EVENTS.home).filter((id) => !state.usedCards.includes(id));
@@ -562,18 +578,26 @@ function afterExplore(step) {
   const radio = pool.find((c) => c.id === 'wallRadio');
   const raid = pool.filter((c) => c.raid);
   // 같은 종류의 화면이 세 번 이어지지 않게: 탐색이 두 번 연달아 이어졌으면 밤 사건이나 짧은 장면을 꼭 끼움
-  const force = (state.exStreak || 0) >= 1;
+  const force = (state.exStreak || 0) >= 2;
   if (dog && rand() < EXPLORE.dogChance) card = dog;
   else if (raid.length && rand() < EXPLORE.raidChance) card = raid[Math.floor(rand() * raid.length)];
   else if (cat && rand() < 0.5) card = cat;
   else if (radio && rand() < 0.5) card = radio;
   else if (pool.length && rand() < EXPLORE.nightChance) card = pool[Math.floor(rand() * pool.length)];
   if (!card && force) card = pool.length ? pool[Math.floor(rand() * pool.length)] : INTERLUDES.find((c) => !state.usedCards.includes(c.id) && meets(c.when));
-  if (!card) { state.exStreak = (state.exStreak || 0) + 1; dayEnd(step, null); return; }
-  state.exStreak = 0;
-  state.usedCards.push(card.id);
-  state.locked = false;
-  renderCard(step, card);
+  if (!card) state.exStreak = (state.exStreak || 0) + 1;
+  else { state.exStreak = 0; state.usedCards.push(card.id); }
+  state.nightPick = { day: state.day, card };
+  return card;
+}
+// 낮 결과 화면 아래: 조용한 밤이면 한 줄 + [다음 날] (밤 화면을 따로 띄우지 않음), 사건이 있으면 [밤으로]
+function nightActionsHtml(step) {
+  if (state.died || !state.inDay) return { html: `<div class="actions"><button class="btn" id="cardNext">${TEXT.next}</button></div>`, quiet: false };
+  const card = nightCard(step);
+  if (card) return { html: '<div class="actions"><button class="btn" id="cardNext">밤으로</button></div>', quiet: false };
+  const line = quietNight();
+  state.quietLine = line;
+  return { html: `<p class="day-line night-line">${ico('moon')}${esc(line)}</p><div class="actions"><button class="btn" id="cardNext">다음 날</button></div>`, quiet: true };
 }
 
 // "이틀이 흘렀다" 같은 자동 경과에 붙는 이유 한 줄 (최대 3일)

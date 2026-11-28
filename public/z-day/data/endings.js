@@ -349,10 +349,14 @@ const ROADS_NOT_TAKEN = [
   { when: () => !state.flags.includes('knowsCheckpoint'), endings: ['camp', 'petLeft'], text: '🔒 정문의 군인에게 한마디라도 건넸다면…' },
   { when: () => !state.flags.includes('neighborBond'), endings: ['ourTown', 'lastBarricade', 'alone15'], text: '🔒 이웃과 손을 잡았다면…' },
   { when: () => state.flags.includes('ignoredKid'), endings: ['nextHeli'], text: '🔒 그날 하린이의 문을 열었다면…' },
+  // 진엔딩(다음 헬기)의 관계 조건: 민재의 마음 하트 4칸 · 마지막 날 정신력
+  { when: () => !state.flags.includes('ignoredKid') && relOf('minjae') < 4, endings: ['nextHeli'], text: '🔒 민재의 마음이 하트 네 칸까지 쌓였다면… (이야기하고, 곁을 지키면 쌓인다)' },
+  { when: () => relOf('minjae') >= 4 && state.flags.includes('helpedKid') && state.bars.mind < 50, endings: ['nextHeli'], text: '🔒 마지막 날까지 마음이 무너지지 않았다면…' },
 ];
-function roadNotTaken(dex) {
-  const r = ROADS_NOT_TAKEN.find((x) => x.when() && x.endings.some((id) => !dex.found[id]));
-  return r ? r.text : null;
+// 결과 화면 "다른 결말의 실마리": 최대 두 줄
+function roadNotTaken(dex, max = 2) {
+  const list = ROADS_NOT_TAKEN.filter((x) => x.when() && x.endings.some((id) => !dex.found[id])).slice(0, max).map((x) => x.text);
+  return list.length ? list : null;
 }
 
 /* ---------- 부산의 엄마 (P4 답장 repliedMom) ----------

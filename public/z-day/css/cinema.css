@@ -366,3 +366,24 @@ body.calm-fx .choice { animation: none !important; }
 .unpack-row span .ico { width: 16px; height: 16px; vertical-align: -2px; }
 .event-icon .ico { width: 54px; height: 54px; color: var(--danger); }
 .choice.locked .choice-note { color: var(--danger) !important; }
+/* ---------- 짧고 선명하게 ---------- */
+/* 건너뛴 날 · 자동 아침 · 굶주림 경고: 새 화면 맨 위 한 줄 */
+.top-notes { display: grid; gap: 6px; margin: 0 0 10px; }
+.top-note { margin: 0; padding: 8px 12px; border-left: 2px solid var(--line-2); background: rgba(255, 255, 255, 0.04); font: 500 14px/1.5 var(--font-body); color: var(--ink-2); }
+.top-note b { color: var(--ink); font-weight: 650; margin-right: 6px; }
+.top-note .ico { width: 15px; height: 15px; vertical-align: -2px; margin-right: 6px; }
+.top-note .warn, .top-note.brink b { color: var(--danger); }
+.top-note.brink, .brink-warn { border-left-color: var(--danger); background: rgba(224, 87, 79, 0.10); color: var(--ink); }
+.brink-warn { margin: 0 0 10px; padding: 8px 12px; border-left: 2px solid var(--danger); font: 500 14px/1.5 var(--font-body); }
+.brink-warn b { color: var(--danger); }
+.brink-warn .ico { width: 15px; height: 15px; vertical-align: -2px; margin-right: 6px; color: var(--danger); }
+.night-line .ico { width: 15px; height: 15px; vertical-align: -2px; margin-right: 6px; }
+/* 짐 싸기: 물건 테두리 깜빡임 (설명 카드 뒤 · 시작 4초), 먹을 것은 끝까지 옅은 테두리 */
+.spot.blink:not(.packed) { animation: spot-blink 0.9s ease-in-out infinite; }
+.spot.food:not(.packed):not(.blink) { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55); }
+@keyframes spot-blink { 0%, 100% { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25); } 50% { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.95), 0 0 18px 4px rgba(255, 255, 255, 0.35); } }
+@media (prefers-reduced-motion: reduce) { .spot.blink:not(.packed) { animation: none; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.8); } }
+.toast-rel { display: flex; align-items: center; gap: 3px; margin-top: 6px; font-size: 13px; }
+.toast-rel .ico { width: 15px; height: 15px; color: var(--danger); }
+.toast-rel .heart.empty { color: currentColor; opacity: 0.35; }
+.rel-clue-title { margin: 12px 0 4px; font: 600 13px/1.4 var(--font-body); color: var(--ink-2); }

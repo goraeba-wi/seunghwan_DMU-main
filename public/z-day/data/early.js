@@ -16,10 +16,9 @@ STEP1_QUESTIONS[0].minigame = {
 const GATE = {
   day: 0, time: '오전 7시 10분', image: 'gate', imageFocus: '50% 45%', place: 'gate', mood: 'unease',
   text: [
-    '1층 로비를 뛰쳐나가 정문에 닿았을 때, 버스는 이미 큰길 끝으로 멀어지고 있었다.',
-    '정문엔 차단기 대신 철조망이 쳐져 있다. 군인들이 총을 고쳐 잡는다.',
-    '[확성기] 이 단지는 감염 의심 구역으로 봉쇄되었습니다. 주민 여러분은 즉시 귀가하십시오.',
-    '뒤에서 누군가 소리친다. "누가 물렸대! 위층 사람이래!"',
+    '정문에 닿았을 때, 버스는 이미 큰길 끝으로 멀어지고 있었다.',
+    '정문엔 철조망이 쳐져 있고, 군인들이 총을 고쳐 잡는다. "감염 의심 구역입니다. 즉시 귀가하십시오."',
+    '뒤에서 누군가 소리친다. "누가 물렸대!"',
   ],
   choices: [
     {
@@ -28,7 +27,7 @@ const GATE = {
         stat: '협동', min: 55,
         success: {
           effects: { coop: 5 }, addItem: 'can',
-          resultText: '젊은 병사가 주위를 살피더니, 철조망 너머로 통조림 하나를 밀어 줬다. "꼭 버티세요. 남쪽 고가 너머에 검문소가 있어요."',
+          resultText: '젊은 병사가 철조망 너머로 통조림 하나를 밀어 줬다. "남쪽 고가 너머에 검문소가 있어요."',
         },
         fail: {
           effects: { mind: -8, calm: -10 },
@@ -43,7 +42,7 @@ const GATE = {
         success: {
           effects: { judgment: 10, mind: -5 }, setsFlag: ['sawOutside', 'knowsCheckpoint'],
           addItemPick: ['flashlight', 'bat', 'firstAid'], // 가지고 있지 않은 것 하나 (시드)
-          resultText: '틈을 빠져나가 큰길에 섰다. 버스는 이미 보이지 않았다. 길 끝에서 무리가 몰려왔다. 군인들이 뒷걸음질 치며 소리쳤다. \'들어가!\' 돌아오는 길, 버려진 경찰차 트렁크에서 무언가를 집어 들었다.',
+          resultText: '틈을 빠져나가 큰길에 섰다. 길 끝에서 무리가 몰려와 다시 뛰어 들어왔다. 오는 길에 버려진 경찰차 트렁크에서 무언가를 집어 들었다.',
         },
         fail: {
           effects: { health: -20 },

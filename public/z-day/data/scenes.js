@@ -93,7 +93,7 @@ const STEP1_QUESTIONS = [
     day: -1, time: '밤 11시 50분', image: 'p4', imageFocus: '55% 35%', place: 'home', mood: 'daily',
     text: [
       '내일 출근 가방을 챙긴다.',
-      '뉴스 앵커가 말한다. "원인 불명의 발열 환자가 전국에서 늘고 있습니다. 정부는 과도한 불안을 자제해 달라고 당부했습니다."',
+      '뉴스 앵커: "원인 불명의 발열 환자가 늘고 있습니다. 과도한 불안은 자제해 주십시오."',
       '아파트 단톡방에는 마스크를 어디서 샀냐는 얘기만 올라온다.',
       '당신의 가방에는 늘 이게 들어 있다.',
     ],
@@ -145,15 +145,16 @@ const PACKING = {
   slots: 5,
   items: ['ramen', 'water', 'flashlight', 'radio', 'toolbox', 'firstAid', 'powerbank', 'bat', 'cat', 'gameConsole'],
   goButton: '출발',
+  blinkMs: 4000, // 시작 뒤 이 시간 동안 물건 테두리가 깜빡임 (먹을 것은 끝까지 옅게 표시)
 };
 
 // 짐 풀기 (15층 계단 직후, 계단은 data/early.js 의 STAIRS): 가방 속 음식 → 🥫 식량 (값은 FOOD_SUPPLY, HOME_SUPPLY)
 const UNPACK = {
   day: 0, time: '오전 8시', image: 'robbed', imageFocus: '50% 55%', place: 'home', mood: 'unease',
   title: '부엌에 짐을 풀었다.',
-  homeLabel: '부엌 바닥의 부스러기',
-  note: '부엌 바닥에 흩어진 라면 부스러기까지 쓸어 담았다. 가방 속 먹을 것을 찬장에 옮겼다. 이제 먹을 것은 밥그릇 수로 관리한다.',
-  noteEmpty: '부엌 바닥에 흩어진 라면 부스러기까지 쓸어 담았다. 챙겨 온 먹을 것은 없다. 이제 먹을 것은 밥그릇 수로 관리한다.',
+  homeLabel: '찬장 깊숙이 남은 것',
+  note: '도둑이 놓친 찬장 맨 안쪽에 통조림과 라면이 조금 남아 있었다. 가방 속 먹을 것도 찬장에 옮겼다. 이제 먹을 것은 밥그릇 수로 센다.',
+  noteEmpty: '도둑이 놓친 찬장 맨 안쪽에 통조림과 라면이 조금 남아 있었다. 챙겨 온 먹을 것은 없다. 이제 먹을 것은 밥그릇 수로 센다.',
 };
 
 // P4 다음: 엄마의 문자 (짧은 장면. 사진 p4)
@@ -176,7 +177,7 @@ const MOM_SCENE = {
 const ROBBED_SCENE = {
   day: 0, time: '오전 7시 50분', image: 'robbed', imageFocus: '50% 55%', place: 'home', mood: 'dread', photoDim: true,
   text: [
-    '15층에 올라서니 현관문이 열려 있었다. 누군가 집을 뒤지고 갔다. 가방에 넣은 것 말고는 아무것도 남아 있지 않았다.',
+    '15층에 올라서니 현관문이 열려 있었다. 누군가 집을 뒤지고 갔다. 가방에 넣은 것 말고는 거의 남아 있지 않았다.',
     { when: { not: { items: ['cat'] } }, text: '소파 위에 있던 고양이도 보이지 않았다. 열린 문으로 나간 것 같았다.' },
   ],
   choices: [
@@ -266,8 +267,7 @@ const STEP3_SITUATIONS = [
     text: [
       '작게, 조심스럽게 문을 두드리는 소리. 1503호 하린이다.',
       '"엄마가 병원에 간다고 했는데… 안 와요. 배고파요."',
-      '하린이 엄마는 대학병원 간호사다.',
-      { when: { atLeast: { supply: 31 } }, text: '가방에서 옮겨 둔 라면이 아직 남아 있다. 하지만 언제까지 버틸지 모른다.' },
+      { when: { atLeast: { supply: 31 } }, text: '찬장에 라면이 아직 남아 있다. 언제까지 버틸지는 모른다.' },
       { when: { below: { supply: 31 } }, text: '찬장은 이미 텅 비어 가고 있다.' },
     ],
     choices: [
@@ -331,12 +331,11 @@ const STEP3_SITUATIONS = [
   {
     day: 5, time: '오전 9시', image: 'escape', place: 'street', mood: 'chase',
     text: [
-      '아파트 정문을 나섰다. 철조망은 반쯤 쓰러져 있고, 큰길에는 멈춘 차들이 늘어서 있다.',
-      '어디로 갈지는 큰길 사거리에서 정하기로 했다.',
-      { when: { flags: ['helpedKid'], not: { flags: ['harinParty'] } }, text: '하린이는 1301호 가족이 함께 데려가기로 했다. 체육관 대피소로 간다고 했다.' },
+      '아파트 정문을 나섰다. 철조망은 반쯤 쓰러져 있다. 어디로 갈지는 큰길 사거리에서 정한다.',
+      { when: { flags: ['helpedKid'], not: { flags: ['harinParty'] } }, text: '하린이는 1301호 가족과 체육관 대피소로 간다.' },
       { when: { flags: ['harinSent'] }, text: '하린이는 1301호 가족과 먼저 체육관으로 떠났다.' },
       { when: { flags: ['withHarin'] }, text: '하린이가 내 가방 끈을 붙잡고 따라나선다.' },
-      { when: { flags: ['sharedKid'] }, text: '복도에서 1301호 가족을 따라가는 하린이와 마주쳤다. 라면 반 그릇 값이라며 사탕 하나를 쥐여 줬다.' },
+      { when: { flags: ['sharedKid'] }, text: '1301호 가족을 따라가던 하린이가 라면 값이라며 사탕 하나를 쥐여 줬다.' },
     ],
     // 떠날 결심에서 이틀 더 버티면 D+7 에 떠남
     lateDay: 7,
@@ -345,10 +344,10 @@ const STEP3_SITUATIONS = [
       text: [
         '사흘 전 전기가 끊겼다. 물 없이 이틀을 더 버텼다. 더는 안 된다.',
         '아파트 정문을 나섰다. 어디로 갈지는 큰길 사거리에서 정하기로 했다.',
-        { when: { flags: ['helpedKid'], not: { flags: ['harinParty'] } }, text: '하린이는 1301호 가족이 함께 데려가기로 했다. 체육관 대피소로 간다고 했다.' },
+        { when: { flags: ['helpedKid'], not: { flags: ['harinParty'] } }, text: '하린이는 1301호 가족과 체육관 대피소로 간다.' },
       { when: { flags: ['harinSent'] }, text: '하린이는 1301호 가족과 먼저 체육관으로 떠났다.' },
       { when: { flags: ['withHarin'] }, text: '하린이가 내 가방 끈을 붙잡고 따라나선다.' },
-      { when: { flags: ['sharedKid'] }, text: '복도에서 1301호 가족을 따라가는 하린이와 마주쳤다. 라면 반 그릇 값이라며 사탕 하나를 쥐여 줬다.' },
+      { when: { flags: ['sharedKid'] }, text: '1301호 가족을 따라가던 하린이가 라면 값이라며 사탕 하나를 쥐여 줬다.' },
       ],
     }],
     choices: [
@@ -377,14 +376,12 @@ const STEP3_SITUATIONS = [
     day: 8, time: '오후 6시', image: 'store', place: 'store', mood: 'warm',
     text: [
       '셔터가 반쯤 내려진 편의점. 안에 생존자 일곱 명이 있다.',
-      '리더인 편의점 사장 강 씨가 팔짱을 낀다. "여긴 공짜 없어. 쓸모를 증명해."',
-      '구석에서 낯익은 얼굴이 손을 든다. 민재다.',
-      '\'여기 우리 동네잖아. 회식 날 왔던 데. 기억나?\' 그제야 골목이 눈에 익었다.',
+      '편의점 사장 강 씨가 팔짱을 낀다. "여긴 공짜 없어. 쓸모를 증명해."',
+      '구석에서 민재가 손을 든다. "회식 날 왔던 우리 동네잖아. 기억나?"',
       { when: { flags: ['reporter'] }, text: '무리 속에 1402호 아주머니가 있다. 당신을 똑바로 쳐다본다.', effects: { coop: -10 } },
       { when: { flags: ['withHarin'] }, text: '하린이가 내 뒤에 숨어 손을 꼭 잡는다.' },
       { when: { flags: ['withKongi'] }, text: '콩이가 낮게 으르렁거리자 강 사장이 한 발 물러섰다. "개는 밖에 묶어 둬."' },
-      { when: { flags: ['ignoredKid'] }, text: '무리 속에 같은 아파트 13층 아주머니가 있다. 아주머니가 강 사장에게 무언가 속삭인다.' },
-      { when: { flags: ['ignoredKid'] }, text: '강 사장이 눈을 가늘게 뜬다. "그 아파트에서 애 하나 문 안 열어 줬다던데… 혹시 당신이야?"' },
+      { when: { flags: ['ignoredKid'] }, text: '13층 아주머니의 귓속말을 들은 강 사장이 눈을 가늘게 뜬다. "애 하나 문 안 열어 줬다던 사람, 당신이야?"' },
     ],
     choices: [
       {
@@ -419,7 +416,6 @@ const STEP3_SITUATIONS = [
       { when: { flags: ['joinedGroup'] }, text: '무리 사람들이 수군거리기 시작했다.' },
       { when: { flags: ['withHarin'] }, text: '하린이가 민재 아저씨 이마에 젖은 수건을 얹어 주었다.' },
       { when: { not: { flags: ['joinedGroup'] } }, text: '둘뿐인 빈 사무실에, 기침 소리만 울린다.' },
-      '발표 날 들었던 말이 떠오른다. "요즘 감기 진짜 독하다더라…"',
     ],
     choices: [
       {
@@ -452,19 +448,19 @@ const STEP3_SITUATIONS = [
     },
     text: [
       '체육관이 보인다. 옥상에 헬기 착륙 표시가 그려져 있다. 남은 거리 200m.',
-      '그때 골목에서 좀비들이 쏟아져 나온다. 찢어진 출근복, 한쪽으로 꺾인 목. 수십 개의 발이 아스팔트를 끈다.',
+      '그때 골목에서 찢어진 출근복들이 쏟아져 나온다.',
       '민재가 넘어졌다. 발목이 이상한 방향으로 꺾였다.',
       { when: { flags: ['joinedGroup'] }, text: '강 사장 무리가 반대편 건물에서 냄비를 두드리며 시선을 끈다.' },
       { when: { flags: ['withHarin'] }, text: '하린이가 내 옷자락을 꽉 쥔다.' },
-      { when: { flags: ['withKongi'] }, text: '콩이가 이빨을 드러내며 으르렁거린다. 여기서 머뭇거리면 콩이까지 위험하다.' },
+      { when: { flags: ['withKongi'] }, text: '콩이가 이빨을 드러낸다. 머뭇거리면 콩이까지 위험하다.' },
     ],
     variants: [{
       when: { flags: ['leftFriend'] },
       text: [
-        '혼자 체육관 앞에 섰다. 남은 거리 200m. 그때 골목에서 좀비들이 쏟아져 나온다. 하얗게 탁한 눈들이 일제히 이쪽을 향한다.',
+        '혼자 체육관 앞에 섰다. 남은 거리 200m. 골목에서 좀비들이 쏟아져 나온다.',
         { when: { flags: ['joinedGroup'] }, text: '강 사장 무리가 반대편 건물에서 냄비를 두드리며 시선을 끈다.' },
         { when: { flags: ['withHarin'] }, text: '하린이가 내 옷자락을 꽉 쥔다.' },
-        { when: { flags: ['withKongi'] }, text: '콩이가 이빨을 드러내며 으르렁거린다. 여기서 머뭇거리면 콩이까지 위험하다.' },
+        { when: { flags: ['withKongi'] }, text: '콩이가 이빨을 드러낸다. 머뭇거리면 콩이까지 위험하다.' },
       ],
     }],
     deathChance: [{ when: { flags: ['joinedGroup'] }, times: 0.5 }],

@@ -403,12 +403,10 @@ const MARCH = {
 const CARD_SCHEDULE = [
   { after: 's4', deck: 'home', day: 4 },
   { after: 'decision', deck: 'home', day: 5, when: { flags: ['lateStart'] } },
-  { after: 'decision', deck: 'home', day: 6, when: { flags: ['lateStart'] } },
-  { after: 's5', deck: 'road', day: 6, when: { not: { flags: ['lateStart'] } } },
+  { after: 's5', deck: 'road', day: 6, when: { flags: ['destRiver'], not: { flags: ['lateStart'] } } }, // 체육관은 할 일 있는 날 4일 (짧고 선명하게)
   { after: 's5', deck: 'road', day: 7 },
   { after: 's5', kind: 'march', day: 8, when: { flags: ['lateStart'] } },
   { after: 's6', deck: 'shelter', day: 11, days: 4 },
-  { after: 's7', deck: 'shelter', day: 16, days: 5 },
   { after: 's7', deck: 'shelter', day: 19, days: 3 },
 ];
 const DAYS_PASSED = { 2: '이틀이 흘렀다', 3: '사흘이 흘렀다', 4: '나흘이 흘렀다', 5: '닷새가 흘렀다' };

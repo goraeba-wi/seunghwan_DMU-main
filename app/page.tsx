@@ -100,7 +100,7 @@ export default function Home() {
           <p className="hero-sub">좀비 사태 발생. 헬기, 구조선, 검문소, 아니면 남아서 지킬 것인가.</p>
           <p className="hero-question">당신은 살아남을 수 있을까?</p>
           <StartButton />
-          <p className="hero-meta">목적지 4갈래 · 엔딩 20개 · 약 15분 · 자동 저장 · 무료</p>
+          <p className="hero-meta">목적지 4갈래 · 엔딩 20개 · 약 20분 · 자동 저장 · 무료</p>
         </div>
       </section>
 

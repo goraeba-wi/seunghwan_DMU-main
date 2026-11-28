@@ -36,6 +36,7 @@ function renderPacking(step) {
         b.setAttribute('aria-pressed', String(on));
       });
       const l = $('packLeft');
+      document.querySelectorAll('#app .spot').forEach((b) => { if (FOOD_SUPPLY[ids[Number(b.dataset.i)]]) b.classList.add('food'); });
       if (l) l.textContent = `남은 칸 ${left()}`;
     } else {
       const used = bagUsed(packed);
@@ -189,8 +190,10 @@ function renderPacking(step) {
 
   window.addEventListener('resize', layoutPack);
   renderPhoto();
+  $app.querySelectorAll('.spot').forEach((b) => b.classList.add('blink')); // 설명 카드 뒤 · 처음 몇 초: 물건 테두리가 깜빡임
   mgTutorial('hidden').then(() => {
     started = true;
+    setTimeout(() => $app.querySelectorAll('.spot.blink').forEach((b) => b.classList.remove('blink')), PACKING.blinkMs);
     endAt = Date.now() + PACKING.seconds * 1000;
   });
 }

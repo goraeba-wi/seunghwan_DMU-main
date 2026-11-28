@@ -94,7 +94,7 @@ const GAMBLE = {
 //  addItem         → 아이템 획득 (가방이 가득 차면 못 받음)
 //  negatedBy       → 이 아이템이 있으면 효과 없음, text 를 대신 보여줌
 const EVENTS = {
-  afterSituations: [2, 6], // 이 번호의 상황 뒤에 이벤트 삽입
+  afterSituations: [6], // 이 번호의 상황 뒤에 이벤트 삽입 (짧고 선명하게: 하나만)
   goodChance: 0.6,
   good: {
     title: '🍀 행운의 이벤트!',

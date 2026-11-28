@@ -67,7 +67,13 @@ function applyMorning(id) {
   else if (id === 'eat') { eatMeals(1); changeBar('health', MEALS.fedHealth); }
   else if (id === 'scrap') { eatMeals(meals()); changeBar('health', -3); if (eaters() > 1) changeBar('mind', MEALS.halfMind); }
   else if (id === 'save') { changeBar('health', MEALS.skipHealth); fed = false; }
-  else { changeBar('health', MEALS.starveHealth); changeBar('mind', MEALS.starveMind); state.supplyHitZero = true; fed = false; }
+  else {
+    // 굶어 쓰러지기 전에는 꼭 한 번 경고: 이번 굶주림으로 쓰러질 몸이면 건강 5 에서 멈추고 경고 (다시 30 위로 회복하면 경고도 다시)
+    if (state.bars.health + MEALS.starveHealth <= 0 && !state.brinkWarned) { state.bars.health = 5; state.brinkWarned = true; state.brinkNote = true; }
+    else changeBar('health', MEALS.starveHealth);
+    changeBar('mind', MEALS.starveMind); state.supplyHitZero = true; fed = false;
+  }
+  if (state.bars.health > 30) state.brinkWarned = false;
   state.hungerStreak = fed ? 0 : (state.hungerStreak || 0) + 1;
   state.mornDay = state.day;
   return { kind: id, fed };
@@ -110,7 +116,8 @@ function dayFlow(step) {
   if (target == null || target > RESCUE_DAY) return false;
   document.body.classList.add('in-game'); // 게임 중: 하단 사이트 메뉴 숨김
   syncParty();
-  if (state.day >= 0 && state.day < target - 1) { renderQuickDay(step); return true; }
+  // 이야기 장면 사이의 빈 날은 화면 없이 건너뜀 → 다음 화면 맨 위에 한 줄 ("사흘 뒤 · 밥그릇 5개 → 2개")
+  if (state.day >= 0 && state.day < target - 1) skipDays(target - 1);
   if (step.kind === 'card') {
     if (target < state.day || (target === state.day && state.dayDone === state.day)) { next(); return true; }
     renderDay(step);
@@ -124,6 +131,62 @@ function startDay() {
   state.dayLogStart = state.pendingLog.length;
 }
 
+// 빈 날 건너뛰기: 하루씩 자동으로 먹고, 굶어도 이 사이에는 쓰러지지 않음 (건강 MEALS.skipFloor 아래로는 안 내려감)
+function skipDays(to) {
+  const n = to - state.day;
+  if (n <= 0) return;
+  const m0 = meals();
+  const h0 = state.bars.health;
+  const extra = [];
+  let hungry = 0;
+  for (let i = 0; i < n; i += 1) {
+    const hb = state.bars.health;
+    passDay({ autoEat: false });
+    if (!skipEat()) hungry += 1;
+    const h = hungerScene();
+    if (h) extra.push(h.log);
+    const floor = Math.min(hb, MEALS.skipFloor);
+    if (state.bars.health < floor) state.bars.health = floor;
+    state.history[state.day] = snapshotBars();
+  }
+  const pool = QUICK_DAY_LINES[dayPeriod()] || QUICK_DAY_LINES.home;
+  cardLog(`${pool[state.day % pool.length]}.${hungry ? ` ${hungry === n ? '내내' : `${hungry}일은`} 배를 곯았다.` : ''}${extra.length ? ` ${extra.join(' ')}` : ''}`);
+  state.skipNote = { n, m0, m1: meals(), dh: state.bars.health - h0, hungry, extra };
+}
+// 빈 날의 끼니: 조용한 날은 다 같이 반씩 아껴 먹음 (근처를 뒤져 조금씩 보탬). 그것도 없으면 굶음 (조금 덜 아픔)
+function skipEat() {
+  const m = meals();
+  const need = Math.ceil(eaters()) / 2 * MEALS.skipRation;
+  if (m >= need) { eatMeals(need); state.hungerStreak = 0; return true; }
+  if (m >= 0.5) { eatMeals(m); changeBar('mind', -2); state.hungerStreak = 0; return true; }
+  if (m > 0) eatMeals(m);
+  changeBar('health', MEALS.skipStarve);
+  changeBar('mind', -3);
+  state.supplyHitZero = true;
+  state.hungerStreak = (state.hungerStreak || 0) + 1;
+  return false;
+}
+const DAY_AFTER = ['', '하루 뒤', '이틀 뒤', '사흘 뒤', '나흘 뒤', '닷새 뒤', '엿새 뒤', '이레 뒤', '여드레 뒤', '아흐레 뒤'];
+// show() 가 부름: 건너뛴 날 · 아침 결과를 새 화면 맨 위에 한 줄로
+function topNoteHtml() {
+  const out = [];
+  const k = state.skipNote;
+  if (k) {
+    const food = k.m0 === k.m1 ? bowlText(k.m1) : `밥그릇 ${bowlCount(k.m0)} → ${bowlCount(k.m1)}`;
+    const hurt = k.hungry ? ` · 굶은 날 ${k.hungry}일` : '';
+    out.push(`<p class="top-note">${ico('clock')}<b>${DAY_AFTER[k.n] || `${k.n}일 뒤`}</b> ${food}${hurt}${k.extra.length ? `<br>${esc(k.extra.join(' '))}` : ''}</p>`);
+    state.skipNote = null;
+  }
+  if (state.brinkNote) {
+    out.push(meals() < 1
+      ? `<p class="top-note brink">${ico('warn')}<b>굶주림이 한계에 왔다.</b> 다음에 또 굶으면 쓰러진다. 무엇이든 먹을 것을 구해야 한다.</p>`
+      : `<p class="top-note brink">${ico('warn')}<b>몸이 한계에 왔다.</b> 이대로면 다음에는 쓰러진다. 쉬어서 몸을 추슬러야 한다.</p>`);
+    state.brinkNote = false;
+  }
+  if (state.mornNote) { out.push(`<p class="top-note">${ico('bowl')}${state.mornNote}</p>`); state.mornNote = null; }
+  return out.join('');
+}
+
 // 하루 (탐색 단계): 아침 → 낮 메뉴
 function renderDay(step) {
   state.inDay = step;
@@ -131,18 +194,23 @@ function renderDay(step) {
   if (state.day < step.day) { passDay({ autoEat: false }); startDay(); }
   if (!state.dayLog) startDay();
   if (state.bars.health <= 0) { die(healthDeathCause()); renderDeath(); return; }
-  if (state.mornDay !== state.day) { renderMorning(step, false); return; }
+  if (state.mornDay !== state.day) {
+    // 누구를 먹일지 고를 사람 동료가 있고, 먹을 것도 있을 때만 아침 화면. 아니면 자동으로 먹고 낮 화면 맨 위에 한 줄
+    if (['minjae', 'harin'].some(partyWith) && !state.flags.includes('joinedGroup') && meals() >= 0.5) { renderMorning(step, false); return; }
+    autoMorning();
+    if (state.bars.health <= 0) { die(healthDeathCause()); renderDeath(); return; }
+  }
   renderDayMenu(step);
 }
-
-// 빈 날: 아침 + 한 줄로 지나감 (다음 단계 날짜의 전날까지 하루씩)
-function renderQuickDay(step) {
-  passDay({ autoEat: false });
-  startDay();
-  if (state.bars.health <= 0) { die(healthDeathCause()); renderDeath(); return; }
-  // 빠른 날이 이틀 이어지면 한 화면으로 (식량이 넉넉하고 사람 동료가 없을 때만: 누구를 먹일지가 중요하지 않을 때)
-  const pair = state.day < stepDay(step) - 1 && daysLeft() > 2 && !['minjae', 'harin'].some(partyWith);
-  renderMorning(step, true, pair);
+// 자동 아침: 혼자 · 동물만 · 무리와 함께 · 먹을 것이 없을 때
+function autoMorning() {
+  const r = autoEat();
+  state.dayLog.morning = MORNING_LOG[r.kind];
+  const h = hungerScene();
+  const left = `남은 ${bowlText(meals())}`;
+  state.mornNote = r.fed ? `아침을 먹었다 · ${left}` : `<b class="warn">먹을 것이 없어 굶었다</b> · 건강 ${MEALS.starveHealth}`;
+  if (h) { state.mornNote += `<br>${esc(h.text)}`; state.dayLog.morning += ` ${h.log}`; }
+  renderHudInv();
 }
 
 /* ---------- 🌅 아침 ---------- */
@@ -255,22 +323,29 @@ function renderDayMenu(step) {
   const talks = talkOptions();
   const n = needState();
   const items = [
-    { id: 'explore', key: ico('search'), text: '탐색한다', hint: '사진 카드에서 갈 곳을 고른다 · 위험할수록 많이 얻는다', star: n.food },
-    { id: 'fortify', key: ico('hammer'), text: '보강한다', hint: '오늘 밤과 다음 습격을 대비한다' },
-    ...talks.map((x) => ({ id: `talk:${x.id}`, key: ico('chat'), text: `${x.p.name}${topicAnd(x.p.name)} 이야기한다`, hint: `${x.t.hint} · 정신력 +5, 사이가 가까워진다`, star: n.mind })),
-    { id: 'rest', key: ico('sleep'), text: '쉰다', hint: isWounded() ? '상처가 아문다 · 건강과 정신력 회복' : '건강과 정신력 회복', star: n.heal },
+    { id: 'explore', key: ico('search'), text: '탐색한다', hint: '위험한 곳일수록 많이 얻는다', star: n.food },
+    { id: 'fortify', key: ico('hammer'), text: '보강한다', hint: '오늘 밤 습격에 대비한다' },
+    ...talks.map((x) => ({ id: `talk:${x.id}`, key: ico('chat'), text: `${x.p.name}${topicAnd(x.p.name)} 이야기한다`, hint: `${x.t.hint} · 사이가 가까워진다`, star: n.mind })),
+    { id: 'rest', key: ico('sleep'), text: '쉰다', hint: isWounded() ? '상처가 아문다' : '건강과 정신력 회복', star: n.heal },
   ];
+  // 먹을 것이 모자라면 언제나: 위험을 무릅쓰고 먹을 것 찾기 (탐색 장소가 바닥나도 할 수 있는 일)
+  const short = meals() < eaters() * 2;
+  if (short) items.splice(1, 0, { id: 'forage', key: ico('warn'), text: '위험을 무릅쓰고 먹을 것을 찾는다', hint: isWounded() ? FORAGE.hintWounded : FORAGE.hint, star: n.food, risky: true });
+  // 굶주림 경고: 오늘도 굶으면 쓰러질 몸
+  const brink = meals() < 1 && state.bars.health <= -MEALS.starveHealth * 2; // 굶주림 경고 (상처 경고는 맨 위 한 줄)
+  if (brink) items.forEach((x) => { x.star = x.id === 'forage'; });
   let starred = false;
   showScene(`
     <div class="day-card">
       <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>${ico('sun')}낮</span></p>
+      ${brink ? `<p class="brink-warn">${ico('warn')}<b>굶주림이 한계에 왔다.</b> 오늘도 먹을 것을 못 구하면 다음에는 쓰러진다.</p>` : ''}
       <h2 class="q-text"><span class="q-line">오늘은 무엇을 할까?</span></h2>
     </div>
     <div class="choices" id="choices">
       ${items.map((it, i) => {
         const star = it.star && !starred ? (starred = true) : false;
         return `
-        <button class="choice day-act" data-act="${it.id}"${i === 0 ? ' data-pref="1"' : ''}>
+        <button class="choice day-act${it.risky ? ' risky' : ''}" data-act="${it.id}"${i === 0 ? ' data-pref="1"' : ''}>
           <span class="choice-key" aria-hidden="true">${it.key}</span>
           <span class="choice-body"><span>${it.text}</span><span class="choice-why">${star ? NEED_TAG : ''}${esc(it.hint)}</span></span>
         </button>`;
@@ -284,8 +359,43 @@ function renderDayMenu(step) {
     if (a === 'explore') renderExplore(step);
     else if (a === 'fortify') renderFortify(step);
     else if (a === 'rest') { state.locked = true; doRest(step, 1); }
+    else if (a === 'forage') { state.locked = true; doForage(step, b); }
     else renderTalk(step, a.slice(5));
   }));
+}
+
+/* ---------- 위험한 먹을 것 찾기 ---------- */
+
+function doForage(step, btn) {
+  btn.classList.add('picked');
+  $app.querySelectorAll('#choices .choice').forEach((x) => { x.disabled = true; if (x !== btn) x.classList.add('dim'); });
+  const chance = FORAGE.chance + (partyWith('minjae') ? FORAGE.minjaeBonus : 0) + (partyWith('kongi') ? FORAGE.kongiBonus : 0);
+  const ok = rand() < chance;
+  const pool = FORAGE.places[dayPeriod(step)] || FORAGE.places.home;
+  const place = pool[state.day % pool.length];
+  let text;
+  if (ok) {
+    const n = rand() < 0.5 ? 1 : 2;
+    changeBar('supply', MEAL * n);
+    changeBar('mind', 3);
+    text = `${place.ok} 밥그릇 ${n}개만큼 챙겨 돌아왔다.`;
+    state.dayLog.day = `${place.name}에서 먹을 것을 구했고`;
+  } else {
+    const dead = dangerFail({ cause: place.cause, text: place.dead });
+    text = dead ? place.dead : `${place.fail} ${stripEmoji(WOUND.text)}`;
+    state.dayLog.day = `${place.name}에서 크게 다쳤고`;
+  }
+  renderHudInv();
+  if (state.died) {
+    showChoiceResult(esc(text));
+    const box = document.getElementById('choices');
+    box.parentNode.insertAdjacentHTML('beforeend', '<div class="actions"><button class="btn" id="cardNext">다음</button></div>');
+    const b = document.getElementById('cardNext');
+    b.addEventListener('click', () => renderDeath(), { once: true });
+    revealButton(b);
+    return;
+  }
+  nightButton(step, text);
 }
 
 /* ---------- 🔨 보강 ---------- */
@@ -366,11 +476,11 @@ function topicAnd(word) {
   return ch >= 0xac00 && ch <= 0xd7a3 && (ch - 0xac00) % 28 !== 0 ? '과' : '와';
 }
 
-// 낮 일의 결과 + [🌙 밤으로]
+// 낮 일의 결과 + [밤으로] 또는 조용한 밤 한 줄 + [다음 날]
 function nightButton(step, text) {
   showChoiceResult(esc(text));
   const box = document.getElementById('choices');
-  box.parentNode.insertAdjacentHTML('beforeend', `<div class="actions"><button class="btn" id="cardNext">밤으로</button></div>`);
+  box.parentNode.insertAdjacentHTML('beforeend', nightActionsHtml(step).html);
   const b = document.getElementById('cardNext');
   b.addEventListener('click', () => afterExplore(step), { once: true });
   revealButton(b);
@@ -385,28 +495,18 @@ function finishDayLog(line) {
   state.dayLogStart = null;
 }
 
+// 하루 끝: 일지 한 줄만 남기고 바로 다음 단계 (밤 화면은 따로 없음. 조용한 밤 문장은 낮 결과 화면에 이미 나옴)
 function dayEnd(step, card) {
-  state.time = '밤';
-  setHud(3);
-  setMood('lonely');
-  const quiet = card ? '' : quietNight();
+  const quiet = card ? '' : (state.quietLine || quietNight());
+  state.quietLine = null;
   const night = card ? (card.raid ? '밤에는 문이 덜컹거렸다.' : '밤에는 잠을 설쳤다.') : quiet;
   const log = state.dayLog || { morning: '', day: '' };
   const journal = [log.morning, log.day ? `${log.day} ${night}` : night].filter(Boolean).join(' ');
   finishDayLog(journal);
-  showScene(`
-    <div class="day-card">
-      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>${ico('moon')}밤</span></p>
-      ${quiet ? `<h2 class="q-text"><span class="q-line">${quiet}</span></h2>` : ''}
-      <p class="day-journal">${ico('journal')}${esc(journal)}</p>
-    </div>
-    <div class="actions"><button class="btn" id="dayNext">다음 날</button></div>
-  `, 'daycard', {});
-  clearScenePhoto();
-  const b = document.getElementById('dayNext');
-  b.addEventListener('click', () => { state.inDay = null; state.dayDone = state.day; next(); }, { once: true });
-  revealButton(b);
+  state.inDay = null;
+  state.dayDone = state.day;
   autoSave(step);
+  next();
 }
 
 /* ---------- 결말 일지 · 에필로그에 대화가 돌아옴 ---------- */

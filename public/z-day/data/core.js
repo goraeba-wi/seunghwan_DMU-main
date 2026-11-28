@@ -75,7 +75,7 @@ const SURVIVAL = {
 
 // 음식 아이템 → 🥫 식량 (짐 풀기 이후 얻는 음식은 가방 대신 바로 🥫)
 const FOOD_SUPPLY = { ramen: 30, water: 18, can: 12 }; // 라면 박스 5끼 · 생수 3끼 · 통조림 2끼 (1끼 = MEAL 6)
-const HOME_SUPPLY = 18; // 3끼 // 집에 원래 있던 것 (집이 털려 부스러기만 남음)
+const HOME_SUPPLY = 24; // 밥그릇 4개: 털린 집 찬장 깊숙이 남은 것 (아무것도 못 챙겨도 나흘은 버팀)
 
 // 기존 상태 → 막대 (예전 '부상' 상태는 ❤️ -10 으로 대체)
 const STATUS_TO_BAR = { injured: { health: -15 } };

@@ -252,7 +252,8 @@ function renderEnding() {
   setScenePhoto(null);
   show('<p class="sr-only" role="status">이야기가 끝났다.</p>', 'ending-blank');
   const text = state.died && DEATH_CAUSES[state.deathCause] ? (state.deathText || DEATH_CAUSES[state.deathCause].finalText) : endingText(id); // 묶인 사인도 그 사인의 문장
-  const logs = state.pendingLog.splice(0);
+  state.pendingLog.splice(0); // 지난 날의 기록은 다시 쓰지 않음
+  const logs = [];
   const dead = e.result === 'dead';
   // 생존 계열 엔딩: 마지막 문구 앞에 관계 한 줄씩 (민재 · 하린이)
   const rel = dead ? [] : [...relationJournalLines(), ...momLines(id)];

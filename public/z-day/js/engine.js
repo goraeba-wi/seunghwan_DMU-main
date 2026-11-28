@@ -599,7 +599,12 @@ function show(html, extraClass = '') {
   // 미리 그려 둔 시작 화면(index.html)을 바꿀 때는 나타나는 연출을 다시 하지 않음 (깜빡임 방지)
   const pre = !!$app.querySelector('.screen.pre');
   $app.innerHTML = `<section class="screen ${extraClass}${pre ? ' no-anim' : ''}">${html}</section>`;
-  if (typeof state !== 'undefined' && state) state.screens = (state.screens || 0) + 1;
+  if (typeof state !== 'undefined' && state) {
+    state.screens = (state.screens || 0) + 1;
+    // 건너뛴 날 · 자동 아침 한 줄: 새 화면 맨 위 (js/days.js)
+    const note = typeof topNoteHtml === 'function' && !state.died ? topNoteHtml() : '';
+    if (note) { const host = $app.querySelector('.panel') || $app.querySelector('.screen'); host.insertAdjacentHTML('afterbegin', `<div class="top-notes">${note}</div>`); }
+  }
   document.body.classList.toggle('in-scene', /(^|\s)scene(\s|$)/.test(extraClass));
   window.scrollTo(0, 0);
   const focusTarget = $app.querySelector('h1, h2, .event-text, .alert-msg');
@@ -1071,7 +1076,8 @@ function renderJournal(step) {
   const j = step.data;
   const shown = j.lines.filter((l) => typeof l === 'string' || meets(l.when));
   // 지난 카드 결과(연필) → 원래 일지 → 막대 경고(붉은 펜)
-  const logs = state.pendingLog.splice(0);
+  state.pendingLog.splice(0); // 지난 날의 기록은 이미 화면에서 본 것이라 일지에는 다시 쓰지 않음 (장면·결과·일지 세 번 반복 금지)
+  const logs = [];
   const warns = BARS
     .filter((b) => state.bars[b.key] <= (b.key === 'supply' ? Math.min(SURVIVAL.lowAt, SURVIVAL.warnSupplyAt) : SURVIVAL.lowAt) && (b.key !== 'supply' || state.unpacked))
     .map((b) => SURVIVAL.warnings[b.key]);

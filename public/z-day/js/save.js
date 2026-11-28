@@ -140,11 +140,11 @@ const $skipPrologue = document.getElementById('skipPrologue');
 // 프롤로그 단계(일지 1~4 · P1~P4)에서만 버튼 표시
 function updateSkipPrologue() {
   const step = state && state.steps[state.index];
-  const inPrologue = !!step && ((step.kind === 'question' && step.stage === 1) || (step.kind === 'journal' && step.no <= STEP1_QUESTIONS.length));
+  const inPrologue = !!step && ((step.kind === 'question' && step.stage === 1) || (step.kind === 'journal' && !!step.data.prologue));
   $skipPrologue.hidden = !(inPrologue && canSkipPrologue() && !state.prologuePicks.length);
 }
 
-// 지난 판의 프롤로그 선택과 효과를 그대로 적용하고 긴급속보(일지 5)로
+// 지난 판의 프롤로그 선택과 효과를 그대로 적용하고 긴급속보로
 function skipPrologue() {
   const picks = prologueRecord();
   if (!picks || !state) return;
@@ -155,7 +155,7 @@ function skipPrologue() {
   state.journal = [];
   state.day = -1;
   state.steps.forEach((step, idx) => {
-    if (step.kind === 'journal' && step.no <= STEP1_QUESTIONS.length) {
+    if (step.kind === 'journal' && step.data.prologue) {
       const j = step.data;
       const shown = j.lines.filter((l) => typeof l === 'string' || meets(l.when));
       state.journal.push({
@@ -177,7 +177,7 @@ function skipPrologue() {
   state.prologuePicks = picks.slice();
   state.journalUnread = true;
   $skipPrologue.hidden = true;
-  state.index = state.steps.findIndex((s) => s.kind === 'journal' && s.no === STEP1_QUESTIONS.length + 1);
+  state.index = state.steps.findIndex((s) => s.key === 'news');
   renderStep();
 }
 

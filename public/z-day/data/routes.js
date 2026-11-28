@@ -143,6 +143,7 @@ const RIVER_MOM_VOICE = {
   ],
   choices: [
     { text: '휴대폰을 다시 가방에 넣는다', effects: { mind: 15 }, setsFlag: 'heardMomVoice', resultText: '화면을 끄고 가방 깊숙이 넣었다.' },
+    { text: '메시지를 한 번 더 듣는다', effects: { mind: 10, health: 3 }, setsFlag: 'heardMomVoice', resultText: '배터리가 깜빡일 때까지 엄마 목소리를 들었다. 잠이 조금 왔다.' },
   ],
 };
 
@@ -255,6 +256,10 @@ const FORT_SCENE = {
     {
       text: '🧰 공구함으로 현관과 방화문을 보강한다', requires: { items: ['toolbox'] }, setsFlag: 'fortified', effects: { mind: 8 },
       resultText: '경첩마다 나사를 박고, 방화문에 쇠파이프를 걸었다. 문이 한결 묵직해졌다.',
+    },
+    {
+      text: '가구로 현관부터 막는다', effects: { mind: 5, health: -3 },
+      resultText: '소파와 책장을 현관 앞으로 끌어다 쌓았다. 문이 덜컹거려도 바로 열리지는 않을 것이다.',
     },
     {
       text: '이웃들과 14층 계단을 막는다', setsFlag: 'stairBlock', effects: { coop: 10, health: -5 },

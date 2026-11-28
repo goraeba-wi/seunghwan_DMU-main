@@ -25,6 +25,11 @@
 //   runGame     체육관 문 달리기 미니게임 성공률 (가상의 사람: 초당 4~8번 번갈아 탭)
 //   minigames   미니게임 타입별 성공률 (timing · run · swipe · mash · hold · dial · drag · trace · hidden · light · stealth · balance · memory · code · whack)
 //
+//   --smart                  사람처럼 판단 (붉은 테두리 피하기 · 식량이 모자라면 탐색 · 건강이 낮으면 쉬기 · 필요 표시 따르기)
+//   --dest=gym|river|checkpoint|stay   떠날 결심에서 이 경로로 (잠겨 있으면 그 조건 플래그를 열어 줌)
+//   --pack=good|none         짐 싸기: 먹을 것 · 물 · 손전등 · 구급상자 / 아무것도 안 챙김
+//   출력의 taps(누른 화면 수) · chars(새로 나타난 글자 수) · minutes(어림 시간: 글 600자/분 + 탭 1.5초 + 미니게임 10초)
+//
 // 주의: 선택을 무작위로 하므로 실제 사람(음식 선택지를 챙김)보다 생존율이 낮게 나온다.
 //       같은 방식끼리 비교하는 용도로 쓸 것. 500판은 약 2~3분.
 
@@ -49,6 +54,13 @@ class LocalLoader extends ResourceLoader {
   }
 }
 const N = Math.min(500, Number(ARGS[1] || 50));
+const opt = (k) => (process.argv.find((x) => x.startsWith(`--${k}=`)) || '').slice(k.length + 3);
+const SMART = process.argv.includes('--smart');
+const DEST = opt('dest');
+const PACK = opt('pack');
+const DEST_FLAG = { gym: 'destGym', river: 'destRiver', checkpoint: 'destCheckpoint', stay: 'destStay' };
+const DEST_UNLOCK = { river: 'knowsBoat', checkpoint: 'knowsCheckpoint', stay: 'neighborBond' };
+const DEST_WORD = { gym: '체육관', river: '한강', checkpoint: '검문소', stay: '남' };
 const tick = () => new Promise((r) => setImmediate(r));
 // --seed=123: 그 시드 한 판만 (게임 ?seed= 와 가상 플레이어의 무작위 선택을 함께 고정 → 같은 판 재현)
 const ONE_SEED = (process.argv.find((x) => x.startsWith('--seed=')) || '').slice(7);
@@ -85,7 +97,17 @@ async function playOne(seed) {
   const win = dom.window;
   const d = win.document;
   const $ = (id) => d.getElementById(id);
-  const click = (el) => el.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+  let taps = 0;
+  let chars = 0;
+  let mgs = 0;
+  let prevText = '';
+  let lastTextSig = '';
+  let lastMg = null;
+  const by = {}; // 단계별 글자 · 탭
+  const where2 = () => { try { const st = win.eval('state'); const k = st && st.steps && st.steps[st.index]; if (!k) return 'start'; const inDay = st.inDay ? 'day:' : ''; const v = d.querySelector('#app .day-card.morning') ? 'morning' : d.querySelector('#app .day-act') ? 'daymenu' : d.querySelector('#app .ex-card') ? 'explorePick' : d.querySelector('#app .ex-result') ? 'exResult' : ''; return inDay + (v || (k.kind === 'question' ? 'q:' + k.key : k.kind)); } catch (e) { return '?'; } };
+  const bump = (k, f, v) => { by[k] = by[k] || { t: 0, c: 0 }; by[k][f] += v; };
+  let pendTap = null; // 누른 뒤 화면이 실제로 바뀌었을 때만 탭 1번으로 셈 (이미 넘어가는 중에 누른 것은 빼고)
+  const click = (el, tap = true) => { if (tap && !pendTap) pendTap = { where: where2(), sig: lastSig }; el.dispatchEvent(new win.MouseEvent('click', { bubbles: true })); };
   const player = createPlayer({ win, d });
   const visible = (el) => el && !el.closest('[hidden]') && !el.disabled;
   let finished = false;
@@ -112,8 +134,29 @@ async function playOne(seed) {
     const mgNow = app && app.querySelector('.mg');
     const sig = `${st && st.index}|${st && st.day}|${mgNow ? mgNow.dataset.left + mgNow.className : ''}|${app ? app.innerHTML.length : 0}|${$('journal') && $('journal').hidden}`;
     if (sig === lastSig) idle += 1; else { idle = 0; lastSig = sig; }
+    if (pendTap && sig !== pendTap.sig) { taps += 1; bump(pendTap.where, 't', 1); pendTap = null; }
     if (st && st.bars) minMind = Math.min(minMind, st.bars.mind);
-    if (!$('journal').hidden) { click($('jrNext')); continue; }
+    // 새로 나타난 글자 수 (미니게임 화면 제외): 앞부분이 같으면 늘어난 만큼, 아니면 전체
+    if (mgNow) { if (mgNow !== lastMg) { mgs += 1; lastMg = mgNow; } }
+    else if (app) {
+      const jr = $('journal');
+      const vis = (root) => { const c = root.cloneNode(true); c.querySelectorAll('.sr-only').forEach((e) => e.remove()); return c.textContent; }; // 화면 읽기 전용 사본은 빼고
+      const text = sig === lastTextSig ? prevText : (vis(app) + (jr && !jr.hidden ? vis(jr) : '')).replace(/\s+/g, ' ');
+      lastTextSig = sig;
+      if (text !== prevText) {
+        let k = 0; const lim = Math.min(text.length, prevText.length);
+        while (k < lim && text.charCodeAt(k) === prevText.charCodeAt(k)) k += 1;
+        let e = 0;
+        while (e < lim - k && text.charCodeAt(text.length - 1 - e) === prevText.charCodeAt(prevText.length - 1 - e)) e += 1;
+        const add = Math.max(0, text.length - k - e);
+        chars += add;
+        bump(($('journal') && !$('journal').hidden) ? 'journal' : where2(), 'c', add);
+        prevText = text;
+      }
+    }
+    if (DEST === 'stay' && st && st.steps && st.steps[st.index] && st.steps[st.index].key === 'decision' && !st.flags.includes('destStay')) st.flags.push('destStay'); // 남아서 지킨다: 떠날 결심에서 이 길로
+    if (DEST && st && st.flags && DEST_UNLOCK[DEST] && !st.flags.includes(DEST_UNLOCK[DEST])) st.flags.push(DEST_UNLOCK[DEST]);
+    if (!$('journal').hidden) { click($('jrNext'), win.eval('jv.open')); continue; }
     const dp = $('discardPanel');
     if (dp && !dp.hidden) {
       const cards = [...dp.querySelectorAll('.discard-card:not(.picked)')];
@@ -148,6 +191,14 @@ async function playOne(seed) {
     }
     const staged = d.querySelector('#app .panel.staged.reading');
     if (staged) { click(staged.querySelector('.tap-hint')); continue; }
+    if (PACK && $('packGo') && d.querySelector('#app .pk2')) {
+      if (PACK === 'good') {
+        const ids = win.eval('Object.keys(PACKING.spots)');
+        win.eval(`(() => { const ids = Object.keys(PACKING.spots); ['ramen','water','flashlight','firstAid'].forEach((id) => { if (!state.items.includes(id)) state.items.push(id); }); })()`);
+      }
+      click($('packGo'));
+      continue;
+    }
     if ($('packGo') && d.querySelector('#app .pk2')) { // 사진 속 짐 싸기: 핫스팟을 무작위로 탭 (가끔 목록 보기)
       if (Math.random() < 0.1) { click($('packList')); continue; }
       [...d.querySelectorAll('#app .spot')].sort(() => Math.random() - 0.5).slice(0, 4 + Math.floor(Math.random() * 5)).forEach((b) => click(b));
@@ -158,6 +209,38 @@ async function playOne(seed) {
       [...d.querySelectorAll('.pack-item')].sort(() => Math.random() - 0.5).forEach((b) => { if (!b.disabled) click(b); });
       click($('packGo'));
       continue;
+    }
+    if (SMART) {
+      const pick = win.eval(`(() => {
+        const app = document.getElementById('app');
+        const ok = (b) => b && !b.disabled && !b.classList.contains('ex-back-choice');
+        const acts = [...app.querySelectorAll('.day-act')].filter(ok);
+        const destKey = ${JSON.stringify(DEST_WORD[DEST] || '')};
+        const step = state.steps[state.index];
+        let el = null;
+        if (destKey && step && step.key === 'decision' && destKey !== '남') el = [...app.querySelectorAll('.choice')].filter(ok).find((b) => b.textContent.includes('오늘 떠난다'));
+        if (!el && destKey && step && (step.key === 'dest' || step.key === 'decision')) el = [...app.querySelectorAll('.choice')].filter(ok).find((b) => b.textContent.includes(destKey) && (step.key === 'dest' || destKey !== '남' || b.textContent.includes('남아')));
+        if (!el && destKey && step && (step.key === 'dest' || step.key === 'decision') && (window.__destWait = (window.__destWait || 0) + 1) < 400) return 'wait';
+        if (!el && acts.length) {
+          const a = (id) => acts.find((b) => b.dataset.act === id);
+          if (state.bars.health < 40 && !(meals() < 1 && state.bars.health > 20)) el = a('rest');
+          if (!el && meals() < eaters() * 2) el = a('explore') || a('forage');
+          if (!el && Math.random() < 0.3) el = acts.find((b) => b.dataset.act.startsWith('talk'));
+          if (!el) el = a('explore') || acts[0];
+        }
+        if (!el) {
+          const all = [...app.querySelectorAll('.choice, .ex-card.on .ex-go')].filter(ok);
+          const safe = all.filter((b) => !b.classList.contains('risky'));
+          const pool = safe.length ? safe : all;
+          el = pool.find((b) => b.querySelector('.need-tag') || b.dataset.pref) || pool[0] || null;
+          if (el && Math.random() < 0.35 && pool.length > 1) el = pool[Math.floor(Math.random() * pool.length)];
+        }
+        if (!el) return false;
+        el.setAttribute('data-sim-pick', '1');
+        return true;
+      })()`);
+      if (pick === 'wait') continue;
+      if (pick) { const el = d.querySelector('[data-sim-pick]'); el.removeAttribute('data-sim-pick'); click(el); continue; }
     }
     // 아침(누구를 먹일까): 사람은 보통 다 같이 먹음 → 80% 는 첫 선택지
     const pref = d.querySelector('#app .day-card.morning') && d.querySelector('#app .choice[data-pref]:not([disabled])');
@@ -190,7 +273,7 @@ async function playOne(seed) {
   st = st || { flags: [], died: true, deathCause: 'error' };
   if (errors.length && process.env.SHOW_ERR) console.error(errors[0]);
   const r = {
-    seed, finished, errors, where, guard: lastGuard, screens: st.screens || 0,
+    seed, finished, errors, where, guard: lastGuard, screens: st.screens || 0, taps, chars, mgs, by,
     died: st.died, cause: st.deathCause, day: st.day,
     zero: !!st.supplyHitZero, panics: st.panics || 0,
     late: st.flags.includes('lateStart'), minMind,
@@ -198,6 +281,7 @@ async function playOne(seed) {
     party: (() => { try { return win.eval("PARTY_ORDER.map((id) => [id, partyStatus(id)])"); } catch (e) { return []; } })(),
     visited: (st.visited || []).length, rests: 0,
     dest: ['destGym', 'destRiver', 'destCheckpoint', 'destStay'].find((f) => st.flags.includes(f)) || '-',
+    hist: ONE_SEED ? JSON.stringify(st.history) + ' status ' + JSON.stringify(st.status) + ' flags ' + st.flags.filter((f) => /dest|neighbor|late/.test(f)).join(',') + ' journals ' + (st.journal || []).map((j) => j.dday + ':' + j.lines.length).join(',') : '',
   };
   win.close();
   return r;
@@ -257,7 +341,7 @@ async function calibrate(per) {
 (async () => {
   if (CALIBRATE) { await calibrate(Number(ARGS[1] || 60)); return; }
   const runs = [];
-  if (ONE_SEED) { const r = await playOne(Number(ONE_SEED)); console.log(JSON.stringify({ seed: r.seed, finished: r.finished, where: r.where, ending: r.ending, errors: r.errors.slice(0, 1) }, null, 1)); return; }
+  if (ONE_SEED) { const r = await playOne(Number(ONE_SEED)); console.log(JSON.stringify({ seed: r.seed, finished: r.finished, where: r.where, ending: r.ending, day: r.day, hist: r.hist, errors: r.errors.slice(0, 1) }, null, 1)); return; }
   const base = Math.floor(nativeRandom() * 1e9);
   for (let i = 0; i < N; i += 1) {
     runs.push(await playOne(base + i));
@@ -296,6 +380,15 @@ async function calibrate(per) {
       .sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${pct(v, N)}`).join(', '),
     starveOfDeaths: pct(causes.starvation || 0, dead.length),
     screensAvg: (runs.reduce((n, r) => n + r.screens, 0) / N).toFixed(0),
+    // 끝까지 간 판(살아서 결말)의 누른 화면 수 · 글자 수 · 어림 시간
+    play: (() => {
+      const g = alive.length ? alive : runs;
+      const avg = (f) => g.reduce((n, r) => n + f(r), 0) / g.length;
+      const min = (r) => r.chars / 600 + r.taps * 1.5 / 60 + r.mgs * 10 / 60;
+      return `${alive.length ? '생존' : '전체'} ${g.length}판 · 탭 ${avg((r) => r.taps).toFixed(0)} · 글자 ${avg((r) => r.chars).toFixed(0)} · 미니게임 ${avg((r) => r.mgs).toFixed(1)} · 약 ${avg(min).toFixed(0)}분`;
+    })(),
+    byStep: process.argv.includes('--by') ? (() => { const m = {}; (process.argv.includes('--alive') ? runs.filter((r) => !r.died) : runs).forEach((r) => Object.entries(r.by).forEach(([k, v]) => { const g = k.replace(/^day:/, 'day:').replace(/^q:(s\d|P\d).*/, 'q:$1'); m[g] = m[g] || { t: 0, c: 0 }; const nn = process.argv.includes('--alive') ? Math.max(1, runs.filter((r) => !r.died).length) : N; m[g].t += v.t / nn; m[g].c += v.c / nn; })); return Object.entries(m).sort((a, b) => (process.argv.includes("--bytaps") ? b[1].t - a[1].t : b[1].c - a[1].c)).slice(0, 40).map(([k, v]) => `${k} t${v.t.toFixed(1)} c${v.c.toFixed(0)}`).join(' | '); })() : undefined,
+    runsBrief: N <= 6 ? runs.map((r) => `${r.seed}:${r.dest}:${r.ending}:D${r.day}:탭${r.taps}:글${r.chars}`).join(' | ') : undefined,
     screensAlive: (alive.reduce((n, r) => n + r.screens, 0) / Math.max(1, alive.length)).toFixed(0),
     rescued: pct(runs.filter((r) => !r.died && ['allAboard', 'seatLeft', 'kimchi', 'lateReply', 'kongiSea', 'boatGone', 'camp', 'petLeft', 'ourTown', 'lastBarricade', 'alone15', 'nextHeli', 'roofNight'].includes(r.ending)).length, N),
     // 동료 3명 이상 합류한 판의 결말 분포
