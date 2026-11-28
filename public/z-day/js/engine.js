@@ -635,17 +635,33 @@ function renderBars(flash = {}) {
   if (!state) return;
   BARS.forEach((b) => {
     const el = $hudBars.querySelector(`[data-bar="${b.key}"]`);
+    if (!el) return;
     const v = state.bars[b.key];
-    el.querySelector('.bar-fill').style.width = `${v}%`;
-    let num = el.querySelector('.bar-num');
-    if (!num) { num = document.createElement('b'); num.className = 'bar-num'; num.setAttribute('aria-hidden', 'true'); el.appendChild(num); }
-    num.textContent = b.key === 'supply' ? mealText(meals()) : Math.round(v);
-    if (b.key === 'supply') el.querySelector('.bar-fill').style.width = `${Math.min(100, (meals() / Math.max(1, eaters() * 5)) * 100)}%`;
-    // 식량은 짐을 풀기 전엔 비어 있는 게 정상이라 경고하지 않음
-    const low = b.key === 'supply' ? state.unpacked && daysLeft() <= 1 : v <= SURVIVAL.lowAt;
+    let html = '';
+    let low = false;
+    let label = '';
+    if (b.key === 'health') { // 하트 5개 (20 = 한 개, 10 = 반 개)
+      const full = Math.floor(v / 20);
+      const half = v % 20 >= 10 ? 1 : 0;
+      html = [...Array(5)].map((_, i) => heartIco(i < full ? 'full' : i === full && half ? 'half' : 'empty')).join('');
+      low = v <= SURVIVAL.lowAt;
+      label = `건강 ${Math.round(v)}`;
+    } else if (b.key === 'supply') { // 밥그릇 = 지금 인원으로 버틸 날 (5개가 넘으면 ×N)
+      el.hidden = !state.unpacked;
+      const d = state.unpacked ? daysLeft() : 0;
+      html = d > 5 ? `${ico('bowl', { cls: 'bowl' })}<b class="hud-x">×${d}</b>` : d > 0 ? [...Array(d)].map(() => ico('bowl', { cls: 'bowl' })).join('') : ico('bowl', { cls: 'bowl empty' });
+      low = state.unpacked && d <= 1;
+      label = `식량 ${mealText(meals())} · 약 ${d}일치`;
+    } else { // 정신력 표정 4단계
+      html = faceIco(v);
+      low = v <= SURVIVAL.lowAt;
+      label = `정신력 ${Math.round(v)} (${MOOD_NAMES[moodLevel(v)]})`;
+    }
+    if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
     if (low && !el.classList.contains('low') && flash[b.key] === 'down') Sound.sfx('warn');
     el.classList.toggle('low', low);
-    el.setAttribute('aria-label', `${b.label} ${Math.round(v)} (${v <= SURVIVAL.lowAt ? '위험' : v < 60 ? '보통' : '좋음'})`);
+    el.setAttribute('aria-label', label);
+    el.dataset.tip = label;
     if (!flash[b.key]) return;
     el.classList.remove('flash-up', 'flash-down');
     void el.offsetWidth;
@@ -654,6 +670,16 @@ function renderBars(flash = {}) {
     barFlashTimers[b.key] = setTimeout(() => el.classList.remove('flash-up', 'flash-down'), SURVIVAL.flashMs);
   });
 }
+// HUD 를 누르면 정확한 숫자
+$hudBars.addEventListener('click', (e) => {
+  if (e.target.closest('#hudParty')) return;
+  const tips = [...$hudBars.querySelectorAll('.hud-bar')].filter((e) => !e.hidden).map((e) => e.dataset.tip).filter(Boolean);
+  if (tips.length) toast(tips.join('\n'));
+});
+// 동료 얼굴은 상태 아이콘 줄 오른쪽에 (HUD 를 얇게)
+{ const hp = document.getElementById('hudParty'); if (hp) $hudBars.appendChild(hp); }
+// HUD 아이콘 (선 아이콘)
+document.querySelectorAll('.hud-ico[data-ico]').forEach((e) => { e.innerHTML = ico(e.dataset.ico); });
 
 function barEl(key) {
   return $hudBars.querySelector(`[data-bar="${key}"]`);
@@ -671,7 +697,7 @@ function renderHudInv() {
   $hudRescue.hidden = true; // 🎯 남은 날은 막대 아래 '지금 필요한 것' 한 줄로 (js/advice.js)
   if (state.countdownOn) {
     const left = Math.max(0, RESCUE_DAY - Math.max(0, state.day));
-    $hudRescue.textContent = left ? `🚁 구조까지 ${left}일` : '🚁 오늘 구조';
+    $hudRescue.textContent = left ? `구조까지 ${left}일` : '오늘 구조';
   }
   renderBag();
   renderBars();

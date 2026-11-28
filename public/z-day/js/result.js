@@ -43,11 +43,11 @@ function renderResult() {
 
   show(`
     <div class="res-head res-${e.result}">
-      <p class="res-badge">${resultBadge(id)}</p>
+      <p class="res-badge">${stripEmoji(resultBadge(id))}</p>
       <div class="res-emoji" aria-hidden="true">${e.emoji}</div>
       <h1 class="res-name">${esc(e.name)}</h1>
       <p class="res-stars" aria-label="희귀도 ${e.stars}">${starText(e.stars)}</p>
-      ${isNew ? '<p class="res-new">🆕 새로운 엔딩 발견!</p>' : ''}
+      ${isNew ? '<p class="res-new">새로운 엔딩 발견</p>' : ''}
     </div>
     ${days === 0 && e.result === 'dead' ? '<p class="days">첫날을 넘기지 못했다</p>' : '<p class="days"><b id="countDays">0</b>일 생존</p>'}
     ${deathHtml}
@@ -62,7 +62,7 @@ function renderResult() {
 
     ${relationHtml(dex)}
 
-    <button class="btn btn-ghost" id="journalBtn">📓 생존 일지 다시 보기</button>
+    <button class="btn btn-ghost" id="journalBtn">${ico('journal')}생존 일지 다시 보기</button>
 
     <div class="card">
       <p class="card-title dex-head">엔딩 도감 ${r.found}/${ENDING_ORDER.length} <small>최고 기록 ${dex.best}일</small></p>
@@ -172,9 +172,9 @@ function setupRecall() {
 function relationHtml(dex) {
   const hearts = (k) => {
     const max = REL[k].max;
-    if (k === 'minjae' && state.flags.includes('leftFriend')) return '💔'.repeat(max);
+    if (k === 'minjae' && state.flags.includes('leftFriend')) return [...Array(max)].map(() => heartIco('empty')).join('');
     const v = relOf(k);
-    return '❤️'.repeat(v) + '🤍'.repeat(max - v);
+    return [...Array(max)].map((_, i) => heartIco(i < v ? 'full' : 'empty')).join('');
   };
   const row = (k) => {
     const broken = k === 'minjae' && state.flags.includes('leftFriend');
@@ -184,9 +184,9 @@ function relationHtml(dex) {
   const clue = roadNotTaken(dex);
   return `
     <div class="card relations">
-      <p class="card-title">🤝 관계</p>
+      <p class="card-title">관계</p>
       ${row('minjae')}${row('harin')}
-      ${clue ? `<p class="rel-clue">${esc(clue)}</p>` : ''}
+      ${clue ? `<p class="rel-clue">${ico('lock')}${esc(stripEmoji(clue))}</p>` : ''}
     </div>`;
 }
 

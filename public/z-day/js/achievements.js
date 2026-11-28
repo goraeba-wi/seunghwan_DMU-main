@@ -71,8 +71,8 @@ function newAchHtml() {
   if (!ids.length) return '';
   return `
     <div class="card ach-new" role="status">
-      <p class="card-title">🏅 새 업적!</p>
-      ${ids.map((id) => { const x = ACHIEVEMENTS.find((a) => a.id === id); return `<p class="ach-row got"><i aria-hidden="true">${x.emoji}</i><b>${esc(x.name)}</b><span>${esc(x.desc)}</span></p>`; }).join('')}
+      <p class="card-title">새 업적</p>
+      ${ids.map((id) => { const x = ACHIEVEMENTS.find((a) => a.id === id); return `<p class="ach-row got"><i aria-hidden="true">${ico('star')}</i><b>${esc(x.name)}</b><span>${esc(x.desc)}</span></p>`; }).join('')}
     </div>`;
 }
 
@@ -81,7 +81,7 @@ function achListHtml() {
   const a = loadAch();
   return ACHIEVEMENTS.map((x) => {
     const got = !!a.got[x.id];
-    return `<p class="ach-row${got ? ' got' : ''}"><i aria-hidden="true">${got ? x.emoji : '🔒'}</i><b>${esc(x.name)}</b><span>${esc(got ? x.desc : x.hint)}</span></p>`;
+    return `<p class="ach-row${got ? ' got' : ''}"><i aria-hidden="true">${got ? ico('star') : ico('lock')}</i><b>${esc(x.name)}</b><span>${esc(got ? x.desc : x.hint)}</span></p>`;
   }).join('');
 }
 

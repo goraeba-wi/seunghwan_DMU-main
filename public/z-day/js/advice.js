@@ -51,13 +51,13 @@ function renderNeed() {
   if (!$hudNeed) return;
   if (!state || !state.countdownOn) { $hudNeed.hidden = true; return; }
   showOnce('need', '🎯 화면 위 한 줄이 지금 가장 급한 것을 알려 준다. ⭐ 표시가 붙은 선택지가 그걸 채워 준다.');
-  const parts = [goalText()];
+  const parts = [stripEmoji(goalText())];
   if (state.unpacked) {
     const d = foodDays();
-    parts.push(`<span class="${d <= 2 ? 'need-low' : ''}">🍚 약 ${d}일치</span>`);
+
   }
   const w = needState().warn;
-  if (w) parts.push(`<span class="need-warn">${w}</span>`);
+  if (w) parts.push(`<span class="need-warn">${ico('warn')}${stripEmoji(w)}</span>`);
   $hudNeed.innerHTML = parts.join('<i aria-hidden="true">·</i>');
   $hudNeed.hidden = false;
 }
@@ -73,7 +73,7 @@ function needMatches(fills) {
   const n = needState();
   return (n.food && fills.food) || (n.heal && fills.heal) || (n.mind && fills.mind);
 }
-const NEED_TAG = '<span class="need-tag">⭐ 지금 필요한 것</span>';
+const NEED_TAG = '<span class="need-tag">지금 필요한 것</span>';
 // 한 화면에 ⭐ 는 가장 맞는 하나에만: setNeedBest(선택지 목록) 뒤 choiceMetaHtml 이 그 하나에만 붙임
 let needBest = null;
 function needScore(fills) {
@@ -191,11 +191,28 @@ function usesHtml(c) {
     const it = ITEMS[id];
     if (!it) return '';
     const has = state.items.includes(id);
-    return `<span class="choice-item ${has ? 'has' : 'miss'}">${it.emoji} ${it.name}${has ? `${objSubject(it.name)} 있다` : `${topicParticle(it.name)} 없다`}</span>`;
+    return `<span class="choice-item ${has ? 'has' : 'miss'}">${it.name}${has ? `${objSubject(it.name)} 있다` : `${topicParticle(it.name)} 없다`}</span>`;
   }).join('');
 }
 
 // 선택지 몸통 아래에 붙는 것: ⭐ · 물건 · 한 줄 설명
+// 사망 · 중상이 걸린 선택 (붉은 테두리)
+function riskyChoice(c, loc) {
+  if (!c) return false;
+  if (c.death && meets(c.death.when)) return true;
+  if (c.game || (c.minigame && c.death)) return true;
+  const f = c.roll && c.roll.fail;
+  if (f && (f.game || f.death)) return true;
+  return !!(loc && loc.risk >= 2 && c.roll && LOCATION_DANGER[loc.id]);
+}
+function riskyMark(c, loc) {
+  return riskyChoice(c, loc) ? `<span class="choice-risk" title="크게 다칠 수 있다">${ico('warn')}<span class="sr-only">위험한 선택</span></span>` : '';
+}
+// 가진 아이템이 쓸모 있는 선택: 오른쪽에 그 아이템 아이콘
+function choiceItemIcons(c) {
+  return choiceUses(c).filter((id) => state.items.includes(id)).map((id) => `<span class="choice-itemico" title="${ITEMS[id].name}">${itemIco(id)}<span class="sr-only">${ITEMS[id].name} 있음</span></span>`).join('');
+}
+
 function choiceMetaHtml(c, hintOverride) {
   const hint = hintOverride || choiceHint(c);
   const star = c === needBest ? NEED_TAG : '';
@@ -259,8 +276,8 @@ function partySayHtml({ danger = false, help = false, helped = [] } = {}) {
   if (saidLines.size > 30) saidLines.clear();
   const p = PARTY[who];
   return ANIMAL[who]
-    ? `<p class="party-say animal"><span aria-hidden="true">${p.emoji}</span> ${esc(line)}</p>`
-    : `<p class="party-say"><b>${p.emoji} ${p.name}</b> "${esc(line)}"</p>`;
+    ? `<p class="party-say animal"><b>${p.name}</b> ${esc(stripEmoji(line))}</p>`
+    : `<p class="party-say"><b>${p.name}</b> "${esc(line)}"</p>`;
 }
 
 // 장면이 위험한지 · 돕는 선택이 있는지 (질문 장면 · 카드)

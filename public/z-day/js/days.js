@@ -87,7 +87,7 @@ function morningSay(kind) {
   const id = who[Math.floor(rand() * who.length)];
   const pool = MORNING_SAY[id][k] || MORNING_SAY[id].all;
   const line = pool[Math.floor(rand() * pool.length)];
-  return ANIMAL[id] ? line : `<b>${PARTY[id].emoji} ${PARTY[id].name}</b> "${line}"`;
+  return ANIMAL[id] ? stripEmoji(line) : `<b>${PARTY[id].name}</b> "${line}"`;
 }
 // 사흘 연속 굶으면 한 번: 함께 있는 동료가 나섬
 function hungerScene() {
@@ -159,14 +159,14 @@ function renderMorning(step, quick, pair = false) {
   const pool = MORNING_LINES[period] || MORNING_LINES.home;
   showScene(`
     <div class="day-card morning">
-      <p class="day-card-head"><span>${dateLabel(state.day)}${pair ? ` ~ ${dateLabel(state.day + 1)}` : ''}</span><span>🌅 아침</span></p>
+      <p class="day-card-head"><span>${dateLabel(state.day)}${pair ? ` ~ ${dateLabel(state.day + 1)}` : ''}</span><span>${ico('sunrise')}아침</span></p>
       <h2 class="q-text"><span class="q-line">🍚 ${mealText(meals())} 남았다.${e > 1 ? ` ${pair ? '하루에' : '오늘은'} ${mealText(e)}가 필요하다.` : ''}</span><span class="q-line">${pool[state.day % pool.length]}</span>${pair ? '<span class="q-line">조용한 이틀이 이어진다. 이틀 동안 어떻게 먹을까?</span>' : ''}</h2>
     </div>
     <div class="choices" id="choices">
       ${opts.map((o, i) => `
         <button class="choice" data-i="${i}"${i === 0 ? ' data-pref="1"' : ''}>
           <span class="choice-key" aria-hidden="true">${String.fromCharCode(65 + i)}</span>
-          <span class="choice-body"><span>${o.text}</span><span class="choice-why">${pair ? '이틀 모두 · ' : ''}${esc(o.hint)}</span></span>
+          <span class="choice-body"><span>${stripEmoji(o.text)}</span><span class="choice-why">${pair ? '이틀 모두 · ' : ''}${esc(o.hint)}</span></span>
         </button>`).join('')}
     </div>
   `, 'daycard', {});
@@ -181,7 +181,7 @@ function renderMorning(step, quick, pair = false) {
     renderHudInv();
     const lines = [];
     const say = morningSay(r.kind);
-    if (say) lines.push(`<p class="party-say">${say}</p>`);
+    if (say) lines.push(`<p class="party-say${say.startsWith('<b>') ? '' : ' animal'}">${say}</p>`);
     const h = hungerScene();
     if (h) { lines.push(`<p class="choice-result hunger">${esc(h.text)}</p>`); state.dayLog.morning += ` ${h.log}`; }
     if (state.bars.health <= 0) {
@@ -212,13 +212,13 @@ function renderMorning(step, quick, pair = false) {
       renderHudInv();
       if (state.bars.health <= 0) { die(healthDeathCause()); setTimeout(renderDeath, 900); return; }
       const d2 = quickDay();
-      extra = `<p class="day-line"><b>${day1}</b> ☀️ ${d1.dayLine}. 🌙 ${d1.night}</p><p class="day-line"><b>${dateLabel(state.day)}</b> ☀️ ${d2.dayLine}. 🌙 ${d2.night}</p><p class="day-journal">📓 ${esc(d1.journal)}<br>📓 ${esc(d2.journal)}</p>`;
+      extra = `<p class="day-line"><b>${day1}</b> ${d1.dayLine}. ${d1.night}</p><p class="day-line"><b>${dateLabel(state.day)}</b> ${d2.dayLine}. ${d2.night}</p><p class="day-journal">${ico('journal')}${esc(d1.journal)}<br>${esc(d2.journal)}</p>`;
     } else if (quick) {
       const d1 = quickDay();
-      extra = `<p class="day-line">☀️ ${d1.dayLine}.</p><p class="day-line">🌙 ${d1.night}</p><p class="day-journal">📓 ${esc(d1.journal)}</p>`;
+      extra = `<p class="day-line">${ico('sun')}${d1.dayLine}.</p><p class="day-line">${ico('moon')}${d1.night}</p><p class="day-journal">${ico('journal')}${esc(d1.journal)}</p>`;
     }
     $app.querySelector('#choices').insertAdjacentHTML('afterend', `${lines.join('')}${extra}
-      <div class="actions"><button class="btn" id="${quick ? 'dayNext' : 'mornNext'}">${quick ? '다음 날 ▶' : '☀️ 오늘 할 일'}</button></div>`);
+      <div class="actions"><button class="btn" id="${quick ? 'dayNext' : 'mornNext'}">${quick ? '다음 날' : '오늘 할 일'}</button></div>`);
     const nb = document.getElementById(quick ? 'dayNext' : 'mornNext');
     nb.addEventListener('click', () => {
       state.locked = false;
@@ -255,15 +255,15 @@ function renderDayMenu(step) {
   const talks = talkOptions();
   const n = needState();
   const items = [
-    { id: 'explore', key: '🔍', text: '탐색한다', hint: '사진 카드에서 갈 곳을 고른다 · 위험할수록 많이 얻는다', star: n.food },
-    { id: 'fortify', key: '🔨', text: '보강한다', hint: '오늘 밤과 다음 습격을 대비한다' },
-    ...talks.map((x) => ({ id: `talk:${x.id}`, key: '💬', text: `${x.p.emoji} ${x.p.name}와 이야기한다`, hint: `${x.t.hint} · 🧠 +5, 사이가 가까워진다`, star: n.mind })),
-    { id: 'rest', key: '😴', text: '쉰다', hint: isWounded() ? '상처가 아문다 · ❤️ · 🧠 회복' : '❤️ · 🧠 회복 · 끼니는 아침에 먹은 만큼', star: n.heal },
+    { id: 'explore', key: ico('search'), text: '탐색한다', hint: '사진 카드에서 갈 곳을 고른다 · 위험할수록 많이 얻는다', star: n.food },
+    { id: 'fortify', key: ico('hammer'), text: '보강한다', hint: '오늘 밤과 다음 습격을 대비한다' },
+    ...talks.map((x) => ({ id: `talk:${x.id}`, key: ico('chat'), text: `${x.p.name}${topicAnd(x.p.name)} 이야기한다`, hint: `${x.t.hint} · 🧠 +5, 사이가 가까워진다`, star: n.mind })),
+    { id: 'rest', key: ico('sleep'), text: '쉰다', hint: isWounded() ? '상처가 아문다 · ❤️ · 🧠 회복' : '❤️ · 🧠 회복 · 끼니는 아침에 먹은 만큼', star: n.heal },
   ];
   let starred = false;
   showScene(`
     <div class="day-card">
-      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>☀️ 낮</span></p>
+      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>${ico('sun')}낮</span></p>
       <h2 class="q-text"><span class="q-line">오늘은 무엇을 할까?</span></h2>
     </div>
     <div class="choices" id="choices">
@@ -294,7 +294,7 @@ function renderFortify(step) {
   state.locked = false;
   showScene(`
     <div class="day-card">
-      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>🔨 보강</span></p>
+      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>${ico('hammer')}보강</span></p>
       <h2 class="q-text"><span class="q-line">해가 지기 전에 무엇을 해 둘까?</span></h2>
     </div>
     <div class="choices" id="choices">
@@ -334,7 +334,7 @@ function renderTalk(step, id) {
   const t = TALKS[id][idx];
   showScene(`
     <div class="day-card">
-      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>💬 ${p.name}</span></p>
+      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>${ico('chat')}${p.name}</span></p>
       <h2 class="q-text">${t.lines.map((l) => `<span class="q-line">${l}</span>`).join('')}</h2>
     </div>
     <div class="choices" id="choices">
@@ -370,7 +370,7 @@ function topicAnd(word) {
 function nightButton(step, text) {
   showChoiceResult(esc(text));
   const box = document.getElementById('choices');
-  box.parentNode.insertAdjacentHTML('beforeend', '<div class="actions"><button class="btn" id="cardNext">🌙 밤으로</button></div>');
+  box.parentNode.insertAdjacentHTML('beforeend', `<div class="actions"><button class="btn" id="cardNext">밤으로</button></div>`);
   const b = document.getElementById('cardNext');
   b.addEventListener('click', () => afterExplore(step), { once: true });
   revealButton(b);
@@ -396,11 +396,11 @@ function dayEnd(step, card) {
   finishDayLog(journal);
   showScene(`
     <div class="day-card">
-      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>🌙 밤</span></p>
+      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>${ico('moon')}밤</span></p>
       ${quiet ? `<h2 class="q-text"><span class="q-line">${quiet}</span></h2>` : ''}
-      <p class="day-journal">📓 ${esc(journal)}</p>
+      <p class="day-journal">${ico('journal')}${esc(journal)}</p>
     </div>
-    <div class="actions"><button class="btn" id="dayNext">다음 날 ▶</button></div>
+    <div class="actions"><button class="btn" id="dayNext">다음 날</button></div>
   `, 'daycard', {});
   clearScenePhoto();
   const b = document.getElementById('dayNext');

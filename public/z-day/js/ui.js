@@ -43,7 +43,7 @@ function applySettings() {
   // 소리: HUD 🔊/🔇 · 볼륨 슬라이더
   $setVolume.value = String(Math.round(settings.volume * 100));
   $setVolumeVal.textContent = `${Math.round(settings.volume * 100)}%`;
-  $hudSound.textContent = settings.sound ? '🔊' : '🔇';
+  $hudSound.innerHTML = `<span class="hud-ico">${ico(settings.sound ? 'sound' : 'soundOff')}</span>`;
   $hudSound.setAttribute('aria-label', settings.sound ? '소리 끄기' : '소리 켜기');
   $hudSound.setAttribute('aria-pressed', String(!settings.sound));
   if (typeof Sound !== 'undefined') Sound.applyVolume();
@@ -156,9 +156,13 @@ function bagUsed(list = state.items) {
 }
 
 function setBagVisible(v) {
-  $bag.hidden = !v;
-  document.body.classList.toggle('has-bag', v);
+  const packing = !!(state && state.packing);
+  $bag.hidden = !(v && packing); // 짐 싸기 중에만 아래 가방 바 (넣은 물건을 빼는 곳)
+  document.body.classList.toggle('has-bag', v && packing);
+  const hb = document.getElementById('hudBag');
+  if (hb) hb.hidden = !v || packing;
 }
+document.getElementById('hudBag').addEventListener('click', () => { if (state && !state.locked) openBag(); });
 
 // list 를 주면 그 목록으로 미리보기 (짐 싸기 중)
 function renderBag(list) {
@@ -174,7 +178,7 @@ function renderBag(list) {
   }
   const cells = items.map((id, i) => {
     const it = info(ITEMS, id);
-    return `<span class="slot filled${incoming[i] ? ' incoming' : ''}" data-id="${esc(id)}" style="grid-column: span ${itemSize(id)}"><span>${it.emoji}</span></span>`;
+    return `<span class="slot filled${incoming[i] ? ' incoming' : ''}" data-id="${esc(id)}" style="grid-column: span ${itemSize(id)}"><span>${itemIco(id)}</span></span>`;
   });
   for (let used = bagUsed(items); used < bagCap(); used += 1) cells.push('<span class="slot"></span>');
   $bagSlots.innerHTML = cells.join('');
@@ -183,7 +187,7 @@ function renderBag(list) {
 
   $bagStatus.innerHTML = state.status.map((id) => {
     const st = info(STATUSES, id);
-    return `<button type="button" class="inv-icon" data-name="${esc(st.name)}" aria-label="${esc(st.name)}">${st.emoji}</button>`;
+    return `<button type="button" class="inv-icon" data-name="${esc(st.name)}" aria-label="${esc(st.name)}">${ico('warn')}</button>`;
   }).join('');
 }
 
@@ -207,7 +211,7 @@ function openBag() {
       const it = info(ITEMS, id);
       return `
         <div class="bag-card">
-          <span class="bag-card-emoji" aria-hidden="true">${it.emoji}</span>
+          <span class="bag-card-emoji" aria-hidden="true">${itemIco(id)}</span>
           <span class="bag-card-name">${esc(it.name)}<small>${itemSize(id)}칸</small></span>
           <span class="bag-card-desc">${esc(it.desc || '')}</span>
           <span class="bag-card-hint">${esc(it.hint || '')}</span>

@@ -211,9 +211,9 @@ function renderQuestion(step) {
         const secretId = !locked && c.requires ? toList(c.requires.items)[0] : null;
         const secret = secretId ? info(ITEMS, secretId).emoji : '';
         const label = secret && c.text.startsWith(secret) ? c.text.slice(secret.length).trim() : c.text;
-        const key = locked ? '🔒' : secret || String.fromCharCode(65 + i);
+        const key = locked ? ico('lock') : secret ? ico(ITEM_ICON[secretId] || 'item') : String.fromCharCode(65 + i);
         return `
-        <button class="choice${locked ? ' locked' : ''}${secret ? ' secret' : ''}" data-i="${i}"${locked ? ' disabled' : ''}>
+        <button class="choice${locked ? ' locked' : ''}${secret ? ' secret' : ''}${riskyChoice(c) ? ' risky' : ''}" data-i="${i}"${locked ? ' disabled' : ''}>
           <span class="choice-key" aria-hidden="${locked || secret ? 'true' : 'false'}">${key}</span>
           <span class="choice-body">
             ${secret ? '<span class="choice-secret">🔓 숨겨진 선택지</span>' : ''}
@@ -223,7 +223,7 @@ function renderQuestion(step) {
             ${c.warn && meets(c.warn.when) ? `<span class="choice-warn">${c.warn.text}</span>` : ''}
             ${locked || compact ? '' : choiceMetaHtml(c)}
           </span>
-          ${choiceBarsHtml(c)}${checkIconHtml(c.check && c.check.stat)}
+          ${riskyMark(c)}${choiceItemIcons(c)}
         </button>`;
       }).join('')}
     </div>

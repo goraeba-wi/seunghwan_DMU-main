@@ -175,7 +175,7 @@ function rollChance(roll) {
 function cardWarnHtml(card, choices) {
   const risky = card.raid || choices.some((c) => c.game || (c.roll && c.roll.fail && c.roll.fail.game));
   if (!risky) return '';
-  const wake = card.raid && petWakes() ? `<p class="party-note">${partyWith('kongi') ? '🐕 콩이가 먼저 낑낑거려 깨워 줬다. 몇 초 먼저 일어났다.' : '🐱 고양이가 얼굴을 밟고 지나가 먼저 깼다. 몇 초 먼저 일어났다.'}</p>` : '';
+  const wake = card.raid && petWakes() ? `<p class="party-note">${partyWith('kongi') ? '콩이가 먼저 낑낑거려 깨워 줬다. 몇 초 먼저 일어났다.' : '고양이가 얼굴을 밟고 지나가 먼저 깼다. 몇 초 먼저 일어났다.'}</p>` : '';
   return wake + dangerWarnHtml(card.warn || '잘못되면 크게 다칠 수 있다.');
 }
 
@@ -203,7 +203,7 @@ function renderCard(step, forced) { // forced: 밤 사건 카드 (js/explore.js)
   setNeedBest(choices);
   showScene(`
     <div class="day-card">
-      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>${forced ? '🌙 밤' : d.label}</span>${passed ? `<b>${passed}${barDeltaText(state.dayDelta) ? ` · ${barDeltaText(state.dayDelta)}` : ''}</b>` : ''}</p>
+      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>${forced ? `${ico('moon')}밤` : stripEmoji(d.label)}</span>${passed ? `<b>${passed}${barDeltaText(state.dayDelta) ? ` · ${barDeltaText(state.dayDelta)}` : ''}</b>` : ''}</p>
       <h2 class="q-text">${storyLines(cardText).map((l) => `<span class="q-line">${l}</span>`).join('')}</h2>
     </div>
     ${cardWarnHtml(card, choices) || partySayHtml(sceneContext({ mood: d.mood }, choices))}
@@ -211,14 +211,14 @@ function renderCard(step, forced) { // forced: 밤 사건 카드 (js/explore.js)
       ${choices.map((c, i) => {
         const locked = !meets(c.enabledIf);
         return `
-        <button class="choice${locked ? ' locked' : ''}" data-i="${i}"${locked ? ' disabled' : ''}>
+        <button class="choice${locked ? ' locked' : ''}${riskyChoice(c) ? ' risky' : ''}" data-i="${i}"${locked ? ' disabled' : ''}>
           <span class="choice-key" aria-hidden="true">${locked ? '🔒' : String.fromCharCode(65 + i)}</span>
           <span class="choice-body">
             <span>${c.text}</span>
             ${locked && c.disabledText ? `<span class="choice-note">${c.disabledText}</span>` : ''}
             ${locked ? '' : choiceMetaHtml(c)}
           </span>
-          ${choiceBarsHtml(c)}${checkIconHtml(c.roll && c.roll.stat)}
+          ${riskyMark(c)}${choiceItemIcons(c)}
         </button>`;
       }).join('')}
     </div>

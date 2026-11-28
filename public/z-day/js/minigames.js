@@ -771,7 +771,7 @@ Object.assign(MINIGAME_TYPES, {
       const zs = def.zombies || [];
       body.innerHTML = mgPhotoHtml(def.image, `
         ${zs.map((z) => `<span class="st-zombie" style="left:${z[0]}%;top:${z[1]}%"></span>`).join('')}
-        <div class="st-track"><i class="st-me">🏃</i></div>
+        <div class="st-track"><i class="st-me">${ico('person')}</i></div>
         <p class="st-alert" aria-live="assertive"></p>`) + `
         <p class="run-time"></p>
         <button type="button" class="mg-btn mg-big st-go" disabled>전진 (꾹)</button>`;

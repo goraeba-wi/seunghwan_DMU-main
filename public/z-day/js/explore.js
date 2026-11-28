@@ -87,7 +87,7 @@ $hudParty.addEventListener('click', (e) => {
   const id = b.dataset.p;
   const p = PARTY[id];
   const st = partyStatus(id);
-  toast(`${p.emoji} ${p.name} · ${PARTY_STATUS[st]}\n도움: ${p.perk}\n비용: ${p.cost}`);
+  toast(`${p.name} · ${PARTY_STATUS[st]}\n도움: ${p.perk}\n비용: ${p.cost}`);
 });
 
 function renderParty() {
@@ -96,7 +96,7 @@ function renderParty() {
   $hudParty.hidden = !ids.length;
   $hudParty.innerHTML = ids.map((id) => {
     const st = partyStatus(id);
-    return `<button type="button" class="party-ico st-${st}" data-p="${id}" aria-label="${PARTY[id].name} · ${PARTY_STATUS[st]}">${PARTY[id].emoji}</button>`;
+    return `<button type="button" class="party-ico st-${st}" data-p="${id}" aria-label="${PARTY[id].name} · ${PARTY_STATUS[st]}">${partyIco(id)}<span class="party-name">${PARTY[id].name}</span></button>`;
   }).join('');
 }
 
@@ -152,7 +152,7 @@ function renderExplore(step) {
   });
   showScene(`
     <div class="day-card ex-head">
-      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>🔍 탐색</span></p>
+      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>${ico('search')}탐색</span></p>
       <h2 class="q-text explore-q"><span class="q-line">어디로 갈까?${opts.length ? '' : ` ${EXPLORE.empty}`}</span></h2>
       ${notes.map((n) => `<p class="party-note">${n}</p>`).join('')}
     </div>
@@ -166,7 +166,7 @@ function renderExplore(step) {
     </div>
     <p class="ex-dots" aria-hidden="true">${opts.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</p>` : ''}
     <button type="button" class="ex-rest ex-back">
-      <b>← 다른 일 하기</b>
+      <b>${ico('back')}다른 일 하기</b>
       <span>보강 · 이야기 · 쉬기</span>
     </button>
     ${partySayHtml({ danger: opts.some((l) => l.risk >= 3) })}
@@ -199,10 +199,10 @@ function exCardHtml(l, c, img, i, n, star) {
     <article class="ex-card" data-i="${i}" aria-label="${i + 1}/${n} ${esc(l.name)}">
       <div class="ex-photo"><img src="${SCENE_IMG_BASE + im.file}" alt="${esc(im.alt)}" draggable="false" loading="${i ? 'lazy' : 'eager'}">${star ? NEED_TAG : ''}<span class="ex-count">${i + 1} / ${n}</span></div>
       <div class="ex-body">
-        <h3 class="ex-name">${l.emoji} ${l.name}</h3>
+        <h3 class="ex-name">${l.name}</h3>
         ${c.mood ? `<p class="ex-mood">${c.mood}</p>` : ''}
-        <p class="ex-tags"><span class="ex-risk ${r.cls}">${r.text}</span>${loot.map((x) => `<span class="ex-loot">${x}</span>`).join('')}</p>
-        <p class="ex-stat">${stat}</p>
+        <p class="ex-tags"><span class="ex-risk ${r.cls}">${ico('risk' + l.risk)}${stripEmoji(r.text)}</span>${loot.map((x) => `<span class="ex-loot">${stripEmoji(x)}</span>`).join('')}</p>
+        <p class="ex-stat">${stripEmoji(stat)}</p>
         ${warn ? `<p class="ex-warn">${warn}</p>` : ''}
         <button type="button" class="btn ex-go" data-loc="${l.id}">여기로 간다</button>
       </div>
@@ -334,17 +334,17 @@ function renderLocation(step, loc) {
   const gap = partyWith('harin') && !harinLeft && loc.harinGap ? loc.harinGap : null;
   showScene(`
     <div class="day-card">
-      <p class="day-card-head"><span>${loc.emoji} ${loc.name}</span><span class="loc-risk">${'☠'.repeat(loc.risk)}</span></p>
+      <p class="day-card-head"><span>${loc.name}</span><span class="loc-risk r${loc.risk}">${ico('risk' + loc.risk)}${stripEmoji(EX_RISK[loc.risk].text)}</span></p>
       ${pre.map((n) => `<p class="party-note">${n}</p>`).join('')}
       <h2 class="q-text">${lines.map((l) => `<span class="q-line">${l}</span>`).join('')}</h2>
     </div>
     ${warn || partySayHtml({ danger: loc.risk >= 2 })}
     <div class="choices" id="choices">
       ${choices.map((c, i) => `
-        <button class="choice" data-i="${i}">
+        <button class="choice${riskyChoice(c, loc) ? ' risky' : ''}" data-i="${i}">
           <span class="choice-key" aria-hidden="true">${String.fromCharCode(65 + i)}</span>
           <span class="choice-body"><span>${c.text}</span>${choiceMetaHtml(c, c.hint || stakeHint(c, loc))}</span>
-          ${choiceBarsHtml(c)}${checkIconHtml(c.roll && c.roll.stat)}
+          ${riskyMark(c, loc)}${choiceItemIcons(c)}
         </button>`).join('')}
       ${gap ? `
         <button class="choice secret" data-i="gap">
@@ -371,11 +371,11 @@ function dangerWarnHtml(desc) {
     if (who.length) {
       const id = who[Math.floor(rand() * who.length)];
       const say = PARTY_WARN[id][Math.floor(rand() * PARTY_WARN[id].length)];
-      lines.push(ANIMAL[id] ? say : `<b>${PARTY[id].emoji} ${PARTY[id].name}</b> "${say}"`);
-    } else lines.push(`⚠️ ${desc}`);
+      lines.push(ANIMAL[id] ? stripEmoji(say) : `<b>${PARTY[id].name}</b> "${say}"`);
+    } else lines.push(desc);
   }
-  if (isWounded()) lines.push(WOUND.warn);
-  return lines.map((l) => `<p class="party-note danger" role="note">${l}</p>`).join('');
+  if (isWounded()) lines.push(stripEmoji(WOUND.warn));
+  return lines.map((l) => `<p class="party-note danger" role="note">${ico('warn')}<span>${l}</span></p>`).join('');
 }
 
 function stakeHint(c, loc) {
@@ -497,21 +497,24 @@ function exploreResult(step, text, ok, notes, harinLeft) {
   const gain = [];
   const loss = [];
   const d = (k) => state.bars[k] - before.bars[k];
-  const bar = (k, up, down) => { const v = d(k); if (v > 0) gain.push(`${up} (+${v})`); else if (v < 0) loss.push(`${down} (${v})`); };
-  { const sv = d('supply'); const m = Math.round((Math.abs(sv) / MEAL) * 2) / 2; if (sv > 0 && m) gain.push(`🍚 끼니 (+${mealText(m)})`); else if (sv < 0 && m) loss.push(`🍚 끼니 (-${mealText(m)})`); }
-  bar('health', '❤️ 몸이 나아졌다', '❤️ 몸을 다쳤다');
-  bar('mind', '🧠 마음이 놓였다', '🧠 마음이 무거워졌다');
-  state.items.filter((id) => !before.items.includes(id)).forEach((id) => ITEMS[id] && gain.push(`${ITEMS[id].emoji} ${ITEMS[id].name}`));
-  before.items.filter((id) => !state.items.includes(id)).forEach((id) => ITEMS[id] && loss.push(`${ITEMS[id].emoji} ${ITEMS[id].name}`));
-  before.party.filter((id) => !partyWith(id) && partyStatus(id) !== 'away').forEach((id) => loss.push(`${PARTY[id].emoji} ${PARTY[id].name}`));
+  const heartWords = (v) => { const h = Math.round((Math.abs(v) / 20) * 2) / 2; return h <= 0.5 ? '하트 반 개' : Number.isInteger(h) ? `하트 ${h}개` : `하트 ${Math.floor(h)}개 반`; };
+  const DAY_WORD = ['', '하루', '이틀', '사흘', '나흘', '닷새'];
+  const foodWords = (m) => { const r = Math.round((m / eaters()) * 2) / 2; if (r < 1) return '반나절치 식량'; const w = Number.isInteger(r) ? (DAY_WORD[r] || `${r}일`) : `${DAY_WORD[Math.floor(r)] || `${Math.floor(r)}일`} 반`; return `${w}치 식량`; };
+  const line = (icon, text) => `<span class="rl">${icon}${text}</span>`;
+  { const sv = d('supply'); const m = Math.abs(sv) / MEAL; if (sv > 0 && m >= 0.5) gain.push(line(ico('bowl'), foodWords(m))); else if (sv < 0 && m >= 0.5) loss.push(line(ico('bowl'), foodWords(m))); }
+  { const v = d('health'); if (v > 0) gain.push(line(heartIco('half'), `${heartWords(v)} 회복`)); else if (v < 0) loss.push(line(heartIco('half'), `${heartWords(v)}`)); }
+  { const v = d('mind'); if (v > 0) gain.push(line(faceIco(80), '마음이 조금 놓였다')); else if (v < 0) loss.push(line(faceIco(30), '마음이 무거워졌다')); }
+  state.items.filter((id) => !before.items.includes(id)).forEach((id) => ITEMS[id] && gain.push(line(itemIco(id), ITEMS[id].name)));
+  before.items.filter((id) => !state.items.includes(id)).forEach((id) => ITEMS[id] && loss.push(line(itemIco(id), ITEMS[id].name)));
+  before.party.filter((id) => !partyWith(id) && partyStatus(id) !== 'away').forEach((id) => loss.push(line(partyIco(id), PARTY[id].name)));
   const tag = ok == null ? '' : ok === 'fled' ? '<b class="judge-tag fled">도망쳤다 · 빈손</b> ' : `<b class="judge-tag ${ok ? 'ok' : 'fail'}">${ok ? '성공' : '실패'}</b> `;
   const extra = [...notes, ...(harinLeft ? [PARTY_LINES.harinWaiting] : [])];
   if (state.exHealed) { extra.push(`🩹 ${WOUND.heal}`); state.exHealed = false; }
-  const mood = loss.some((x) => x.startsWith('❤️')) ? 'bad' : gain.length ? 'good' : 'empty';
+  const mood = loss.some((x) => x.includes('heart')) ? 'bad' : gain.length ? 'good' : 'empty';
   const who = PARTY_ORDER.filter(partyWith);
   const react = who.length ? who[Math.floor(rand() * who.length)] : null;
-  const line = react ? PARTY_REACT[react][mood][Math.floor(rand() * PARTY_REACT[react][mood].length)] : '';
-  const title = loc ? `${loc.emoji} ${loc.name}에서 돌아왔다` : (step.restTitle || '💤 쉬었다');
+  const sayLine = react ? PARTY_REACT[react][mood][Math.floor(rand() * PARTY_REACT[react][mood].length)] : '';
+  const title = loc ? `${loc.name}에서 돌아왔다` : stripEmoji(step.restTitle || '쉬었다');
   showScene(`
     <div class="day-card ex-result">
       <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>${loc ? '탐색' : '휴식'}</span></p>
@@ -521,8 +524,8 @@ function exploreResult(step, text, ok, notes, harinLeft) {
         <div class="ex-res-col gain"><b>얻은 것</b>${gain.length ? `<ul>${gain.map((x) => `<li>${x}</li>`).join('')}</ul>` : '<p class="ex-empty">빈손으로 돌아왔다</p>'}</div>
         <div class="ex-res-col loss"><b>잃은 것</b>${loss.length ? `<ul>${loss.map((x) => `<li>${x}</li>`).join('')}</ul>` : '<p class="ex-empty">없음</p>'}</div>
       </div>
-      ${extra.map((n) => `<p class="party-note${n.startsWith('💀') || n.startsWith('🤕') ? ' danger' : ''}">${esc(n)}</p>`).join('')}
-      ${line && !state.died ? (ANIMAL[react] ? `<p class="party-say animal">${esc(line)}</p>` : `<p class="party-say"><b>${PARTY[react].emoji} ${PARTY[react].name}</b> "${esc(line)}"</p>`) : ''}
+      ${extra.map((n) => `<p class="party-note${n.startsWith('💀') || n.startsWith('🤕') ? ' danger' : ''}">${esc(stripEmoji(n))}</p>`).join('')}
+      ${sayLine && !state.died ? (ANIMAL[react] ? `<p class="party-say animal">${esc(stripEmoji(sayLine))}</p>` : `<p class="party-say"><b>${PARTY[react].name}</b> "${esc(sayLine)}"</p>`) : ''}
     </div>
     <div class="actions"><button class="btn" id="cardNext">${TEXT.next}</button></div>
   `, 'daycard ex-result-screen', loc ? { photo: loc.image, cap: 0.34 } : {});
