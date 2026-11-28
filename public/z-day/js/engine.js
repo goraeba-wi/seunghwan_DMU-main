@@ -486,6 +486,7 @@ function dangerFail(d) {
 function die(cause) {
   state.died = true;
   state.deathCause = cause;
+  setTimeout(() => { if (state && state.died) commitEnding(); }, 0); // 사망: 그 자리에서 기록 (창을 닫아도 도감 · 업적이 남음)
   gaEvent('death', { cause, day: state.day });
 }
 
@@ -493,7 +494,7 @@ function die(cause) {
 function barDeltaText(delta) {
   if (!delta) return '';
   const parts = [];
-  if (delta.supply) { const m = Math.round((delta.supply / MEAL) * 2) / 2; if (m) parts.push(`🍚${m > 0 ? '+' : ''}${m}끼`); }
+  if (delta.supply) { const m = Math.round((delta.supply / MEAL) * 2) / 2; if (m) parts.push(`밥그릇 ${m > 0 ? '+' : '-'}${bowlCount(Math.abs(m))}`); }
   if (delta.health) parts.push(`❤️${delta.health > 0 ? '+' : ''}${delta.health}`);
   return parts.join(' ');
 }
@@ -649,9 +650,10 @@ function renderBars(flash = {}) {
     } else if (b.key === 'supply') { // 밥그릇 = 지금 인원으로 버틸 날 (5개가 넘으면 ×N)
       el.hidden = !state.unpacked;
       const d = state.unpacked ? daysLeft() : 0;
-      html = d > 5 ? `${ico('bowl', { cls: 'bowl' })}<b class="hud-x">×${d}</b>` : d > 0 ? [...Array(d)].map(() => ico('bowl', { cls: 'bowl' })).join('') : ico('bowl', { cls: 'bowl empty' });
-      low = state.unpacked && d <= 1;
-      label = `식량 ${mealText(meals())} · 약 ${d}일치`;
+      { const m = state.unpacked ? Math.round(meals() * 2) / 2 : 0; const whole = Math.floor(m); const half = m - whole >= 0.5; // 밥그릇 = 남은 끼니 (반 그릇까지, 5개 넘으면 ×N)
+        html = m > 5 ? `${ico('bowl', { cls: 'bowl' })}<b class="hud-x">×${whole}</b>${half ? ico('bowl', { cls: 'bowl halfbowl' }) : ''}` : m > 0 ? [...Array(whole)].map(() => ico('bowl', { cls: 'bowl' })).join('') + (half ? ico('bowl', { cls: 'bowl halfbowl' }) : '') : ico('bowl', { cls: 'bowl empty' }); }
+      low = state.unpacked && meals() < eaters() * 2;
+      label = `식량 ${bowlText(meals())}${meals() > 0 && d === 0 ? ' · 오늘 다 같이 먹기엔 모자람' : d > 0 ? ` · 약 ${d}일` : ''}`;
     } else { // 정신력 표정 4단계
       html = faceIco(v);
       low = v <= SURVIVAL.lowAt;
@@ -676,6 +678,8 @@ $hudBars.addEventListener('click', (e) => {
   const tips = [...$hudBars.querySelectorAll('.hud-bar')].filter((e) => !e.hidden).map((e) => e.dataset.tip).filter(Boolean);
   if (tips.length) toast(tips.join('\n'));
 });
+// HUD 2줄: 위 줄 왼쪽에 날짜 + 남은 날 · 경고 (한 칸에 두 줄), 아래 줄에 상태 아이콘 + 동료
+{ const need = document.getElementById('hudNeed'); const day = document.querySelector('.hud-day'); if (need && day) day.appendChild(need); }
 // 동료 얼굴은 상태 아이콘 줄 오른쪽에 (HUD 를 얇게)
 { const hp = document.getElementById('hudParty'); if (hp) $hudBars.appendChild(hp); }
 // HUD 아이콘 (선 아이콘)

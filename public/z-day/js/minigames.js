@@ -1156,7 +1156,7 @@ function mgTutorial(type) {
     box.setAttribute('aria-labelledby', 'mgTutTitle');
     box.innerHTML = `
       <div class="mg-tut-box">
-        <h2 id="mgTutTitle"><span aria-hidden="true">${g.emoji}</span> ${esc(g.title)}</h2>
+        <h2 id="mgTutTitle">${esc(g.title)}</h2>
         ${demoHtml(g.demo)}
         <p class="mg-tut-goal">${esc(g.goal)}</p>
         <p class="mg-tut-how">${esc(g.how)}</p>

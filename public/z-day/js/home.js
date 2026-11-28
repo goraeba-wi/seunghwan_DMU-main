@@ -309,7 +309,8 @@ async function runZombieChase(staminaBefore, opts = {}) {
   // 1. 뿌리치기
   host = chasePhase(z.grab);
   ok = await runMinigame(host, z.grab.game);
-  if (!ok && staminaBefore < z.deathBelow) {
+  if (!ok && staminaBefore < z.deathBelow && !isWounded()) woundPlayer(); // 첫 실패는 중상
+  else if (!ok && staminaBefore < z.deathBelow) {
     applyEffects(z.grab.fail.effects);
     die(z.deathCause);
     addMoment(`💀 ${dateLabel(state.day)} · 문을 열어본다`, { death: true });

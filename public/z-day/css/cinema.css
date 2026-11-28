@@ -2,6 +2,14 @@
  *  색: 거의 검정 · 글자 2단계 · 강조는 호박색 하나(날짜·정보), 빨강은 위험·사망·피해에만
  *  글꼴: 본문 Pretendard 17px / 1.7, 제목만 Black Han Sans · 카드 모서리 12px, 테두리 1px
  */
+/* 본문 글꼴: 게임에 나오는 글자만 담은 Pretendard (tools/fonts/subset.py game) · 못 불러와도 기본 글꼴로 바로 */
+@font-face {
+  font-family: "ZDay Body";
+  src: url("/z-day/fonts/pretendard-zday.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
 :root {
   --bg: #0d0e10;
   --ink: #ece8e1;          /* 본문 */
@@ -14,7 +22,7 @@
   --card: rgba(22, 23, 26, 0.92);
   --card-2: rgba(30, 31, 35, 0.95);
   --r: 12px;
-  --font-body: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-body: "ZDay Body", "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
   /* game.css 변수도 같은 팔레트로 */
   --panel: var(--card);
   --panel-strong: var(--card-2);
@@ -328,3 +336,33 @@ body.calm-fx .choice { animation: none !important; }
 .hud-bar[hidden], #hudBag[hidden] { display: none !important; }
 .jr-bar .jr-next { background: var(--ink) !important; background-image: none !important; color: #111214 !important; }
 .jr-bar .jr-next:disabled { opacity: 0.45; }
+
+/* ---------- 급한 문제 정리 ---------- */
+/* HUD: 최대 2줄 · 90px 이하 · 불투명 (스크롤해도 뒤 글자가 비치지 않음) */
+#hud, body.has-photo #hud { background: var(--bg) !important; border-bottom: 1px solid var(--line-1); padding: 2px 16px 2px !important; }
+.hud-row { min-height: 44px !important; }
+.hud-day { display: flex !important; flex-direction: column; justify-content: center; gap: 0; line-height: 1.25 !important; max-width: calc(100% - 176px) !important; white-space: nowrap !important; overflow: hidden !important; }
+.hud-day > span { overflow: hidden; text-overflow: ellipsis; }
+.hud-day .hud-need { margin: 0 !important; font-size: 12px !important; gap: 0 8px !important; flex-wrap: nowrap !important; overflow: hidden; white-space: nowrap; }
+.hud-day .hud-need .ico { width: 12px; height: 12px; }
+.hud-bars { margin-top: 0 !important; min-height: 40px; }
+.hud-bar { min-height: 40px !important; }
+.hud-sub { display: none !important; }
+.hud-bar .halfbowl { opacity: 0.45; }
+.party-ico { height: 40px !important; width: 40px !important; }
+.party-ico::before { inset: 4px 2px !important; }
+/* 본문이 한 줄씩 나오는 동안: 선택지는 보이되 살짝 흐리게 (누를 수 있음) */
+.q-text.reveal ~ .choices .choice { animation-delay: 0s !important; }
+.panel.revealing .choices .choice { filter: opacity(0.55); }
+.panel.all .q-line { animation: none !important; opacity: 1 !important; }
+.news-lines.all p, .actions.all { animation: none !important; opacity: 1 !important; }
+/* 이어하기 버튼 · 결과 힌트 · 보급 상자 · 짐 풀기 */
+.continue-btn .cont-bars { display: flex !important; gap: 14px; justify-content: center; align-items: center; }
+.continue-btn .cb { display: inline-flex; gap: 2px; align-items: center; font: 600 13px/1 var(--font-body); color: #111214; }
+.continue-btn .cb .ico { width: 15px; height: 15px; }
+.continue-btn .heart.empty { opacity: 0.35; }
+.supply-emoji { display: inline-flex; color: var(--ink); }
+.supply-emoji .ico { width: 30px; height: 30px; }
+.unpack-row span .ico { width: 16px; height: 16px; vertical-align: -2px; }
+.event-icon .ico { width: 54px; height: 54px; color: var(--danger); }
+.choice.locked .choice-note { color: var(--danger) !important; }

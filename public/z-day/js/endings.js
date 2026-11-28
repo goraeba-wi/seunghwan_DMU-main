@@ -208,10 +208,12 @@ function playEndFx(result) {
     : '';
   void $endFx.offsetWidth;
   $endFx.classList.add('on');
-  return new Promise((resolve) => setTimeout(() => {
-    resolve();
-    setTimeout(() => { $endFx.classList.remove('on'); }, 200);
-  }, ms));
+  return new Promise((resolve) => {
+    let over = false;
+    const end = () => { if (over) return; over = true; document.removeEventListener('pointerdown', end, true); resolve(); setTimeout(() => { $endFx.classList.remove('on'); }, 200); };
+    setTimeout(end, ms);
+    document.addEventListener('pointerdown', end, true); // 탭하면 바로
+  });
 }
 
 // 사망 문구는 문장 중간에서 끊김
@@ -220,7 +222,21 @@ function cutSentence(text) {
   return at === -1 ? text.slice(0, Math.ceil(text.length * 0.6)) : text.slice(0, at);
 }
 
+// 엔딩 · 도감 · 업적 · 최고 기록을 엔딩(사망 포함)에 닿는 순간 저장 (한 번만). 결과 화면은 이 결과를 다시 씀
+function commitEnding() {
+  if (!state || state.endRecord) return state && state.endRecord;
+  const id = state.endingId || endingId();
+  if (!ENDINGS[id]) return null;
+  state.endingId = id;
+  const days = state.died ? Math.max(0, state.day) : (state.endDay || RESCUE_DAY);
+  const { dex, isNew } = recordEnding(id, days);
+  checkEndAchievements(id, dex);
+  state.endRecord = { isNew, found: foundCount(dex) };
+  return state.endRecord;
+}
+
 function renderEnding() {
+  commitEnding();
   const id = endingId();
   const e = ENDINGS[id];
   state.endingId = id;

@@ -15,7 +15,9 @@ function renderResult() {
   const e = ENDINGS[id];
   const res = ENDING_RESULTS[e.result];
   const days = r.duration.count;
-  const { dex, isNew } = recordEnding(id, days);
+  const rec = commitEnding() || {};
+  const dex = loadDex();
+  const isNew = !!rec.isNew;
   checkEndAchievements(id, dex);
   const moments = pickMoments(id);
   r.endingId = id;
@@ -36,7 +38,7 @@ function renderResult() {
 
   const deathHtml = e.result === 'dead' ? `
     <p class="res-death">${dateLabel(state.day)} 사망 · 사인: ${esc(e.name)}</p>
-    ${e.hint ? `<p class="res-hint">💡 ${esc(e.hint)}</p>` : ''}` : '';
+    ${e.hint ? `<p class="res-hint">${esc(e.hint)}</p>` : ''}` : '';
 
 
   const dexHtml = dexGridHtml(dex, id);
@@ -353,6 +355,7 @@ async function copyText(text) {
 
 let toastTimer = null;
 function toast(msg) {
+  msg = stripEmojiAll(msg); // 안내 토스트는 글자로만
   $toast.textContent = msg;
   $toast.classList.add('show');
   clearTimeout(toastTimer);

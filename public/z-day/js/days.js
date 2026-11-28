@@ -41,19 +41,19 @@ function morningOptions() {
   const e = eaters();
   const half = Math.ceil(e) / 2;
   const opts = [];
-  if (m < 0.5) return [{ id: 'starve', text: '먹을 것이 없다', hint: `오늘은 굶는다 · ❤️ ${MEALS.starveHealth} 🧠 ${MEALS.starveMind}` }];
+  if (m < 0.5) return [{ id: 'starve', text: '먹을 것이 없다', hint: `오늘은 굶는다 · 건강 ${MEALS.starveHealth} · 정신력 ${MEALS.starveMind}` }];
   if (e > 1) {
-    if (m >= e) opts.push({ id: 'all', text: '🍚 다 같이 먹는다', hint: `${mealText(e)}를 쓴다 · 모두 든든하다` });
-    if (m >= e - 1) opts.push({ id: 'skip', text: '나는 굶는다', hint: `${mealText(e - 1)} · 내 ❤️ ${MEALS.skipHealth}, 동료가 고마워한다` });
-    if (m >= half) opts.push({ id: 'half', text: '다 같이 반씩 먹는다', hint: `${mealText(half)} · 모두 🧠 ${MEALS.halfMind}` });
-    if (m < half) opts.push({ id: 'scrap', text: '남은 것을 다 같이 나눠 먹는다', hint: `${mealText(m)} · 모두 조금씩, ❤️ -3 🧠 -3` });
-    opts.push({ id: 'none', text: '오늘은 다 같이 굶는다', hint: `끼니를 아끼고 · 내 ❤️ ${MEALS.skipHealth} 🧠 ${MEALS.halfMind}` });
+    if (m >= e) opts.push({ id: 'all', text: '다 같이 먹는다', hint: `${bowlText(e)} · 모두 든든하다` });
+    if (m >= e - 1) opts.push({ id: 'skip', text: '나는 굶는다', hint: `${bowlText(e - 1)} · 내 건강 ${MEALS.skipHealth}, ${['minjae', 'harin'].some(partyWith) ? '동료가 고마워한다' : '동물들 몫은 남긴다'}` });
+    if (m >= half) opts.push({ id: 'half', text: '다 같이 반씩 먹는다', hint: `${bowlText(half)} · 모두 정신력 ${MEALS.halfMind}` });
+    if (m < half) opts.push({ id: 'scrap', text: '남은 것을 다 같이 나눠 먹는다', hint: `${bowlText(m)} · 모두 조금씩, 건강 -3 · 정신력 -3` });
+    opts.push({ id: 'none', text: '오늘은 다 같이 굶는다', hint: `밥그릇을 아끼고 · 내 건강 ${MEALS.skipHealth} · 정신력 ${MEALS.halfMind}` });
   } else {
-    if (m >= 1) opts.push({ id: 'eat', text: '🍚 먹는다', hint: `1끼를 쓴다 · ❤️ +${MEALS.fedHealth}` });
-    else opts.push({ id: 'scrap', text: '남은 반 끼를 먹는다', hint: '조금이라도 먹는다 · ❤️ -3' });
-    opts.push({ id: 'save', text: '아껴 둔다 (굶는다)', hint: `끼니를 아끼는 대신 ❤️ ${MEALS.skipHealth}` });
+    if (m >= 1) opts.push({ id: 'eat', text: '먹는다', hint: `밥그릇 1개 · 건강 +${MEALS.fedHealth}` });
+    else opts.push({ id: 'scrap', text: '남은 반 그릇을 먹는다', hint: '조금이라도 먹는다 · 건강 -3' });
+    opts.push({ id: 'save', text: '아껴 둔다 (굶는다)', hint: `밥그릇을 아끼는 대신 건강 ${MEALS.skipHealth}` });
   }
-  if (!opts.length) opts.push({ id: 'starve', text: '먹을 것이 없다', hint: `오늘은 굶는다 · ❤️ ${MEALS.starveHealth} 🧠 ${MEALS.starveMind}` });
+  if (!opts.length) opts.push({ id: 'starve', text: '먹을 것이 없다', hint: `오늘은 굶는다 · 건강 ${MEALS.starveHealth} · 정신력 ${MEALS.starveMind}` });
   return opts;
 }
 // 아침 결과 적용 → { kind, fed }
@@ -153,14 +153,14 @@ function renderMorning(step, quick, pair = false) {
   setHud(3);
   const period = dayPeriod(step);
   setMood(period === 'road' ? 'unease' : 'lonely');
-  showOnce('morning', '🌅 아침마다 누구를 먹일지 고른다. 🍚 끼니는 사람 1끼, 고양이·콩이 반 끼.');
+  showOnce('morning', '아침마다 누구를 먹일지 고른다. 사람은 밥그릇 1개, 고양이·콩이는 반 개.');
   const opts = morningOptions();
   const e = eaters();
   const pool = MORNING_LINES[period] || MORNING_LINES.home;
   showScene(`
     <div class="day-card morning">
       <p class="day-card-head"><span>${dateLabel(state.day)}${pair ? ` ~ ${dateLabel(state.day + 1)}` : ''}</span><span>${ico('sunrise')}아침</span></p>
-      <h2 class="q-text"><span class="q-line">🍚 ${mealText(meals())} 남았다.${e > 1 ? ` ${pair ? '하루에' : '오늘은'} ${mealText(e)}가 필요하다.` : ''}</span><span class="q-line">${pool[state.day % pool.length]}</span>${pair ? '<span class="q-line">조용한 이틀이 이어진다. 이틀 동안 어떻게 먹을까?</span>' : ''}</h2>
+      <h2 class="q-text"><span class="q-line">${ico('bowl')}${bowlText(meals())} 남았다.${e > 1 ? ` ${pair ? '하루에' : '오늘은'} ${bowlCount(e)}${bowlSubj(e)} 필요하다.` : ''}</span><span class="q-line">${pool[state.day % pool.length]}</span>${pair ? '<span class="q-line">조용한 이틀이 이어진다. 이틀 동안 어떻게 먹을까?</span>' : ''}</h2>
     </div>
     <div class="choices" id="choices">
       ${opts.map((o, i) => `
@@ -251,14 +251,14 @@ function renderDayMenu(step) {
   setHud(3);
   const d = deckInfo(step.deck);
   setMood(d.mood);
-  showOnce('daymenu', '☀️ 낮에는 한 가지를 한다. 탐색 · 보강 · 이야기 · 쉬기.');
+  showOnce('daymenu', '낮에는 한 가지를 한다. 탐색 · 보강 · 이야기 · 쉬기.');
   const talks = talkOptions();
   const n = needState();
   const items = [
     { id: 'explore', key: ico('search'), text: '탐색한다', hint: '사진 카드에서 갈 곳을 고른다 · 위험할수록 많이 얻는다', star: n.food },
     { id: 'fortify', key: ico('hammer'), text: '보강한다', hint: '오늘 밤과 다음 습격을 대비한다' },
-    ...talks.map((x) => ({ id: `talk:${x.id}`, key: ico('chat'), text: `${x.p.name}${topicAnd(x.p.name)} 이야기한다`, hint: `${x.t.hint} · 🧠 +5, 사이가 가까워진다`, star: n.mind })),
-    { id: 'rest', key: ico('sleep'), text: '쉰다', hint: isWounded() ? '상처가 아문다 · ❤️ · 🧠 회복' : '❤️ · 🧠 회복 · 끼니는 아침에 먹은 만큼', star: n.heal },
+    ...talks.map((x) => ({ id: `talk:${x.id}`, key: ico('chat'), text: `${x.p.name}${topicAnd(x.p.name)} 이야기한다`, hint: `${x.t.hint} · 정신력 +5, 사이가 가까워진다`, star: n.mind })),
+    { id: 'rest', key: ico('sleep'), text: '쉰다', hint: isWounded() ? '상처가 아문다 · 건강과 정신력 회복' : '건강과 정신력 회복', star: n.heal },
   ];
   let starred = false;
   showScene(`

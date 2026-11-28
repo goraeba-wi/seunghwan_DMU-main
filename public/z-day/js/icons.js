@@ -92,3 +92,39 @@ function faceIco(v) {
 function stripEmoji(s) {
   return String(s || '').replace(/^(?:[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}️‍⃣]+\s*)+/u, '');
 }
+
+// 끼니 → "밥그릇 3개", "밥그릇 반 개", "밥그릇 2개 반" (반 그릇까지)
+function bowlCount(n) {
+  const h = Math.round(n * 2) / 2;
+  if (h <= 0) return '0개';
+  if (h < 1) return '반 개';
+  return Number.isInteger(h) ? `${h}개` : `${Math.floor(h)}개 반`;
+}
+function bowlText(n) {
+  return `밥그릇 ${bowlCount(n)}`;
+}
+// 끝 글자 받침에 따라 이/가 (반 → 이, 개 → 가)
+function bowlSubj(n) {
+  return bowlCount(n).endsWith('반') ? '이' : '가';
+}
+
+// UI 문구에서 이모지를 빼기 (문장 어디에 있든)
+const EMOJI_ANY = /(?:[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}][\uFE0F\u200D\p{Extended_Pictographic}\u20E3]*)\s?/gu;
+function stripEmojiAll(s) {
+  return String(s || '').replace(EMOJI_ANY, '').replace(/\s{2,}/g, ' ').trim();
+}
+const UI_EMOJI_SEL = '.choice-why, .choice-note, .mg-intro, .mg-hint, .run-label, .run-time, .st-alert, .mg-tut-goal, .mg-tut-how, .mg-tut-box h2, .unpack-row, .unpack-note, .supply-can, .supply-title, .event-title, .event-head, .day-line, .party-note, .need-tag, .judge-text, .ex-tags span, .ex-stat, .res-hint, .ach-row span, .sheet-title, .discard-need, .gamble-wait, .alert-head, .gym-result, .run-goal, .cont-meta, .pack-hint, .pack-title, .loc-hint, .choice-tag';
+function scrubEmoji(root) {
+  if (!root || !root.querySelectorAll) return;
+  const els = root.matches && root.matches(UI_EMOJI_SEL) ? [root, ...root.querySelectorAll(UI_EMOJI_SEL)] : [...root.querySelectorAll(UI_EMOJI_SEL)];
+  els.forEach((el) => {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach((n) => { if (EMOJI_ANY.test(n.nodeValue)) { EMOJI_ANY.lastIndex = 0; n.nodeValue = n.nodeValue.replace(EMOJI_ANY, ''); } EMOJI_ANY.lastIndex = 0; });
+  });
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const obs = new MutationObserver((muts) => muts.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) scrubEmoji(n); else if (n.nodeType === 3 && n.parentElement && n.parentElement.closest(UI_EMOJI_SEL)) scrubEmoji(n.parentElement.closest(UI_EMOJI_SEL)); })));
+  obs.observe(document.body, { childList: true, subtree: true, characterData: false });
+});

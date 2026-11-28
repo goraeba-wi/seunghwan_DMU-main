@@ -66,9 +66,9 @@ const QUIET_NIGHT = {
 };
 // 🔨 보강: 그날 밤 사건과 다음 습격이 쉬워짐
 const FORTIFY = [
-  { id: 'barricade', text: '🪑 문에 바리케이드를 친다', hint: '오늘 밤 습격을 버티기 쉬워진다 · ❤️ 조금 지친다', effects: { health: -3 }, result: '가구를 밀어 문을 막았다. 오늘 밤은 조금 덜 무섭다.', log: '문에 바리케이드를 쳤고' },
-  { id: 'trap', text: '🥫 빈 깡통으로 소리 함정을 단다', hint: '밤에 무언가 오면 먼저 깬다 · 실패해도 덜 다친다', effects: {}, result: '복도에 빈 깡통을 줄줄이 매달았다. 무언가 다가오면 먼저 알 수 있다.', log: '복도에 깡통 함정을 달았고' },
-  { id: 'water', text: '💧 물을 받아 끓여 둔다', hint: '🍚 1끼만큼 마실 것을 모은다', effects: { supply: MEAL, mind: 2 }, result: '빗물과 수도관에 남은 물을 받아 끓였다. 🍚 +1끼.', log: '물을 받아 끓여 두었고' },
+  { id: 'barricade', text: '문에 바리케이드를 친다', hint: '오늘 밤 습격을 버티기 쉬워진다 · 몸이 조금 지친다', effects: { health: -3 }, result: '가구를 밀어 문을 막았다. 오늘 밤은 조금 덜 무섭다.', log: '문에 바리케이드를 쳤고' },
+  { id: 'trap', text: '빈 깡통으로 소리 함정을 단다', hint: '밤에 무언가 오면 먼저 깬다 · 실패해도 덜 다친다', effects: {}, result: '복도에 빈 깡통을 줄줄이 매달았다. 무언가 다가오면 먼저 알 수 있다.', log: '복도에 깡통 함정을 달았고' },
+  { id: 'water', text: '물을 받아 끓여 둔다', hint: '밥그릇 1개만큼 먹고 마실 것을 모은다', effects: { supply: MEAL, mind: 2 }, result: '빗물과 수도관에 남은 물을 받아 끓였다. 밥그릇 1개만큼 늘었다.', log: '물을 받아 끓여 두었고' },
 ];
 const FORT_LINES = {
   held: '낮에 막아 둔 문이 버텼다.',

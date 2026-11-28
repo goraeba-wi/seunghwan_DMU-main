@@ -157,7 +157,7 @@ function supplyCandidates(n) {
   const pool = [
     ...Object.keys(b.tools).filter((id) => !state.items.includes(id))
       .map((id) => ({ key: id, emoji: ITEMS[id].emoji, name: ITEMS[id].name, can: b.tools[id] })),
-    ...Object.entries(b.foods).map(([key, f]) => ({ key, emoji: f.emoji, name: f.name, can: `🥫 +${f.supply}`, supply: f.supply })),
+    ...Object.entries(b.foods).map(([key, f]) => ({ key, emoji: f.emoji, name: f.name, can: `${bowlText(f.supply / MEAL)}`, supply: f.supply })),
   ];
   const out = [];
   while (out.length < n && pool.length) out.push(pool.splice(Math.floor(rand() * pool.length), 1)[0]);
@@ -178,7 +178,7 @@ function renderSupply() {
       <div class="supply-cards" id="supplyCards">
         ${cards.map((c, i) => `
           <button type="button" class="supply-card" data-i="${i}">
-            <span class="supply-emoji" aria-hidden="true">${c.emoji}</span>
+            <span class="supply-emoji" aria-hidden="true">${ITEM_ICON[c.key] ? itemIco(c.key) : ico(c.supply ? 'bowl' : 'item')}</span>
             <b>${esc(c.name)}</b>
             <span class="supply-can"><small>할 수 있는 것</small>${esc(c.can)}</span>
           </button>`).join('')}

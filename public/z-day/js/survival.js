@@ -82,7 +82,7 @@ function renderUnpack() {
   showScene(`
     <h2 class="q-text">${UNPACK.title}</h2>
     <div class="unpack-list">
-      ${rows.map((r, i) => `<p class="unpack-row" style="animation-delay:${0.2 + i * 0.15}s"><span aria-hidden="true">${r.emoji}</span> ${esc(r.name)} <b aria-hidden="true">→ 🥫</b></p>`).join('')}
+      ${rows.map((r, i) => `<p class="unpack-row" style="animation-delay:${0.2 + i * 0.15}s"><span aria-hidden="true">${ico('bowl')}</span> ${esc(r.name)} <b>→ ${bowlText(r.v / MEAL)}</b></p>`).join('')}
     </div>
     <p class="unpack-note">${foods.length ? UNPACK.note : UNPACK.noteEmpty}</p>
     <div class="actions">
@@ -93,6 +93,7 @@ function renderUnpack() {
 
   state.unpacked = true;
   const $btn = document.getElementById('unpackNext');
+  $btn.disabled = false; // 연출을 기다리지 않고 바로 넘길 수 있음
   $btn.addEventListener('click', next);
   (async () => {
     await wait(REDUCED_MOTION ? 0 : 500);
@@ -209,13 +210,14 @@ function renderCard(step, forced) { // forced: 밤 사건 카드 (js/explore.js)
     ${cardWarnHtml(card, choices) || partySayHtml(sceneContext({ mood: d.mood }, choices))}
     <div class="choices" id="choices">
       ${choices.map((c, i) => {
-        const locked = !meets(c.enabledIf);
+        const short = foodShort(c);
+        const locked = !meets(c.enabledIf) || short;
         return `
         <button class="choice${locked ? ' locked' : ''}${riskyChoice(c) ? ' risky' : ''}" data-i="${i}"${locked ? ' disabled' : ''}>
-          <span class="choice-key" aria-hidden="true">${locked ? '🔒' : String.fromCharCode(65 + i)}</span>
+          <span class="choice-key" aria-hidden="true">${locked ? ico('lock') : String.fromCharCode(65 + i)}</span>
           <span class="choice-body">
             <span>${c.text}</span>
-            ${locked && c.disabledText ? `<span class="choice-note">${c.disabledText}</span>` : ''}
+            ${locked && (c.disabledText || short) ? `<span class="choice-note">${short ? FOOD_SHORT_NOTE : stripEmoji(c.disabledText)}</span>` : ''}
             ${locked ? '' : choiceMetaHtml(c)}
           </span>
           ${riskyMark(c)}${choiceItemIcons(c)}
@@ -370,8 +372,8 @@ function renderDeath() {
   state.history[state.day] = snapshotBars();
   show(`
     <div class="event event-bad death-card">
-      <p class="event-title">💀 ${esc(cause.name)}</p>
-      <div class="event-icon" aria-hidden="true">💀</div>
+      <p class="event-title">${esc(cause.name)}</p>
+      <div class="event-icon" aria-hidden="true">${ico('skull')}</div>
       <p class="event-text">${esc(deathFinalText(state.deathCause))}</p>
     </div>
     <div class="actions">

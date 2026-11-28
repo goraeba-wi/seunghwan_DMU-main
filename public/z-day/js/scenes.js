@@ -94,8 +94,10 @@ function renderStart() {
 
 // [이어하기 · 🚁 D-15 · 11월 8일 · ❤️🥫🧠 작은 막대]
 function continueButtonHtml(s) {
-  const where = s.day < 0 ? `프롤로그 · ${dateLabel(-1)}` : `🚁 D-${Math.max(0, RESCUE_DAY - s.day)} · ${dateLabel(s.day)}`;
-  const bars = BARS.map((b) => `<span class="cb"><i aria-hidden="true">${b.emoji}</i><span class="cb-track"><span style="width:${Math.max(0, Math.min(100, s.bars[b.key]))}%"></span></span></span>`).join('');
+  const where = s.day < 0 ? `프롤로그 · ${dateLabel(-1)}` : `${dateLabel(s.day)} · D+${s.day}`;
+  const h = s.bars.health;
+  const hearts = [...Array(5)].map((_, i) => heartIco(i < Math.floor(h / 20) ? 'full' : i === Math.floor(h / 20) && h % 20 >= 10 ? 'half' : 'empty')).join('');
+  const bars = `<span class="cb">${hearts}</span><span class="cb">${ico('bowl')}${bowlCount(Math.round((s.bars.supply / MEAL) * 2) / 2)}</span><span class="cb">${faceIco(s.bars.mind)}</span>`;
   return `<button class="btn btn-pulse continue-btn" id="continueBtn" aria-label="${TEXT.continueButton}: ${where}">
         <b>${TEXT.continueButton}</b>
         <span class="cont-meta">${where}</span>
@@ -206,7 +208,8 @@ function renderQuestion(step) {
           <span class="choice-body"><span>${esc(c.text)}</span></span>
         </button>`).join('') : ''}
       ${choices.map((c, i) => {
-        const locked = !meets(c.enabledIf);
+        const short = foodShort(c);
+        const locked = !meets(c.enabledIf) || short;
         // 아이템 덕분에 열린 숨겨진 선택지: 금색 테두리 + 아이템 아이콘
         const secretId = !locked && c.requires ? toList(c.requires.items)[0] : null;
         const secret = secretId ? info(ITEMS, secretId).emoji : '';
@@ -219,7 +222,7 @@ function renderQuestion(step) {
             ${secret ? '<span class="choice-secret">🔓 숨겨진 선택지</span>' : ''}
             <span>${label}</span>
             ${c.tag ? `<span class="choice-tag">${c.tag}</span>` : ''}
-            ${locked && c.disabledText ? `<span class="choice-note">${c.disabledText.replace(/^🔒\s*/, '')}</span>` : ''}
+            ${locked && (c.disabledText || short) ? `<span class="choice-note">${short ? FOOD_SHORT_NOTE : c.disabledText.replace(/^🔒\s*/, '')}</span>` : ''}
             ${c.warn && meets(c.warn.when) ? `<span class="choice-warn">${c.warn.text}</span>` : ''}
             ${locked || compact ? '' : choiceMetaHtml(c)}
           </span>
@@ -253,7 +256,7 @@ function renderQuestion(step) {
   }
   setScenePhoto(q.image, q.imageFocus);
   if (staged) setupStaged(lineStart + lines.length * LINE_S + 0.3);
-  else if (reveal) { const box = document.getElementById('choices'); if (box) box.style.setProperty('--choices-delay', `${Math.min(2.4, lineStart + lines.length * LINE_S * 0.8).toFixed(2)}s`); }
+  else if (reveal) revealOnTap(lineStart + lines.length * LINE_S); // 선택지는 처음부터 (살짝 흐리게), 화면을 탭하면 글자 전부
 
   if (fx.shakeOn) {
     const at = lines.findIndex((l) => l.includes(fx.shakeOn));
@@ -607,11 +610,30 @@ function renderNews() {
       setTimeout(() => $hudRescue.classList.remove('arrive'), 800);
     }
   });
-  document.getElementById('alertCard').addEventListener('click', finish);
-  document.getElementById('newsNext').addEventListener('click', next);
+  // 화면 아무 곳이나 탭: 타자 효과를 끝내고 나머지 문장 · 버튼까지 바로
+  const tapAll = (e) => {
+    if (e.target.closest('#newsNext')) return;
+    finish();
+    const l = document.getElementById('newsLines');
+    const a = document.getElementById('newsActions');
+    if (l) { l.hidden = false; l.classList.add('all'); }
+    if (a) { a.hidden = false; a.classList.add('all'); }
+  };
+  $app.addEventListener('pointerdown', tapAll, true);
+  document.getElementById('newsNext').addEventListener('click', () => { $app.removeEventListener('pointerdown', tapAll, true); next(); });
 }
 
 /* ---------- 짐 싸기 (상황 ①) ---------- */
 
 // 짐 싸기: js/home.js 의 renderPacking (사진 속 물건 탭 · 목록 보기)
 
+
+// 본문이 한 줄씩 나오는 동안: 선택지는 보이되 살짝 흐리게, 화면 아무 곳이나 탭하면 글자를 바로 전부
+function revealOnTap(seconds) {
+  const panel = $app.querySelector('.panel');
+  if (!panel) return;
+  panel.classList.add('revealing');
+  const done = () => { panel.classList.remove('revealing'); panel.classList.add('all'); $app.removeEventListener('pointerdown', done, true); };
+  setTimeout(() => { if (panel.isConnected) done(); }, Math.max(0, seconds * 1000));
+  $app.addEventListener('pointerdown', done, true);
+}

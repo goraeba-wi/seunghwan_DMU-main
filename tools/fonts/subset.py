@@ -15,6 +15,33 @@ import os, sys
 from fontTools import subset
 
 root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+# 게임 본문 글꼴(Pretendard): 게임(public/z-day)에 나오는 글자만 담아 public/z-day/fonts/ 에 둠
+#   python tools/fonts/subset.py game <PretendardVariable.ttf>
+#   (원본: https://github.com/orioncactus/pretendard , OFL 라이선스) · 게임 문장을 많이 바꾸면 다시 실행
+if len(sys.argv) > 2 and sys.argv[1] == 'game':
+    read = lambda p: open(os.path.join(root, p), encoding='utf-8').read()
+    chars = set(''.join(chr(c) for c in range(0x20, 0x7f)) + '·…“”‘’「」『』—–~×÷→←↑↓▶◀%')
+    for d in ['public/z-day/data', 'public/z-day/js']:
+        for f in os.listdir(os.path.join(root, d)):
+            if f.endswith('.js'):
+                chars |= set(read(os.path.join(d, f)))
+    chars |= set(read('public/z-day/index.html'))
+    text = ''.join(sorted(c for c in chars if c.isprintable() and (ord(c) < 0x2000 or 0xAC00 <= ord(c) <= 0xD7A3 or 0x3130 <= ord(c) <= 0x318F or 0x2000 <= ord(c) <= 0x22FF or 0xFF00 <= ord(c) <= 0xFFEF)))
+    opts = subset.Options()
+    opts.flavor = 'woff2'
+    opts.layout_features = ['kern', 'liga', 'calt']
+    opts.name_IDs = ['*']
+    opts.notdef_outline = True
+    font = subset.load_font(sys.argv[2], opts)
+    s2 = subset.Subsetter(opts)
+    s2.populate(text=text)
+    s2.subset(font)
+    dest = os.path.join(root, 'public', 'z-day', 'fonts', 'pretendard-zday.woff2')
+    subset.save_font(font, dest, opts)
+    print('pretendard-zday.woff2', len(text), 'chars', os.path.getsize(dest), 'bytes')
+    sys.exit(0)
+
 src = sys.argv[1]
 read = lambda p: open(os.path.join(root, p), encoding='utf-8').read()
 ascii_ = ''.join(chr(c) for c in range(0x20, 0x7f))

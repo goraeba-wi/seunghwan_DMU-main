@@ -196,11 +196,19 @@ function usesHtml(c) {
 }
 
 // 선택지 몸통 아래에 붙는 것: ⭐ · 물건 · 한 줄 설명
+// 가진 식량보다 많이 내주는 선택 (잠금 + 이유)
+function foodShort(c) {
+  const need = -(((c && c.effects) || {}).supply || 0);
+  return !!state && state.unpacked && need > 0 && state.bars.supply < need;
+}
+const FOOD_SHORT_NOTE = '내줄 식량이 없다';
+
 // 사망 · 중상이 걸린 선택 (붉은 테두리)
 function riskyChoice(c, loc) {
   if (!c) return false;
   if (c.death && meets(c.death.when)) return true;
-  if (c.game || (c.minigame && c.death)) return true;
+  if (c.game || c.gamble || (c.minigame && c.death)) return true;
+  if (c.minigame && c.minigame.fail && (c.minigame.fail.death || c.minigame.fail.danger)) return true;
   const f = c.roll && c.roll.fail;
   if (f && (f.game || f.death)) return true;
   return !!(loc && loc.risk >= 2 && c.roll && LOCATION_DANGER[loc.id]);

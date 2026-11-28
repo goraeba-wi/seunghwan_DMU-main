@@ -341,9 +341,9 @@ function renderLocation(step, loc) {
     ${warn || partySayHtml({ danger: loc.risk >= 2 })}
     <div class="choices" id="choices">
       ${choices.map((c, i) => `
-        <button class="choice${riskyChoice(c, loc) ? ' risky' : ''}" data-i="${i}">
-          <span class="choice-key" aria-hidden="true">${String.fromCharCode(65 + i)}</span>
-          <span class="choice-body"><span>${c.text}</span>${choiceMetaHtml(c, c.hint || stakeHint(c, loc))}</span>
+        <button class="choice${riskyChoice(c, loc) ? ' risky' : ''}${foodShort(c) ? ' locked' : ''}" data-i="${i}"${foodShort(c) ? ' disabled' : ''}>
+          <span class="choice-key" aria-hidden="true">${foodShort(c) ? ico('lock') : String.fromCharCode(65 + i)}</span>
+          <span class="choice-body"><span>${c.text}</span>${foodShort(c) ? `<span class="choice-note">${FOOD_SHORT_NOTE}</span>` : choiceMetaHtml(c, c.hint || stakeHint(c, loc))}</span>
           ${riskyMark(c, loc)}${choiceItemIcons(c)}
         </button>`).join('')}
       ${gap ? `
@@ -422,13 +422,14 @@ function onLocationChoose(step, loc, choice, btn, harinLeft) {
   $app.querySelectorAll('.choice').forEach((b) => { b.disabled = true; if (b !== btn) b.classList.add('dim'); });
   const notes = [];
   state.exBefore = { bars: snapshotBars(), items: state.items.slice(), party: PARTY_ORDER.filter(partyWith), loc };
+  state.exTried = [];
   if (state.dayLog) state.dayLog.day = `${loc.name}에 다녀왔고`;
   applyEffects(exploreEffects(choice.effects, notes));
   addTo(state.flags, choice.setsFlag);
   addRel(choice.rel);
   state.answered += 1;
   (async () => {
-    if (choice.addItem) await gainItems(choice.addItem);
+    if (choice.addItem) await gainTracked(choice.addItem);
     if (choice.recall) addMemory(choice.recall, 4);
     const finish = (out, ok) => {
       const text = out.result || '';
@@ -469,7 +470,7 @@ function onLocationChoose(step, loc, choice, btn, harinLeft) {
       return;
     }
     applyEffects(exploreEffects(out.effects, notes));
-    if (out.addItem) await gainItems(out.addItem);
+    if (out.addItem) await gainTracked(out.addItem);
     if (!ok) exploreDanger(loc, notes);
     finish(out, ok);
   })();
@@ -481,6 +482,16 @@ function exploreDanger(loc, notes) {
   if (!d) return;
   if (dangerFail(d)) notes.push(`💀 ${d.text}`);
   else notes.push(WOUND.text);
+}
+
+// 탐색에서 받는 물건: 이미 있는 것(겹쳐 못 가짐) · 가방이 가득 차 두고 온 것도 결과 카드에 남김
+async function gainTracked(ids) {
+  for (const id of toList(ids)) {
+    const it = ITEMS[id];
+    const dup = !!it && !it.stack && state.items.includes(id) && !(state.unpacked && FOOD_SUPPLY[id]);
+    const got = dup ? false : await gainItem(id);
+    (state.exTried = state.exTried || []).push({ id, dup, got });
+  }
 }
 
 // 받침에 따라 이/가
@@ -499,7 +510,7 @@ function exploreResult(step, text, ok, notes, harinLeft) {
   const d = (k) => state.bars[k] - before.bars[k];
   const heartWords = (v) => { const h = Math.round((Math.abs(v) / 20) * 2) / 2; return h <= 0.5 ? '하트 반 개' : Number.isInteger(h) ? `하트 ${h}개` : `하트 ${Math.floor(h)}개 반`; };
   const DAY_WORD = ['', '하루', '이틀', '사흘', '나흘', '닷새'];
-  const foodWords = (m) => { const r = Math.round((m / eaters()) * 2) / 2; if (r < 1) return '반나절치 식량'; const w = Number.isInteger(r) ? (DAY_WORD[r] || `${r}일`) : `${DAY_WORD[Math.floor(r)] || `${Math.floor(r)}일`} 반`; return `${w}치 식량`; };
+  const foodWords = (m) => bowlText(m);
   const line = (icon, text) => `<span class="rl">${icon}${text}</span>`;
   { const sv = d('supply'); const m = Math.abs(sv) / MEAL; if (sv > 0 && m >= 0.5) gain.push(line(ico('bowl'), foodWords(m))); else if (sv < 0 && m >= 0.5) loss.push(line(ico('bowl'), foodWords(m))); }
   { const v = d('health'); if (v > 0) gain.push(line(heartIco('half'), `${heartWords(v)} 회복`)); else if (v < 0) loss.push(line(heartIco('half'), `${heartWords(v)}`)); }
@@ -507,6 +518,8 @@ function exploreResult(step, text, ok, notes, harinLeft) {
   state.items.filter((id) => !before.items.includes(id)).forEach((id) => ITEMS[id] && gain.push(line(itemIco(id), ITEMS[id].name)));
   before.items.filter((id) => !state.items.includes(id)).forEach((id) => ITEMS[id] && loss.push(line(itemIco(id), ITEMS[id].name)));
   before.party.filter((id) => !partyWith(id) && partyStatus(id) !== 'away').forEach((id) => loss.push(line(partyIco(id), PARTY[id].name)));
+  (state.exTried || []).forEach((t) => { if (!ITEMS[t.id] || t.got) return; if (t.dup) gain.push(line(itemIco(t.id), `${ITEMS[t.id].name} (이미 가방에 있다)`)); else notes.push(`가방이 가득 차 ${ITEMS[t.id].name}${objParticle(ITEMS[t.id].name)} 두고 왔다.`); });
+  state.exTried = null;
   const tag = ok == null ? '' : ok === 'fled' ? '<b class="judge-tag fled">도망쳤다 · 빈손</b> ' : `<b class="judge-tag ${ok ? 'ok' : 'fail'}">${ok ? '성공' : '실패'}</b> `;
   const extra = [...notes, ...(harinLeft ? [PARTY_LINES.harinWaiting] : [])];
   if (state.exHealed) { extra.push(`🩹 ${WOUND.heal}`); state.exHealed = false; }
