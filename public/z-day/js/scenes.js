@@ -45,14 +45,10 @@ function renderStart() {
     </div>
   `, 'start');
 
-  // 새 게임: 저장 삭제 → 콜드 오픈 → 일지 1
+  // 새 게임: 저장 삭제 → 🎧 이어폰 화면 (탭하면 콜드 오픈 → 계단)
   const startNew = () => {
-    Sound.unlock(); // 모바일 자동재생 제한: 누르는 순간 오디오 시작
-    Depth.unlock(); // 아이폰 기울기 권한 (거절하면 숨 쉬듯 저절로 흔들림)
     clearSave();
-    state = newState();
-    gaEvent('game_start', { mode: 'new', start_day: state.day });
-    runColdOpen(() => renderStep());
+    renderEarphone();
   };
   if (save) {
     document.getElementById('continueBtn').addEventListener('click', () => {
@@ -86,10 +82,76 @@ function renderStart() {
     document.getElementById('dexGrid').innerHTML = dexGridHtml(d, null);
     openSheet(document.getElementById('dexPanel'));
   });
-  // 다음에 볼 사진(콜드 오픈 · P1)은 첫 화면을 다 그린 뒤에 미리 불러옴
-  const warm = () => setTimeout(() => { loadImage(COLD_OPEN.image); loadImage(STEP1_QUESTIONS[0].image); }, 400);
+  warmFirstScenes(400);
+}
+
+// 다음에 볼 사진(콜드 오픈 · 첫 장면 계단)은 화면을 다 그린 뒤에 미리 불러옴
+function warmFirstScenes(ms) {
+  const warm = () => setTimeout(() => { loadImage(COLD_OPEN.image); loadImage(STEP1_QUESTIONS[PROLOGUE_ORDER[0]].image); }, ms);
   if (document.readyState === 'complete') warm();
   else window.addEventListener('load', warm, { once: true });
+}
+
+// 새 판 시작: 오디오 · 기울기 권한을 이 탭에서 켜고 → 콜드 오픈 → 첫 장면(계단)
+function startNewGame() {
+  Sound.unlock(); // 모바일 자동재생 제한: 누르는 순간 오디오 시작
+  Depth.unlock(); // 아이폰 기울기 권한 (거절하면 숨 쉬듯 저절로 흔들림)
+  clearSave();
+  state = newState();
+  gaEvent('game_start', { mode: 'new', start_day: state.day });
+  runColdOpen(() => renderStep());
+}
+
+/* ---------- 🎧 이어폰 화면 ----------
+ *  메인의 [생존 시작](/z-day?start=1) · 타이틀의 [생존 시작] 다음. 검은 화면, 아무 곳이나 탭 → 콜드 오픈
+ *  저장된 판이 있으면 탭 대신 [이어하기] / [새로 시작]
+ */
+function renderEarphone() {
+  state = null;
+  hideHud();
+  setMood(null);
+  setScenePhoto(null);
+  document.body.classList.add('in-game'); // 하단 사이트 메뉴 숨김
+  $skipPrologue.hidden = true;
+  const save = loadSave();
+  show(`
+    <div class="ear">
+      <p class="ear-big"><span aria-hidden="true">🎧</span> 이어폰을 권장합니다</p>
+      ${save ? `
+        <div class="actions ear-actions">
+          ${continueButtonHtml(save.day != null ? { ...save.state, day: save.day } : save.state)}
+          <button type="button" class="start-new" id="newBtn">${TEXT.newButton}</button>
+          <div class="confirm-new" id="confirmNew" hidden>
+            <p>${TEXT.newConfirm}</p>
+            <button type="button" class="btn btn-ghost" id="confirmYes">${TEXT.newConfirmYes}</button>
+            <button type="button" class="start-new" id="confirmNo">취소</button>
+          </div>
+        </div>`
+    : `<button type="button" class="ear-tap" id="earTap"><span>화면을 탭하면 시작합니다</span></button>`}
+    </div>
+  `, 'ear-screen');
+  if (save) {
+    document.getElementById('continueBtn').addEventListener('click', () => {
+      Sound.unlock();
+      Depth.unlock();
+      if (!resumeGame()) renderStart();
+    });
+    document.getElementById('newBtn').addEventListener('click', () => {
+      document.getElementById('confirmNew').hidden = false;
+      document.getElementById('newBtn').hidden = true;
+      document.getElementById('confirmYes').focus({ preventScroll: true });
+    });
+    document.getElementById('confirmNo').addEventListener('click', () => {
+      document.getElementById('confirmNew').hidden = true;
+      document.getElementById('newBtn').hidden = false;
+    });
+    document.getElementById('confirmYes').addEventListener('click', startNewGame, { once: true });
+  } else {
+    const tap = document.getElementById('earTap');
+    tap.focus({ preventScroll: true });
+    tap.addEventListener('click', startNewGame, { once: true });
+  }
+  warmFirstScenes(0);
 }
 
 // [이어하기 · 🚁 D-15 · 11월 8일 · ❤️🥫🧠 작은 막대]

@@ -8,7 +8,7 @@
  *  엔딩(사망 포함)에 도달하면 삭제. 엔딩 도감 · 최고 기록 · 설정 · 프롤로그 선택은 따로 저장되어 남음
  */
 const SAVE_KEY = 'zday-save';
-const SAVE_VERSION = 5; // 단계 목록이 바뀌면 올림 (예전 저장은 무시)
+const SAVE_VERSION = 6; // 단계 목록이 바뀌면 올림 (예전 저장은 무시). 6: 프롤로그 순서 (계단부터)
 const PROLOGUE_KEY = 'zday-prologue'; // 지난 판의 프롤로그 선택 [{ key: 'P1', i: 선택지 번호 }]
 const INTRO_KEY = 'zday-intro-seen';  // 콜드 오픈을 끝까지 본 적 있음 → [건너뛰기]
 const DAY5_KEY = 'zday-day5'; // 떠날 결심(5일차) 직전 상태 스냅샷 (지난 판의 5일차부터 시작용)
@@ -126,7 +126,11 @@ function saveProloguePicks() {
 function prologueRecord() {
   const picks = storageGet(PROLOGUE_KEY);
   if (!Array.isArray(picks) || picks.length !== STEP1_QUESTIONS.length) return null;
-  const ok = picks.every((p, n) => p && p.key === `P${n + 1}` && STEP1_QUESTIONS[n].choices[p.i]);
+  // 보여 주는 순서(계단부터)와 상관없이 P1~P4 가 모두 있으면 됨
+  const ok = STEP1_QUESTIONS.every((q, n) => {
+    const p = picks.find((x) => x && x.key === `P${n + 1}`);
+    return !!p && !!q.choices[p.i];
+  });
   return ok ? picks : null;
 }
 
@@ -167,6 +171,7 @@ function skipPrologue() {
     }
     if (step.kind === 'question' && step.stage === 1) {
       const pick = picks.find((p) => p.key === step.key);
+      if (!pick) return; // 엄마의 문자는 기록하지 않음 (답장 안 한 것으로)
       const c = resolve(step.data.choices[pick.i]);
       applyEffects(c.effects);
       addTo(state.flags, c.setsFlag);
@@ -174,6 +179,7 @@ function skipPrologue() {
       state.answered += 1;
     }
   });
+  addTo(state.flags, 'met1402'); // 계단 숨죽이기는 성공 · 실패 모두 1402호 아저씨를 만남
   state.prologuePicks = picks.slice();
   state.journalUnread = true;
   $skipPrologue.hidden = true;

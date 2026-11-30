@@ -49,10 +49,7 @@ function applySettings() {
   if (typeof Sound !== 'undefined') Sound.applyVolume();
 }
 
-document.getElementById('setTutReset').addEventListener('click', () => {
-  resetSeen();
-  toast('다음 미니게임부터 설명 카드가 다시 나옵니다.');
-});
+document.getElementById('setMgHelp').addEventListener('click', () => openMgHelp());
 
 const $hudSound = document.getElementById('hudSound');
 const $setVolume = document.getElementById('setVolume');

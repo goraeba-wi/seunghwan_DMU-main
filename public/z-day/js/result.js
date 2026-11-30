@@ -188,7 +188,7 @@ function relationHtml(dex) {
     <div class="card relations">
       <p class="card-title">관계</p>
       ${row('minjae')}${row('harin')}
-      ${clue ? `<p class="rel-clue-title">다른 결말의 실마리</p>${clue.map((c) => `<p class="rel-clue">${ico('lock')}${esc(stripEmoji(c))}</p>`).join('')}` : ''}
+      ${clue ? `<p class="rel-clue-title">다른 결말의 실마리</p><p class="rel-clue">${ico('lock')}<span><b>${esc(clue.tease)}</b>${clue.text ? `<br><small>${esc(stripEmoji(clue.text).replace(/^🔒\s*/, ''))}</small>` : ''}</span></p>` : ''}
     </div>`;
 }
 

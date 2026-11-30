@@ -509,6 +509,80 @@ function dayEnd(step, card) {
   next();
 }
 
+/* ---------- 🌙 쉬어 가는 카드 (하루가 끝날 때마다) ----------
+ *  "11월 9일 · 7일차 생존" + 오늘 있었던 일 한 줄 + [다음 날로] / [여기까지 하기]
+ *  [여기까지 하기]: 저장 → "이어서 하기는 언제든" → 타이틀. 이어하기는 다음 날 아침부터 (state.restDay 로 카드를 다시 띄우지 않음)
+ *  이야기 흐름이 끊기면 안 되는 곳(습격 · 위기 · 추격 · 엔딩 직전 · 마지막 날)에는 띄우지 않음
+ */
+const REST_NO_KINDS = ['raid', 'ending', 'epilogue', 'result', 'gymdoor', 'roof', 'farewell', 'lastRun', 'riverBoard', 'checkpoint', 'stayEnd', 'petFarewell'];
+
+function restCardDue(step) {
+  if (!state || state.died || state.day < 0 || state.restDay === state.day) return false;
+  if (REST_NO_KINDS.includes(step.kind) || /^crisis|^cpQueue|^heli|^seatPick/.test(step.key || '')) return false;
+  const target = stepDay(step);
+  if (target == null || target <= state.day || target >= RESCUE_DAY) return false; // 마지막 날(구조) 전에는 쉬지 않음
+  // 도착 전날 밤의 위기 · 검문 전날 밤 바로 다음 아침은 이어서 (밤과 아침이 한 장면)
+  let i = state.index - 1;
+  while (i > 0 && stepSkipped(state.steps[i])) i -= 1;
+  const prev = state.steps[i];
+  if (prev && /^crisis|^cpQueue/.test(prev.key || '')) return false;
+  return true;
+}
+
+// 오늘 있었던 일 한 줄: 오늘 남은 기억 → 오늘 일지 줄 → 막대로 짐작한 한 줄
+function restLine() {
+  const mem = (state.memories || []).filter((m) => m.day === state.day).pop();
+  if (mem) return mem.text;
+  const pre = `${dateLabel(state.day)}. `;
+  const log = state.pendingLog.filter((l) => l.startsWith(pre)).pop()
+    || state.journal.map((j) => j.lines[j.lines.length - 1]).filter(Boolean).pop();
+  if (log) return jrPlain(log.startsWith(pre) ? log.slice(pre.length) : log);
+  return '별일 없이 하루가 갔다.';
+}
+
+function renderRestCard(step) {
+  state.time = '밤'; // HUD 표시만 (state.situation 은 건드리지 않음: 사망 확률 계산에 쓰임)
+  setHud(3);
+  setMood('lonely');
+  const left = Math.max(0, RESCUE_DAY - state.day);
+  showScene(`
+    <div class="rest-card" id="restCard">
+      <p class="rest-date">${dateLabel(state.day)} · ${state.day + 1}일차 생존</p>
+      <p class="rest-line">${esc(restLine())}</p>
+      ${state.countdownOn ? `<p class="rest-left">${ico('clock')}구조까지 ${left}일</p>` : ''}
+      <div class="actions rest-actions">
+        <button class="btn" id="restNext">다음 날로</button>
+        <button type="button" class="start-new" id="restStop">여기까지 하기</button>
+      </div>
+      <div class="rest-saved" id="restSaved" hidden>
+        <p><b>저장했습니다.</b> 이어서 하기는 언제든.</p>
+        <button class="btn btn-ghost" id="restHome">타이틀로</button>
+      </div>
+    </div>
+  `, 'rest-screen', {});
+  clearScenePhoto();
+  const nb = document.getElementById('restNext');
+  revealButton(nb);
+  nb.addEventListener('click', () => {
+    state.restDay = state.day;
+    renderStep();
+  }, { once: true });
+  document.getElementById('restStop').addEventListener('click', () => {
+    state.restDay = state.day; // 이어하기: 이 카드를 건너뛰고 다음 날 아침부터
+    autoSave(step);
+    gaEvent('rest_stop', { day: state.day });
+    $app.querySelector('.rest-actions').hidden = true;
+    const saved = document.getElementById('restSaved');
+    saved.hidden = false;
+    const home = document.getElementById('restHome');
+    home.focus({ preventScroll: true });
+    home.addEventListener('click', () => {
+      state = null;
+      renderStart();
+    }, { once: true });
+  }, { once: true });
+}
+
 /* ---------- 결말 일지 · 에필로그에 대화가 돌아옴 ---------- */
 
 function talkEchoLines() {

@@ -8,6 +8,7 @@
 
 const CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫';
 const FIRST_SITUATION_NO = 2; // STEP3_SITUATIONS[0] 이 상황 ②
+const PROLOGUE_ORDER = [2, 0, 1, 'mom', 3]; // 프롤로그를 보여 주는 순서 (STEP1_QUESTIONS 번호): 계단 → 회의실 · 골목 → 엄마 → 가방
 const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const $app = document.getElementById('app');
@@ -168,10 +169,11 @@ function buildSteps() {
     });
     steps.push(step);
   };
-  STEP1_QUESTIONS.forEach((q, i) => {
-    add({ kind: 'question', key: `P${i + 1}`, stage: 1, tag: `P${i + 1}`, num: ++num, data: q });
+  // 프롤로그: 계단(P3) → 일지 → 낮의 기억(P1 · P2) → 엄마의 문자 → P4 (키는 STEP1_QUESTIONS 의 번호 그대로)
+  PROLOGUE_ORDER.forEach((i) => {
+    if (i === 'mom') add({ kind: 'question', key: 'mom', stage: 1, data: MOM_SCENE });
+    else add({ kind: 'question', key: `P${i + 1}`, stage: 1, tag: `P${i + 1}`, num: ++num, data: STEP1_QUESTIONS[i] });
   });
-  add({ kind: 'question', key: 'mom', stage: 1, data: MOM_SCENE }); // P4 다음: 엄마의 문자
   // 이 장면 뒤에 들어갈 하루 탐색 · 강행군
   const cardStep = (c) => (c.kind === 'march'
     ? { kind: 'march', day: c.day, when: c.when, stage: 3 }
@@ -750,6 +752,11 @@ function renderStep() {
       return;
     }
     state.firstAidPending = false;
+  }
+  // 하루가 끝나고 다음 날로 넘어가는 자리: 쉬어 가는 카드 (js/days.js). [다음 날로] 를 누르면 renderStep 을 다시 부름
+  if (restCardDue(step)) {
+    renderRestCard(step);
+    return;
   }
   if (step.kind === 'news') saveProloguePicks();
   updateSkipPrologue();

@@ -80,6 +80,7 @@ function renderQuestionGame(step, q) {
   runMinigame(host, q.minigame).then((ok) => {
     const out = (ok ? q.minigame.success : q.minigame.fail) || {};
     applyEffects(out.effects);
+    addTo(state.flags, out.setsFlag);
     renderHudInv();
     state.mgDone[step.key] = true;
     const go = () => {

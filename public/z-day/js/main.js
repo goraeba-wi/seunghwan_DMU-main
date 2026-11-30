@@ -5,7 +5,18 @@
 /* ---------- 시작 ---------- */
 
 friend = readFriendResult();
-renderStart();
+// 메인 사이트의 [생존 시작] → /z-day?start=1 : 타이틀을 건너뛰고 🎧 이어폰 화면 (새로고침하면 타이틀이 나오게 주소에서 뺌)
+{
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('start') === '1') {
+    qs.delete('start');
+    const rest = qs.toString();
+    try { history.replaceState(null, '', `${location.pathname}${rest ? `?${rest}` : ''}${location.hash}`); } catch (e) { /* 주소를 못 바꿔도 진행 */ }
+    renderEarphone();
+  } else {
+    renderStart();
+  }
+}
 
 /* ---------- FAMILY SITE: 바깥 누름 · Esc 로 닫기 ---------- */
 document.addEventListener('click', (e) => {

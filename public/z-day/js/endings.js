@@ -348,7 +348,7 @@ function dexGridHtml(dex, mine) {
     const x = ENDINGS[eid];
     const got = !!dex.found[eid];
     return `<div class="dex-cell r-${x.result}${got ? '' : ' unknown'}${eid === mine ? ' mine' : ''}">
-      <i aria-hidden="true">${got ? x.emoji : '❔'}</i><b>${got ? esc(x.name) : '???'}</b><small aria-label="희귀도 ${x.stars}">${starText(x.stars)}</small></div>`;
+      <i aria-hidden="true">${got ? x.emoji : '❔'}</i><b>${got ? esc(x.name) : '???'}</b>${got ? '' : `<span class="dex-tease">${esc(ENDING_TEASE[eid] || '')}</span>`}<small aria-label="희귀도 ${x.stars}">${starText(x.stars)}</small></div>`;
   }).join('');
 }
 

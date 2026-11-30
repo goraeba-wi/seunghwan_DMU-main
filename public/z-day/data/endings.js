@@ -128,6 +128,18 @@ Object.keys(DEATH_ENDING_EMOJI).forEach((id) => {
 // 도감 순서 (희귀도 높은 순 → 사망)
 const ENDING_ORDER = ['nextHeli', 'kimchi', 'kongiSea', 'alone15', 'quarantine', 'allAboard', 'lateReply', 'boatGone', 'petLeft',
   'ourTown', 'lastBarricade', 'camp', 'seatLeft', 'roofNight', 'neighbor', 'curiosity', 'darkness', 'chase', 'starvation', 'exhaustion'];
+// 아직 못 본 엔딩: "??? · 하린이와 관련된 결말" 처럼 인물 · 장소만 살짝 (도감 · 결과 화면 실마리)
+const ENDING_TEASE = {
+  nextHeli: '하린이와 관련된 결말', kimchi: '엄마와 관련된 결말', kongiSea: '콩이와 관련된 결말', alone15: '15층에서',
+  quarantine: '마지막 관문에서', allAboard: '헬기 안에서', lateReply: '한강에서', boatGone: '선착장에서',
+  petLeft: '반려동물과 관련된 결말', ourTown: '아파트에 남아서', lastBarricade: '이웃과 관련된 결말', camp: '검문소에서',
+  seatLeft: '헬기의 마지막 자리', roofNight: '체육관 옥상에서', neighbor: '이웃집 문 앞에서', curiosity: '열면 안 되는 문',
+  darkness: '어둠 속에서', chase: '쫓기다가', starvation: '빈 찬장 앞에서', exhaustion: '쉬지 못한 끝에',
+};
+function endingTease(id) {
+  return `??? · ${ENDING_TEASE[id] || '아직 모르는 결말'}`;
+}
+
 // 예전 도감 기록 → 새 엔딩
 const OLD_ENDINGS = { catAndMe: 'allAboard', lone: 'allAboard', leftFirst: 'seatLeft', leftBehind: 'roofNight', republic: 'ourTown', loyalty: 'chase', unfit: 'chase' };
 
@@ -353,10 +365,15 @@ const ROADS_NOT_TAKEN = [
   { when: () => !state.flags.includes('ignoredKid') && relOf('minjae') < 4, endings: ['nextHeli'], text: '🔒 민재의 마음이 하트 네 칸까지 쌓였다면… (이야기하고, 곁을 지키면 쌓인다)' },
   { when: () => relOf('minjae') >= 4 && state.flags.includes('helpedKid') && state.bars.mind < 50, endings: ['nextHeli'], text: '🔒 마지막 날까지 마음이 무너지지 않았다면…' },
 ];
-// 결과 화면 "다른 결말의 실마리": 최대 두 줄
-function roadNotTaken(dex, max = 2) {
-  const list = ROADS_NOT_TAKEN.filter((x) => x.when() && x.endings.some((id) => !dex.found[id])).slice(0, max).map((x) => x.text);
-  return list.length ? list : null;
+// 결과 화면 "다른 결말의 실마리": 이번 판과 가장 가까운 못 본 엔딩 하나 → { tease: '??? · 한강에서', text: 갈림길 한 줄 }
+//  ① 이번 판에서 다르게 골랐으면 열렸을 엔딩 (ROADS_NOT_TAKEN 위에서부터) ② 이번 판과 같은 목적지 ③ 아무 못 본 엔딩 (도감 순서)
+function roadNotTaken(dex) {
+  const unseen = (id) => !dex.found[id] && id !== state.endingId;
+  const road = ROADS_NOT_TAKEN.find((x) => x.when() && x.endings.some(unseen));
+  if (road) return { tease: endingTease(road.endings.find(unseen)), text: road.text };
+  const mine = ENDINGS[state.endingId] || {};
+  const id = ENDING_ORDER.find((e) => unseen(e) && mine.dest && ENDINGS[e].dest === mine.dest) || ENDING_ORDER.find(unseen);
+  return id ? { tease: endingTease(id), text: '' } : null;
 }
 
 /* ---------- 부산의 엄마 (P4 답장 repliedMom) ----------

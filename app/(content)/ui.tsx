@@ -55,7 +55,7 @@ export function Photo({ src, alt, caption, width = 765, height = 1024 }: {
 export function DocEnd({ related }: { related: string[] }) {
   return (
     <aside className="doc-end" aria-label="다음으로">
-      <a href="/z-day" className="start-btn">
+      <a href="/z-day?start=1" className="start-btn">
         생존 시작
       </a>
       <p className="doc-end-title">함께 읽기</p>

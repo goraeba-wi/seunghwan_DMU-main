@@ -2,20 +2,20 @@
 // (일반 script 태그로 index.html 의 순서대로 로드. 최상위 const · function 은 모든 파일이 함께 씀)
 'use strict';
 
-// 프롤로그 (STEP 1): Z-DAY 하루 전
+// 프롤로그 (STEP 1): Z-DAY 하루 전. 배열 순서 = 키 P1~P4 (지난 판 기록과 맞춤), 보여 주는 순서는 engine.js 의 PROLOGUE_ORDER
+//  P3 계단(숨죽이기) → 일지 "오늘 하루를 돌아보면…" → P1 회의실 · P2 골목 (낮의 기억) → 엄마의 문자 → P4
 //  질문 속성: day(-1 → 'Z-DAY -1' 로 표시) time text choices
 //  선택지 속성은 아래 STEP 3 설명과 같음
 const STEP1_QUESTIONS = [
   {
-    day: -1, time: '오후 2시 55분', image: 'p1', imageFocus: '50% 40%', place: 'office', mood: 'daily',
+    // 그날 낮의 기억 ① (계단 다음, 일지 "오늘 하루를 돌아보면…" 뒤)
+    day: -1, time: '낮의 기억 · 오후 2시 55분', image: 'p1', imageFocus: '50% 40%', place: 'office', mood: 'daily',
     text: [
-      '분기 보고 발표 5분 전. 팀장님에 본부장님까지 앉아 있다.',
-      '노트북에 USB를 꽂았는데, 인식이 안 된다.',
+      '발표 5분 전. 본부장님 앞에서 꽂은 USB가 인식되지 않았다.',
     ],
     // 미니게임(다시 꽂기)이 끝난 뒤 본문에 이어 붙음 (js/scenes.js textAfterGame)
     textAfterGame: [
-      '인식된 순간 뜨는 메시지. \'파일이 손상되었습니다.\'',
-      '옆자리 민재가 콜록거리며 중얼거린다. "요즘 감기 진짜 독하다더라…"',
+      '\'파일이 손상되었습니다.\' 옆자리 민재가 콜록거렸다.',
     ],
     choices: [
       {
@@ -37,10 +37,10 @@ const STEP1_QUESTIONS = [
     ],
   },
   {
-    day: -1, time: '저녁 9시', image: 'p2', imageFocus: '55% 45%', place: 'alley', mood: 'daily', moodFx: { ambulance: true },
+    // 그날 낮의 기억 ②
+    day: -1, time: '낮의 기억 · 저녁 9시', image: 'p2', imageFocus: '55% 45%', place: 'alley', mood: 'daily', moodFx: { ambulance: true },
     text: [
-      '회식 2차는 처음 와 보는 동네였다. 가게를 나오자 휴대폰 배터리 0%.',
-      '오늘따라 구급차 사이렌이 골목마다 울린다.',
+      '회식 2차, 처음 와 본 동네. 배터리 0%. 골목마다 구급차 사이렌.',
       '막차까지 40분.',
     ],
     choices: [
@@ -63,21 +63,27 @@ const STEP1_QUESTIONS = [
     ],
   },
   {
+    // 콜드 오픈 바로 다음, 게임의 첫 장면 (engine.js PROLOGUE_ORDER). 본문 뒤 🤫 숨죽이기 → 선택지 (data/early.js)
     // 세로 27%: 35% 로 두면 모바일에서 오른쪽 벽 그림자의 머리가 HUD 뒤로 가려짐
     day: -1, time: '밤 10시 40분', image: 'p3', imageFocus: '65% 27%', place: 'lobby', mood: 'unease', moodFx: { flicker: 'strong' },
     text: [
-      '아파트에 도착했다. 엘리베이터 앞에 "긴급 점검 중" 종이가 붙어 있다.',
-      '집은 15층. 양손에는 방금 마트에서 산 봉지가 하나씩.',
-      '계단 비상등이 오늘따라 깜빡거리고, 위층 어딘가에서 누군가 천천히 내려오는 발소리가 들린다.',
+      '11월 2일 밤 10시 40분. 엘리베이터는 점검 중. 15층까지 계단.',
+      '위층 어딘가에서 누군가 천천히 내려오는 발소리.',
+      '발소리가 가까워진다. 계단참 구석에 몸을 붙였다.',
     ],
+    // 숨죽이기가 끝난 뒤 (9층에서 1402호 아저씨가 지나간 뒤) 본문에 이어 붙음
+    textAfterGame: [
+      '발소리가 아래층으로 멀어졌다. 아직 여섯 층. 양손의 마트 봉지가 무겁다.',
+    ],
+    // 선택지 순서 · 효과는 예전 P3 그대로 (지난 판의 프롤로그 기록과 맞춤). met1402 는 숨죽이기에서 모두 얻음
     choices: [
       {
-        text: '1층 편의점에서 컵라면 먹으며 점검이 끝나길 기다린다', effects: { stamina: -15, calm: 5 }, setsFlag: 'cupRamen',
+        text: '1층 편의점으로 돌아가 점검이 끝나길 기다린다', effects: { stamina: -15, calm: 5 }, setsFlag: 'cupRamen',
         resultText: '점검은 새벽 1시에 끝났다. 컵라면은 세 개째다.',
       },
       {
-        text: '층마다 쉬면서 천천히 올라간다', effects: {}, setsFlag: 'met1402',
-        resultText: '9층 계단참에서 1402호 아저씨와 마주쳤다. 인사를 했는데, 대답이 없었다.',
+        text: '층마다 쉬면서 천천히 올라간다', effects: {},
+        resultText: '층마다 숨을 골랐다. 위층은 다시 조용했다.',
       },
       {
         text: '봉지를 꽉 쥐고 한 번에 올라간다', effects: { stamina: 15 },
@@ -90,9 +96,10 @@ const STEP1_QUESTIONS = [
     ],
   },
   {
+    // 엄마의 문자 다음 (engine.js PROLOGUE_ORDER)
     day: -1, time: '밤 11시 50분', image: 'p4', imageFocus: '55% 35%', place: 'home', mood: 'daily',
     text: [
-      '내일 출근 가방을 챙긴다.',
+      '휴대폰을 내려놓고, 내일 출근 가방을 챙긴다.',
       '뉴스 앵커: "원인 불명의 발열 환자가 늘고 있습니다. 과도한 불안은 자제해 주십시오."',
       '아파트 단톡방에는 마스크를 어디서 샀냐는 얘기만 올라온다.',
       '당신의 가방에는 늘 이게 들어 있다.',
@@ -157,10 +164,10 @@ const UNPACK = {
   noteEmpty: '도둑이 놓친 찬장 맨 안쪽에 통조림과 라면이 조금 남아 있었다. 챙겨 온 먹을 것은 없다. 이제 먹을 것은 밥그릇 수로 센다.',
 };
 
-// P4 다음: 엄마의 문자 (짧은 장면. 사진 p4)
+// 낮의 기억(P1 · P2) 다음, P4 앞: 엄마의 문자 (짧은 장면. 사진 p4)
 const MOM_SCENE = {
-  day: -1, time: '밤 11시 55분', image: 'p4', imageFocus: '55% 35%', place: 'home', mood: 'daily',
-  text: ['씻고 불을 끄려는데, 휴대폰이 울렸다. 엄마였다. \'이번 주말엔 내려오니? 김치 보내놨다.\''],
+  day: -1, time: '밤 11시 30분', image: 'p4', imageFocus: '55% 35%', place: 'home', mood: 'daily',
+  text: ['씻고 나오니 휴대폰이 울렸다. 엄마였다. \'이번 주말엔 내려오니? 김치 보내놨다.\''],
   choices: [
     {
       text: '답장한다', setsFlag: 'repliedMom', recall: '엄마에게 "응, 주말에 갈게."라고 답장했다.', recallW: 5,

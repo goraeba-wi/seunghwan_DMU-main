@@ -69,7 +69,7 @@ function mulberry32(a) {
 }
 const nativeRandom = Math.random;
 const IGNORE = /Not implemented: HTMLCanvasElement|Not implemented: window.scrollTo/;
-const NEXT_IDS = ['dayNext', 'mornNext', 'sceneNext', 'chaseNext', 'aidNext', 'fwNext', 'gambleNext', 'newsNext', 'packNext', 'unpackNext', 'cardNext', 'marchNext', 'deathNext', 'eventNext', 'foodNext', 'gymNext', 'roofNext', 'epiNext', 'petNext'];
+const NEXT_IDS = ['restNext', 'dayNext', 'mornNext', 'sceneNext', 'chaseNext', 'aidNext', 'fwNext', 'gambleNext', 'newsNext', 'packNext', 'unpackNext', 'cardNext', 'marchNext', 'deathNext', 'eventNext', 'foodNext', 'gymNext', 'roofNext', 'epiNext', 'petNext'];
 
 async function playOne(seed) {
   Math.random = mulberry32(seed); // 가상 플레이어 쪽 무작위
@@ -168,6 +168,7 @@ async function playOne(seed) {
     if ($('shareBtn')) { finished = true; break; }
     if ($('coldOpen')) { click($('coldOpen')); continue; } // 콜드 오픈: 탭해서 빨리 넘김
     if ($('mgTutOk')) { click($('mgTutOk')); continue; } // 미니게임 설명 카드: [알겠어]
+    if ($('earTap')) { click($('earTap')); continue; } // 🎧 이어폰 화면: 탭하면 시작
     if ($('startBtn')) { click($('startBtn')); continue; }
     // 미니게임 (js/minigames.js): 게임 시간 100ms(data-left 가 바뀔 때)마다 가상의 사람이 입력
     const mg = d.querySelector('#app .mg');

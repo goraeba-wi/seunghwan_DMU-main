@@ -81,7 +81,8 @@ function achListHtml() {
   const a = loadAch();
   return ACHIEVEMENTS.map((x) => {
     const got = !!a.got[x.id];
-    return `<p class="ach-row${got ? ' got' : ''}"><i aria-hidden="true">${got ? ico('star') : ico('lock')}</i><b>${esc(x.name)}</b><span>${esc(got ? x.desc : x.hint)}</span></p>`;
+    // 못 딴 것은 이름을 숨기고 힌트 한 줄만
+    return `<p class="ach-row${got ? ' got' : ''}"><i aria-hidden="true">${got ? ico('star') : ico('lock')}</i><b>${got ? esc(x.name) : '???'}</b><span>${esc(got ? x.desc : x.hint)}</span></p>`;
   }).join('');
 }
 

@@ -4,6 +4,15 @@
 //  선택지 판정: check { stat: '체력', min: 60, success: { effects, addItem, setsFlag, resultText }, fail: {...} }
 'use strict';
 
+// P3 계단 (게임의 첫 장면): 본문 뒤, 선택지 전에 🤫 숨죽이기. 9층에서 1402호 아저씨가 지나감 (성공 · 실패 모두 met1402, 죽지 않음)
+STEP1_QUESTIONS[2].minigame = {
+  type: 'hold', stat: 'calm', seconds: 4, idleMs: 6000, // 첫 미니게임: 누르기 시작할 때까지 조금 더 기다려 줌
+  intro: '발소리가 가까워진다. 꾹 누르고 버텨라',
+  fallback: { stat: '침착', min: 40 },
+  success: { setsFlag: 'met1402', text: '9층. 1402호 아저씨가 인사도 없이 바로 옆을 지나갔다.' },
+  fail: { effects: { mind: -5 }, setsFlag: 'met1402', text: '숨소리가 새어 나왔다. 아저씨가 고개를 돌려 한참 이쪽을 봤다. 그리고 그냥 지나갔다.' },
+};
+
 // P1: 본문 뒤, 선택지 전에 ⏱️ USB 꽂기 (튜토리얼: 실패해도 변화 없음)
 STEP1_QUESTIONS[0].minigame = {
   type: 'timing', stat: 'calm',

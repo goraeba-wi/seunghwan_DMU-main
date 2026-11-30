@@ -387,3 +387,42 @@ body.calm-fx .choice { animation: none !important; }
 .toast-rel .ico { width: 15px; height: 15px; color: var(--danger); }
 .toast-rel .heart.empty { color: currentColor; opacity: 0.35; }
 .rel-clue-title { margin: 12px 0 4px; font: 600 13px/1.4 var(--font-body); color: var(--ink-2); }
+
+/* ---------- 처음 1분: 🎧 이어폰 화면 (메인 [생존 시작] · 타이틀 [생존 시작] 다음) ---------- */
+html.quick .screen.pre { visibility: hidden; }
+html.quick body { background: #000; }
+.screen.ear-screen { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 24px 20px calc(24px + env(safe-area-inset-bottom, 0px)); background: #000; text-align: center; }
+.ear { display: grid; gap: 22px; justify-items: center; width: min(360px, 100%); }
+.ear-big { margin: 0; color: #f1e9e9; font: 700 20px/1.5 var(--font-body, system-ui); letter-spacing: -0.01em; animation: ear-in 1.2s ease both; }
+.ear-big span { display: block; margin-bottom: 10px; font-size: 44px; line-height: 1; }
+.ear-tap { position: fixed; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding: 0 0 calc(18vh + env(safe-area-inset-bottom, 0px)); border: 0; background: transparent; color: #8d7f80; font: 400 14px/1.5 var(--font-body, system-ui); cursor: pointer; }
+.ear-tap span { animation: ear-blink 2.2s ease-in-out 0.8s infinite both; }
+.ear-tap:focus-visible span { outline: 1px solid #8d7f80; outline-offset: 6px; }
+.ear-actions { display: grid; gap: 10px; width: 100%; animation: ear-in 1s ease 0.2s both; }
+@keyframes ear-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes ear-blink { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+
+/* ---------- 미니게임 첫 안내: 손가락 시범 + 한 줄 (누름을 막지 않음) ---------- */
+.mg-coach { position: fixed; left: 50%; top: 22%; z-index: 85; display: grid; gap: 8px; justify-items: center; width: min(260px, calc(100% - 32px)); padding: 12px 14px 12px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 14px; background: rgba(8, 6, 7, 0.82); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55); pointer-events: none; opacity: 0; transform: translate(-50%, 8px); transition: opacity 0.35s ease, transform 0.35s ease; }
+.mg-coach.on { opacity: 1; transform: translate(-50%, 0); }
+.mg-coach .mg-tut-demo { width: 200px; height: 74px; }
+.mg-coach-line { margin: 0; color: #fff; font: 800 16px/1.4 var(--font-body, system-ui); word-break: keep-all; text-align: center; }
+.mg-help-list { display: grid; gap: 12px; max-height: 62vh; overflow-y: auto; margin: 0 0 12px; }
+.mg-help-card { padding: 12px; border: 1px solid var(--line-1, var(--line)); border-radius: 12px; background: rgba(0, 0, 0, 0.25); text-align: center; }
+.mg-help-card h3 { margin: 0 0 8px; font-size: 16px; }
+.mg-help-card .mg-tut-how { margin-bottom: 0; }
+
+/* ---------- 🌙 쉬어 가는 카드 (하루가 끝날 때마다) ---------- */
+.rest-screen .panel { display: grid; align-content: center; min-height: 60vh; }
+.rest-card { display: grid; gap: 12px; padding: 22px 18px 18px; border: 1px solid var(--line-1, var(--line)); border-radius: var(--radius); background: rgba(10, 8, 9, 0.72); text-align: center; animation: ear-in 0.6s ease both; }
+.rest-date { margin: 0; color: var(--text); font: 400 26px/1.25 var(--font-display); letter-spacing: 0.01em; }
+.rest-line { margin: 0; color: var(--ink-2, var(--muted)); font-size: 15px; line-height: 1.6; word-break: keep-all; }
+.rest-left { display: inline-flex; gap: 6px; align-items: center; justify-content: center; margin: 0; color: var(--muted); font-size: 13px; }
+.rest-left .ico { width: 15px; height: 15px; }
+.rest-actions { display: grid; gap: 8px; margin-top: 4px; }
+.rest-saved { display: grid; gap: 10px; }
+.rest-saved p { margin: 0; color: var(--text); line-height: 1.6; }
+
+/* ---------- 히든 콘텐츠: 못 본 엔딩의 실마리 ---------- */
+.dex-cell .dex-tease { display: block; color: var(--muted); font-size: 10px; line-height: 1.3; word-break: keep-all; }
+.rel-clue small { font-size: 13px; color: var(--muted); }
