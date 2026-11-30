@@ -528,7 +528,7 @@ const DECISION = {
   // 이틀 더 버티면 그 이틀(D+6 · D+7) 동안 하루마다 추가로 깎임
   lateStay: { days: [6, 7], effects: { health: -5, supply: -3 } },
   choices: [
-    { text: '오늘 떠난다', resultText: '가방 끈을 조였다. 오늘 간다.' },
+    { text: '오늘 떠난다', resultText: '오늘 간다.' },
     {
       text: '이틀 더 버틴다', recall: '이틀을 더 버텼다.', effects: { mind: 10 }, setsFlag: 'lateStart',
       // ❤️ 40 이하면 붉은 경고 (8일차 강행군)

@@ -125,9 +125,24 @@ Object.keys(DEATH_ENDING_EMOJI).forEach((id) => {
   const c = DEATH_CAUSES[id];
   ENDINGS[id] = { name: c.name, emoji: DEATH_ENDING_EMOJI[id], result: 'dead', stars: 1, text: c.finalText, hint: c.hint };
 });
-// 도감 순서 (희귀도 높은 순 → 사망)
-const ENDING_ORDER = ['nextHeli', 'kimchi', 'kongiSea', 'alone15', 'quarantine', 'allAboard', 'lateReply', 'boatGone', 'petLeft',
-  'ourTown', 'lastBarricade', 'camp', 'seatLeft', 'roofNight', 'neighbor', 'curiosity', 'darkness', 'chase', 'starvation', 'exhaustion'];
+// 엔딩 도감: 목적지별 3칸씩 12칸 (진엔딩 '다음 헬기'는 체육관 칸) + 사망 기록 6칸은 따로
+//  엔딩이 정해지는 조건은 그대로이고, 도감에서만 비슷한 결말을 한 칸으로 묶음 (ENDING_VARIANT: 그 칸의 다른 모습)
+const DEX_GROUPS = [
+  { key: 'gym', label: '🚁 체육관', ids: ['allAboard', 'seatLeft', 'nextHeli'] },
+  { key: 'river', label: '⛴️ 한강', ids: ['kimchi', 'lateReply', 'boatGone'] },
+  { key: 'checkpoint', label: '🛂 검문소', ids: ['camp', 'petLeft', 'quarantine'] },
+  { key: 'stay', label: '🏠 남아서 지킨다', ids: ['ourTown', 'lastBarricade', 'alone15'] },
+];
+const ENDING_VARIANT = { roofNight: 'seatLeft', kongiSea: 'lateReply' }; // 옥상의 밤 → 남겨진 자리 칸 · 콩이의 바다 → 늦은 답장 칸
+const ENDING_ORDER = DEX_GROUPS.flatMap((g) => g.ids); // 도감에서 세는 12칸
+const DEATH_ORDER = ['neighbor', 'curiosity', 'darkness', 'chase', 'starvation', 'exhaustion']; // 사망 기록
+function endingSlot(id) {
+  return ENDING_VARIANT[id] || id;
+}
+// 이 칸(또는 그 칸의 다른 모습)을 본 적 있는지
+function slotFound(dex, slot) {
+  return !!dex.found[slot] || Object.keys(ENDING_VARIANT).some((v) => ENDING_VARIANT[v] === slot && dex.found[v]);
+}
 // 아직 못 본 엔딩: "??? · 하린이와 관련된 결말" 처럼 인물 · 장소만 살짝 (도감 · 결과 화면 실마리)
 const ENDING_TEASE = {
   nextHeli: '하린이와 관련된 결말', kimchi: '엄마와 관련된 결말', kongiSea: '콩이와 관련된 결말', alone15: '15층에서',
@@ -221,6 +236,15 @@ const DEX_KEY = 'zday-endings'; // 엔딩 도감 · 최고 기록 (localStorage)
  *  pick(state) 로 어느 장면인지 고름. lines 는 조건 줄 가능 (when). 한 줄씩 천천히 나타나고 마지막에 버튼 하나
  */
 const FAREWELLS = {
+  missed: {
+    lines: [
+      '프로펠러 바람이 멎었다. 헬기는 점이 되어 멀어졌다.',
+      '옥상 바닥에 주저앉았다. 손이 아직 떨리고 있었다.',
+      { when: { flags: ['withMinjae'] }, text: '민재가 옆에 와 앉았다. "…다음 거 오겠지." 둘 다 그 말을 믿고 싶었다.' },
+      '해가 질 때까지, 아무도 먼저 내려가자는 말을 하지 않았다.',
+    ],
+    button: '하늘을 본다',
+  },
   yieldMinjae: {
     lines: [
       '"같이 가자." 민재가 손을 잡아끈다. 당신은 고개를 젓고, 민재를 헬기 쪽으로 민다.',
@@ -299,7 +323,8 @@ function farewellKey() {
   if (c === 'yield') return f.includes('withMinjae') ? 'yieldMinjae' : f.includes('withHarin') ? 'yieldHarin' : 'yieldChild';
   if (c === 'leave') return { minjae: 'boardMinjae', harin: 'leaveHarin', cat: 'leaveCat', kongi: 'leaveKongi' }[state.seatLeft] || null;
   if (c === 'all') return PARTY_ORDER.some(partyWith) ? (f.includes('withCat') && !PARTY_ORDER.some((id) => id !== 'cat' && partyWith(id)) ? 'boardCat' : 'boardAll') : 'boardAlone';
-  return null; // 시간 초과 · 사망
+  if (c === 'timeout') return 'missed'; // 망설이다 헬기를 놓침: 옥상의 마무리 장면
+  return null; // 사망
 }
 
 // 작별 장면의 줄 · 버튼 (민재의 신뢰: 4 이상 high · 1 이하 low · 그 사이는 그대로)
@@ -368,9 +393,9 @@ const ROADS_NOT_TAKEN = [
 // 결과 화면 "다른 결말의 실마리": 이번 판과 가장 가까운 못 본 엔딩 하나 → { tease: '??? · 한강에서', text: 갈림길 한 줄 }
 //  ① 이번 판에서 다르게 골랐으면 열렸을 엔딩 (ROADS_NOT_TAKEN 위에서부터) ② 이번 판과 같은 목적지 ③ 아무 못 본 엔딩 (도감 순서)
 function roadNotTaken(dex) {
-  const unseen = (id) => !dex.found[id] && id !== state.endingId;
+  const unseen = (id) => !slotFound(dex, endingSlot(id)) && endingSlot(id) !== endingSlot(state.endingId || '');
   const road = ROADS_NOT_TAKEN.find((x) => x.when() && x.endings.some(unseen));
-  if (road) return { tease: endingTease(road.endings.find(unseen)), text: road.text };
+  if (road) return { tease: endingTease(endingSlot(road.endings.find(unseen))), text: road.text };
   const mine = ENDINGS[state.endingId] || {};
   const id = ENDING_ORDER.find((e) => unseen(e) && mine.dest && ENDINGS[e].dest === mine.dest) || ENDING_ORDER.find(unseen);
   return id ? { tease: endingTease(id), text: '' } : null;

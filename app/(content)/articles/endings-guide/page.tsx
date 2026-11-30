@@ -17,8 +17,8 @@ export default function EndingsGuidePage() {
     <article className="doc">
       <DocHead
         path="/articles/endings-guide"
-        lead="Z-DAY에는 엔딩이 20개 있다. 어디로 가느냐에 따라 네 갈래로 나뉘고, 갈래마다 다른 결말이 기다린다. 결말을 직접 말하지 않고 분위기와 힌트 위주로 정리했다."
-        meta="2026년 11월 22일 · 게임 버전: 목적지 네 갈래, 엔딩 20개"
+        lead="Z-DAY의 엔딩 도감에는 목적지별 엔딩 12개가 있다. 어디로 가느냐에 따라 네 갈래로 나뉘고 갈래마다 세 가지 결말이 기다리며, 사망 6가지는 사망 기록으로 따로 모인다. 결말을 직접 말하지 않고 분위기와 힌트 위주로 정리했다."
+        meta="2026년 11월 22일 · 11월 30일 고침 · 게임 버전: 목적지 네 갈래, 엔딩 12개 · 사망 기록 6개"
       />
 
       <p className="doc-warn">
@@ -145,7 +145,7 @@ export default function EndingsGuidePage() {
         <li>결과 화면의 &quot;다른 선택을 했다면&quot; 한 줄이 아직 열지 못한 길을 알려 준다.</li>
       </ul>
       <p>
-        엔딩 20개를 모두 찾았다면, 게임 시작 화면의 도전 과제도 확인해 보자. 엔딩과는 또 다른 목표가 기다린다.
+        엔딩 12개를 모두 찾았다면, 게임 시작 화면의 도전 과제도 확인해 보자. 엔딩과는 또 다른 목표가 기다린다.
       </p>
 
       <DocEnd related={["/articles/survival-strategy", "/guide"]} />

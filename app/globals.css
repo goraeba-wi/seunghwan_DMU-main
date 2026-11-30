@@ -195,9 +195,10 @@ body {
   max-width: 22rem;
   min-height: 4rem;
   border-radius: 0.875rem;
-  background: linear-gradient(180deg, var(--accent), var(--red-deep));
-  box-shadow: 0 10px 30px rgba(255, 51, 68, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  color: #fff;
+  /* 게임 안의 주요 버튼(일지 [계속])과 같은 호박색 면 · 어두운 글자 */
+  background: #d4a24c;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  color: #1a1206;
   font-size: 1.3125rem;
   font-weight: 900;
   letter-spacing: 0.04em;

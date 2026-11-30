@@ -50,6 +50,11 @@ function applySettings() {
 }
 
 document.getElementById('setMgHelp').addEventListener('click', () => openMgHelp());
+document.getElementById('setHow').addEventListener('click', () => openHowto());
+// 게임 방법 카드 3장 (타이틀 · ⚙️)
+function openHowto() {
+  openSheet(document.getElementById('howPanel'));
+}
 
 const $hudSound = document.getElementById('hudSound');
 const $setVolume = document.getElementById('setVolume');

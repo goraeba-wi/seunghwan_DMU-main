@@ -32,8 +32,8 @@ gtag('config', 'G-CRTPM9TP0Z');
 <!-- 글꼴은 화면 그리기를 막지 않게 나중에 적용 (그 전엔 시스템 글꼴) -->
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&display=swap"></noscript>
-<link rel="stylesheet" href="/z-day/css/game.css?v=20261130b">
-<link rel="stylesheet" href="/z-day/css/cinema.css?v=20261130b">
+<link rel="stylesheet" href="/z-day/css/game.css?v=20261130c">
+<link rel="stylesheet" href="/z-day/css/cinema.css?v=20261130c">
 </head>
 <body>
   <div id="stage" aria-hidden="true">
@@ -175,6 +175,18 @@ gtag('config', 'G-CRTPM9TP0Z');
     </div>
   </div>
 
+  <div id="howPanel" class="sheet" role="dialog" aria-modal="true" aria-labelledby="howTitle" hidden>
+    <div class="sheet-box">
+      <h2 class="sheet-title" id="howTitle">게임 방법</h2>
+      <div class="howto-list">
+        <div class="howto-card"><span class="howto-pic" aria-hidden="true">🚁</span><div><h3>살아남는 법</h3><p>❤️ 건강 · 🍚 밥그릇 · 🙂 정신력. 하루가 지나면 밥그릇이 줄고, 셋 중 하나라도 바닥나면 위험하다. 20일 뒤 구조까지 버텨라.</p></div></div>
+        <div class="howto-card"><span class="howto-pic" aria-hidden="true">🎲</span><div><h3>선택에는 확률이 있다</h3><p>판정이 있는 선택지에는 가능성(높음 · 보통 · 낮음)이 보인다. 성격, 몸 상태, 가진 물건, 곁의 동료에 따라 달라진다.</p></div></div>
+        <div class="howto-card"><span class="howto-pic" aria-hidden="true">📓</span><div><h3>기억된다</h3><p>고른 것은 일지에 남고, 사람들은 그날을 기억한다. 작은 선택이 마지막 장면을 바꾼다.</p></div></div>
+      </div>
+      <button type="button" class="btn btn-ghost sheet-close" data-close>닫기</button>
+    </div>
+  </div>
+
   <div id="mgHelpPanel" class="sheet" role="dialog" aria-modal="true" aria-labelledby="mgHelpTitle" hidden>
     <div class="sheet-box">
       <h2 class="sheet-title" id="mgHelpTitle">미니게임 설명</h2>
@@ -191,6 +203,7 @@ gtag('config', 'G-CRTPM9TP0Z');
       <label class="tgl"><input type="checkbox" id="setCalm"><span class="tgl-ui" aria-hidden="true"></span><span>화면 흔들림·깜빡임 끄기</span></label>
       <label class="tgl"><input type="checkbox" id="setNoDepth"><span class="tgl-ui" aria-hidden="true"></span><span>입체 효과 끄기</span></label>
       <label class="tgl"><input type="checkbox" id="setNoTimer"><span class="tgl-ui" aria-hidden="true"></span><span>시간 제한 끄기</span></label>
+      <button type="button" class="btn btn-ghost set-tut" id="setHow">게임 방법</button>
       <button type="button" class="btn btn-ghost set-tut" id="setMgHelp">미니게임 설명 보기</button>
       <label class="vol"><span>🔊 소리 크기</span><input type="range" id="setVolume" min="0" max="100" step="5" value="40"><b id="setVolumeVal">40%</b></label>
       <button type="button" class="btn btn-ghost sheet-close" data-close>닫기</button>
@@ -201,43 +214,43 @@ gtag('config', 'G-CRTPM9TP0Z');
   <p id="itemSr" class="sr-only" aria-live="polite"></p>
 
 <!-- 게임 스크립트: 데이터(data/) → 엔진·화면(js/) 순서로 로드. 순서를 바꾸면 안 됨 -->
-<script defer src="/z-day/data/core.js?v=20261130b"></script>
-<script defer src="/z-day/data/scenes.js?v=20261130b"></script>
-<script defer src="/z-day/data/early.js?v=20261130b"></script>
-<script defer src="/z-day/data/escape.js?v=20261130b"></script>
-<script defer src="/z-day/data/cards.js?v=20261130b"></script>
-<script defer src="/z-day/data/explore.js?v=20261130b"></script>
-<script defer src="/z-day/data/routes.js?v=20261130b"></script>
-<script defer src="/z-day/data/events.js?v=20261130b"></script>
-<script defer src="/z-day/data/items.js?v=20261130b"></script>
-<script defer src="/z-day/data/endings.js?v=20261130b"></script>
-<script defer src="/z-day/data/hints.js?v=20261130b"></script>
-<script defer src="/z-day/data/images.js?v=20261130b"></script>
-<script defer src="/z-day/data/journals.js?v=20261130b"></script>
-<script defer src="/z-day/data/text.js?v=20261130b"></script>
-<script defer src="/z-day/data/days.js?v=20261130b"></script>
-<script defer src="/z-day/data/achievements.js?v=20261130b"></script>
-<script defer src="/z-day/js/ga.js?v=20261130b"></script>
-<script defer src="/z-day/js/icons.js?v=20261130b"></script>
-<script defer src="/z-day/js/engine.js?v=20261130b"></script>
-<script defer src="/z-day/js/survival.js?v=20261130b"></script>
-<script defer src="/z-day/js/explore.js?v=20261130b"></script>
-<script defer src="/z-day/js/days.js?v=20261130b"></script>
-<script defer src="/z-day/js/routes.js?v=20261130b"></script>
-<script defer src="/z-day/js/advice.js?v=20261130b"></script>
-<script defer src="/z-day/js/ui.js?v=20261130b"></script>
-<script defer src="/z-day/js/audio.js?v=20261130b"></script>
-<script defer src="/z-day/js/depth.js?v=20261130b"></script>
-<script defer src="/z-day/js/scenes.js?v=20261130b"></script>
-<script defer src="/z-day/js/early.js?v=20261130b"></script>
-<script defer src="/z-day/js/home.js?v=20261130b"></script>
-<script defer src="/z-day/js/escape.js?v=20261130b"></script>
-<script defer src="/z-day/js/minigames.js?v=20261130b"></script>
-<script defer src="/z-day/js/endings.js?v=20261130b"></script>
-<script defer src="/z-day/js/save.js?v=20261130b"></script>
-<script defer src="/z-day/js/result.js?v=20261130b"></script>
-<script defer src="/z-day/js/achievements.js?v=20261130b"></script>
-<script defer src="/z-day/js/resultcard.js?v=20261130b"></script>
-<script defer src="/z-day/js/main.js?v=20261130b"></script>
+<script defer src="/z-day/data/core.js?v=20261130c"></script>
+<script defer src="/z-day/data/scenes.js?v=20261130c"></script>
+<script defer src="/z-day/data/early.js?v=20261130c"></script>
+<script defer src="/z-day/data/escape.js?v=20261130c"></script>
+<script defer src="/z-day/data/cards.js?v=20261130c"></script>
+<script defer src="/z-day/data/explore.js?v=20261130c"></script>
+<script defer src="/z-day/data/routes.js?v=20261130c"></script>
+<script defer src="/z-day/data/events.js?v=20261130c"></script>
+<script defer src="/z-day/data/items.js?v=20261130c"></script>
+<script defer src="/z-day/data/endings.js?v=20261130c"></script>
+<script defer src="/z-day/data/hints.js?v=20261130c"></script>
+<script defer src="/z-day/data/images.js?v=20261130c"></script>
+<script defer src="/z-day/data/journals.js?v=20261130c"></script>
+<script defer src="/z-day/data/text.js?v=20261130c"></script>
+<script defer src="/z-day/data/days.js?v=20261130c"></script>
+<script defer src="/z-day/data/achievements.js?v=20261130c"></script>
+<script defer src="/z-day/js/ga.js?v=20261130c"></script>
+<script defer src="/z-day/js/icons.js?v=20261130c"></script>
+<script defer src="/z-day/js/engine.js?v=20261130c"></script>
+<script defer src="/z-day/js/survival.js?v=20261130c"></script>
+<script defer src="/z-day/js/explore.js?v=20261130c"></script>
+<script defer src="/z-day/js/days.js?v=20261130c"></script>
+<script defer src="/z-day/js/routes.js?v=20261130c"></script>
+<script defer src="/z-day/js/advice.js?v=20261130c"></script>
+<script defer src="/z-day/js/ui.js?v=20261130c"></script>
+<script defer src="/z-day/js/audio.js?v=20261130c"></script>
+<script defer src="/z-day/js/depth.js?v=20261130c"></script>
+<script defer src="/z-day/js/scenes.js?v=20261130c"></script>
+<script defer src="/z-day/js/early.js?v=20261130c"></script>
+<script defer src="/z-day/js/home.js?v=20261130c"></script>
+<script defer src="/z-day/js/escape.js?v=20261130c"></script>
+<script defer src="/z-day/js/minigames.js?v=20261130c"></script>
+<script defer src="/z-day/js/endings.js?v=20261130c"></script>
+<script defer src="/z-day/js/save.js?v=20261130c"></script>
+<script defer src="/z-day/js/result.js?v=20261130c"></script>
+<script defer src="/z-day/js/achievements.js?v=20261130c"></script>
+<script defer src="/z-day/js/resultcard.js?v=20261130c"></script>
+<script defer src="/z-day/js/main.js?v=20261130c"></script>
 </body>
 </html>

@@ -39,6 +39,7 @@ function renderStart() {
       <div class="start-dex">
         <button type="button" class="start-dex-btn" id="dexBtn">${TEXT.dexButton} ${foundCount(dex)}/${ENDING_ORDER.length}</button>
         <button type="button" class="start-dex-btn" id="achBtn">${TEXT.achButton} ${achCount()}/${ACHIEVEMENTS.length}</button>
+        <button type="button" class="start-dex-btn" id="howBtn">게임 방법</button>
         ${dex.best ? `<span>최고 ${dex.best}일 생존</span>` : ''}
       </div>
       <p class="disclaimer">${TEXT.disclaimer}</p>
@@ -76,6 +77,7 @@ function renderStart() {
     }
   }
   document.getElementById('achBtn').addEventListener('click', openAchPanel);
+  document.getElementById('howBtn').addEventListener('click', openHowto);
   document.getElementById('dexBtn').addEventListener('click', () => {
     const d = loadDex();
     document.getElementById('dexCap').textContent = `${foundCount(d)}/${ENDING_ORDER.length}${d.best ? ` · 최고 ${d.best}일 생존` : ''}`;
@@ -287,6 +289,7 @@ function renderQuestion(step) {
             ${locked && (c.disabledText || short) ? `<span class="choice-note">${short ? FOOD_SHORT_NOTE : c.disabledText.replace(/^🔒\s*/, '')}</span>` : ''}
             ${c.warn && meets(c.warn.when) ? `<span class="choice-warn">${c.warn.text}</span>` : ''}
             ${locked || compact ? '' : choiceMetaHtml(c)}
+            ${!locked && c.check ? oddsHtml(c.check) : ''}
           </span>
           ${riskyMark(c)}${choiceItemIcons(c)}
         </button>`;
@@ -320,15 +323,14 @@ function renderQuestion(step) {
   if (staged) setupStaged(lineStart + lines.length * LINE_S + 0.3);
   else if (reveal) revealOnTap(lineStart + lines.length * LINE_S); // 선택지는 처음부터 (살짝 흐리게), 화면을 탭하면 글자 전부
 
-  if (fx.shakeOn) {
-    const at = lines.findIndex((l) => l.includes(fx.shakeOn));
-    if (at !== -1) shakeScreen((lineStart + at * LINE_S) * 1000 + 200);
-  }
+  // 흔들림은 장면이 바뀌는 순간 한 번만 (본문을 읽는 동안에는 효과 없음)
+  if (fx.shakeOn && lines.some((l) => l.includes(fx.shakeOn))) shakeScreen(150);
   if (state.panicPending) {
     runPanic(choices, (c, btn) => onChoose(c, btn, true));
     return;
   }
   if (q.timeLimit) startChoiceTimer(q.timeLimit.seconds * 1000, () => onChoiceTimeout(q.timeLimit, choices));
+  if (choices.some((c) => c.check)) showOnce('judge', '성격, 몸 상태, 가진 물건에 따라 성공 가능성이 달라진다.');
 }
 
 /* ---------- 패닉 (🧠 0) ---------- */

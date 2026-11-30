@@ -221,6 +221,31 @@ function choiceItemIcons(c) {
   return choiceUses(c).filter((id) => state.items.includes(id)).map((id) => `<span class="choice-itemico" title="${ITEMS[id].name}">${itemIco(id)}<span class="sr-only">${ITEMS[id].name} 있음</span></span>`).join('');
 }
 
+/* ---------- 판정 가능성: 높음 65%+ · 보통 40~64% · 낮음 40% 미만 + 실제로 영향을 준 이유 한 줄 ----------
+ *  roll: { stat, min | target }. opts.retry: 민재가 탐색 실패를 한 번 더 굴려 줌 · opts.late: 날이 갈수록 어려워진 탐색
+ */
+function oddsInfo(roll, opts = {}) {
+  const stat = statKey(roll.stat);
+  const target = roll.min != null ? roll.min : roll.target;
+  let p = rollChance({ stat, target });
+  if (opts.retry) p = 1 - (1 - p) * (1 - p);
+  const tier = p >= 0.65 ? 'hi' : p >= 0.4 ? 'mid' : 'lo';
+  const st = statInfo(stat);
+  const subj = `${st.label}${hasBatchim(st.label) ? '이' : '가'}`;
+  const diff = val(stat) - target;
+  const reasons = [];
+  if (stat === 'judgment' && partyWith('minjae')) reasons.push('민재가 도와 높아짐');
+  if (opts.retry) reasons.push('민재가 한 번 더 살펴 높아짐');
+  if (diff >= 8) reasons.push(`${subj} 받쳐 줘 높아짐`);
+  else if (diff <= -8) reasons.push(`${subj} 모자라 낮아짐`);
+  if (opts.late && tier !== 'hi') reasons.unshift('날이 갈수록 위험해져 낮아짐');
+  return { p, tier, reason: reasons[0] || '' };
+}
+function oddsHtml(roll, opts) {
+  const o = oddsInfo(roll, opts);
+  return `<span class="choice-odds ${o.tier}"><b>가능성 ${{ hi: '높음', mid: '보통', lo: '낮음' }[o.tier]}</b>${o.reason ? `<span>${esc(o.reason)}</span>` : ''}</span>`;
+}
+
 function choiceMetaHtml(c, hintOverride) {
   const hint = hintOverride || choiceHint(c);
   const star = c === needBest ? NEED_TAG : '';

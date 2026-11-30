@@ -338,18 +338,26 @@ function recordEnding(id, days) {
   return state.dexResult;
 }
 
+// 목적지 엔딩 12칸 중 찾은 칸 수 (사망 기록은 세지 않음)
 function foundCount(dex) {
-  return ENDING_ORDER.filter((id) => dex.found[id]).length;
+  return ENDING_ORDER.filter((slot) => slotFound(dex, slot)).length;
+}
+function deathCount(dex) {
+  return DEATH_ORDER.filter((id) => dex.found[id]).length;
 }
 
-// 엔딩 도감 칸 15개 (못 찾은 엔딩은 ??? · 희귀도 · 결과 색). mine: 이번 판 엔딩
+// 엔딩 도감: 목적지별 3칸 × 4 + 사망 기록 6칸 (못 찾은 칸은 ??? · 관련 인물/장소 · 희귀도 · 결과 색). mine: 이번 판 엔딩
 function dexGridHtml(dex, mine) {
-  return ENDING_ORDER.map((eid) => {
+  const mineSlot = mine ? endingSlot(mine) : null;
+  const cell = (eid, got, variants = []) => {
     const x = ENDINGS[eid];
-    const got = !!dex.found[eid];
-    return `<div class="dex-cell r-${x.result}${got ? '' : ' unknown'}${eid === mine ? ' mine' : ''}">
-      <i aria-hidden="true">${got ? x.emoji : '❔'}</i><b>${got ? esc(x.name) : '???'}</b>${got ? '' : `<span class="dex-tease">${esc(ENDING_TEASE[eid] || '')}</span>`}<small aria-label="희귀도 ${x.stars}">${starText(x.stars)}</small></div>`;
-  }).join('');
+    const vNames = variants.filter((v) => dex.found[v]).map((v) => ENDINGS[v].name);
+    return `<div class="dex-cell r-${x.result}${got ? '' : ' unknown'}${eid === mineSlot ? ' mine' : ''}">
+      <i aria-hidden="true">${got ? x.emoji : '❔'}</i><b>${got ? esc(dex.found[eid] ? x.name : vNames[0] || x.name) : '???'}</b>${got && vNames.length && dex.found[eid] ? `<span class="dex-var">${esc(vNames.join(' · '))}</span>` : ''}${got ? '' : `<span class="dex-tease">${esc(ENDING_TEASE[eid] || '')}</span>`}<small aria-label="희귀도 ${x.stars}">${starText(x.stars)}</small></div>`;
+  };
+  const groups = DEX_GROUPS.map((g) => `<p class="dex-sec">${g.label}</p>${g.ids.map((eid) => cell(eid, slotFound(dex, eid), Object.keys(ENDING_VARIANT).filter((v) => ENDING_VARIANT[v] === eid))).join('')}`).join('');
+  const deaths = `<p class="dex-sec">💀 사망 기록 ${deathCount(dex)}/${DEATH_ORDER.length}</p>${DEATH_ORDER.map((eid) => cell(eid, !!dex.found[eid])).join('')}`;
+  return groups + deaths;
 }
 
 function starText(n) {

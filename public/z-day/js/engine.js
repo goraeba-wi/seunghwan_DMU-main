@@ -601,6 +601,7 @@ function show(html, extraClass = '') {
   // 미리 그려 둔 시작 화면(index.html)을 바꿀 때는 나타나는 연출을 다시 하지 않음 (깜빡임 방지)
   const pre = !!$app.querySelector('.screen.pre');
   { const coach = document.getElementById('mgCoach'); if (coach) coach.remove(); } // 미니게임 첫 안내는 화면이 바뀌면 지움
+  if (typeof $moreChoices !== 'undefined') $moreChoices.classList.remove('on');
   $app.innerHTML = `<section class="screen ${extraClass}${pre ? ' no-anim' : ''}">${html}</section>`;
   if (typeof state !== 'undefined' && state) {
     state.screens = (state.screens || 0) + 1;
@@ -627,7 +628,38 @@ function showScene(html, extraClass = '', opts = {}) {
   curScene.cap = opts.cap || PHOTO_CAP;
   curScene.min = opts.min || PHOTO_MIN; // 선택지가 많은 장면은 사진을 더 줄일 수 있음
   fitPortrait();
+  checkMoreChoicesSoon();
 }
+
+/* ---------- 선택지가 화면 아래로 넘치면: 카드를 줄여 보고, 그래도 넘치면 "선택지가 더 있어요 ▼" ---------- */
+const $moreChoices = document.createElement('div');
+$moreChoices.className = 'more-choices';
+$moreChoices.setAttribute('aria-hidden', 'true');
+$moreChoices.textContent = '선택지가 더 있어요 ▼';
+document.body.appendChild($moreChoices);
+let moreTimer = null;
+function checkMoreChoicesSoon(ms = 450) {
+  clearTimeout(moreTimer);
+  moreTimer = setTimeout(checkMoreChoices, ms); // 선택지가 나타나는 애니메이션 뒤
+}
+function checkMoreChoices() {
+  const box = document.getElementById('choices');
+  const btns = box ? [...box.querySelectorAll('.choice:not(.dim)')] : [];
+  const last = btns[btns.length - 1];
+  if (!last || box.querySelector('.choice.picked')) { $moreChoices.classList.remove('on'); return; }
+  const bag = document.getElementById('bag');
+  const bagH = bag && !bag.hidden ? bag.getBoundingClientRect().height : 0;
+  const limit = window.innerHeight - bagH;
+  const over = () => last.getBoundingClientRect().bottom > limit + 2;
+  if (over() && !box.classList.contains('tight') && box.getBoundingClientRect().top < limit) {
+    box.classList.add('tight'); // 먼저 카드 높이를 줄여 한 화면에
+    fitPortrait();
+  }
+  $moreChoices.style.bottom = `${Math.round(bagH)}px`;
+  $moreChoices.classList.toggle('on', over());
+}
+document.addEventListener('scroll', () => checkMoreChoicesSoon(80), true);
+window.addEventListener('resize', () => checkMoreChoicesSoon(200));
 
 // stage: 1 프롤로그 · 2 긴급속보 · 3 생존 상황 (HUD 에는 표시하지 않고 가방 표시 여부에만 씀)
 function setHud(stage) {

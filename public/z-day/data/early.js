@@ -191,7 +191,7 @@ const ZOMBIE_CHASE = {
     text: '그것이 집 안에서 일어선다. 남은 길은 하나, 문 밖이다.',
     game: { type: 'run', stat: 'stamina', goalLabel: '🏃 복도 끝까지', intro: '좌우 버튼을 번갈아 눌러 달려라!', fallback: { stat: '체력', min: 50 } },
     success: { text: '복도 끝까지 달렸다. 등 뒤에서 발소리가 따라온다.' },
-    fail: { effects: { health: -20 }, text: '어깨를 붙잡혔다. 몸을 비틀어 뿌리치자 셔츠 단추가 바닥으로 튀었다. 젖은 숨소리가 바로 귀 옆에 있었다.' },
+    fail: { effects: { health: -20 }, text: '어깨를 붙잡혔다. 몸을 비틀어 뿌리쳤다. 젖은 숨소리가 바로 귀 옆에 있었다.' },
   },
   escape: {
     image: ['corridor', 'door'], mood: 'chase',

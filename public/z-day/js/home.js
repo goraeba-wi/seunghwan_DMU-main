@@ -14,7 +14,8 @@ function renderPacking(step) {
   setMood(PACKING.mood);
 
   const ids = Object.keys(PACKING.spots);
-  const spots = ids.map((id) => ({ x: PACKING.spots[id][0], y: PACKING.spots[id][1], label: `${ITEMS[id].name} (${ITEMS[id].size}칸)` }));
+  // 사진 속 물건마다 처음부터 작은 이름표 (name)
+  const spots = ids.map((id) => ({ x: PACKING.spots[id][0], y: PACKING.spots[id][1], label: `${ITEMS[id].name} (${ITEMS[id].size}칸)`, name: ITEMS[id].name }));
   // 프롤로그 P4 에서 보조배터리를 골랐으면 이미 챙긴 것으로 (1칸 차지, 눌러서 뺄 수도 있음)
   const packed = state.flags.includes('prologuePower') ? ['powerbank'] : [];
   let endAt = Date.now() + PACKING.seconds * 1000;
@@ -95,6 +96,7 @@ function renderPacking(step) {
             <button class="btn" id="packGo">${PACKING.goButton}</button>
           </div>
           <p class="pk2-line" id="packLine" role="status">${PACKING.photoLine}</p>
+          <p class="pk2-food">먹을 것: 라면·생수·통조림</p>
         </div>
       </div>`, 'scene packing2');
     const pic = $app.querySelector('.spot-pic');

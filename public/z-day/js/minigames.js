@@ -426,7 +426,7 @@ function spotPicHtml(imageKey, spots, extra = '') {
   return `
     <div class="spot-pic${DEBUG ? ' debug' : ''}" style="--ar:${ar}">
       <img src="${SCENE_IMG_BASE + im.file}" alt="${esc(im.alt)}" draggable="false">
-      ${spots.map((s, i) => `<button type="button" class="spot" data-i="${i}" style="left:${s.x}%;top:${s.y}%;width:${(s.r || SPOT_R) * 2}%" aria-label="${esc(s.label || '')}"></button>`).join('')}
+      ${spots.map((s, i) => `<button type="button" class="spot" data-i="${i}" style="left:${s.x}%;top:${s.y}%;width:${(s.r || SPOT_R) * 2}%" aria-label="${esc(s.label || '')}">${s.name ? `<span class="spot-label" aria-hidden="true">${esc(s.name)}</span>` : ''}</button>`).join('')}
       ${extra}
     </div>`;
 }

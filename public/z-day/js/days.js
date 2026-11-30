@@ -201,6 +201,7 @@ function renderDay(step) {
   if (!state.dayLog) startDay();
   if (state.bars.health <= 0) { die(healthDeathCause()); renderDeath(); return; }
   if (state.mornDay !== state.day) {
+    showOnce('morning', '밥그릇 하나가 하루치. 동료가 늘면 그만큼 더 먹는다.'); // 첫 아침 식사
     // 누구를 먹일지 고를 사람 동료가 있고, 먹을 것도 있을 때만 아침 화면. 아니면 자동으로 먹고 낮 화면 맨 위에 한 줄
     if (['minjae', 'harin'].some(partyWith) && !state.flags.includes('joinedGroup') && meals() >= 0.5) { renderMorning(step, false); return; }
     autoMorning();
@@ -227,7 +228,7 @@ function renderMorning(step, quick, pair = false) {
   setHud(3);
   const period = dayPeriod(step);
   setMood(period === 'road' ? 'unease' : 'lonely');
-  showOnce('morning', '아침마다 누구를 먹일지 고른다. 사람은 밥그릇 1개, 고양이·콩이는 반 개.');
+  showOnce('morning', '밥그릇 하나가 하루치. 동료가 늘면 그만큼 더 먹는다.');
   // 아침: 화면 맨 위 작은 한 줄 + 버튼 2~3개 가로 (큰 그림 · 긴 문장 없이). 동료 반응은 고른 뒤 결과에 한 줄
   const opts = morningOptions().slice(0, 3);
   const e = eaters();

@@ -350,7 +350,7 @@ function renderLocation(step, loc) {
       ${choices.map((c, i) => `
         <button class="choice${riskyChoice(c, loc) ? ' risky' : ''}${foodShort(c) ? ' locked' : ''}" data-i="${i}"${foodShort(c) ? ' disabled' : ''}>
           <span class="choice-key" aria-hidden="true">${foodShort(c) ? ico('lock') : String.fromCharCode(65 + i)}</span>
-          <span class="choice-body"><span>${c.text}</span>${foodShort(c) ? `<span class="choice-note">${FOOD_SHORT_NOTE}</span>` : choiceMetaHtml(c, c.hint || stakeHint(c, loc))}</span>
+          <span class="choice-body"><span>${c.text}</span>${foodShort(c) ? `<span class="choice-note">${FOOD_SHORT_NOTE}</span>` : choiceMetaHtml(c, c.hint || stakeHint(c, loc))}${c.roll && !foodShort(c) ? oddsHtml({ ...c.roll, target: exploreTarget(c.roll.target) }, { retry: partyWith('minjae'), late: exploreTarget(c.roll.target) - c.roll.target >= 4 }) : ''}</span>
           ${riskyMark(c, loc)}${choiceItemIcons(c)}
         </button>`).join('')}
       ${gap ? `

@@ -81,7 +81,33 @@ function renderStayEnd() {
   state.ending = state.flags.includes('raidLoss') ? 'lastBarricade' : alone ? 'alone15' : 'ourTown';
   state.endDay = RESCUE_DAY;
   addMemory(alone ? '아무도 없는 15층에서 끝까지 버텼다.' : '15층을 끝까지 지켜 냈다.', 10);
-  routeScene(STAY_END, [STAY_END.text]);
+  // 마무리 장면: 세 번째 습격 다음 날 아침, 계단참. 대사 몇 줄 + 선택지 하나 → 엔딩
+  const d = STAY_END[state.ending];
+  const names = PARTY_ORDER.filter(partyWith).map((id) => PARTY[id].name);
+  if (state.flags.includes('helped1401') && !state.flags.includes('lost1401')) names.push('1401호 아저씨');
+  const who = names.length ? `${names.join(', ')}, 그리고 나.` : '';
+  const lines = d.lines.map((l) => l.replace('{who} ', who ? `${who} ` : ''));
+  state.time = STAY_END.time;
+  state.day = STAY_END.day;
+  setHud(3);
+  setMood('warm');
+  showScene(`
+    <h2 class="q-text">${lines.map((l) => `<span class="q-line">${esc(l)}</span>`).join('')}</h2>
+    <div class="choices" id="choices"><button class="choice" id="stayChoice"><span class="choice-key" aria-hidden="true">A</span><span class="choice-body"><span>${esc(d.choice)}</span></span></button></div>
+  `, '', { photo: STAY_END.image, cap: 0.42 });
+  setScenePhoto(STAY_END.image);
+  const c = document.getElementById('stayChoice');
+  c.addEventListener('click', () => {
+    if (state.locked) return;
+    state.locked = true;
+    c.classList.add('picked');
+    c.disabled = true;
+    showChoiceResult(esc(d.result));
+    document.getElementById('choices').parentNode.insertAdjacentHTML('beforeend', `<div class="actions"><button class="btn" id="sceneNext">${TEXT.next}</button></div>`);
+    const b = document.getElementById('sceneNext');
+    b.addEventListener('click', () => { state.locked = false; next(); }, { once: true });
+    revealButton(b);
+  }, { once: true });
 }
 
 /* ---------- 🛂 검문 ---------- */

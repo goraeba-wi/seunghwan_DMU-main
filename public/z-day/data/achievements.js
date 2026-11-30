@@ -17,5 +17,5 @@ const ACHIEVEMENTS = [
   { id: 'firstSupply', emoji: '🪂', name: '첫 보급', desc: '옥상 보급 상자의 줄을 끝까지 당겼다', hint: '하늘에서 내려온 것' },
   { id: 'flawless', emoji: '✋', name: '완벽한 손놀림', desc: '한 판에서 만난 미니게임을 모두 성공했다', hint: '손이 먼저 기억한다' },
   { id: 'dryDays', emoji: '💧', name: '물 없는 이틀', desc: '이틀 더 버틴 뒤에 구조됐다', hint: '조금 늦게 떠나도' },
-  { id: 'allEndings', emoji: '📖', name: '모든 결말', desc: '엔딩 20개를 모두 찾았다', hint: '모든 길의 끝' },
+  { id: 'allEndings', emoji: '📖', name: '모든 결말', desc: '목적지 엔딩 12개를 모두 찾았다', hint: '모든 길의 끝' },
 ];
