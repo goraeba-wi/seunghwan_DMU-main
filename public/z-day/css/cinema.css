@@ -426,3 +426,22 @@ html.quick body { background: #000; }
 /* ---------- 히든 콘텐츠: 못 본 엔딩의 실마리 ---------- */
 .dex-cell .dex-tease { display: block; color: var(--muted); font-size: 10px; line-height: 1.3; word-break: keep-all; }
 .rel-clue small { font-size: 13px; color: var(--muted); }
+
+/* ---------- 아이콘 기본 크기: 크기 규칙이 없는 곳에서도 글자 크기에 맞춤 (화면을 가득 채우지 않게) ---------- */
+svg.ico { width: 1.2em; height: 1.2em; max-width: 64px; max-height: 64px; flex: none; vertical-align: -0.22em; overflow: visible; }
+#app svg:not(.ico):not(.chart-svg):not(.tr-svg):not(.ecg) { max-width: 100%; max-height: 60vh; }
+
+/* ---------- 아침: 맨 위 작은 한 줄 + 가로 버튼 ---------- */
+.morning-line { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin: 0 0 12px; color: var(--ink); font: 600 15px/1.5 var(--font-body); }
+.morning-line .ml-when { display: inline-flex; gap: 5px; align-items: center; color: var(--amber); }
+.morning-line .ico { width: 16px; height: 16px; }
+.choices.morning-acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+.morning-acts .choice { display: flex !important; flex-direction: column !important; gap: 3px !important; align-items: center !important; justify-content: center !important; min-height: 64px; padding: 10px 6px !important; text-align: center; }
+.morning-acts .ma-text { font-weight: 700; font-size: 15px; white-space: nowrap; line-height: 1.3; word-break: keep-all; }
+.morning-acts .ma-cost { color: var(--ink-2); font-size: 12px; line-height: 1.3; word-break: keep-all; }
+.morning-screen .party-say, .morning-screen .choice-result { margin-top: 10px; }
+
+/* ---------- 일지 버튼: 종이 위에서도 확실히 ---------- */
+.jr-bar .jr-next { min-height: 54px !important; padding: 0 26px !important; background: var(--amber) !important; background-image: none !important; color: #1a1206 !important; border: 0 !important; font-weight: 800 !important; font-size: 17px !important; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.15) inset !important; }
+.jr-bar .jr-prev { min-height: 50px !important; padding: 0 18px !important; background: rgba(10, 10, 12, 0.72) !important; color: #fff !important; border: 2px solid rgba(255, 255, 255, 0.85) !important; font-weight: 700 !important; font-size: 15px !important; }
+.jr-bar .jr-prev:disabled { opacity: 0.35; }

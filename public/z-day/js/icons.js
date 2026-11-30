@@ -65,7 +65,7 @@ const PARTY_ICON = { minjae: 'minjae', harin: 'harin', cat: 'cat', kongi: 'dog',
 function ico(name, opts = {}) {
   const d = ICON_PATHS[name] || ICON_PATHS.item;
   const label = opts.label ? ` role="img" aria-label="${opts.label}"` : ' aria-hidden="true"';
-  return `<svg class="ico${opts.cls ? ` ${opts.cls}` : ''}" viewBox="0 0 24 24" fill="${opts.fill ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"${label}><path d="${d}"/>${opts.extra || ''}</svg>`;
+  return `<svg width="1.2em" height="1.2em" class="ico${opts.cls ? ` ${opts.cls}` : ''}" viewBox="0 0 24 24" fill="${opts.fill ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"${label}><path d="${d}"/>${opts.extra || ''}</svg>`;
 }
 function itemIco(id, cls) {
   return ico(ITEM_ICON[id] || 'item', { cls });
@@ -76,7 +76,7 @@ function partyIco(id, cls) {
 // 하트 반 개: 왼쪽 절반만 채움
 function heartIco(kind) {
   if (kind === 'full') return ico('heart', { cls: 'heart full', fill: true });
-  if (kind === 'half') return `<svg class="ico heart half" viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="hh"><rect x="0" y="0" width="12" height="24"/></clipPath></defs><path d="${ICON_PATHS.heart}" fill="currentColor" clip-path="url(#hh)"/><path d="${ICON_PATHS.heart}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+  if (kind === 'half') return `<svg width="1.2em" height="1.2em" class="ico heart half" viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="hh"><rect x="0" y="0" width="12" height="24"/></clipPath></defs><path d="${ICON_PATHS.heart}" fill="currentColor" clip-path="url(#hh)"/><path d="${ICON_PATHS.heart}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
   return ico('heart', { cls: 'heart empty' });
 }
 // 정신력 표정 4단계
@@ -86,7 +86,7 @@ function moodLevel(v) {
 const MOOD_NAMES = ['좋음', '보통', '불안', '공포'];
 function faceIco(v) {
   const m = ['mouthGood', 'mouthOk', 'mouthUneasy', 'mouthFear'][moodLevel(v)];
-  return `<svg class="ico face lv${moodLevel(v)}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON_PATHS.face}"/><path d="${ICON_PATHS[m]}"/></svg>`;
+  return `<svg width="1.2em" height="1.2em" class="ico face lv${moodLevel(v)}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON_PATHS.face}"/><path d="${ICON_PATHS[m]}"/></svg>`;
 }
 // UI 문구 앞의 이모지 떼기 (이야기 문장에는 쓰지 않음)
 function stripEmoji(s) {

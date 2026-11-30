@@ -600,6 +600,7 @@ function computeResult() {
 function show(html, extraClass = '') {
   // 미리 그려 둔 시작 화면(index.html)을 바꿀 때는 나타나는 연출을 다시 하지 않음 (깜빡임 방지)
   const pre = !!$app.querySelector('.screen.pre');
+  { const coach = document.getElementById('mgCoach'); if (coach) coach.remove(); } // 미니게임 첫 안내는 화면이 바뀌면 지움
   $app.innerHTML = `<section class="screen ${extraClass}${pre ? ' no-anim' : ''}">${html}</section>`;
   if (typeof state !== 'undefined' && state) {
     state.screens = (state.screens || 0) + 1;

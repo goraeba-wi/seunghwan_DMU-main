@@ -35,6 +35,12 @@ const MORNING_LOG = {
   eat: '아침을 챙겨 먹었다.', scrap: '남은 부스러기를 나눠 먹었다.', save: '아침은 거르고 끼니를 아꼈다.', starve: '먹을 것이 없어 굶었다.',
 };
 
+// 아침 버튼의 짧은 이름 (가로로 2~3개)
+const MORNING_SHORT = {
+  all: '다 같이 먹는다', skip: '나는 굶는다', half: '반씩', scrap: '나눠 먹는다', none: '다 같이 굶는다',
+  eat: '먹는다', save: '아껴 둔다', starve: '굶는다',
+};
+
 // 아침에 고를 수 있는 것 (남은 끼니 · 인원에 따라)
 function morningOptions() {
   const m = meals();
@@ -222,22 +228,23 @@ function renderMorning(step, quick, pair = false) {
   const period = dayPeriod(step);
   setMood(period === 'road' ? 'unease' : 'lonely');
   showOnce('morning', '아침마다 누구를 먹일지 고른다. 사람은 밥그릇 1개, 고양이·콩이는 반 개.');
-  const opts = morningOptions();
+  // 아침: 화면 맨 위 작은 한 줄 + 버튼 2~3개 가로 (큰 그림 · 긴 문장 없이). 동료 반응은 고른 뒤 결과에 한 줄
+  const opts = morningOptions().slice(0, 3);
   const e = eaters();
-  const pool = MORNING_LINES[period] || MORNING_LINES.home;
+  const need = e > 1 ? ` · ${pair ? '하루에' : '오늘'} ${bowlCount(e)} 필요` : '';
   showScene(`
-    <div class="day-card morning">
-      <p class="day-card-head"><span>${dateLabel(state.day)}${pair ? ` ~ ${dateLabel(state.day + 1)}` : ''}</span><span>${ico('sunrise')}아침</span></p>
-      <h2 class="q-text"><span class="q-line">${ico('bowl')}${bowlText(meals())} 남았다.${e > 1 ? ` ${pair ? '하루에' : '오늘은'} ${bowlCount(e)}${bowlSubj(e)} 필요하다.` : ''}</span><span class="q-line">${pool[state.day % pool.length]}</span>${pair ? '<span class="q-line">조용한 이틀이 이어진다. 이틀 동안 어떻게 먹을까?</span>' : ''}</h2>
+    <div class="morning-line" role="heading" aria-level="2">
+      <span class="ml-when">${ico('sunrise')}아침</span>
+      <span>${bowlText(meals())} 남음${need}${pair ? ' · 이틀 모두' : ''}</span>
     </div>
-    <div class="choices" id="choices">
+    <div class="choices morning-acts" id="choices">
       ${opts.map((o, i) => `
-        <button class="choice" data-i="${i}"${i === 0 ? ' data-pref="1"' : ''}>
-          <span class="choice-key" aria-hidden="true">${String.fromCharCode(65 + i)}</span>
-          <span class="choice-body"><span>${stripEmoji(o.text)}</span><span class="choice-why">${pair ? '이틀 모두 · ' : ''}${esc(o.hint)}</span></span>
+        <button class="choice" data-i="${i}"${i === 0 ? ' data-pref="1"' : ''} aria-label="${esc(`${MORNING_SHORT[o.id] || o.text} · ${o.hint}`)}">
+          <span class="ma-text">${esc(MORNING_SHORT[o.id] || stripEmoji(o.text))}</span>
+          <span class="ma-cost">${esc(o.hint.split(' · ')[0])}</span>
         </button>`).join('')}
     </div>
-  `, 'daycard', {});
+  `, 'daycard morning-screen', {});
   clearScenePhoto();
   $app.querySelectorAll('#choices .choice').forEach((b) => b.addEventListener('click', () => {
     if (state.locked) return;
