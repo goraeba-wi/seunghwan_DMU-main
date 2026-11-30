@@ -25,6 +25,9 @@ const RUN_GAME = {
   batBoost: 15,  // 🏏 밀쳐내기 1회: 이만큼 앞으로
   introMs: 1000, // 시작 전 안내
   verdictMs: 900,
+  // 🏃 피하며 달리기: 초당 거리 = 한 걸음 × dodgeRate · 제한 시간 = seconds × dodgeTime
+  dodgeRate: 5.0, dodgeTime: 1.18, dodgeWindow: 800, // 장애물이 다가오는 시간 (ms)
+  slowMs: 1100, slowMul: 0.5, // 틀리거나 늦으면 이만큼 느려짐
 };
 
 // 옥상으로 (연결 장면, 선택지 없음)
@@ -173,12 +176,33 @@ const EPILOGUE_MAX = 5;
 function epilogueLines() {
   const id = state.endingId;
   const has = (f) => state.flags.includes(f);
-  const out = [...relationEpilogueLines(), ...companionEpilogue(id)];
-  if (has('ignoredKid') && !has('helpedKid')) out.push('그 문 너머의 아이가 어떻게 되었는지, 끝내 알지 못했다.');
-  if (has('joinedGroup') && ENDINGS[id].dest === 'gym') out.push('강 사장은 체육관에 매점을 열었다. 외상은 안 된다고 했다.');
-  if (has('reporter')) out.push('1402호 아주머니는 끝까지 나를 용서하지 않았다.');
-  if (has('ajummaWith') && ENDINGS[id].dest === 'checkpoint') out.push('1402호 아주머니는 격리 캠프에서 남편의 이름을 명단에 적었다.');
-  return out.slice(0, EPILOGUE_MAX);
+  // 주요 인물 네 명: 민재 · 하린이 (동료 줄 + 관계 줄) → 엄마 → 박 씨 아저씨
+  const people = [...companionEpilogue(id), ...relationEpilogueLines()];
+  const main = [...people.slice(0, 3), momEpilogue(id), parkEpilogue()].filter(Boolean);
+  // 조연은 한 줄까지
+  const side = [];
+  if (has('ignoredKid') && !has('helpedKid')) side.push('그 문 너머의 아이가 어떻게 되었는지, 끝내 알지 못했다.');
+  else if (has('joinedGroup') && ENDINGS[id].dest === 'gym') side.push('강 사장은 체육관에 매점을 열었다. 외상은 안 된다고 했다.');
+  else if (has('reporter')) side.push('1402호 아주머니는 끝까지 나를 용서하지 않았다.');
+  return [...main, ...side.slice(0, 1)].slice(0, EPILOGUE_MAX);
+}
+
+// 엄마의 소식 (한강 결말은 엄마 이야기 자체라 "살아 있어" 문자만)
+function momEpilogue(id) {
+  const dest = ENDINGS[id].dest;
+  if (state.flags.includes('sentAlive')) return '엄마는 그 문자를 받았다. "살아 있어" 네 글자를 액정이 깨질 때까지 들여다봤다고 했다.';
+  if (dest === 'river') return '';
+  if (state.flags.includes('repliedMom')) return '부산의 엄마와는 한 달 뒤에 통화가 됐다. "주말에 온다며." 엄마의 첫마디였다.';
+  return '부산의 엄마와는 한 달 뒤에 통화가 됐다. 엄마는 한참 아무 말도 하지 못했다.';
+}
+
+// 1401호 박 씨 아저씨 (퇴직한 경비원 · 말수 적고 손재주 좋음)
+function parkEpilogue() {
+  const f = state.flags;
+  if (f.includes('lost1401')) return '박 씨 아저씨의 공구 상자는 지금 내 책상 밑에 있다. 열어 볼 때마다 나사가 하나씩 모자란다.';
+  if (f.includes('destStay') && f.includes('helped1401')) return '박 씨 아저씨는 아파트 경비실로 돌아갔다. 고장 난 것은 여전히 말없이 고쳐 준다.';
+  if (f.includes('refused1401')) return '박 씨 아저씨네는 다른 동네로 옮겼다고 들었다. 인사는 하지 못했다.';
+  return '박 씨 아저씨는 무전으로 아파트에 남은 사람들을 끝까지 불러 모았다고 했다.';
 }
 
 // 동료마다 한 줄 (목적지 · 헬기에 남겼는지 · 떠났는지 · 잃었는지)
@@ -415,6 +439,7 @@ const MOM_ENDING = {
   nextHeli: ['다음 날, 나도 헬기에 올랐다. 부산까지는 세 시간이 걸린다고 했다.'],
   camp: ['캠프 게시판에 부산 대피소 명단이 붙어 있었다. 엄마 이름을 손가락으로 몇 번이나 짚었다.'],
   dead: [
+    { when: { flags: ['sentAlive'] }, text: '배터리가 꺼지기 직전 보낸 "살아 있어"는 엄마에게 닿았다.' },
     '이 일지는 11월 30일, 구조대에게 발견되었다.',
     { when: () => relOf('harin') >= 2, text: '일지를 주운 건 하린이였다. 하린이는 마지막 장까지 다 읽었다.' },
     '한 달 뒤, 일지는 부산의 한 주소로 전해졌다.',

@@ -9,17 +9,20 @@
 const TARGET = {
   timing: 70, mash: 70, swipe: 70, run: 65, balance: 65, trace: 65,
   hold: 60, stealth: 60, light: 60, dial: 65, drag: 65, whack: 65, memory: 70, code: 55,
+  words: 70, keypad: 70,
 };
 
 // 타입별 실력 값 (--calibrate 로 맞춤)
 const SKILL = {
   timing: { tapIn: 0.25, tapOut: 0.04 },  // 초록 구간에서 탭할 확률 · 성급하게 탭할 확률 (100ms 마다)
   mash: { rate: 5.9, spread: 0.25 },        // 초당 연타 (판마다 ± spread)
-  swipe: { rate: 2.75, spread: 0.3 },       // 초당 스와이프
-  run: { rate: 6.0, spread: 0.25, slip: 0.06 }, // 초당 걸음 · 같은 발을 두 번 누르는 실수
+  swipe: { tapIn: 0.3, tapOut: 0.03 },     // 줄 당기기: 초록 구간에서 탭할 확률 · 성급하게 탭할 확률 (100ms 마다)
+  run: { react: 0.35, delay: 4, miss: 0.15 }, // 피하며 달리기: 장애물을 보고 (delay × 100ms 뒤부터) 반응할 확률 · 방향을 틀릴 확률
   balance: { react: 0.82, thr: 0.15 },      // 기울어짐을 알아채고 고칠 확률 · 알아채는 기울기
   trace: { rate: 10.8, spread: 0.25 },        // 초당 따라 그리는 마디 (마디 = 2칸)
-  hold: { slip: 0.011 },                   // 100ms 마다 손이 미끄러질 확률
+  hold: { react: 0.25, slip: 0.02 },         // 숨 고르기: 박자가 바뀐 걸 알아채고 손을 바꿀 확률 · 엉뚱하게 바꿀 확률 (100ms 마다)
+  words: { react: 0.08, miss: 0.12 },        // 단어 조각: 100ms 마다 다음 조각을 찾아 누를 확률 · 틀린 조각을 누를 확률
+  keypad: { react: 0.13, miss: 0.1 },       // 키패드: 100ms 마다 다음 숫자를 누를 확률 · 틀릴 확률
   stealth: { react: 0.04, rush: 0.35 },      // 움찔하면 손을 뗄 확률 · 돌아선 뒤 다시 누를 확률
   light: { notice: 0.013 },                  // 100ms 마다 비상구를 알아챌 확률 (손전등이면 2배)
   dial: { move: 0.43, slip: 0.2 },         // 목표 쪽으로 돌릴 확률 · 손이 미끄러질 확률
@@ -31,7 +34,7 @@ const SKILL = {
 
 // 능력치(0~100) → 실력 배수 (50 이 1, 0 이면 0.88, 100 이면 1.12)
 //  게임 쪽이 이미 능력치로 쉬워지는 타입(초록 구간 · 탭당 게이지 · 걸음 · 흔들림 · 머무는 시간 · 화살표 개수)은 배수 없이 1
-const STAT_IN_GAME = ['timing', 'mash', 'run', 'balance', 'dial', 'whack', 'memory'];
+const STAT_IN_GAME = ['timing', 'mash', 'run', 'balance', 'dial', 'whack', 'memory', 'hold', 'swipe', 'words', 'keypad'];
 const skillMul = (stat, type) => (STAT_IN_GAME.includes(type) ? 1 : 1 + ((stat - 50) / 50) * 0.12);
 
 function createPlayer({ win, d }) {
@@ -77,14 +80,32 @@ function createPlayer({ win, d }) {
     } else if (type === 'mash') {
       for (let n = perTick(ratePer(S)); n > 0; n -= 1) click(mg.querySelector('.mg-btn'));
     } else if (type === 'swipe') {
-      for (let n = perTick(ratePer(S)); n > 0; n -= 1) click(mg.querySelector('.mg-swipe'));
+      const inZone = mg.dataset.inzone === '1';
+      if (inZone ? R() < S.tapIn * mul : chance(S.tapOut / mul)) key(' ');
     } else if (type === 'run') {
-      for (let n = perTick(ratePer(S)); n > 0; n -= 1) {
-        const side = R() < S.slip / mul ? m.side : (m.side === 'L' ? 'R' : 'L'); // 가끔 같은 발
-        click(mg.querySelector(`.run-pad[data-side="${side}"]`));
-        m.side = side;
+      const cue = mg.dataset.cue || '';
+      if (cue !== m.cue) { m.cue = cue; m.cueAt = m.t; }
+      if (cue && m.t - m.cueAt >= S.delay && chance(S.react * mul)) {
         const bat = mg.querySelector('.run-bat');
-        if (bat && !bat.disabled && R() < 0.3) click(bat);
+        if (bat && !bat.disabled && R() < 0.25) click(bat);
+        else {
+          const dirs = ['L', 'R', 'U'];
+          const dir = R() < S.miss / mul ? dirs.filter((x) => x !== cue)[Math.floor(R() * 2)] : cue;
+          key({ L: 'ArrowLeft', R: 'ArrowRight', U: 'ArrowUp' }[dir]);
+          m.cue = 'done';
+        }
+      }
+    } else if (type === 'words' || type === 'keypad') {
+      if (chance(S.react * mul)) {
+        if (type === 'keypad') {
+          const want = mg.dataset.want;
+          key(R() < S.miss / mul ? String((Number(want) + 1 + Math.floor(R() * 8)) % 10) : want);
+        } else {
+          const n = mg.querySelectorAll('.wd-chip').length;
+          const want = Number(mg.dataset.want);
+          const pick = R() < S.miss / mul ? (want + 1 + Math.floor(R() * (n - 1))) % n : want;
+          key(String(pick + 1));
+        }
       }
     } else if (type === 'balance') {
       const pos = Number(mg.dataset.pos);
@@ -92,9 +113,12 @@ function createPlayer({ win, d }) {
     } else if (type === 'trace') {
       for (let n = perTick(ratePer(S)); n > 0; n -= 1) key('ArrowRight');
     } else if (type === 'hold') {
-      const b = mg.querySelector('.mg-hold');
-      if (!b.classList.contains('down')) { if (!m.released) pointer(b, 'pointerdown'); }
-      else if (chance(S.slip / mul)) { m.released = true; pointer(b, 'pointerup'); }
+      const want = mg.dataset.breath === 'in';
+      const down = !!m.down;
+      let next = down;
+      if (down !== want && chance(S.react * mul)) next = want; // 박자를 알아채고 손을 바꿈
+      else if (down === want && chance(S.slip / mul)) next = !down; // 엇박자 실수
+      if (next !== down) { if (next) key(' '); else keyUp(' '); m.down = next; }
     } else if (type === 'stealth') {
       const ph = mg.dataset.phase;
       const holding = mg.querySelector('.st-go').classList.contains('down');

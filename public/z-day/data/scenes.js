@@ -239,10 +239,10 @@ const STEP3_SITUATIONS = [
   {
     day: 1, time: '밤 11시', image: 'chat', place: 'home', mood: 'unease', moodFx: { rain: true, chatChoices: true },
     chat: [
-      { who: '1401호', text: '정문에서 다들 1402호 얘기하던데… 아저씨 어제부터 좀 이상하지 않았어요?' },
+      { who: '박 씨 아저씨 (1401호)', text: '정문에서 다들 1402호 얘기하던데… 아저씨 어제부터 좀 이상하지 않았어요?' },
       { who: '1201호', text: '새벽에 계단에서 문 긁는 소리 들었어요' },
       { who: '1402호', text: '저희 남편 그냥 감기예요. 오해하지 마세요.' },
-      { who: '1401호', text: '손에 물린 자국 봤다는 사람 있던데요?' },
+      { who: '박 씨 아저씨 (1401호)', text: '손에 물린 자국 봤다는 사람 있던데요?' },
     ],
     text: [
       { when: { flags: ['met1402'] }, text: '그날 밤 계단에서 인사를 받지 않던 얼굴이 떠오른다.' },

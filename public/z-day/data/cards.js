@@ -16,6 +16,8 @@
  *  결과 문구: 두세 문장. 무엇을 보고 듣고 느꼈는지, 그 뒤에 남은 것까지 ("간신히 · 무사히 · 다행히" 로 정리하지 않기)
  */
 const ROLL = { base: 0.5, perPoint: 0.02, min: 0.15, max: 0.85, waitMs: 1300 };
+// 판정 확률 보정 (js/survival.js chanceMods): 확률 %p 를 소수로
+const CHANCE_MODS = { wounded: -0.15, weak: -0.1, weakAt: 40, hungry: -0.05, fear: -0.1, item: 0.1 };
 const RARE_CHANCE = 0.1; // 한 장 뽑을 때 희귀 카드가 나올 확률 (희귀 후보가 있을 때)
 
 const CARD_DECKS = {
@@ -84,10 +86,10 @@ const CARDS = [
     ],
   },
   {
-    id: 'barter', deck: 'home', image: 'chat', when: { not: { flags: ['lost1401'] } }, // 첫 습격에서 1401호 아저씨를 잃었으면 나오지 않음
-    text: ['단톡방에 1401호 아저씨가 글을 올렸다.', '"약이랑 먹을 거 바꾸실 분."'],
+    id: 'barter', deck: 'home', image: 'chat', when: { not: { flags: ['lost1401'] } }, // 첫 습격에서 박 씨 아저씨를 잃었으면 나오지 않음
+    text: ['단톡방에 박 씨 아저씨가 글을 올렸다.', '"약이랑 먹을 거 바꾸실 분."'],
     // 단톡방을 나갔으면 현관 쪽지로
-    variants: [{ when: { flags: ['leftChat'] }, text: ['현관문 아래로 쪽지가 들어왔다. 1401호 아저씨의 글씨다.', '"약이랑 먹을 거 바꾸실 분. 단톡방에 안 보이셔서요."'] }],
+    variants: [{ when: { flags: ['leftChat'] }, text: ['현관문 아래로 쪽지가 들어왔다. 박 씨 아저씨의 글씨다.', '"약이랑 먹을 거 바꾸실 분. 단톡방에 안 보이셔서요."'] }],
     choices: [
       {
         text: '먹을 것을 내준다', setsFlag: 'neighborBond', effects: { supply: -10 }, addItem: 'firstAid',
@@ -294,7 +296,7 @@ const CARDS = [
     id: 'birthday', deck: 'group',
     text: ['누군가 통조림에 초를 꽂았다.', '강 사장 생일이란다.'],
     choices: [
-      { text: '노래를 부른다', effects: { mind: 12 }, result: '목소리를 낮춰 생일 노래를 불렀다. 강 사장이 초를 끄고 처음으로 웃었다. 그 웃음에 다들 잠깐 바깥을 잊었다.' },
+      { text: '노래를 부른다', effects: { mind: 12 }, result: '목소리를 낮춰 생일 노래를 불렀다. 강 사장이 처음으로 웃었다.' },
       { text: '창가에서 경계를 선다', effects: { judgment: 5 }, result: '창가에서 어두운 거리를 지켰다. 등 뒤로 작은 노랫소리와 박수가 들렸다. 거리에서는 아무것도 움직이지 않았다.' },
     ],
   },

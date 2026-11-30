@@ -46,6 +46,7 @@ const CP_ROAD = {
     '검문소로 가는 고가도로. 버려진 군용 트럭 사이로 좀비들이 서성인다.',
     '찢어진 군복, 한쪽으로 꺾인 목. 하얗게 탁한 눈들이 바람 소리에도 고개를 돌린다.',
     { when: { flags: ['withKongi'] }, text: '콩이가 낮게 끙끙거린다. 이 길은 콩이도 위험하다.' },
+    '고가 입구, 퍼진 트럭 밑에서 박 씨 아저씨가 기어 나왔다. 렌치를 쥔 채 고개만 끄덕였다. "왼쪽 줄로 가요. 트럭 사이가 넓어."',
   ],
   choices: [
     {
@@ -149,7 +150,7 @@ const RIVER_MOM_VOICE = {
 
 const RIVER_ROAD = {
   day: 13, time: '오후 2시', image: 'escape', place: 'river', mood: 'unease',
-  text: ['강변 도로에 올라서자 멀리 한강이 보였다. 선착장까지 하루 거리.', '출항까지 이틀. 둑 아래로 가면 안전하지만 하루가 더 걸린다.'],
+  text: ['강변 도로에 올라서자 멀리 한강이 보였다. 선착장까지 하루 거리.', '갓길에서 자전거 체인을 고치던 박 씨 아저씨와 눈이 마주쳤다. "선착장은 둑 아래가 안전해요." 그 말만 하고 반대쪽으로 페달을 밟았다.', '출항까지 이틀. 둑 아래로 가면 안전하지만 하루가 더 걸린다.'],
   choices: [
     {
       text: '강변 지름길로 간다', recall: '출항 시간에 맞추려고 강변 지름길로 갔다.',
@@ -173,7 +174,7 @@ const RIVER_PIER = {
     {
       text: '🚦 무리가 돌아볼 때마다 멈추며 지나간다',
       minigame: {
-        type: 'stealth', stat: 'calm', image: 'pier', zombies: [[28, 52], [50, 50], [72, 53]], fallback: { stat: '침착', min: 50 },
+        type: 'stealth', stat: 'calm', image: 'pier', seconds: 12, zombies: [[28, 52], [50, 50], [72, 53]], fallback: { stat: '침착', min: 50 },
         success: { resultText: '좀비들이 등을 돌린 사이 매표소 뒤로 붙었다. 부두 끝에 회색 배가 보였다.' },
         fail: { plus: { health: -20 }, setsFlag: 'riverSlow2', resultText: '들켰다. 계단 아래 창고로 숨어들어 밤이 될 때까지 나오지 못했다.' },
       },
@@ -181,7 +182,7 @@ const RIVER_PIER = {
       variants: [{
         when: { flags: ['busFreed'] },
         minigame: {
-          type: 'stealth', stat: 'calm', image: 'pier', zombies: [[30, 52], [66, 53]], fallback: { stat: '침착', min: 50 },
+          type: 'stealth', stat: 'calm', image: 'pier', seconds: 12, zombies: [[30, 52], [66, 53]], fallback: { stat: '침착', min: 50 },
           success: { resultText: '버스에서 나온 사람들이 반대편에서 소리를 질러 좀비들을 끌어갔다. 그 틈에 매표소 뒤로 붙었다.' },
           fail: { plus: { health: -20 }, setsFlag: 'riverSlow2', resultText: '들켰다. 계단 아래 창고로 숨어들어 밤이 될 때까지 나오지 못했다.' },
         },
@@ -215,7 +216,7 @@ const LAST_RUN = {
 const REST_1401 = {
   day: 8, time: '오후 3시', image: 'corridor', place: 'home', mood: 'unease',
   text: [
-    '1401호 아저씨가 문을 두드린다.',
+    '박 씨 아저씨가 문을 두드린다.',
     '"집사람 혈압약이 지하 주차장 차 안에 있어요. 혼자서는 무서워서…"',
   ],
   choices: [
@@ -248,9 +249,9 @@ const FORT_SCENE = {
     '떠나지 않기로 했다. 그렇다면 15층을 성으로 만들어야 한다.',
     { when: { flags: ['withHarin'] }, text: '하린이가 테이프를 들고 따라다닌다. "저도 할래요."' },
     { when: { flags: ['helpedKid'], not: { flags: ['harinParty'] } }, text: '1301호 아주머니가 계단 쪽에서 손을 흔든다. "우리도 같이 막아요."' },
-    { when: { not: { flags: ['helpedKid'] } }, text: '1401호 아저씨가 공구 상자를 들고 올라왔다. "혼자는 못 막아요. 같이 합시다."' },
+    { when: { not: { flags: ['helpedKid'] } }, text: '박 씨 아저씨가 공구 상자를 들고 올라왔다. 말없이 경첩부터 살피더니 한마디 했다. "같이 막읍시다."' },
     // 하린이를 데리고 있으면 1301호 가족은 그날 아침 체육관으로 떠났음
-    { when: { flags: ['harinParty'] }, text: '1401호 아저씨가 공구 상자를 들고 올라왔다. "혼자는 못 막아요. 같이 합시다."' },
+    { when: { flags: ['harinParty'] }, text: '박 씨 아저씨가 공구 상자를 들고 올라왔다. "혼자는 못 막아요. 같이 합시다."' },
   ],
   choices: [
     {
@@ -263,7 +264,7 @@ const FORT_SCENE = {
     },
     {
       text: '이웃들과 14층 계단을 막는다', setsFlag: 'stairBlock', effects: { coop: 10, health: -5 },
-      resultText: '1401호 아저씨와 이웃들이 소파와 냉장고를 끌어 계단을 막았다. 다들 땀에 젖어 웃었다.',
+      resultText: '박 씨 아저씨와 이웃들이 소파와 냉장고를 끌어 계단을 막았다. 다들 땀에 젖어 웃었다.',
     },
     {
       text: '베란다 칸막이로 옆집과 통로를 낸다', requires: { flags: ['verandaChecked'] }, setsFlag: 'verandaPath', effects: { judgment: 5 },
@@ -280,7 +281,7 @@ const RAIDS = [
       { when: { flags: ['stairBlock'] }, text: '막아 둔 14층 계단에서 무리가 한참 막혔다.' },
     ],
     game: { type: 'mash', stat: 'stamina', intro: '문을 밀어라! 빠르게 연타', fallback: { stat: '체력', min: 55 } },
-    success: '문이 다시 닫혔다. 1401호 아저씨가 손바닥을 마주쳤다.',
+    success: '문이 다시 닫혔다. 박 씨 아저씨가 손바닥을 마주쳤다.',
   },
   {
     day: 14, time: '밤 11시', image: 'corridor', place: 'home', mood: 'dread', moodFx: { pulse: 'strong' },
@@ -288,7 +289,7 @@ const RAIDS = [
       '복도 불이 깜빡인다. 막아 둔 계단 틈으로 회색 손들이 비집고 들어온다.',
       '계단을 올라오는 무리 맨 앞에, 잠옷 차림의 1402호 아저씨가 있었다.',
       '숨을 죽이고 지나가길 기다려야 한다. 들키면 누군가 다친다.',
-      { when: { flags: ['helped1401'], not: { flags: ['lost1401'] } }, text: '1401호 아저씨가 끝까지 옆을 지켰다.' },
+      { when: { flags: ['helped1401'], not: { flags: ['lost1401'] } }, text: '박 씨 아저씨가 끝까지 옆을 지켰다.' },
       { when: { flags: ['refused1401'] }, text: '1401호 문이 열려 있었다. 아저씨네는 밤사이 떠났다.' },
     ],
     game: { type: 'hold', stat: 'calm', intro: '숨을 죽여라! 꾹 누르고 버텨라', fallback: { stat: '침착', min: 50 } },
@@ -302,12 +303,12 @@ const RAIDS = [
   },
 ];
 const RAID_LINES = {
-  saved1401: '틈이 뚫렸다. 1401호 아저씨와 둘이 어깨로 문을 밀어 다시 닫았다. 어깨가 빠질 듯 아팠지만, 아무도 잃지 않았다.',
+  saved1401: '틈이 뚫렸다. 박 씨 아저씨와 둘이 어깨로 문을 밀어 다시 닫았다. 어깨가 빠질 듯 아팠지만, 아무도 잃지 않았다.',
   harin: ['👧 하린이가 이불을 뒤집어쓴 채 내 손을 꽉 잡고 있었다.', '👧 하린이가 숨소리도 내지 않고 내 등 뒤에 붙어 있었다.', '👧 하린이가 "이제 끝났어요?" 하고 작게 물었다. 끝났다고 말해 줬다.'],
   cat: ['🐱 고양이가 먼저 현관 쪽을 보며 털을 세웠다.', '🐱 고양이가 계단 쪽을 노려보다 내 무릎으로 올라왔다.', '🐱 고양이가 문틈에 코를 대고 오래 냄새를 맡았다.'],
   fortified: ['🧰 보강해 둔 문이 버텼다.', '🧰 쇠파이프를 건 방화문은 꿈쩍도 하지 않았다.', '🧰 나사를 박아 둔 경첩이 마지막까지 버텼다.'],
   loss: [
-    '1401호 아저씨가 무너진 틈을 몸으로 막았다. 아침이 되어도 아저씨는 돌아오지 않았다.',
+    '박 씨 아저씨가 무너진 틈을 몸으로 막았다. 아침이 되어도 아저씨는 돌아오지 않았다.',
     '계단을 지키던 14층 아저씨가 끌려 나갔다. 아무도 그 이름을 입에 올리지 못했다.',
     '마지막 가구를 밀던 옆집 아주머니의 손이 문틈에서 사라졌다. 문은 닫혔다.',
   ],
@@ -413,7 +414,7 @@ NIGHT_EVENTS.shelter.push('catKnows');
 // 🛂 검문 전날 밤: 대기 줄의 기침 (사진 checkpoint 어둡게)
 const CP_QUEUE = {
   day: 8, lateDay: 10, time: '밤 10시', image: 'checkpoint', place: 'checkpoint', mood: 'dread', photoDim: true,
-  text: ['검문을 기다리는 줄에서 밤을 샌다.', '줄 앞의 남자가 소매로 입을 막고 기침을 삼킨다. 눈이 마주치자 고개를 젓는다.'],
+  text: ['검문을 기다리는 줄에서 밤을 샌다. 확성기가 부산 대피소 생존자 명단을 읽는다. 엄마 이름이 지나갔다.', '줄 앞의 남자가 소매로 입을 막고 기침을 삼킨다. 눈이 마주치자 고개를 젓는다.'],
   choices: [
     { text: '알린다', effects: { mind: -10 }, setsFlag: 'cpReported', recall: '대기 줄에서 기침하는 남자를 알렸다.', resultText: '방호복들이 남자를 데려갔다. 줄이 조용해졌다. 아무도 나를 보지 않았다.' },
     { text: '모른 척한다', effects: { mind: -5 }, setsFlag: 'cpIgnored', recall: '기침 소리를 모른 척했다.', resultText: '밤새 기침 소리를 세었다. 열네 번이었다.' },
@@ -604,3 +605,38 @@ const CRISIS = {
     ],
   },
 };
+
+/* ---------- 타이핑 · 키패드 미니게임 (경로 장면들이 모두 정해진 뒤) ---------- */
+// ⛴️ 엄마의 음성 메시지: 배터리가 꺼지기 전에 "살아 있어" 보내기 (성공하면 sentAlive → 엔딩 · 에필로그에서 회수)
+RIVER_MOM_VOICE.minigame = {
+  type: 'words', stat: 'calm', device: 'phone', label: '엄마에게 보낼 문자', seconds: 5,
+  seq: ['엄마', '나', '살아 있어'], decoys: ['미안해', '배고파', '보고 싶어'],
+  intro: '배터리가 꺼지기 전에! 조각을 순서대로 눌러 보내라',
+  fallback: { stat: '침착', min: 45 },
+  success: { setsFlag: 'sentAlive', text: '전송 완료. 화면이 꺼지기 직전, 숫자 1이 사라졌다.' },
+  fail: { text: '전송 중… 화면이 먼저 꺼졌다.' },
+};
+
+// 📻 경찰차 무전: "여기는 15층, 생존자 있음" 송신 (성공하면 마음이 조금 놓임. 듣는 소식 · 플래그는 그대로)
+ROUTE_SCENES.find((r) => r.key === 'routeRoad').choices[0].minigame = {
+  type: 'words', stat: 'judgment', device: 'radio', label: '무전 송신', seconds: 5,
+  seq: ['여기는', '15층 아파트', '생존자 있음'], decoys: ['살려 줘요', '좀비', '배터리'],
+  intro: '송신 버튼을 누른 채, 순서대로!',
+  fallback: { stat: '판단', min: 45 },
+  success: { plus: { mind: 6 }, textAfter: '잡음 너머에서 누군가 "확인했다, 15층"이라고 답했다.' },
+  fail: { textAfter: '보내기도 전에 무전이 끊겼다.' },
+};
+
+// 🚇 지하철 대합실 비상구: 떨리는 손으로 번호키 누르기 (본문 뒤 미니게임 → 선택지)
+{
+  const sub = ROUTE_SCENES.find((r) => r.key === 'routeSubway');
+  sub.text = ['선로 끝 대합실로 나가는 비상구 문에 번호키가 달려 있다. 문 위에 누군가 매직으로 번호를 적어 두었다.'];
+  sub.textAfterGame = ['다음 역 대합실에 노인 한 명이 신문지를 덮고 누워 있었다. \'체육관? 하수도로 가면 큰길을 안 건너도 돼.\''];
+  sub.minigame = {
+    type: 'keypad', stat: 'calm', sign: '문 위에 적힌 번호', seconds: 5,
+    intro: '손이 떨린다. 번호를 눌러라!',
+    fallback: { stat: '침착', min: 45 },
+    success: { text: '삑, 철컥. 문이 열렸다.' },
+    fail: { effects: { health: -5 }, text: '번호가 자꾸 틀렸다. 결국 어깨로 문을 밀어 열었다.' },
+  };
+}

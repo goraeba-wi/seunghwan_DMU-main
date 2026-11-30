@@ -296,6 +296,7 @@ const CAL_DEFS = {
   dial: 'RADIO.game', drag: "DOOR_SCENE.choices.find((c) => c.setsFlag === 'barricade').minigame",
   whack: 'NIGHT_WATCH.game', memory: "STORE_SCENE.choices.find((c) => c.text.startsWith('탈출 계획')).minigame",
   code: "({ ...STOREROOM.game, code: '583' })",
+  words: 'RIVER_MOM_VOICE.minigame', keypad: "ROUTE_SCENES.find((r) => r.key === 'routeSubway').minigame",
   cooking: "STORE_SCENE.choices.find((c) => c.text.startsWith('요리')).minigame", // ⑥ 요리 (timing · 구간 ×1.25 · 3번 모두)
 };
 const CAL_TARGET = { cooking: 60 };

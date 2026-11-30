@@ -244,6 +244,14 @@ const Sound = (() => {
       for (let i = 0; i < 5; i += 1) hiss({ dur: 0.07, vol: 0.12, type: 'bandpass', freq: 1500 + Math.random() * 2000, q: 4, at: 0.04 + i * 0.05 + Math.random() * 0.03, attack: 0.002 });
     },
     stamp() { blip({ type: 'sine', f0: 110, f1: 55, dur: 0.28, vol: 0.28 }); hiss({ dur: 0.12, vol: 0.12, type: 'lowpass', freq: 900 }); },
+    // 미니게임: 발소리 · 줄 당김 · 가구가 문에 붙음 · 키 입력 · 전송 · 틀림
+    step() { blip({ type: 'sine', f0: 95, f1: 60, dur: 0.09, vol: 0.16 }); hiss({ dur: 0.05, vol: 0.05, type: 'lowpass', freq: 600 }); },
+    pull() { hiss({ dur: 0.18, vol: 0.1, type: 'bandpass', freq: 900, freq1: 300, q: 1.5, attack: 0.02 }); blip({ type: 'triangle', f0: 300, f1: 420, dur: 0.12, vol: 0.06 }); },
+    thud() { blip({ type: 'sine', f0: 120, f1: 50, dur: 0.22, vol: 0.28 }); hiss({ dur: 0.08, vol: 0.08, type: 'lowpass', freq: 800 }); },
+    tap() { blip({ type: 'triangle', f0: 1200, f1: 1000, dur: 0.03, vol: 0.05 }); },
+    beep() { blip({ type: 'square', f0: 1320, dur: 0.06, vol: 0.03, filt: { type: 'lowpass', freq: 2600 } }); },
+    send() { blip({ type: 'triangle', f0: 880, f1: 1320, dur: 0.16, vol: 0.08 }); },
+    buzz() { blip({ type: 'square', f0: 150, dur: 0.18, vol: 0.05, filt: { type: 'lowpass', freq: 900 } }); },
     heart() {
       blip({ type: 'sine', f0: 62, f1: 45, dur: 0.14, vol: 0.2 });
       blip({ type: 'sine', f0: 55, f1: 40, dur: 0.14, vol: 0.14, at: 0.16 });

@@ -100,19 +100,19 @@ STORE_SCENE.choices.find((c) => c.text.startsWith('요리')).minigame = {
   type: 'timing', stat: 'prep', zoneScale: 1.25, intro: '불 조절! 초록색일 때 탭', // 3번 모두 성공 · 구간 25% 넓게
   fallback: { stat: '준비', min: 50 },
   success: { plus: { coop: 5, mind: 5 } },
-  fail: { setsFlag: ['joinedGroup', 'shakyJoin'], resultText: '유통기한 지난 재료로 부대찌개를 끓였다. 조금 탔다. 강 사장이 말없이 먹었다. 다 먹고 나서야 "일손은 하나라도 아쉬우니까."라고 했다.' },
+  fail: { setsFlag: ['joinedGroup', 'shakyJoin'], resultText: '부대찌개가 조금 탔다. 강 사장이 말없이 다 먹고 나서야 "일손은 아쉬우니까."라고 했다.' },
 };
 STORE_SCENE.choices.find((c) => c.text.startsWith('짐 나르기')).minigame = {
   type: 'mash', stat: 'stamina', intro: '생수 박스를 들어라! 빠르게 연타',
   fallback: { stat: '체력', min: 50 },
   success: { plus: { supply: 5 }, textAfter: '한 병은 수고비래.' },
-  fail: { plus: { coop: -5, health: -10 }, setsFlag: ['joinedGroup', 'shakyJoin'], resultText: '박스를 떨어뜨렸다. 강 사장이 혀를 찼다. 그래도 끝까지 들고 있던 걸 봤는지, 저녁 자리를 하나 내줬다.' },
+  fail: { plus: { coop: -5, health: -10 }, setsFlag: ['joinedGroup', 'shakyJoin'], resultText: '박스를 떨어뜨렸다. 강 사장이 혀를 찼지만 저녁 자리는 내줬다.' },
 };
 STORE_SCENE.choices.find((c) => c.text.startsWith('탈출 계획')).minigame = {
   type: 'memory', stat: 'judgment', intro: '체육관 가는 길! 화살표 순서를 기억해라',
   fallback: { stat: '판단', min: 50 },
   success: { plus: { judgment: 5 } },
-  fail: { plus: { coop: -5 }, setsFlag: ['joinedGroup', 'shakyJoin'], resultText: '길을 헷갈렸다. 강 사장이 지도를 빼앗았다. "머릿수는 많을수록 좋지." 그 말로 자리가 정해졌다.' },
+  fail: { plus: { coop: -5 }, setsFlag: ['joinedGroup', 'shakyJoin'], resultText: '길을 헷갈렸다. 강 사장이 지도를 빼앗았다. "머릿수는 많을수록 좋지."' },
 };
 
 // 편의점 창고 (무리에 합류했을 때, ⑥ 다음): 번호 자물쇠 (state.lockCode). 단서가 있으면 첫 자리를 채워서 시작

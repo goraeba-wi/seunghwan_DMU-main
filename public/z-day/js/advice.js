@@ -233,13 +233,14 @@ function oddsInfo(roll, opts = {}) {
   const st = statInfo(stat);
   const subj = `${st.label}${hasBatchim(st.label) ? '이' : '가'}`;
   const diff = val(stat) - target;
-  const reasons = [];
-  if (stat === 'judgment' && partyWith('minjae')) reasons.push('민재가 도와 높아짐');
+  // 몸 상태 · 물건 · 동료 보정 (크기 순) → 능력 → 민재 재도전 → 날짜
+  const reasons = chanceMods({ stat, target, dark: roll.dark }).filter((m) => m.text)
+    .sort((a, b) => Math.abs(b.d) - Math.abs(a.d) || (a.aid ? -1 : 1)).map((m) => m.text);
   if (opts.retry) reasons.push('민재가 한 번 더 살펴 높아짐');
   if (diff >= 8) reasons.push(`${subj} 받쳐 줘 높아짐`);
   else if (diff <= -8) reasons.push(`${subj} 모자라 낮아짐`);
-  if (opts.late && tier !== 'hi') reasons.unshift('날이 갈수록 위험해져 낮아짐');
-  return { p, tier, reason: reasons[0] || '' };
+  if (opts.late && tier !== 'hi') reasons.push('날이 갈수록 위험해져 낮아짐');
+  return { p, tier, reason: reasons.slice(0, 2).join(' · ') };
 }
 function oddsHtml(roll, opts) {
   const o = oddsInfo(roll, opts);

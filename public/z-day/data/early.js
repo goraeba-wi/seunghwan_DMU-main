@@ -61,7 +61,7 @@ const GATE = {
     },
     {
       text: '주민들과 함께 항의한다', effects: { coop: 10, mind: 5 }, setsFlag: ['protested', 'neighborBond'],
-      resultText: '스무 명 넘게 모였지만 돌아온 건 확성기 소리뿐이었다. 1401호 아저씨가 주민 단톡방에 초대해 줬다.',
+      resultText: '스무 명 넘게 모였지만 돌아온 건 확성기 소리뿐이었다. 1401호 박 씨 아저씨가 말없이 주민 단톡방에 초대해 줬다. 퇴직한 경비원이라고 했다.',
     },
     {
       text: '말없이 돌아선다', effects: { calm: 10, prep: 5 },

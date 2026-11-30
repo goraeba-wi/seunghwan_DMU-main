@@ -325,7 +325,18 @@ function doRest(step, n) {
 }
 
 // 장소 장면: 본문 → 선택 2개 (하린이가 있으면 숨겨진 선택지) → 결과
+// 같은 장소라도 판마다 장면이 조금 다르게: 시드로 둘 중 하나 (alt: 다른 본문 + 첫 선택지의 얻을 것). 게임 난수는 쓰지 않음
+function locVariant(loc) {
+  if (!loc.alt) return loc;
+  const h = [...loc.id].reduce((a, ch) => a + ch.charCodeAt(0), 0);
+  if ((((state.seed >>> 0) + h) % 2) === 0) return loc;
+  const choices = loc.choices.slice();
+  if (loc.alt.first) choices[0] = { ...choices[0], ...loc.alt.first };
+  return { ...loc, text: loc.alt.text || loc.text, choices };
+}
+
 function renderLocation(step, loc) {
+  loc = locVariant(loc);
   state.locked = false;
   const harinLeft = loc.risk >= 3 && partyWith('harin');
   const lines = [...storyLines(loc.text)];
@@ -347,12 +358,16 @@ function renderLocation(step, loc) {
     </div>
     ${warn || partySayHtml({ danger: loc.risk >= 2 })}
     <div class="choices" id="choices">
-      ${choices.map((c, i) => `
-        <button class="choice${riskyChoice(c, loc) ? ' risky' : ''}${foodShort(c) ? ' locked' : ''}" data-i="${i}"${foodShort(c) ? ' disabled' : ''}>
-          <span class="choice-key" aria-hidden="true">${foodShort(c) ? ico('lock') : String.fromCharCode(65 + i)}</span>
-          <span class="choice-body"><span>${c.text}</span>${foodShort(c) ? `<span class="choice-note">${FOOD_SHORT_NOTE}</span>` : choiceMetaHtml(c, c.hint || stakeHint(c, loc))}${c.roll && !foodShort(c) ? oddsHtml({ ...c.roll, target: exploreTarget(c.roll.target) }, { retry: partyWith('minjae'), late: exploreTarget(c.roll.target) - c.roll.target >= 4 }) : ''}</span>
+      ${choices.map((c, i) => {
+        const shut = foodShort(c) || (c.requires && !meets(c.requires)); // 특별 선택지: 동료 · 물건이 있어야 열림
+        const open = c.special && !shut;
+        return `
+        <button class="choice${riskyChoice(c, loc) ? ' risky' : ''}${shut ? ' locked' : ''}${open ? ' secret' : ''}" data-i="${i}"${shut ? ' disabled' : ''}>
+          <span class="choice-key" aria-hidden="true">${shut ? ico('lock') : String.fromCharCode(65 + i)}</span>
+          <span class="choice-body">${open ? '<span class="choice-secret">🔓 특별</span>' : ''}<span>${c.text}</span>${shut ? `<span class="choice-note">${foodShort(c) ? FOOD_SHORT_NOTE : esc(stripEmoji(c.lockedHint || '무언가 있다면…'))}</span>` : choiceMetaHtml(c, c.hint || stakeHint(c, loc))}${c.roll && !foodShort(c) ? oddsHtml({ ...c.roll, target: exploreTarget(c.roll.target) }, { retry: partyWith('minjae'), late: exploreTarget(c.roll.target) - c.roll.target >= 4 }) : ''}</span>
           ${riskyMark(c, loc)}${choiceItemIcons(c)}
-        </button>`).join('')}
+        </button>`;
+      }).join('')}
       ${gap ? `
         <button class="choice secret" data-i="gap">
           <span class="choice-key" aria-hidden="true">👧</span>

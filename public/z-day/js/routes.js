@@ -33,7 +33,7 @@ function renderRaid(step) {
   // 베란다 칸막이를 봐 뒀으면(verandaChecked) 마지막 습격에서 숨겨진 선택지로 피할 수 있음
   if (step.i === 2 && state.flags.includes('verandaChecked')) {
     // 1401호가 습격에서 돌아오지 못했거나 이미 떠났으면 옆집 아주머니와
-    const who = state.flags.includes('lost1401') || state.flags.includes('refused1401') ? '옆집 아주머니' : '1401호';
+    const who = state.flags.includes('lost1401') || state.flags.includes('refused1401') ? '옆집 아주머니' : '박 씨 아저씨';
     host.insertAdjacentHTML('beforeend', `<button type="button" class="choice secret" id="verandaEscape">🔓 베란다 통로로 ${who}를 데리고 나온다</button>`);
     const escBtn = document.getElementById('verandaEscape');
     if (escBtn) escBtn.addEventListener('click', () => {
@@ -63,13 +63,13 @@ function renderRaid(step) {
     } else if (step.i === 0 && state.flags.includes('helped1401')) { // 1401호를 도왔으면 둘이서 다시 막아 냄 (부상)
       applyEffects({ health: -20 });
       lines.push(RAID_LINES.saved1401);
-      addMemory('첫 습격, 1401호 아저씨와 어깨로 문을 밀어 다시 닫았다.', 7);
+      addMemory('첫 습격, 박 씨 아저씨와 어깨로 문을 밀어 다시 닫았다.', 7);
     } else {
       applyEffects({ health: -15, mind: -10 });
       addTo(state.flags, 'raidLoss');
-      if (step.i === 0) addTo(state.flags, 'lost1401'); // 첫 습격에서 1401호 아저씨를 잃음 → 뒤의 1401호 문장이 나오지 않게
+      if (step.i === 0) addTo(state.flags, 'lost1401'); // 첫 습격에서 박 씨 아저씨를 잃음 → 뒤의 1401호 문장이 나오지 않게
       lines.push(RAID_LINES.loss[step.i]);
-      addMemory(['습격 날 밤, 1401호 아저씨가 돌아오지 못했다.', '습격 날 밤, 14층 아저씨를 잃었다.', '마지막 습격에서 옆집 아주머니를 잃었다.'][step.i], 8);
+      addMemory(['습격 날 밤, 박 씨 아저씨가 돌아오지 못했다.', '습격 날 밤, 14층 아저씨를 잃었다.', '마지막 습격에서 옆집 아주머니를 잃었다.'][step.i], 8);
     }
     renderHudInv();
     if (host.isConnected) showSceneNext(host, lines.join(' '), ok);
@@ -84,7 +84,7 @@ function renderStayEnd() {
   // 마무리 장면: 세 번째 습격 다음 날 아침, 계단참. 대사 몇 줄 + 선택지 하나 → 엔딩
   const d = STAY_END[state.ending];
   const names = PARTY_ORDER.filter(partyWith).map((id) => PARTY[id].name);
-  if (state.flags.includes('helped1401') && !state.flags.includes('lost1401')) names.push('1401호 아저씨');
+  if (state.flags.includes('helped1401') && !state.flags.includes('lost1401')) names.push('박 씨 아저씨');
   const who = names.length ? `${names.join(', ')}, 그리고 나.` : '';
   const lines = d.lines.map((l) => l.replace('{who} ', who ? `${who} ` : ''));
   state.time = STAY_END.time;

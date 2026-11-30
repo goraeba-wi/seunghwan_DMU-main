@@ -172,8 +172,38 @@ function journalDay(place, eff) {
 
 // 판정 성공 확률: 50% + (능력치 - 목표) × 2%, 15% ~ 85%
 function rollChance(roll) {
-  const p = ROLL.base + (val(roll.stat) - roll.target) * ROLL.perPoint + (roll.stat === 'judgment' && partyWith('minjae') ? PARTY_FX.minjaeJudge : 0);
+  const mods = chanceMods(roll).reduce((sum, m) => sum + m.d, 0);
+  const p = ROLL.base + (val(roll.stat) - roll.target) * ROLL.perPoint + mods;
   return Math.max(ROLL.min, Math.min(ROLL.max, p));
+}
+
+// 판정 확률 보정: 몸 상태 · 물건 · 동료 → [{ d: 확률 변화, text: 이유 한 줄 }] (가능성 표시와 실제 판정이 같은 표를 씀)
+//  중상 -15%p (구급상자가 있으면 상쇄, 실제 판정 때 하나 씀) · 그 밖에 하트 2개 이하 -10%p · 오늘 굶음 -5%p · 정신력 "공포" -10%p
+//  손전등: 어둠 · 밤 판정 +10%p · 배트: 체력(싸움 · 도망) 판정 +10%p · 민재: 판단 판정 +10%p
+function chanceMods(roll) {
+  const out = [];
+  const stat = statKey(roll.stat);
+  const M = CHANCE_MODS;
+  if (isWounded()) {
+    if (state.items.includes('firstAid')) out.push({ d: 0, text: '구급상자로 상처를 감싸 버팀', aid: true });
+    else out.push({ d: M.wounded, text: '다친 몸이라 낮아짐' });
+  } else if (state.bars.health <= M.weakAt) out.push({ d: M.weak, text: '몸이 지쳐 낮아짐' });
+  if (state.mornDay === state.day && (state.hungerStreak || 0) > 0) out.push({ d: M.hungry, text: '오늘 굶어서 낮아짐' });
+  if (moodLevel(state.bars.mind) >= 3) out.push({ d: M.fear, text: '겁에 질려 낮아짐' });
+  const dark = roll.dark || /밤|새벽/.test(state.time || '') || !!(state.situation && state.situation.mood === 'dread');
+  if (dark && state.items.includes('flashlight')) out.push({ d: M.item, text: '손전등이 있어 높아짐' });
+  if (stat === 'stamina' && state.items.includes('bat')) out.push({ d: M.item, text: '배트가 있어 높아짐' });
+  if (stat === 'judgment' && partyWith('minjae')) out.push({ d: PARTY_FX.minjaeJudge, text: '민재가 도와 높아짐' });
+  return out;
+}
+
+// 실제 판정 직전: 다친 몸 + 구급상자 → 하나 써서 보정을 상쇄
+function useAidForRoll(roll) {
+  if (!chanceMods(roll).some((m) => m.aid)) return;
+  removeFrom(state.items, 'firstAid');
+  if (typeof toast === 'function') toast('💊 구급상자로 상처를 감싸고 버텼다');
+  if (typeof renderHudInv === 'function') renderHudInv();
+  state.aidRollPending = true; // 이번 판정만 중상 보정 없이
 }
 
 // 습격 · 위험한 선택 앞의 경고 (동료 말 또는 묘사) · 습격 때 동물이 먼저 깨워 줌
