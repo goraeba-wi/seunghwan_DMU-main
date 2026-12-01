@@ -1,11 +1,10 @@
 // 사이트 공통 정보 (sitemap.xml, rss.xml, 메타데이터에서 함께 사용)
 
-// 배포 주소: NEXT_PUBLIC_SITE_URL 환경변수 > Vercel 운영 도메인 > 로컬 개발 주소
+// 배포 주소: 운영은 항상 www 주소 하나로 (공유 링크 · canonical · og:url · sitemap · robots 가 모두 이 값을 씀)
+//  NEXT_PUBLIC_SITE_URL 이 있으면 그 값, 로컬 개발(next dev)은 localhost
+export const canonicalHost = "https://www.zombisurvival.com";
 export const siteUrl = (
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : "http://localhost:3000")
+  process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.NODE_ENV === "development" ? "http://localhost:3000" : canonicalHost)
 ).replace(/\/$/, "");
 
 export const siteTitle = "Z-DAY : 좀비 사태 생존 게임";

@@ -3,6 +3,7 @@ import Image from "next/image";
 import Footer from "./footer";
 import Link from "next/link";
 import { contentPages, siteDescription, siteTitle } from "./site";
+import { LineIcon, PAGE_ICON } from "./line-icon";
 
 const HERO_IMAGE = "/z-day/scenes/day20-gym.webp";
 
@@ -59,7 +60,7 @@ const warningText = "⚠ 긴급재난문자 · 감염 확산 · 실내에 머무
 function StartButton() {
   return (
     <a href="/z-day?start=1" className="start-btn">
-      생존 시작
+      <span className="brush-label">생존 시작</span>
     </a>
   );
 }
@@ -164,7 +165,7 @@ export default function Home() {
             {contentPages.map((p) => (
               <li key={p.path}>
                 <Link href={p.path} className="read-card">
-                  <span aria-hidden className="read-icon">{p.icon}</span>
+                  <LineIcon name={PAGE_ICON[p.path] ?? "book"} className="read-icon" />
                   <b>{p.title}</b>
                   <span>{p.blurb}</span>
                 </Link>

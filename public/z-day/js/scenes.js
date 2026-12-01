@@ -23,7 +23,7 @@ function renderStart() {
         <button type="button" class="btn btn-ghost" id="confirmYes">${TEXT.newConfirmYes}</button>
         <button type="button" class="start-new" id="confirmNo">취소</button>
       </div>`
-    : `<button class="btn btn-pulse" id="startBtn">${friend ? TEXT.startButtonFriend : TEXT.startButton}</button>
+    : `<button class="btn btn-pulse brush-btn" id="startBtn"><span class="brush-label">${friend ? TEXT.startButtonFriend : TEXT.startButton}</span></button>
       ${day5 ? '<button type="button" class="start-new" id="day5Btn">지난 판의 5일차부터</button>' : ''}`;
 
   show(`
@@ -162,8 +162,8 @@ function continueButtonHtml(s) {
   const h = s.bars.health;
   const hearts = [...Array(5)].map((_, i) => heartIco(i < Math.floor(h / 20) ? 'full' : i === Math.floor(h / 20) && h % 20 >= 10 ? 'half' : 'empty')).join('');
   const bars = `<span class="cb">${hearts}</span><span class="cb">${ico('bowl')}${bowlCount(Math.round((s.bars.supply / MEAL) * 2) / 2)}</span><span class="cb">${faceIco(s.bars.mind)}</span>`;
-  return `<button class="btn btn-pulse continue-btn" id="continueBtn" aria-label="${TEXT.continueButton}: ${where}">
-        <b>${TEXT.continueButton}</b>
+  return `<button class="btn btn-pulse brush-btn continue-btn" id="continueBtn" aria-label="${TEXT.continueButton}: ${where}">
+        <b class="brush-label">${TEXT.continueButton}</b>
         <span class="cont-meta">${where}</span>
         ${s.day >= 0 ? `<span class="cont-bars">${bars}</span>` : ''}
       </button>`;

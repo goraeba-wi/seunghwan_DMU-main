@@ -56,7 +56,7 @@ export function DocEnd({ related }: { related: string[] }) {
   return (
     <aside className="doc-end" aria-label="다음으로">
       <a href="/z-day?start=1" className="start-btn">
-        생존 시작
+        <span className="brush-label">생존 시작</span>
       </a>
       <p className="doc-end-title">함께 읽기</p>
       <ul className="doc-related">

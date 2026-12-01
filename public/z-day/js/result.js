@@ -288,8 +288,10 @@ function countUp(el, target, duration) {
 
 /* ---------- 공유 ---------- */
 
+// 공유 링크는 언제나 같은 주소 (vercel.app · www 없는 주소 · /z-day/index.html 로 들어와도)
+const SHARE_BASE = 'https://www.zombisurvival.com/z-day';
 function baseUrl() {
-  return location.href.split(/[?#]/)[0];
+  return SHARE_BASE;
 }
 
 function buildShareText(r) {
