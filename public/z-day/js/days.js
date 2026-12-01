@@ -601,8 +601,16 @@ function talkEchoLines() {
 }
 (function wrapEndingLines() {
   const rel = relationJournalLines;
+  // 회수 줄(작은 선택 ECHO_LINES · 대화 · "살아 있어" 문자)은 한 결말에 모두 합쳐 CALLBACK_MAX 줄까지
+  //  "살아 있어" 문자는 에필로그(그 후…)에서 회수되므로 한 자리를 차지. 대화 한 줄을 먼저, 남는 자리에 최근 작은 선택
   relationJournalLines = function relationJournalLinesWithTalks() {
-    return [...rel(), ...talkEchoLines().slice(0, 2)];
+    const base = rel();
+    const echoSet = new Set(Object.values(ECHO_LINES));
+    const cap = Math.max(0, CALLBACK_MAX - (state.flags.includes('sentAlive') ? 1 : 0));
+    const talk = talkEchoLines().slice(-1);
+    const small = base.filter((l) => echoSet.has(l)).slice(-Math.max(0, cap - talk.length));
+    const keep = [...talk, ...small].slice(0, cap);
+    return [...base.filter((l) => !echoSet.has(l) || keep.includes(l)), ...talk.filter((l) => keep.includes(l))];
   };
   const ep = companionEpilogue;
   companionEpilogue = function companionEpilogueWithTalks(id) {

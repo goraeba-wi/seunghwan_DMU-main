@@ -248,6 +248,9 @@ const Sound = (() => {
     step() { blip({ type: 'sine', f0: 95, f1: 60, dur: 0.09, vol: 0.16 }); hiss({ dur: 0.05, vol: 0.05, type: 'lowpass', freq: 600 }); },
     pull() { hiss({ dur: 0.18, vol: 0.1, type: 'bandpass', freq: 900, freq1: 300, q: 1.5, attack: 0.02 }); blip({ type: 'triangle', f0: 300, f1: 420, dur: 0.12, vol: 0.06 }); },
     thud() { blip({ type: 'sine', f0: 120, f1: 50, dur: 0.22, vol: 0.28 }); hiss({ dur: 0.08, vol: 0.08, type: 'lowpass', freq: 800 }); },
+    breath() { hiss({ dur: 0.42, vol: 0.05, type: 'bandpass', freq: 650, freq1: 1050, q: 0.9, attack: 0.16 }); }, // 거친 숨 (미니게임 달리기 · 줄 당기기)
+    creak() { blip({ type: 'sawtooth', f0: 190, f1: 150, dur: 0.16, vol: 0.02, filt: { type: 'bandpass', freq: 900 } }); hiss({ dur: 0.14, vol: 0.035, type: 'bandpass', freq: 1500, q: 4, attack: 0.02 }); }, // 줄 삐걱
+    wind() { hiss({ dur: 1.3, vol: 0.045, type: 'lowpass', freq: 450, freq1: 900, attack: 0.45 }); }, // 옥상 바람
     tap() { blip({ type: 'triangle', f0: 1200, f1: 1000, dur: 0.03, vol: 0.05 }); },
     beep() { blip({ type: 'square', f0: 1320, dur: 0.06, vol: 0.03, filt: { type: 'lowpass', freq: 2600 } }); },
     send() { blip({ type: 'triangle', f0: 880, f1: 1320, dur: 0.16, vol: 0.08 }); },

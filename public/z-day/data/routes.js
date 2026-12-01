@@ -120,7 +120,7 @@ const RIVER_BUS = {
     {
       text: '문을 열어 준다', setsFlag: 'busFreed',
       minigame: {
-        type: 'run', stat: 'stamina', goalLabel: '🚪 막대 뽑기', intro: '좀비들이 몰려온다! 좌우 버튼을 번갈아 눌러 막대를 뽑아라', fallback: { stat: '체력', min: 50 },
+        type: 'run', stat: 'stamina', goalLabel: '버스 문까지', bg: 'bus', intro: '좀비들 사이로 버스 문까지 달려라', fallback: { stat: '체력', min: 50 },
         success: { plus: { mind: 10 }, resultText: '막대를 뽑아내자 사람들이 쏟아져 나왔다. 한 남자가 "선착장에서 보자"고 했다.' },
         fail: { plus: { health: -15 }, resultText: '막대가 꼼짝하지 않았다. 좀비들이 다가오자 손을 놓고 물러섰다.' },
       },
@@ -191,7 +191,7 @@ const RIVER_PIER = {
     {
       text: '🏃 부두까지 단숨에 달린다',
       minigame: {
-        type: 'run', stat: 'stamina', goalLabel: '⛴️ 부두까지', intro: '좌우 버튼을 번갈아 눌러 부두까지 달려라!', fallback: { stat: '체력', min: 50 },
+        type: 'run', stat: 'stamina', goalLabel: '부두까지', bg: 'pier', intro: '부두까지 달려라', fallback: { stat: '체력', min: 50 },
         success: { resultText: '좀비들 사이를 가르고 부두 끝 철문에 몸을 부딪쳤다. 안에서 누군가 문을 열어 줬다.' },
         fail: { plus: { health: -20 }, setsFlag: 'riverSlow2', resultText: '계단에서 넘어졌다. 기어서 컨테이너 틈에 숨었다. 그 밤이 지나도록 움직이지 못했다.' },
       },
@@ -231,7 +231,7 @@ const REST_1401 = {
     {
       text: '대신 다녀온다',
       minigame: {
-        type: 'run', stat: 'stamina', goalLabel: '🚪 다시 15층까지', intro: '좌우 버튼을 번갈아 눌러 달려라!', fallback: { stat: '체력', min: 50 },
+        type: 'run', stat: 'stamina', scene: 'stairs', floors: 15, goalLabel: '다시 15층까지', intro: '15층까지 뛰어올라라', fallback: { stat: '체력', min: 50 },
         success: { plus: { mind: 5 }, setsFlag: 'helped1401', resultText: '지하 주차장까지 뛰어 내려가 약통을 찾아 왔다. 아저씨가 약통을 꼭 쥐었다.' },
         fail: { plus: { health: -15 }, setsFlag: 'helped1401', resultText: '좀비 하나와 마주쳐 숨이 끊어질 듯 뛰어 돌아왔다. 늦었지만 약은 찾았다.' },
       },
@@ -470,7 +470,7 @@ CARDS.push(
       {
         text: '뒷문으로 빠져나간다',
         game: {
-          type: 'run', stat: 'stamina', goalLabel: '🏃 옆 건물까지', intro: '창문이 깨졌다! 좌우 버튼을 번갈아 눌러 달려라', fallback: { stat: '체력', min: 50 },
+          type: 'run', stat: 'stamina', goalLabel: '🏃 옆 건물까지', intro: '창문이 깨졌다! 달려라', fallback: { stat: '체력', min: 50 },
           danger: { cause: 'chase', text: '맨발로 뛰었다. 형광 조끼 둘이 골목 끝을 먼저 막았다.' },
           success: { effects: { mind: -5 }, result: '깨진 유리 소리를 뒤로하고 옆 건물 계단참까지 뛰었다. 신발 한 짝을 두고 왔다.' },
           fail: { effects: { health: -10 }, result: '계단에서 굴렀다. 다리를 끌고 옆 건물 보일러실에 숨었다.' },
@@ -558,7 +558,7 @@ const CRISIS = {
       },
       {
         text: '뒷문으로 빠져나가 다른 곳에 숨는다', death: { cause: 'chase', ...CRISIS_DEATH }, deathText: '체육관 불빛이 보이는 골목 끝에서 다리가 풀렸다.',
-        minigame: { type: 'run', stat: 'stamina', goalLabel: '🏃 옆 골목까지', intro: '들켰다! 좌우 버튼을 번갈아 눌러 달려라', fallback: { stat: '체력', min: 50 }, success: { death: null, resultText: '옆 골목 세탁소에 숨어들었다. 체육관까지 한 블록이다.' }, fail: { plus: { health: -10 }, resultText: '넘어져 무릎을 찧었다. 쓰레기통 뒤에서 날이 밝기를 기다렸다.' } },
+        minigame: { type: 'run', stat: 'stamina', goalLabel: '🏃 옆 골목까지', intro: '들켰다! 달려라', fallback: { stat: '체력', min: 50 }, success: { death: null, resultText: '옆 골목 세탁소에 숨어들었다. 체육관까지 한 블록이다.' }, fail: { plus: { health: -10 }, resultText: '넘어져 무릎을 찧었다. 쓰레기통 뒤에서 날이 밝기를 기다렸다.' } },
       },
     ],
   },

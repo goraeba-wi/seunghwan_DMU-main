@@ -1,0 +1,209 @@
+/* Z-DAY · 미니게임 공통 연출 (MG KIT, 규칙은 js/mgkit.js 맨 위)
+ *  어둡게 깐 장면 사진 · 비네팅 · 회색 실루엣 · 아래 가장자리의 손 · 위쪽 얇은 시간 줄
+ *  상태 색: 진행 중 --mgk-ink · 성공 --mgk-amber · 실패 --mgk-ox
+ */
+:root { --mgk-ink: #c9c4bc; --mgk-amber: #d4a24c; --mgk-ox: #7a2222; --mgk-sil: #6d727a; }
+
+/* ---------- 무대 ---------- */
+.mgk-stage {
+  position: relative; isolation: isolate; overflow: hidden;
+  width: 100%; height: min(54vh, 430px); min-height: 300px;
+  border-radius: 14px; background: #07080a;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.mgk-photo {
+  position: absolute; inset: -4%; z-index: 0;
+  background-size: cover; background-repeat: no-repeat;
+  filter: brightness(0.36) saturate(0.5) contrast(1.05);
+}
+.mgk-vignette {
+  position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  background: radial-gradient(ellipse 75% 70% at 50% 45%, transparent 40%, rgba(0, 0, 0, 0.55) 72%, rgba(0, 0, 0, 0.94) 100%);
+}
+.mgk-hand { position: absolute; z-index: 6; bottom: -3%; pointer-events: none; }
+.mgk-hand svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 -4px 14px rgba(0, 0, 0, 0.7)); }
+.mgk-hand-handTorch { right: -6%; width: 64%; }
+.mgk-hand-handSleeve { left: -6%; width: 54%; animation: mgk-sleeve var(--pace, 0.5s) ease-in-out infinite alternate; }
+.mgk-hand-handsRope { left: 10%; width: 80%; }
+@keyframes mgk-sleeve { to { translate: 6px 8px; } }
+
+/* 남은 시간: 위쪽 얇은 줄 (숫자 없음) */
+.mgk-time { position: absolute; top: 0; left: 0; right: 0; height: 3px; z-index: 8; background: rgba(255, 255, 255, 0.07); }
+.mgk-time i { display: block; height: 100%; background: var(--mgk-ink); opacity: 0.65; transform-origin: left center; transition: transform 0.1s linear, background-color 0.3s; }
+.mgk-time.low i { background: var(--mgk-ox); opacity: 1; }
+
+/* 한 번 반짝 · 한 번 흔들림 · 성공 · 실패 */
+.mgk-stage::after { content: ""; position: absolute; inset: 0; z-index: 9; pointer-events: none; opacity: 0; }
+.mgk-stage.mgk-good { animation: mgk-good 0.35s ease-out; }
+.mgk-stage.mgk-bump { animation: mgk-shake 0.3s linear; }
+.mgk-stage.mgk-bump::after { background: radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(122, 34, 34, 0.6) 100%); animation: mgk-edge 0.45s ease-out; }
+.mgk-stage.mgk-win::after { background: radial-gradient(ellipse at 50% 50%, rgba(212, 162, 76, 0.42), transparent 68%); animation: mgk-win 1s ease-out forwards; }
+.mgk-stage.mgk-lose { animation: mgk-shake 0.45s linear; }
+.mgk-stage.mgk-lose::after { background: radial-gradient(ellipse at 50% 50%, transparent 42%, rgba(122, 34, 34, 0.55) 82%, rgba(80, 18, 18, 0.9) 100%); animation: mgk-lose 0.6s ease-out forwards; }
+@keyframes mgk-shake { 20% { translate: -7px 0; } 40% { translate: 6px 2px; } 60% { translate: -4px -1px; } 80% { translate: 3px 0; } }
+@keyframes mgk-good { 40% { box-shadow: inset 0 0 40px rgba(212, 162, 76, 0.3); } }
+@keyframes mgk-edge { 0% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes mgk-win { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0.35; } }
+@keyframes mgk-lose { to { opacity: 1; } }
+
+/* 버튼: 어둡고 얇은 선 */
+.mgk-pads { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
+.mgk-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 76px; min-height: 56px; padding: 0 18px;
+  border: 1px solid rgba(201, 196, 188, 0.28); border-radius: 12px;
+  background: rgba(12, 13, 15, 0.88); color: var(--mgk-ink);
+  font: 600 16px/1 var(--font-body); letter-spacing: 0.02em; cursor: pointer;
+  touch-action: manipulation;
+}
+.mgk-btn:hover:not(:disabled) { border-color: rgba(201, 196, 188, 0.6); }
+.mgk-btn.hit, .mgk-btn:active:not(:disabled) { border-color: var(--mgk-amber); color: var(--mgk-amber); }
+.mgk-btn:focus-visible { outline: 2px solid var(--mgk-amber); outline-offset: 2px; }
+.mgk-btn:disabled { opacity: 0.4; }
+.mgk-wide { flex: 1; max-width: 340px; margin: 10px auto 0; display: flex; width: 100%; }
+.mgk-pads .mgk-wide { margin-top: 0; }
+.mgk-arrow { width: 28px; height: 28px; }
+.mg.mg-run .run-verdict, .mg.mg-swipe .run-verdict { margin-top: 8px; text-align: center; }
+.mg.mg-run .run-verdict.ok, .mg.mg-swipe .run-verdict.ok { color: var(--mgk-amber) !important; }
+.mg.mg-run .run-verdict.fail, .mg.mg-swipe .run-verdict.fail { color: #b5524a !important; }
+.mgk-demo { display: inline-flex; align-items: center; gap: 6px; color: var(--mgk-sil); }
+.mgk-demo svg:first-child { width: 48px; height: 48px; }
+.mgk-demo .mgk-arrow { color: var(--mgk-ink); }
+
+/* ---------- 피하며 달리기 ---------- */
+.run-floorplane { position: absolute; left: -35%; right: -35%; bottom: -6%; height: 70%; z-index: 1; perspective: 240px; perspective-origin: 50% 0; }
+.run-floorplane i {
+  position: absolute; inset: 0; transform: rotateX(60deg); transform-origin: 50% 100%;
+  background:
+    repeating-linear-gradient(to bottom, rgba(222, 216, 206, 0.2) 0 2px, rgba(0, 0, 0, 0.25) 2px 5px, transparent 5px 26px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.85), rgba(46, 46, 50, 0.4));
+  background-size: 100% 26px, 100% 100%;
+  animation: run-steps var(--pace, 0.5s) linear infinite;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 35%);
+  mask-image: linear-gradient(to bottom, transparent, #000 35%);
+}
+.run-street .run-floorplane i {
+  background:
+    linear-gradient(90deg, transparent 49.4%, rgba(222, 216, 206, 0.22) 49.4% 50.6%, transparent 50.6%),
+    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 13px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.85), rgba(40, 40, 44, 0.45));
+  background-size: 100% 40px, 100% 13px, 100% 100%;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 35%), repeating-linear-gradient(to bottom, #000 0 100%);
+}
+@keyframes run-steps { to { background-position: 0 26px, 0 0; } }
+.run-street .run-floorplane i { animation-name: run-road; }
+@keyframes run-road { to { background-position: 0 40px, 0 13px, 0 0; } }
+.mg.done .run-floorplane i, .run-arrived .run-floorplane i { animation-play-state: paused; }
+.run-rails { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
+.run-rails path { fill: none; stroke: rgba(200, 196, 188, 0.22); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.run-beam { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: radial-gradient(circle at 52% 46%, rgba(255, 236, 205, 0.24) 0, rgba(255, 236, 205, 0.08) 16%, transparent 34%); transition: background 0.6s; }
+.run-street .run-beam { background: radial-gradient(ellipse 60% 40% at 50% 38%, rgba(190, 196, 206, 0.09), transparent 70%); }
+.run-slow .mgk-photo { filter: brightness(0.28) saturate(0.45) blur(1.2px); }
+.run-landing .mgk-photo, .run-landing .run-floorplane, .run-landing .run-rails { animation: run-land 0.35s ease-out; }
+.run-landing .run-big { animation: run-num 0.35s ease-out; }
+@keyframes run-land { 40% { translate: 0 -14px; } }
+@keyframes run-num { from { translate: 0 12px; opacity: 0.2; } }
+
+/* 장애물: 어둠 속에서 작게 → 크게 (--t 0~1). 손은 난간 · 벽 쪽에서 뻗어 나옴 */
+.run-obs { position: absolute; inset: 0; z-index: 4; pointer-events: none; --t: 0; }
+.run-sil {
+  position: absolute; left: 50%; top: calc(38% + var(--t) * 24%); width: 36%;
+  transform: translate(-50%, -50%) scale(calc(0.14 + var(--t) * 1.05));
+  color: var(--mgk-sil); opacity: calc(0.25 + var(--t) * 0.75);
+  filter: blur(calc((1 - var(--t)) * 1.6px)) drop-shadow(0 8px 12px rgba(0, 0, 0, 0.7));
+}
+.run-sil svg { display: block; width: 100%; height: auto; }
+.run-obs[data-from="R"] .run-sil { left: calc(60% + var(--t) * 24%); top: calc(44% + var(--t) * 8%); }
+.run-obs[data-from="L"] .run-sil { left: calc(40% - var(--t) * 24%); top: calc(44% + var(--t) * 8%); }
+.run-obs[data-from="R"] .run-sil svg { transform: scaleX(-1); }
+.run-cue {
+  position: absolute; top: 30%; width: 48px; height: 48px; display: grid; place-items: center;
+  border: 1px solid rgba(201, 196, 188, 0.55); border-radius: 50%; background: rgba(8, 9, 11, 0.6);
+  color: var(--mgk-ink); opacity: 0; transition: opacity 0.12s;
+}
+.run-cue .mgk-arrow { width: 30px; height: 30px; }
+.run-cue[data-dir="L"] { left: 20%; }
+.run-cue[data-dir="R"] { right: 20%; }
+.run-cue[data-dir="U"] { left: calc(50% - 24px); top: 15%; }
+.run-obs.cue-on .run-cue { opacity: 1; }
+
+/* 층 표시 · 남은 거리 (진행 막대와 같은 값) */
+.run-hud { position: absolute; top: 14px; left: 0; right: 0; z-index: 7; display: grid; justify-items: center; gap: 2px; pointer-events: none; }
+.run-big { font: 400 46px/1 var(--font-display); color: #efe8de; letter-spacing: 0.02em; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8); }
+.run-sub { font: 500 13px/1.3 var(--font-body); color: rgba(222, 216, 206, 0.75); }
+.run-prog { width: 46%; height: 2px; margin-top: 6px; background: rgba(255, 255, 255, 0.12); }
+.run-prog i { display: block; height: 100%; background: var(--mgk-ink); transform-origin: left center; transform: scaleX(0); transition: transform 0.2s; }
+.run-arrived .run-big, .run-arrived .run-prog i { color: var(--mgk-amber); background-color: var(--mgk-amber); }
+.run-arrived .run-big { background: none; }
+
+/* 성공: 15층 문 · 손전등 빛이 흐린 문 번호에 멈춤 / 실패: 손전등이 깜빡이다 꺼짐 */
+.run-door { position: absolute; left: 50%; top: 46%; width: 24%; z-index: 3; transform: translate(-50%, -50%); color: #3a3d43; opacity: 0; transition: opacity 0.6s 0.1s; }
+.run-door svg { display: block; width: 100%; height: auto; }
+.run-door .mgk-doornum { filter: blur(0.4px); }
+.run-street .run-door { display: none; }
+.run-arrived .run-door { opacity: 1; }
+.run-arrived .run-obs { display: none; }
+.run-stairs.run-arrived .run-beam { background: radial-gradient(circle at 50% 33%, rgba(255, 236, 205, 0.4) 0, rgba(255, 236, 205, 0.12) 7%, transparent 18%); }
+.torch-off .run-beam { animation: torch-off 1s steps(1, end) forwards; }
+.torch-off .mgk-photo { filter: brightness(0.14) saturate(0.4); transition: filter 0.6s 0.6s; }
+@keyframes torch-off { 0% { opacity: 1; } 15% { opacity: 0.15; } 30% { opacity: 0.9; } 45% { opacity: 0.1; } 60% { opacity: 0.55; } 75%, 100% { opacity: 0; } }
+
+/* ---------- 줄 당기기 ---------- */
+.mgk-rope .mgk-photo { filter: brightness(0.42) saturate(0.35) contrast(1.05); }
+.rp-sky { position: absolute; inset: 0 0 45% 0; z-index: 1; pointer-events: none; background: linear-gradient(to bottom, rgba(150, 152, 156, 0.3), rgba(80, 82, 86, 0.05)); }
+.rp-smoke i { position: absolute; z-index: 1; width: 44%; height: 24%; border-radius: 50%; background: radial-gradient(ellipse, rgba(112, 112, 114, 0.4), transparent 70%); filter: blur(10px); animation: rp-smoke 10s ease-in-out infinite alternate; pointer-events: none; }
+.rp-smoke i:nth-child(1) { left: 4%; top: 4%; }
+.rp-smoke i:nth-child(2) { left: 56%; top: 0; animation-delay: -4s; }
+.rp-smoke i:nth-child(3) { left: 30%; top: 14%; width: 30%; animation-delay: -7s; }
+@keyframes rp-smoke { to { translate: 7% -5%; scale: 1.18; } }
+.rp-load {
+  position: absolute; left: 50%; z-index: 2; width: 36%; top: calc(22% + var(--lvl, 0) * 22%);
+  transform: translateX(-50%) translateX(calc(var(--sway, 0) * 1.2%)) rotate(calc(var(--sway, 0) * 1.4deg + var(--tilt, 0deg))) scale(calc(0.6 + var(--lvl, 0) * 0.32));
+  transform-origin: 50% 0; transition: top 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.rp-chute svg { display: block; width: 110%; margin: 0 -5%; height: auto; }
+.rp-crate { margin-top: -8%; }
+.rp-crate svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.7)); }
+.rp-spill i { position: absolute; left: 42%; top: 78%; width: 9%; height: 7%; background: #2b3027; border-radius: 2px; opacity: 0; }
+.rp-spill i:nth-child(2) { left: 56%; width: 7%; background: #3a3d36; }
+.rp-spill i:nth-child(3) { left: 30%; width: 6%; height: 10%; background: #26291f; }
+.rp-rope { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; }
+.rp-line { fill: none; stroke: #8f8c85; stroke-width: 3; vector-effect: non-scaling-stroke; stroke-linecap: round; transition: stroke 0.12s; }
+.rp-glow .rp-line { stroke: var(--mgk-amber); filter: drop-shadow(0 0 5px rgba(212, 162, 76, 0.85)); }
+.rp-taut .rp-line { stroke-width: 2.4; }
+.rp-rail { position: absolute; left: -2%; right: -2%; top: 70%; height: 2.6%; z-index: 3; background: linear-gradient(#3b3d42, #17181b); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65); }
+.rp-rail i { position: absolute; top: 100%; width: 2.4%; height: 1200%; background: linear-gradient(#25272b, #101114); }
+.rp-rail i:nth-child(1) { left: 12%; }
+.rp-rail i:nth-child(2) { left: 48.8%; }
+.rp-rail i:nth-child(3) { left: 85%; }
+/* 보조 게이지: 얇게, 판정 구간과 정확히 같은 자리 (표시의 가운데 = 판정 값) */
+.rp-gauge { position: absolute; right: 14px; top: 16%; bottom: 36%; width: 3px; z-index: 7; border-radius: 2px; background: rgba(255, 255, 255, 0.12); }
+.rp-zone { position: absolute; left: -2px; right: -2px; border-radius: 2px; background: rgba(212, 162, 76, 0.38); }
+.rp-mark { position: absolute; left: -6px; width: 15px; height: 2px; background: var(--mgk-ink); transform: translateY(50%); }
+.rp-glow .rp-mark { background: var(--mgk-amber); }
+/* 당김 · 미끄러짐 · 끌어올림 · 떨어뜨림 */
+.rp-wind .mgk-hand { animation: rp-wind 0.42s ease-out; }
+.rp-slip .mgk-hand { animation: rp-slip 0.35s ease-out; }
+@keyframes rp-wind { 40% { translate: 0 14px; } }
+@keyframes rp-slip { 30% { translate: 0 -10px; } 60% { translate: 0 6px; } }
+.rp-over .rp-load { top: 50%; z-index: 4; --tilt: 0deg; transition: top 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.rp-drop .rp-load { --tilt: 26deg; top: 30%; transition: top 0.6s ease-in; }
+.rp-drop .rp-spill i { animation: rp-fall 1s ease-in forwards; }
+.rp-drop .rp-spill i:nth-child(2) { animation-delay: 0.12s; }
+.rp-drop .rp-spill i:nth-child(3) { animation-delay: 0.22s; }
+@keyframes rp-fall { 0% { opacity: 1; } 100% { opacity: 0; translate: 12px 180px; rotate: 140deg; } }
+.rp-drop .rp-rope { opacity: 0.25; transition: opacity 0.4s; }
+.rp-drop .mgk-hand { translate: 0 10px; transition: translate 0.3s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .run-floorplane i, .rp-smoke i, .mgk-hand-handSleeve { animation: none !important; }
+  .mgk-stage.mgk-lose, .mgk-stage.mgk-bump { animation: none; }
+}
+/* 예전 줄 당기기 · 배트 버튼 모양(game.css)을 덮음 */
+.mgk-btn.mg-swipe { min-height: 56px; }
+.mgk-btn.run-bat { min-height: 52px; padding: 0 18px; border: 1px solid rgba(201, 196, 188, 0.28); border-radius: 12px; background: rgba(12, 13, 15, 0.88); color: var(--mgk-ink); font: 600 15px/1 var(--font-body); box-shadow: none; }
+/* PC: 무대 폭을 줄여 손 · 실루엣 크기가 휴대폰과 비슷하게 */
+.mgk-stage { max-width: 520px; margin-left: auto; margin-right: auto; }
+.mgk-hand-handTorch { width: min(64%, 330px); }
+.mgk-hand-handSleeve { width: min(54%, 280px); }
+.mgk-hand-handsRope { left: 0; right: 0; margin: 0 auto; width: min(80%, 400px); }

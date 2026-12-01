@@ -81,15 +81,15 @@ const STAIRS = {
   heavyPenalty: 0.15, // 2칸 아이템 하나당 한 번에 가는 거리 15% 감소
   game: {
     type: 'run', stat: 'stamina',
-    intro: '좌우 버튼을 번갈아 눌러 계단을 올라라!',
+    intro: '계단을 올라라!',
   },
   fallbackMin: 50, // ⚙️ 시간 제한 끄기: 숨겨진 체력 - (2칸 아이템 수 × 10) 이 이 값 이상이면 성공
   fallbackPerHeavy: 10,
   success: '한 번도 쉬지 않고 15층까지 올랐다.',
   fail: {
-    effects: { health: -10 }, textEmpty: '11층에서 주저앉았다. 한참을 쉬고서야 다시 일어났다.',
-    textHalf: '11층에서 주저앉았다. 라면 절반을 계단에 두고 왔다.', // 라면 박스: 짐 풀기 때 식량이 반만
-    textHeavy: '11층에서 주저앉았다. {item}{을} 끌다시피 올라왔다. 손바닥이 다 까졌다.', // 다른 2칸 물건: 잃지 않고 ❤️ -5 더
+    effects: { health: -10 }, textEmpty: '{floor}층에서 주저앉았다. 한참을 쉬고서야 다시 일어났다.',
+    textHalf: '{floor}층에서 주저앉았다. 라면 절반을 계단에 두고 왔다.', // 라면 박스: 짐 풀기 때 식량이 반만
+    textHeavy: '{floor}층에서 주저앉았다. {item}{을} 끌다시피 올라왔다. 손바닥이 다 까졌다.', // 다른 2칸 물건: 잃지 않고 ❤️ -5 더
   },
 };
 
@@ -189,7 +189,7 @@ const ZOMBIE_CHASE = {
   run: {
     image: ['corridor', 'door'], mood: 'chase',
     text: '그것이 집 안에서 일어선다. 남은 길은 하나, 문 밖이다.',
-    game: { type: 'run', stat: 'stamina', goalLabel: '🏃 복도 끝까지', intro: '좌우 버튼을 번갈아 눌러 달려라!', fallback: { stat: '체력', min: 50 } },
+    game: { type: 'run', stat: 'stamina', goalLabel: '🏃 복도 끝까지', intro: '달려라', fallback: { stat: '체력', min: 50 } },
     success: { text: '복도 끝까지 달렸다. 등 뒤에서 발소리가 따라온다.' },
     fail: { effects: { health: -20 }, text: '어깨를 붙잡혔다. 몸을 비틀어 뿌리쳤다. 젖은 숨소리가 바로 귀 옆에 있었다.' },
   },

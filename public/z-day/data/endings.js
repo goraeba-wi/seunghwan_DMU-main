@@ -25,9 +25,11 @@ const RUN_GAME = {
   batBoost: 15,  // 🏏 밀쳐내기 1회: 이만큼 앞으로
   introMs: 1000, // 시작 전 안내
   verdictMs: 900,
-  // 🏃 피하며 달리기: 초당 거리 = 한 걸음 × dodgeRate · 제한 시간 = seconds × dodgeTime
-  dodgeRate: 5.0, dodgeTime: 1.18, dodgeWindow: 800, // 장애물이 다가오는 시간 (ms)
-  slowMs: 1100, slowMul: 0.5, // 틀리거나 늦으면 이만큼 느려짐
+  // 피하며 달리기 (js/minigames.js run): 초당 거리 speed · 제한 시간 = seconds × dodgeTime · 장애물이 다가오는 시간 dodgeWindow(ms)
+  //  능력치 50 기준. 능력치 1 차이마다 속도 speedStat · 다가오는 시간 windowStat · 간격 gapStat 만큼만 (차이 폭을 작게)
+  speed: 16.5, speedStat: 0.001, dodgeTime: 1.18, dodgeWindow: 700, windowStat: 0.008,
+  gapBase: 900, gapRand: 700, gapStat: 0.003, firstGap: 700, cueShow: 0.45, // cueShow: 다가오는 동안 이 비율까지 화살표를 보여 줌
+  slowMs: 1500, slowMul: 0.5, // 틀리거나 늦으면 이만큼 느려짐
 };
 
 // 옥상으로 (연결 장면, 선택지 없음)

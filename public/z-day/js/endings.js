@@ -172,8 +172,9 @@ function renderGymDoor() {
   runMinigame(box, {
     type: 'run', stat: 'stamina',
     bat: state.items.includes('bat'),
-    goalLabel: '🚪 체육관 문까지',
-    intro: '좌우 버튼을 번갈아 눌러 달려라!',
+    goalLabel: '체육관 문까지',
+    bg: 'gym',
+    intro: '체육관 문까지 달려라',
     goal: noon ? RUN_GAME.goal * noon.goalScale : undefined,
     fallback: noon ? { ...GYM_DOOR.check, target: noon.target } : GYM_DOOR.check,
   }).then(outcome);

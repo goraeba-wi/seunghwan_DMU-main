@@ -534,31 +534,8 @@ body, body * { font-style: normal !important; }
 .mg-hold.down { background: rgba(127, 217, 155, 0.18) !important; border-color: #7fd99b !important; }
 
 /* ---------- 🏃 피하며 달리기 ---------- */
-.dz-lane { position: relative; height: 150px; margin: 10px 0 6px; border-radius: 14px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.1)); overflow: hidden; touch-action: none; }
-.dz-lane::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.25) 0 14px, transparent 14px 28px); animation: dz-road 0.5s linear infinite; }
-.dz-lane.dz-slow::before { animation-duration: 1.4s; }
-@keyframes dz-road { to { background-position: 0 28px; } }
-.dz-runner { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); font-size: 40px; line-height: 1; }
-.dz-obs { position: absolute; left: 50%; top: 6px; display: grid; justify-items: center; gap: 2px; transform: translateX(-50%) scale(calc(0.6 + var(--t, 0) * 0.6)); transform-origin: top center; }
-.dz-emoji { font-size: 40px; line-height: 1; }
-.dz-arrow { color: #f1c46b; font: 900 34px/1 var(--font-body); text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6); }
-.dz-name { padding: 1px 8px; border-radius: 99px; background: rgba(0, 0, 0, 0.6); color: #fff; font: 700 12px/1.5 var(--font-body); white-space: nowrap; }
-.dz-lane.dz-hit { box-shadow: inset 0 0 0 3px rgba(224, 87, 79, 0.9); }
-.dz-lane.dz-ok { box-shadow: inset 0 0 0 3px rgba(127, 217, 155, 0.8); }
-.dz-pads { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.dz-pad { min-height: 64px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 14px; background: #23252b; color: #fff; font: 800 28px/1 var(--font-body); touch-action: manipulation; }
-.dz-pad.hit { background: #363a43; }
-.dz-pad:disabled { opacity: 0.4; }
 
 /* ---------- 🪢 줄 당기기 ---------- */
-.rp-row { display: grid; grid-template-columns: 1fr 56px; gap: 14px; align-items: stretch; height: 170px; margin: 6px 0 10px; }
-.rp-box { position: relative; border-radius: 14px; background: linear-gradient(180deg, rgba(140, 180, 255, 0.12), rgba(255, 255, 255, 0.04)); overflow: hidden; }
-.rp-rope { position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; background: repeating-linear-gradient(180deg, #c9a46a 0 6px, #8d6c3c 6px 12px); transform: translateX(-50%); }
-.rp-crate { position: absolute; left: 50%; bottom: calc(8px + var(--up, 0) * 100px); transform: translateX(-50%); font-size: 40px; transition: bottom 0.35s ease; }
-.rp-meter { position: relative; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 12px; background: rgba(0, 0, 0, 0.35); overflow: hidden; }
-.rp-zone { position: absolute; left: 0; right: 0; background: rgba(127, 217, 155, 0.35); border-top: 2px solid #7fd99b; border-bottom: 2px solid #7fd99b; }
-.rp-mark { position: absolute; left: 4px; right: 4px; height: 6px; margin-bottom: -3px; border-radius: 3px; background: #fff; box-shadow: 0 0 8px rgba(255, 255, 255, 0.7); transition: bottom 0.1s linear; }
-.mg.rp-slip .rp-box { box-shadow: inset 0 0 0 3px rgba(224, 87, 79, 0.85); }
 .mg-swipe { min-height: 80px !important; }
 
 /* ---------- ⌨️ 보내기 · 🔢 키패드 ---------- */

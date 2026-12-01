@@ -253,7 +253,7 @@ function renderLastRun() {
   showScene(`<h2 class="q-text"><span class="q-line">${L.text}</span></h2><div id="gymBox"></div>`, '', { photo: L.image, cap: 0.36 });
   setScenePhoto(L.image);
   const box = document.getElementById('gymBox');
-  runMinigame(box, { type: 'run', stat: 'stamina', bat: state.items.includes('bat'), goalLabel: '🚪 체육관 문까지', intro: '좌우 버튼을 번갈아 눌러 달려라!', fallback: GYM_DOOR.check }).then((ok) => {
+  runMinigame(box, { type: 'run', stat: 'stamina', bat: state.items.includes('bat'), goalLabel: '체육관 문까지', bg: 'gym', intro: '체육관 문까지 달려라', fallback: GYM_DOOR.check }).then((ok) => {
     if (!box.isConnected) return;
     if (!ok) {
       die('chase');

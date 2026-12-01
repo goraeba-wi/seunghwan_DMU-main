@@ -187,7 +187,7 @@ const CARDS = [
             effects: { health: -15, mind: -5 },
             result: '숨소리가 새어 나갔다. 차 밑으로 회색 손이 들어와 발목을 더듬었다. 반대편으로 굴러 나와 뛰는 동안 등 뒤에서 차가 흔들렸다.',
             game: {
-              type: 'run', stat: 'stamina', goalLabel: '🏃 골목까지', intro: '들켰다! 좌우 버튼을 번갈아 눌러 달려라',
+              type: 'run', stat: 'stamina', goalLabel: '🏃 골목까지', intro: '들켰다! 달려라',
               fallback: { stat: '체력', min: 50 },
               success: { result: '경보 소리를 향해 좀비들이 모여들었다. 하나같이 고개가 꺾여 있었다. 그 틈에 골목으로 빠져나왔다.' },
               fail: { effects: { health: -15 }, result: '발이 걸려 넘어졌다. 다친 다리를 끌고 담장 밑까지 기어가 숨었다.' },
@@ -328,7 +328,7 @@ const CARDS = [
             effects: { health: -23 },
             result: '마트 주차장에서 좀비들이 쏟아져 나왔다. 카트를 버리고 거처까지 뛰다가 넘어져 정강이가 아스팔트에 쓸렸다. 누군가 내 팔을 붙잡아 끌었다. 주차장에 쏟아진 통조림을 주우러 돌아간 사람은 없었다.',
             game: {
-              type: 'run', stat: 'stamina', goalLabel: '🚪 거처 문까지', intro: '마트 주차장에서 좀비들이 쏟아진다! 좌우 버튼을 번갈아 눌러 달려라',
+              type: 'run', stat: 'stamina', goalLabel: '🚪 거처 문까지', intro: '마트 주차장에서 좀비들이 쏟아진다! 달려라',
               fallback: { stat: '체력', min: 55 },
               success: { result: '마트 주차장에서 좀비들이 쏟아져 나왔다. 찢어진 출근복 차림으로 발을 끌며 다가왔다. 카트를 버리고 거처까지 뛰었다. 숨이 끊어질 것 같을 때 거처 문이 열렸다.' },
               fail: { effects: { health: -23 }, result: '마트 주차장에서 좀비들이 쏟아져 나왔다. 카트를 버리고 거처까지 뛰다가 넘어져 손바닥이 다 까졌다. 누군가 팔을 붙잡아 끌지 않았다면 일어나지 못했을 것이다.' },

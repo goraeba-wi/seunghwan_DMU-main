@@ -291,7 +291,7 @@ async function playOne(seed) {
 // --calibrate: 실제 장면의 미니게임 설정으로 타입마다 여러 번 → 성공률 (능력치 30 · 50 · 70)
 const CAL_DEFS = {
   timing: 'STEP1_QUESTIONS[0].minigame', mash: 'ZOMBIE_CHASE.grab.game', swipe: 'SUPPLY_BOX.game',
-  run: "({ type: 'run', stat: 'stamina' })", balance: 'ROOF_BALANCE', trace: 'FIRST_AID.game',
+  run: "({ type: 'run', stat: 'stamina' })", stairs: "({ type: 'run', stat: 'stamina', scene: 'stairs', floors: 15 })", balance: 'ROOF_BALANCE', trace: 'FIRST_AID.game',
   hold: 'DOOR_SCENE.minigame', stealth: 'ESCAPE_SCENE.choices[1].minigame', light: 'ESCAPE_SCENE.choices[0].minigame',
   dial: 'RADIO.game', drag: "DOOR_SCENE.choices.find((c) => c.setsFlag === 'barricade').minigame",
   whack: 'NIGHT_WATCH.game', memory: "STORE_SCENE.choices.find((c) => c.text.startsWith('탈출 계획')).minigame",
@@ -299,7 +299,7 @@ const CAL_DEFS = {
   words: 'RIVER_MOM_VOICE.minigame', keypad: "ROUTE_SCENES.find((r) => r.key === 'routeSubway').minigame",
   cooking: "STORE_SCENE.choices.find((c) => c.text.startsWith('요리')).minigame", // ⑥ 요리 (timing · 구간 ×1.25 · 3번 모두)
 };
-const CAL_TARGET = { cooking: 60 };
+const CAL_TARGET = { cooking: 60, stairs: 65 };
 const CAL_ONLY = (process.argv.find((x) => x.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean); // --only=timing,cooking
 async function calibrate(per) {
   const vc = new VirtualConsole();

@@ -173,7 +173,7 @@ const TALKS = {
 
 // 위험한 먹을 것 찾기 (식량이 모자란 날 낮 할 일에 늘 있음): 성공하면 밥그릇 1~2개, 실패하면 중상 (이미 중상이면 사망)
 const FORAGE = {
-  chance: 0.55, minjaeBonus: 0.1, kongiBonus: 0.05,
+  chance: 0.6, minjaeBonus: 0.1, kongiBonus: 0.05,
   hint: '성공하면 밥그릇 1~2개 · 실패하면 크게 다친다',
   hintWounded: '성공하면 밥그릇 1~2개 · 다친 몸이라 실패하면 끝이다',
   places: {

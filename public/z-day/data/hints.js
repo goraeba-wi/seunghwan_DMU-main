@@ -232,6 +232,8 @@ const CHOICE_PAYOFFS = [
   ['scene:cpRest', '혼자 보낸다', { setsFlag: 'ajummaAlone' }],
 ];
 // 결말 일지에 돌아오는 한 줄 (생존 · 구조 결말, 최근 것 2줄까지)
+//  회수 줄은 작은 선택 · 대화 · "살아 있어" 문자를 모두 합쳐 한 결말에 CALLBACK_MAX 줄까지 (js/days.js)
+const CALLBACK_MAX = 2;
 const ECHO_LINES = {
   micCalled: '관리실 마이크로 "살아 있습니다"라고 말한 날, 위층에서 창문을 두드려 답했다. 그 집도 무사히 나왔다고 들었다.',
   markedStore: '셔터에 그린 X 표시를 보고 돌아간 사람이 있었을까.',

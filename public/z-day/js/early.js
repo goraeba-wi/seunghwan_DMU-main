@@ -117,33 +117,34 @@ function renderStairs() {
   const host = showGameScene(STAIRS);
   const heavy = heavyItems().length;
   const s = STAIRS;
-  runMinigame(host, {
+  const game = {
     ...s.game,
+    scene: 'stairs',
+    floors: s.floors,
     penalty: Math.max(0.2, 1 - heavy * s.heavyPenalty),
-    goalLabel: `🏢 15층까지 ${s.floors}층 남음`,
-    label: (pct) => {
-      const left = Math.max(0, Math.ceil(s.floors * (1 - pct / 100)));
-      return left ? `🏢 15층까지 ${left}층 남음` : '🏢 15층 도착';
-    },
+    goalLabel: `${s.floors}층까지`,
     fallback: () => state.stats.stamina - heavy * s.fallbackPerHeavy >= s.fallbackMin,
     fallbackStat: 'stamina',
-  }).then((ok) => {
+  };
+  runMinigame(host, game).then((ok) => {
     if (ok) {
       if (heavy >= 2) unlockAch('porter'); // 2칸 아이템 두 개를 들고 계단 성공
       showSceneNext(host, s.success, true);
       return;
     }
     applyEffects(s.fail.effects);
+    // 멈춘 층 = 미니게임 화면의 층 표시 · 진행 막대 (시간 제한 끄기의 대체 판정이면 기본 11층)
+    const floor = String(Math.max(2, Math.min(s.floors - 1, (game.result && game.result.floor) || 11)));
     // 2칸 물건을 통째로 잃지 않음: 라면 박스는 절반을 두고 옴(짐 풀기 때 식량 반), 그 밖의 2칸 물건은 끌고 올라오느라 ❤️ -5
     const heavyNow = heavyItems();
-    let text = s.fail.textEmpty;
+    let text = fillText(s.fail.textEmpty, { floor });
     if (heavyNow.includes('ramen')) {
       addTo(state.flags, 'ramenHalf');
-      text = s.fail.textHalf;
+      text = fillText(s.fail.textHalf, { floor });
     } else if (heavyNow.length) {
       const it = info(ITEMS, heavyNow[0]);
       applyEffects({ health: -5 });
-      text = fillText(s.fail.textHeavy, { item: `${it.emoji} ${it.name}` });
+      text = fillText(s.fail.textHeavy, { item: it.name, floor });
     }
     renderHudInv();
     showSceneNext(host, text, false);
