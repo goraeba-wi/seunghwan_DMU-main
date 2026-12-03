@@ -174,7 +174,7 @@ const RIVER_PIER = {
     {
       text: '🚦 무리가 돌아볼 때마다 멈추며 지나간다',
       minigame: {
-        type: 'stealth', stat: 'calm', image: 'pier', seconds: 12, zombies: [[28, 52], [50, 50], [72, 53]], fallback: { stat: '침착', min: 50 },
+        type: 'stealth', stat: 'calm', image: 'pier', seconds: 12, zombies: [[14, 63], [29, 59], [44, 56]], fallback: { stat: '침착', min: 50 },
         success: { resultText: '좀비들이 등을 돌린 사이 매표소 뒤로 붙었다. 부두 끝에 회색 배가 보였다.' },
         fail: { plus: { health: -20 }, setsFlag: 'riverSlow2', resultText: '들켰다. 계단 아래 창고로 숨어들어 밤이 될 때까지 나오지 못했다.' },
       },
@@ -182,7 +182,7 @@ const RIVER_PIER = {
       variants: [{
         when: { flags: ['busFreed'] },
         minigame: {
-          type: 'stealth', stat: 'calm', image: 'pier', seconds: 12, zombies: [[30, 52], [66, 53]], fallback: { stat: '침착', min: 50 },
+          type: 'stealth', stat: 'calm', image: 'pier', seconds: 12, zombies: [[18, 62], [38, 57]], fallback: { stat: '침착', min: 50 },
           success: { resultText: '버스에서 나온 사람들이 반대편에서 소리를 질러 좀비들을 끌어갔다. 그 틈에 매표소 뒤로 붙었다.' },
           fail: { plus: { health: -20 }, setsFlag: 'riverSlow2', resultText: '들켰다. 계단 아래 창고로 숨어들어 밤이 될 때까지 나오지 못했다.' },
         },

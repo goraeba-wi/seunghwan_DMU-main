@@ -126,7 +126,7 @@ function runMinigameNow(host, def, seen) {
   return new Promise((resolve) => {
     host.innerHTML = `
       <div class="mg mg-${def.type}${type.photo ? ' mg-photo' : ''}${shaky ? ' mg-shaky' : ''}${ctx.hard ? ' mg-hard' : ''}" data-type="${def.type}" data-stat="${statKey(def.stat || 'luck')}" data-left="">
-        <p class="mg-intro">${esc(type.introFor ? type.introFor(def) : seen && guide ? `${guide.emoji} ${guide.goal}` : (def.intro || type.intro))}</p>
+        <p class="mg-intro">${esc(type.introFor ? type.introFor(def) : type.kit ? (seen && guide ? guide.goal : (def.intro || type.intro)) : seen && guide ? `${guide.emoji} ${guide.goal}` : (def.intro || type.intro))}</p>
         <div class="mg-body"></div>
         ${DEBUG ? '<div class="mg-debug"><button type="button" data-force="1">강제 성공</button><button type="button" data-force="0">강제 실패</button></div>' : ''}
       </div>`;
@@ -252,24 +252,50 @@ const MINIGAME_TYPES = {
     },
   },
 
-  // 정해진 시간 안에 연타로 게이지 100. 탭당 6 + 기준 능력치/10, 게이지는 조금씩 줄어듦
+  // 연타 (MG KIT · js/mgkit.js): 정해진 시간 안에 연타로 게이지 100. 탭당 6 + 기준 능력치/10, 게이지는 조금씩 줄어듦 (판정은 예전 그대로)
+  //  문 · 셔터 장면(def.scene 'door' 또는 안내에 '문' · '셔터'): 현관문을 안쪽에서 두 손으로 밀어 막는 1인칭. 진행 = 문틈 너비,
+  //  문틈 사이로 회색 손들이 비집고 들어옴. 그 밖(뿌리치기 · 들어 올리기 등)은 장면 사진 위에서 두 손에 힘을 주는 화면
   mash: {
+    kit: true,
+    photo: true,
     intro: '빠르게 연타!',
     setup(body, def, ctx, api) {
       const gain = ((def.base || 6) + ctx.stat / 10) * (ctx.hard ? MG.hardGain : 1);
       const decay = def.decay || 25; // 초당
-      body.innerHTML = `<div class="mg-gauge"><i></i></div><p class="run-time"></p><button type="button" class="mg-btn mg-big" disabled>연타!</button>`;
-      const fill = body.querySelector('.mg-gauge i');
-      const time = body.querySelector('.run-time');
+      const door = def.scene === 'door' || /문|셔터/.test(def.intro || '');
+      const total = (def.seconds || 3) * 1000 * (ctx.hard ? MG.hardTime : 1);
+      body.innerHTML = `${mgkStage({
+        cls: `mgk-mash ${door ? 'ms-doorway' : 'ms-strain'}`,
+        photo: def.image || ctx.photoKey || (door ? 'handle' : 'zombie'),
+        hand: 'handsPush',
+        inner: door ? `
+          <div class="ms-light"></div>
+          <div class="ms-gap"><span class="ms-claw c1">${MGK_SIL.hand}</span><span class="ms-claw c2">${MGK_SIL.hand}</span><span class="ms-claw c3">${MGK_SIL.hand}</span></div>
+          <div class="ms-door"><i class="ms-knob"></i></div>` : '<div class="ms-strain-line"><i></i></div>',
+      })}
+        <div class="mgk-pads"><button type="button" class="mgk-btn mgk-wide mg-btn ms-btn" disabled>${door ? '밀기' : '힘껏'}</button></div>`;
+      const stage = body.querySelector('.mgk-stage');
+      const timer = mgkTimer(stage);
       let g = 0;
-      const draw = () => { fill.style.width = `${Math.min(100, g)}%`; };
-      const tap = () => { if (!api.isLive()) return; g += gain; draw(); if (g >= 100) api.finish(true); };
-      onPress(body.querySelector('.mg-btn'), tap);
+      const draw = () => { stage.style.setProperty('--g', (Math.min(100, g) / 100).toFixed(3)); }; // 문틈 너비 · 손 위치 = 게이지
+      const tap = () => {
+        if (!api.isLive()) return;
+        g += gain;
+        draw();
+        stage.classList.remove('ms-shove'); void stage.offsetWidth; stage.classList.add('ms-shove');
+        Sound.sfx('thud');
+        vibrate(20);
+        if (g >= 100) api.finish(true);
+      };
+      onPress(body.querySelector('.ms-btn'), tap);
+      stage.addEventListener('pointerdown', (e) => { e.preventDefault(); tap(); });
       api.keys((k) => { if (k === ' ' || k === 'Enter') { tap(); return true; } return false; });
-      return () => api.countdown((def.seconds || 3) * 1000 * (ctx.hard ? MG.hardTime : 1), (left) => {
+      draw();
+      timer(total, total);
+      return () => api.countdown(total, (left) => {
         g = Math.max(0, g - decay * (MG.tickMs / 1000));
         draw();
-        time.textContent = `${(left / 1000).toFixed(1)}초`;
+        timer(left, total);
       }, () => api.finish(g >= 100));
     },
   },
@@ -480,28 +506,37 @@ const MINIGAME_TYPES = {
     },
   },
 
-  // 🤫 숨 고르기: 원이 커질 때 누르고(들이쉬기), 작아질 때 떼기(내쉬기). 박자를 놓치면 소음 게이지가 참 → 가득 차면 들킴
-  //  문 밖 발소리가 가까워질수록 박자가 빨라짐 · 심장 소리와 맞춤. 침착할수록 소음이 덜 참. 끝까지 버티면 성공
+  // 숨 고르기 (MG KIT · js/mgkit.js): 장면 사진 위, 입을 틀어막은 손. 가운데 흰 숨결 고리가 커질 때 누르고(들이쉬기), 작아질 때 떼기(내쉬기)
+  //  누르고 있는 동안 고리가 은은하게 빛남. 박자를 놓치면 옆의 얇은 소음 게이지가 참(차오를수록 검붉게) → 가득 차면 들킴
+  //  발소리가 가까워질수록 박자가 빨라지고, 가장자리 어둠이 좁아지고, 아래 틈으로 그림자가 지나감. 침착할수록 소음이 덜 참 (판정은 예전 그대로)
   //  def: seconds(버티는 시간 기준), noise(초당 소음), idleMs(처음에 봐주는 시간)
   hold: {
-    intro: '원이 커질 때 누르고, 작아질 때 떼라',
+    kit: true,
+    photo: true,
+    intro: '숨결 고리가 커질 때 누르고, 작아질 때 떼라',
     setup(body, def, ctx, api) {
       const total = ((def.seconds || 5) * 1000 * BREATH.timeMul) / (ctx.hard ? MG.hardTime : 1);
       const noiseRate = (def.noise || BREATH.noise) * (1.25 - ctx.stat / 200) * (ctx.hard ? 1 / MG.hardGain : 1) * ctx.harder;
       const grace = Math.min(BREATH.graceMax, (def.idleMs || 3000) / 2.5); // 시작 직후 봐주는 시간
-      body.innerHTML = `
-        <div class="br-stage" aria-hidden="true"><i class="br-ring"></i><i class="br-circle"></i><b class="br-cue">들이쉬기</b></div>
-        <div class="br-meters">
-          <span>발소리</span><div class="mg-gauge br-near"><i></i></div>
-          <span>소음</span><div class="mg-gauge br-noise"><i></i></div>
-        </div>
-        <button type="button" class="mg-btn mg-big mg-hold" disabled>꾹 (커질 때)</button>`;
-      const stage = body.querySelector('.br-stage');
-      const circle = body.querySelector('.br-circle');
-      const cue = body.querySelector('.br-cue');
-      const near = body.querySelector('.br-near i');
-      const noiseEl = body.querySelector('.br-noise i');
-      const btn = body.querySelector('.mg-hold');
+      body.innerHTML = `${mgkStage({
+        cls: 'mgk-hold',
+        photo: def.bg || def.image || ctx.photoKey || 'corridor',
+        hand: 'handMouth',
+        inner: `
+          <div class="hd-gap" aria-hidden="true"><i class="hd-shadow"></i></div>
+          <div class="hd-dark"></div>
+          <div class="hd-breath" aria-hidden="true"><i class="hd-ring"></i><i class="hd-mist"></i></div>
+          <p class="hd-cue" aria-live="polite">들이쉬기</p>
+          <div class="hd-noise" role="meter" aria-label="소음" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>`,
+      })}
+        <div class="mgk-pads"><button type="button" class="mgk-btn mgk-wide hd-btn" disabled>누르고 있기</button></div>`;
+      const stage = body.querySelector('.mgk-stage');
+      const ring = body.querySelector('.hd-breath');
+      const cue = body.querySelector('.hd-cue');
+      const noiseEl = body.querySelector('.hd-noise');
+      const shadow = body.querySelector('.hd-shadow');
+      const btn = body.querySelector('.hd-btn');
+      const timer = mgkTimer(stage);
       let down = false;
       let noise = 0;
       let elapsed = 0;
@@ -519,8 +554,10 @@ const MINIGAME_TYPES = {
       api.keys((k) => { if (k === ' ' || k === 'ArrowUp') { press(); return true; } return false; }, (k) => { if (k === ' ' || k === 'ArrowUp') { release(); return true; } return false; });
       api.onCleanup(() => { document.body.classList.remove('mg-holding'); document.body.style.removeProperty('--hold'); Sound.heart('hold', 0); });
       api.game.dataset.breath = 'in';
+      stage.dataset.breath = 'in';
+      timer(total, total);
       return () => {
-        api.countdown(total, () => {
+        api.countdown(total, (left) => {
           const dt = MG.tickMs;
           elapsed += dt;
           const t = Math.min(1, elapsed / total);
@@ -528,10 +565,16 @@ const MINIGAME_TYPES = {
           ph += dt / (period / 2);
           const half = Math.floor(ph);
           const inhale = half % 2 === 0;
-          if (half !== lastHalf) { lastHalf = half; sinceFlip = 0; if (inhale) Sound.sfx('step'); } else sinceFlip += dt;
+          if (half !== lastHalf) {
+            lastHalf = half; sinceFlip = 0;
+            if (inhale) { // 발소리: 계단 아래 틈으로 그림자가 지나감
+              Sound.sfx('step');
+              shadow.classList.remove('pass'); void shadow.offsetWidth; shadow.classList.add('pass');
+            }
+          } else sinceFlip += dt;
           const frac = ph - half;
           const scale = inhale ? 0.5 + 0.5 * frac : 1 - 0.5 * frac;
-          circle.style.transform = `scale(${scale.toFixed(3)})`;
+          ring.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(3)})`;
           stage.dataset.breath = inhale ? 'in' : 'out';
           cue.textContent = inhale ? '들이쉬기' : '내쉬기';
           api.game.dataset.breath = inhale ? 'in' : 'out';
@@ -541,14 +584,17 @@ const MINIGAME_TYPES = {
             else noise += (noiseRate * dt) / 1000;
           }
           stage.classList.toggle('wrong', !right && elapsed > grace);
-          noiseEl.style.width = `${Math.min(100, noise)}%`;
-          near.style.width = `${Math.round(t * 100)}%`;
+          const n = Math.min(100, noise);
+          stage.style.setProperty('--noise', (n / 100).toFixed(3));
+          stage.style.setProperty('--near', t.toFixed(3));
+          noiseEl.setAttribute('aria-valuenow', String(Math.round(n)));
           api.game.dataset.noise = String(Math.round(noise));
           if (noise >= 50 && warned < 1) { warned = 1; Sound.sfx('warn'); vibrate(60); }
           if (noise >= 80 && warned < 2) { warned = 2; Sound.sfx('warn'); vibrate([60, 60, 60]); }
           document.body.classList.add('mg-holding');
           document.body.style.setProperty('--hold', t.toFixed(2));
           Sound.heart('hold', Math.round((60000 / period) * 1.6));
+          timer(left, total);
           if (noise >= 100) api.finish(false);
         }, () => api.finish(noise < 100));
       };
@@ -689,25 +735,49 @@ const MINIGAME_TYPES = {
     },
   },
 
-  // ⌨️ 단어 조각 입력: 보낼 말을 조각 버튼으로 순서대로 (휴대폰 · 무전기). 배터리 · 신호가 줄어드는 동안. 틀리면 시간이 줄어듦
-  //  def: seq ['엄마', '나', '살아 있어'], decoys ['미안해', ...], seconds, device('phone' | 'radio'), label(입력 칸 위 문구). PC 는 숫자키
+  // 단어 조각 입력 (MG KIT · js/mgkit.js): 보낼 말을 조각 버튼으로 순서대로. 배터리 · 신호가 줄어드는 동안. 틀리면 시간이 줄어듦 (판정은 예전 그대로)
+  //  phone: 금 간 휴대폰을 쥔 손 · 어두운 메시지 화면 · 깜빡이는 낮은 배터리 · 키보드 위 추천 단어 줄
+  //  radio: 경찰차 무전기 송화기를 쥔 손 · 잡음 · 신호 세기 · 아래쪽 어두운 버튼 줄
+  //  def: seq ['엄마', '나', '살아 있어'], decoys ['미안해', ...], seconds, device('phone' | 'radio'), label(입력 칸 문구), to(받는 사람). PC 는 숫자키
   words: {
+    kit: true,
+    photo: true,
     intro: '조각을 순서대로 눌러 보내라!',
     setup(body, def, ctx, api) {
       const seq = def.seq;
+      const radio = def.device === 'radio';
       const chips = [...seq, ...(def.decoys || [])]
         .map((w) => ({ w, r: Math.random() })).sort((a, b) => a.r - b.r).map((x) => x.w); // 연출용 난수
       const total = (def.seconds || 9) * 1000 * (ctx.hard ? MG.hardTime : 1) * (0.9 + ctx.stat / 500);
-      body.innerHTML = `
-        <div class="wd-phone ${def.device === 'radio' ? 'radio' : ''}">
-          <p class="wd-label">${esc(def.label || (def.device === 'radio' ? '무전 송신' : '보낼 메시지'))}</p>
-          <p class="wd-out" aria-live="polite"><span class="wd-text"></span><i class="wd-caret"></i></p>
-          <div class="wd-batt" aria-hidden="true"><i></i></div>
-        </div>
-        <div class="wd-chips">${chips.map((w, i) => `<button type="button" class="wd-chip" data-w="${esc(w)}" disabled><small>${i + 1}</small>${esc(w)}</button>`).join('')}</div>`;
+      const chipHtml = chips.map((w, i) => `<button type="button" class="wd-chip" data-w="${esc(w)}" disabled><small aria-hidden="true">${i + 1}</small>${esc(w)}</button>`).join('');
+      const label = esc(def.label || (radio ? '무전 송신' : '보낼 메시지'));
+      const device = radio ? `
+          <div class="wd-device wd-radio">
+            <div class="wd-grill" aria-hidden="true"></div>
+            <div class="wd-lcd"><span class="wd-sig" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><p class="wd-out" aria-live="polite"><span class="wd-text"></span><i class="wd-caret"></i></p><span class="wd-ph">${label}</span></div>
+            <i class="wd-ptt" aria-hidden="true"></i>
+          </div>` : `
+          <div class="wd-device wd-phone">
+            <div class="wd-screen">
+              <div class="wd-top"><b>${esc(def.to || '엄마')}</b><span class="wd-batt" aria-hidden="true"><i></i></span></div>
+              <div class="wd-msgs"><p class="wd-inmsg">${esc(def.inbox || '음성 메시지 1건')}</p><p class="wd-out" aria-live="polite"><span class="wd-text"></span><i class="wd-caret"></i></p><span class="wd-ph">${label}</span></div>
+              <div class="wd-chips wd-suggest">${chipHtml}</div>
+              <div class="wd-keys" aria-hidden="true">${'<i></i>'.repeat(26)}</div>
+            </div>
+            <svg class="wd-crack" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true"><path d="M70 0 62 30 74 44 58 70M62 30 40 38M74 44 96 56M58 70 66 96M58 70 34 84"/></svg>
+          </div>`;
+      body.innerHTML = `${mgkStage({
+        cls: `mgk-words ${radio ? 'wd-is-radio' : 'wd-is-phone'}`,
+        photo: def.bg || ctx.photoKey || (radio ? 'escape' : 'chat'),
+        hand: radio ? 'handRadio' : 'handPhone',
+        inner: device,
+      })}
+        ${radio ? `<div class="wd-chips wd-row">${chipHtml}</div>` : ''}`;
+      const stage = body.querySelector('.mgk-stage');
       const out = body.querySelector('.wd-text');
-      const batt = body.querySelector('.wd-batt i');
+      const level = body.querySelector(radio ? '.wd-sig' : '.wd-batt');
       const btns = [...body.querySelectorAll('.wd-chip')];
+      const timer = mgkTimer(stage);
       let at = 0;
       let penalty = 0;
       const want = () => { const i = chips.indexOf(seq[at]); api.game.dataset.want = String(i); };
@@ -716,6 +786,7 @@ const MINIGAME_TYPES = {
         if (btn.dataset.w === seq[at]) {
           btn.classList.add('used');
           out.textContent = seq.slice(0, at + 1).join(' ');
+          stage.classList.add('wd-typing');
           at += 1;
           Sound.sfx('tap');
           vibrate(12);
@@ -723,6 +794,7 @@ const MINIGAME_TYPES = {
           want();
         } else {
           btn.classList.remove('wrong'); void btn.offsetWidth; btn.classList.add('wrong');
+          mgkPulse(stage, 'bad');
           penalty += 700;
           Sound.sfx('buzz');
           vibrate(70);
@@ -730,45 +802,73 @@ const MINIGAME_TYPES = {
       };
       btns.forEach((b) => onPress(b, () => pick(b)));
       api.keys((k) => { const n = Number(k); if (n >= 1 && n <= btns.length) { pick(btns[n - 1]); return true; } return false; });
+      if (radio) api.onCleanup(() => Sound.static(0));
       want();
+      timer(total, total);
       return () => api.countdown(total, (left) => {
         const l = Math.max(0, left - penalty);
-        batt.style.width = `${Math.max(0, (l / total) * 100)}%`;
-        batt.parentElement.classList.toggle('low', l / total < 0.3);
+        const f = Math.max(0, l / total);
+        level.style.setProperty('--lv', f.toFixed(3)); // 배터리 잔량 · 신호 세기 (남은 시간과 같은 값)
+        level.classList.toggle('low', f < 0.3);
+        if (radio) Sound.static(0.25 + (1 - f) * 0.6); // 잡음: 신호가 약해질수록 커짐
+        timer(l, total);
         if (l <= 0) api.finish(false);
       }, () => api.finish(false));
     },
   },
 
-  // 🔢 떨리는 키패드: 문에 적힌 번호를 누름. 손이 떨려 버튼이 조금씩 흔들림. 틀리면 처음부터
+  // 떨리는 키패드 (MG KIT · js/mgkit.js): 비상구 옆 낡은 금속 키패드를 바로 앞에서 보는 1인칭 · 떨리는 손가락
+  //  문에 적힌 번호를 누름. 손이 떨려 버튼이 조금씩 흔들림. 틀리면 처음부터 (판정은 예전 그대로). 입력 표시는 작은 호박색 LED
   //  def: code(없으면 4자리 연출용 난수), seconds, sign(번호가 적힌 곳 문구). PC 는 숫자키
   keypad: {
+    kit: true,
+    photo: true,
     intro: '번호를 눌러 문을 열어라!',
     setup(body, def, ctx, api) {
       const code = def.code || String(1000 + Math.floor(Math.random() * 9000));
       const shake = Math.max(2, 9 - ctx.stat / 12) * (ctx.hard ? 1.3 : 1);
-      body.innerHTML = `
-        <p class="kp-sign">${esc(def.sign || '벽에 적힌 번호')} <b>${code.split('').join(' ')}</b></p>
-        <p class="kp-screen" aria-live="polite"><span class="kp-in"></span></p>
-        <div class="kp-pad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', ''].map((d) => (d ? `<button type="button" class="kp-key" data-d="${d}" disabled>${d}</button>` : '<span></span>')).join('')}</div>
-        <p class="run-time"></p>`;
+      const total = (def.seconds || 7) * 1000 * (ctx.hard ? MG.hardTime : 1);
+      body.innerHTML = `${mgkStage({
+        cls: 'mgk-keypad',
+        photo: def.bg || ctx.photoKey || 'station',
+        hand: 'handPoint',
+        inner: `
+          <p class="kp-sign">${esc(def.sign || '벽에 적힌 번호')} <b>${code.split('').join(' ')}</b></p>
+          <div class="kp-panel">
+            <div class="kp-leds" aria-hidden="true">${code.split('').map(() => '<i></i>').join('')}</div>
+            <div class="kp-pad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', ''].map((d) => (d ? `<button type="button" class="kp-key" data-d="${d}" disabled>${d}</button>` : '<span></span>')).join('')}</div>
+            <i class="kp-screw s1"></i><i class="kp-screw s2"></i><i class="kp-screw s3"></i><i class="kp-screw s4"></i>
+          </div>
+          <p class="sr-only kp-in" aria-live="polite"></p>`,
+      })}`;
+      const stage = body.querySelector('.mgk-stage');
+      const leds = [...body.querySelectorAll('.kp-leds i')];
       const inEl = body.querySelector('.kp-in');
       const keys = [...body.querySelectorAll('.kp-key')];
-      const time = body.querySelector('.run-time');
+      const timer = mgkTimer(stage);
       let typed = '';
       api.game.dataset.want = code[0];
+      const showLeds = () => leds.forEach((l, i) => l.classList.toggle('on', i < typed.length));
       const press = (d) => {
         if (!api.isLive()) return;
+        const key = keys.find((b) => b.dataset.d === d);
+        if (key) { key.classList.remove('pressed'); void key.offsetWidth; key.classList.add('pressed'); }
+        stage.classList.remove('kp-jolt'); void stage.offsetWidth; stage.classList.add('kp-jolt'); // 누를 때 미세한 흔들림
+        Sound.sfx('tap');
         if (d === code[typed.length]) {
           typed += d;
-          inEl.textContent = '●'.repeat(typed.length);
+          api.game.classList.remove('kp-wrong'); // 다시 맞게 누르면 붉은 불은 꺼짐
+          showLeds();
+          inEl.textContent = `${typed.length}자리 입력`;
           Sound.sfx('beep');
           vibrate(10);
           if (typed === code) { api.finish(true); return; }
         } else {
           typed = '';
-          inEl.textContent = '';
+          showLeds();
+          inEl.textContent = '틀렸다. 처음부터';
           api.game.classList.remove('kp-wrong'); void api.game.offsetWidth; api.game.classList.add('kp-wrong');
+          mgkPulse(stage, 'bad');
           Sound.sfx('buzz');
           vibrate(90);
         }
@@ -776,15 +876,14 @@ const MINIGAME_TYPES = {
       };
       keys.forEach((b) => onPress(b, () => press(b.dataset.d)));
       api.keys((k) => { if (/^[0-9]$/.test(k)) { press(k); return true; } return false; });
+      timer(total, total);
       return () => {
         const id = setInterval(() => {
           if (!api.isLive()) return;
-          keys.forEach((b) => { b.style.transform = `translate(${((Math.random() - 0.5) * shake).toFixed(1)}px, ${((Math.random() - 0.5) * shake).toFixed(1)}px)`; });
+          keys.forEach((b) => { b.style.translate = `${((Math.random() - 0.5) * shake).toFixed(1)}px ${((Math.random() - 0.5) * shake).toFixed(1)}px`; });
         }, 120);
         api.onCleanup(() => clearInterval(id));
-        api.countdown((def.seconds || 7) * 1000 * (ctx.hard ? MG.hardTime : 1), (left) => {
-          time.textContent = `${(left / 1000).toFixed(1)}초`;
-        }, () => api.finish(false));
+        api.countdown(total, (left) => timer(left, total), () => api.finish(false));
       };
     },
   },
@@ -1165,24 +1264,31 @@ Object.assign(MINIGAME_TYPES, {
     },
   },
 
-  // 무궁화 꽃이 피었습니다: [전진] 을 누르는 동안 전진. 좀비가 1~3초 간격으로 "휙" 돌아봄 (0.4초 전에 움찔)
-  //  돌아본 순간 누르고 있으면 들킴: 1번은 경고, 2번째에 실패. 제한 시간 안에 끝까지 가면 성공
+  // 무궁화 꽃이 피었습니다 (MG KIT · js/mgkit.js): [전진] 을 누르는 동안 전진. 좀비가 1~3초 간격으로 돌아봄 (등 → 고개 → 몸 전체)
+  //  돌아본 순간 누르고 있으면 들킴: 1번은 경고, 2번째에 실패. 제한 시간 안에 끝까지 가면 성공 (판정은 예전 그대로)
+  //  사진은 어둡게, 좀비는 꺾인 자세의 회색 실루엣. 움직이면 안 될 때(고개 · 몸이 돌아갈 때) 가장자리가 살짝 조여듦
   stealth: {
-    intro: '좀비가 돌아볼 때는 멈춰라! [전진]을 누르고 있으면 앞으로',
+    kit: true,
     photo: true,
+    intro: '좀비가 돌아볼 때는 멈춰라! [전진]을 누르고 있으면 앞으로',
     setup(body, def, ctx, api) {
       const zs = def.zombies || [];
-      body.innerHTML = mgPhotoHtml(def.image, `
-        ${zs.map((z) => `<span class="st-zombie" style="left:${z[0]}%;top:${z[1]}%">${ZOMBIE_SVG}</span>`).join('')}
-        <div class="st-track"><i class="st-me">${ico('person')}</i></div>
-        <p class="st-alert" aria-live="assertive"></p>`) + `
-        <p class="run-time"></p>
-        <button type="button" class="mg-btn mg-big st-go" disabled>전진 (꾹)</button>`;
-      const pic = body.querySelector('.mg-pic');
-      const me = body.querySelector('.st-me');
+      const total = (def.seconds || 8) * 1000 * (ctx.hard ? MG.hardTime : 1);
+      body.innerHTML = `${mgkStage({
+        cls: 'mgk-stealth',
+        photo: def.image || ctx.photoKey || 'escape',
+        inner: `
+          ${zs.map((z) => `<span class="st-zombie" style="left:${z[0]}%;top:${z[1]}%">${MGK_SIL.zombie}</span>`).join('')}
+          <div class="st-squeeze"></div>
+          <div class="st-prog" aria-hidden="true"><i></i></div>
+          <p class="st-alert" aria-live="assertive"></p>`,
+      })}
+        <div class="mgk-pads"><button type="button" class="mgk-btn mgk-wide st-go" disabled>전진 (누르고 있기)</button></div>`;
+      const stage = body.querySelector('.mgk-stage');
+      const prog = body.querySelector('.st-prog i');
       const alertEl = body.querySelector('.st-alert');
-      const time = body.querySelector('.run-time');
       const btn = body.querySelector('.st-go');
+      const timer = mgkTimer(stage);
       const per = (100 / (def.moveSeconds || 3.6)) * (MG.tickMs / 1000) * (ctx.hard ? MG.hardGain : 1);
       let pos = 0;
       let down = false;
@@ -1191,17 +1297,18 @@ Object.assign(MINIGAME_TYPES, {
       const turnIn = () => (1000 + Math.random() * 2000) / ctx.harder; // 돌아보기까지 (연출용 난수)
       let wait = turnIn();
       let look = 0;
-      const press = () => { if (api.isLive()) { down = true; btn.classList.add('down'); } };
-      const release = () => { down = false; btn.classList.remove('down'); };
+      const press = () => { if (api.isLive()) { down = true; btn.classList.add('down'); stage.classList.add('moving'); } };
+      const release = () => { down = false; btn.classList.remove('down'); stage.classList.remove('moving'); };
       btn.addEventListener('pointerdown', (e) => { e.preventDefault(); press(); });
       ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => btn.addEventListener(t, release));
       api.keys((k) => { if (k === ' ' || k === 'ArrowUp') { press(); return true; } return false; }, (k) => { if (k === ' ' || k === 'ArrowUp') { release(); return true; } return false; });
       const setPhase = (p) => {
         if (p === 'look') { Sound.sfx('whoosh'); vibrate(40); }
         if (p === 'twitch') Sound.sfx('step');
-        phase = p; pic.dataset.phase = p; api.game.dataset.phase = p;
+        phase = p; stage.dataset.phase = p; api.game.dataset.phase = p;
       };
       setPhase('back');
+      timer(total, total);
       return () => {
         const id = setInterval(() => {
           if (!api.isLive() || timerPaused()) return;
@@ -1212,6 +1319,7 @@ Object.assign(MINIGAME_TYPES, {
               release();
               if (caught >= 2) { api.finish(false); return; }
               alertEl.textContent = '들킬 뻔했다! 한 번 더 걸리면 끝이다';
+              mgkPulse(stage, 'bad');
               Sound.sfx('lose');
               vibrate(120);
               look = 0;
@@ -1224,15 +1332,14 @@ Object.assign(MINIGAME_TYPES, {
           if (wait <= 0) { setPhase('look'); look = 900; return; }
           if (down) {
             pos = Math.min(100, pos + per);
-            me.style.left = `${pos}%`;
+            prog.style.transform = `scaleX(${(pos / 100).toFixed(3)})`;
+            stage.style.setProperty('--pos', (pos / 100).toFixed(3));
             api.game.dataset.pos = String(Math.round(pos));
             if (pos >= 100) api.finish(true);
           }
         }, MG.tickMs);
         api.onCleanup(() => clearInterval(id));
-        api.countdown((def.seconds || 8) * 1000 * (ctx.hard ? MG.hardTime : 1), (left) => {
-          time.textContent = `${(left / 1000).toFixed(1)}초`;
-        }, () => api.finish(pos >= 100));
+        api.countdown(total, (left) => timer(left, total), () => api.finish(pos >= 100));
       };
     },
   },
@@ -1501,9 +1608,9 @@ MINIGAME_TYPES.hidden.photo = true;
 const TUT_KEY = 'zday-mg-seen';
 const MG_GUIDE = {
   timing: { emoji: '⏱️', title: '타이밍', line: '초록일 때 탭!', goal: '움직이는 표시가 초록 구간에 왔을 때 탭!', how: '3번 모두 성공해야 통과 · PC는 스페이스바', demo: 'timing' },
-  mash: { emoji: '👊', title: '연타', line: '빠르게 연타!', goal: '3초 안에 화면을 빠르게 연타해 게이지를 끝까지 채워라', how: '버튼을 빠르게 연타 · PC는 스페이스바', demo: 'mash' },
+  mash: { emoji: '👊', title: '연타', line: '빠르게 연타해 밀어라', goal: '정해진 시간 안에 빠르게 연타해 문을 끝까지 밀어 닫아라 (문이 아닌 곳에서는 끝까지 힘을 줘라)', how: '버튼을 빠르게 연타 · PC는 스페이스바', demo: 'mash' },
   run: { emoji: '🏃', title: '피하며 달리기', line: '장애물이 오면 화살표 방향으로 밀어라', goal: '저절로 달린다. 의자 · 손 · 자전거가 나타나면 화살표 방향(← → ↑)으로 밀어 피하라', how: '틀리거나 늦으면 잠깐 느려진다 · 짐이 무거우면 느리다 · PC는 방향키, 배트는 B', demo: 'run' },
-  hold: { emoji: '🤫', title: '숨 고르기', line: '원이 커질 때 누르고, 작아질 때 떼라', goal: '원이 커질 때 꾹 누르고(들이쉬기), 작아질 때 떼라(내쉬기). 박자를 놓치면 소음이 찬다', how: '발소리가 가까워질수록 박자가 빨라진다 · 소음이 가득 차면 들킨다 · PC는 스페이스바', demo: 'hold' },
+  hold: { emoji: '🤫', title: '숨 고르기', line: '숨결 고리가 커질 때 누르고, 작아질 때 떼라', goal: '가운데 숨결 고리가 커질 때 꾹 누르고(들이쉬기), 작아질 때 떼라(내쉬기). 박자를 놓치면 옆의 소음 게이지가 찬다', how: '발소리가 가까워질수록 박자가 빨라진다 · 소음이 가득 차면 들킨다 · PC는 스페이스바', demo: 'hold' },
   swipe: { emoji: '🪢', title: '줄 당기기', line: '초록 구간일 때 탭해서 당겨라', goal: '오르내리는 줄의 긴장이 초록 구간에 왔을 때 탭해서 당겨라. 3번 성공하면 끌어올린다', how: '초록 밖에서 당기면 줄이 미끄러진다 (4번이면 실패) · PC는 스페이스바', demo: 'swipe' },
   hidden: { emoji: '📸', title: '짐 싸기', line: '깜빡이는 물건을 탭!', goal: '먹을 것을 꼭 챙겨라. 라면 박스 · 생수가 며칠을 버티게 한다', how: '테두리가 깜빡이는 물건을 탭하면 가방에 들어간다 · 가방은 5칸, 큰 물건은 2칸', demo: 'hidden' },
   dial: { emoji: '📻', title: '주파수', line: '잡음이 사라지는 곳에서 멈춰라', goal: '다이얼을 좌우로 움직여 잡음이 사라지는 곳을 찾고, 그곳에서 잠시 멈춰라', how: '다이얼이나 주파수 띠를 끌기 · PC는 ← →', demo: 'dial' },
@@ -1514,8 +1621,8 @@ const MG_GUIDE = {
   balance: { emoji: '⚖️', title: '판자 건너기', line: '좌우로 끌어 중심을 잡아라', goal: '기우는 표시를 좌우로 끌어 가운데 초록 구간에 붙잡아 둬라', how: '좌우로 끌기 · PC는 ← →', demo: 'balance' },
   memory: { emoji: '🧠', title: '경로 기억', line: '화살표 순서를 기억하라', goal: '나타나는 화살표 순서를 기억했다가 똑같이 눌러라', how: '화살표 버튼 · PC는 방향키', demo: 'memory' },
   code: { emoji: '🔐', title: '자물쇠', line: '숫자 3자리를 맞혀라', goal: '숫자 3자리를 맞혀라. 기회는 5번', how: '🟩 숫자와 자리 모두 맞음 · 🟨 숫자는 있지만 자리가 다름 · ⬛ 없는 숫자', demo: 'code' },
-  words: { emoji: '⌨️', title: '보내기', line: '조각을 순서대로 눌러 보내라', goal: '보낼 말을 조각 버튼으로 순서대로 눌러라. 배터리가 다 닳기 전에', how: '틀린 조각을 누르면 배터리가 더 빨리 준다 · PC는 숫자키', demo: 'words' },
-  keypad: { emoji: '🔢', title: '번호 누르기', line: '적힌 번호를 눌러라', goal: '떨리는 손으로 적힌 번호를 차례로 눌러라', how: '틀리면 처음부터 · PC는 숫자키', demo: 'keypad' },
+  words: { emoji: '⌨️', title: '보내기', line: '조각을 순서대로 눌러 보내라', goal: '보낼 말을 단어 조각으로 순서대로 눌러라. 배터리 · 신호가 다 닳기 전에', how: '틀린 조각을 누르면 배터리 · 신호가 더 빨리 준다 · PC는 숫자키', demo: 'words' },
+  keypad: { emoji: '🔢', title: '번호 누르기', line: '적힌 번호를 눌러라', goal: '떨리는 손으로 적힌 번호를 차례로 눌러라. 맞게 누를 때마다 작은 불이 켜진다', how: '틀리면 처음부터 · PC는 숫자키', demo: 'keypad' },
   whack: { emoji: '🌙', title: '그림자 쫓기', line: '그림자가 보이면 탭!', goal: '창문에 그림자가 나타나면 바로 탭해서 쫓아내라', how: '4번 놓치면 실패', demo: 'whack' },
 };
 
@@ -1534,12 +1641,12 @@ function resetSeen() {
 
 // 시범 그림 (손가락 👆 이 어떻게 누르는지)
 function demoHtml(kind) {
-  const finger = '<i class="dm-finger" aria-hidden="true">👆</i>';
+  const finger = `<i class="dm-finger" aria-hidden="true">${MGK_SIL.finger}</i>`;
   const parts = {
     timing: '<span class="dm-bar"><i class="dm-zone"></i><i class="dm-mark"></i></span>',
-    mash: '<span class="dm-gauge"><i></i></span>',
+    mash: '<span class="dm-door mgk-demo-door"><i></i></span>',
     run: `<span class="dm-dodge mgk-demo">${MGK_SIL.chair}${mgkArrow('U')}</span>`,
-    hold: '<span class="dm-breath"><i></i></span>',
+    hold: '<span class="dm-breath mgk-demo-breath"><i></i></span>',
     swipe: '<span class="dm-tension"><i class="z"></i><i class="m"></i></span>',
     words: '<span class="dm-words"><b>엄마</b><b>나</b><b>살아 있어</b></span>',
     keypad: '<span class="dm-keys"><b>1</b><b>4</b><b>0</b><b>2</b></span>',
@@ -1548,7 +1655,7 @@ function demoHtml(kind) {
     drag: '<span class="dm-drag"><i>🪑</i><b>🚪</b></span>',
     trace: '<svg class="dm-zig" viewBox="0 0 100 40"><polyline points="5,20 20,6 35,34 50,6 65,34 80,6 95,20"/></svg>',
     light: '<span class="dm-dark"><i class="dm-exit">🟩</i></span>',
-    stealth: '<span class="dm-st"><i>🧟</i><b>🏃</b></span>',
+    stealth: `<span class="dm-st mgk-demo">${MGK_SIL.zombie}</span>`,
     balance: '<span class="dm-plank"><i>🧍</i></span>',
     memory: '<span class="dm-arrows"><i>⬆️</i><i>➡️</i><i>⬇️</i></span>',
     code: '<span class="dm-code"><span>비번 <b>3 7 1</b></span><span>입력 <b>1 7 5</b> → 🟨🟩⬛</span></span>',

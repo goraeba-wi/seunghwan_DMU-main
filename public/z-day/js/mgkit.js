@@ -35,6 +35,23 @@ const MGK_SIL = {
   handsRope: '<svg viewBox="0 0 200 120" aria-hidden="true"><path fill="#0f1114" d="M0 120V82l56-24 32 18-30 44zM200 120V82l-56-24-32 18 30 44z"/><path fill="#1a1d22" d="M54 58l8-4 30 18-6 8zM146 58l-8-4-30 18 6 8z"/><rect x="74" y="56" width="28" height="34" rx="11" transform="rotate(-10 88 73)" fill="#262a30"/><rect x="98" y="62" width="28" height="34" rx="11" transform="rotate(10 112 79)" fill="#262a30"/><g stroke="#1a1d22" stroke-width="2" fill="none" stroke-linecap="round"><path d="M79 62q8-4 16-1M78 70q8-4 16-1M78 78q8-4 16-1" transform="rotate(-10 88 73)"/><path d="M105 68q8-3 16 1M105 76q8-3 16 1M105 84q8-3 16 1" transform="rotate(10 112 79)"/></g></svg>',
 };
 
+Object.assign(MGK_SIL, {
+  // 꺾인 자세의 좀비 (등을 보임). 무궁화 꽃: .zh(고개) → 몸 전체 순서로 돌아봄 (css/mgkit.css data-phase)
+  zombie: '<svg viewBox="0 0 60 110" aria-hidden="true"><defs><filter id="mgkRough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></defs><g filter="url(#mgkRough)" fill="currentColor"><g class="zb"><path d="M26 25c7-1 15 2 17 8 3 12 1 23-2 31-1 6 0 10 1 14l3 28-6 1-5-25-3-3-3 5-1 23h-6l1-27c-3-10-5-20-6-30-1-6-2-12 2-19 2-4 5-6 8-6z"/><path class="za l" d="M18 32c-6 10-9 24-8 40 0 3 3 4 4 1 0-13 3-25 8-33z"/><path class="za r" d="M41 32c6 8 8 18 5 28-1 2-4 2-4 0 2-8 1-16-4-22z"/></g><g class="zh"><ellipse cx="23" cy="20" rx="7" ry="8.5" transform="rotate(-22 23 20)"/><g class="zf"><circle cx="20.5" cy="19.5" r="1"/><circle cx="25.2" cy="18" r="1"/></g></g></g></svg>',
+  // 1인칭 손: 입을 틀어막은 손 (화면 아래 가운데, 손바닥 안쪽이 보임)
+  handMouth: '<svg viewBox="0 0 200 120" aria-hidden="true"><path fill="#0f1114" d="M58 120l22-34h44l20 34z"/><path fill="#22262c" d="M60 92c-2-14 6-26 20-30l6-24c1-6 9-6 10 0l2 18 4-26c1-6 10-6 10 0l1 26 6-22c2-6 10-5 10 1l-3 26 8-14c3-5 11-2 9 4l-12 34c-4 10-14 14-26 14H84c-14 0-24-2-24-7z"/><path d="M90 66l-1 18M104 60v22M118 64l-2 18" stroke="#1a1d22" stroke-width="2" stroke-linecap="round" fill="none"/></svg>',
+  // 1인칭 손: 문을 미는 두 손바닥 (화면 아래 양옆)
+  handsPush: '<svg viewBox="0 0 200 120" aria-hidden="true"><path fill="#0f1114" d="M0 120V78l40-14 22 18-20 38zM200 120V78l-40-14-22 18 20 38z"/><path fill="#252930" d="M40 66l4-30c1-5 8-5 9 0l1 18 3-24c1-5 8-5 9 0v24l4-20c1-5 8-4 8 1l-2 26 5-10c3-4 9-1 7 4l-8 22c-4 9-12 12-22 12H52c-8 0-14-6-12-23zM160 66l-4-30c-1-5-8-5-9 0l-1 18-3-24c-1-5-8-5-9 0v24l-4-20c-1-5-8-4-8 1l2 26-5-10c-3-4-9-1-7 4l8 22c4 9 12 12 22 12h6c8 0 14-6 12-23z"/></svg>',
+  // 1인칭 손: 휴대폰을 쥔 손 (화면 아래, 폰 아래쪽을 감쌈)
+  handPhone: '<svg viewBox="0 0 200 120" aria-hidden="true"><path fill="#0f1114" d="M30 120l30-40h80l30 40z"/><path fill="#23272d" d="M46 84c-4-10 2-20 12-22l10-2v26c0 6-4 10-10 10-6 0-10-4-12-12zM154 84c4-10-2-20-12-22l-10-2v26c0 6 4 10 10 10 6 0 10-4 12-12z"/><path fill="#1c1f24" d="M62 96h76l-6 24H68z"/></svg>',
+  // 1인칭 손: 무전기 송화기를 쥔 손 (화면 아래 왼쪽)
+  handRadio: '<svg viewBox="0 0 200 120" aria-hidden="true"><path fill="#0f1114" d="M0 120V70l52-12 26 22-22 40z"/><path fill="#252930" d="M56 62c6-6 18-8 26-2l6 6c4 4 2 12-4 14l-10 6c-8 4-18 0-20-8z"/><path d="M64 66q8-3 14 2M62 74q8-3 14 2" stroke="#1a1d22" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+  // 1인칭 손: 번호를 누르는 떨리는 손가락 (화면 아래 오른쪽)
+  handPoint: '<svg viewBox="0 0 200 120" aria-hidden="true"><path fill="#0f1114" d="M200 120V70l-50-8-24 28 10 30z"/><path fill="#252930" d="M128 84c-2-10 6-18 16-18h10c8 0 12 8 8 14l-6 8c-4 6-12 8-20 6z"/><path fill="#2c3037" d="M134 70L108 34c-3-4 2-9 6-6l30 32z"/></svg>',
+  // 첫 안내의 손가락 (이모지 대신)
+  finger: '<svg viewBox="0 0 40 52" aria-hidden="true"><path fill="currentColor" d="M16 4c3 0 5 2 5 5v16l2-1c3-1 5 0 6 2l1 2 2-1c3-1 5 1 5 4v12c0 5-4 9-9 9h-8c-4 0-7-2-9-5L4 34c-2-3 0-6 3-6 2 0 3 1 4 2l0-21c0-3 2-5 5-5z"/></svg>',
+});
+
 // 사진 키 → 주소 (SCENE_IMAGES)
 function mgkPhotoUrl(key) {
   const im = SCENE_IMAGES[key] || SCENE_IMAGES.p2;

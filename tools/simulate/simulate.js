@@ -56,6 +56,8 @@ class LocalLoader extends ResourceLoader {
 const N = Math.min(500, Number(ARGS[1] || 50));
 const opt = (k) => (process.argv.find((x) => x.startsWith(`--${k}=`)) || '').slice(k.length + 3);
 const SMART = process.argv.includes('--smart');
+const EMOJI_SCAN = process.argv.includes('--emoji');
+const EMOJI_SEEN = new Map();
 const DEST = opt('dest');
 const PACK = opt('pack');
 const DEST_FLAG = { gym: 'destGym', river: 'destRiver', checkpoint: 'destCheckpoint', stay: 'destStay' };
@@ -143,6 +145,20 @@ async function playOne(seed) {
       const vis = (root) => { const c = root.cloneNode(true); c.querySelectorAll('.sr-only').forEach((e) => e.remove()); return c.textContent; }; // 화면 읽기 전용 사본은 빼고
       const text = sig === lastTextSig ? prevText : (vis(app) + (jr && !jr.hidden ? vis(jr) : '')).replace(/\s+/g, ' ');
       lastTextSig = sig;
+      if (EMOJI_SCAN && text !== prevText) { // --emoji: 화면에 실제로 보인 이모지와 그 자리 (단계 · 클래스 · 글자)
+        const root = (jr && !jr.hidden) ? jr : app;
+        const walker = d.createTreeWalker(root, 4);
+        for (let nd = walker.nextNode(); nd; nd = walker.nextNode()) {
+          const t = nd.nodeValue;
+          if (!/\p{Extended_Pictographic}/u.test(t)) continue;
+          const el = nd.parentElement;
+          if (el.closest('.sr-only, [hidden]')) continue;
+          const em = [...new Set(t.match(/\p{Extended_Pictographic}/gu))].join('');
+          const cls = (typeof el.className === 'string' ? el.className : '').split(' ')[0] || el.tagName.toLowerCase();
+          const k = `${where2()} · .${cls} · ${em}`;
+          if (!EMOJI_SEEN.has(k)) EMOJI_SEEN.set(k, t.replace(/\s+/g, ' ').trim().slice(0, 40));
+        }
+      }
       if (text !== prevText) {
         let k = 0; const lim = Math.min(text.length, prevText.length);
         while (k < lim && text.charCodeAt(k) === prevText.charCodeAt(k)) k += 1;
@@ -296,10 +312,11 @@ const CAL_DEFS = {
   dial: 'RADIO.game', drag: "DOOR_SCENE.choices.find((c) => c.setsFlag === 'barricade').minigame",
   whack: 'NIGHT_WATCH.game', memory: "STORE_SCENE.choices.find((c) => c.text.startsWith('탈출 계획')).minigame",
   code: "({ ...STOREROOM.game, code: '583' })",
+  pier: 'RIVER_PIER.choices[0].minigame', radio: "ROUTE_SCENES.find((r) => r.key === 'routeRoad').choices[0].minigame",
   words: 'RIVER_MOM_VOICE.minigame', keypad: "ROUTE_SCENES.find((r) => r.key === 'routeSubway').minigame",
   cooking: "STORE_SCENE.choices.find((c) => c.text.startsWith('요리')).minigame", // ⑥ 요리 (timing · 구간 ×1.25 · 3번 모두)
 };
-const CAL_TARGET = { cooking: 60, stairs: 65 };
+const CAL_TARGET = { cooking: 60, stairs: 65, pier: 60, radio: 70 };
 const CAL_ONLY = (process.argv.find((x) => x.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean); // --only=timing,cooking
 async function calibrate(per) {
   const vc = new VirtualConsole();
@@ -407,4 +424,5 @@ async function calibrate(per) {
     runGame: (() => { const g = runs.filter((r) => r.runResult != null); return `${pct(g.filter((r) => r.runResult).length, g.length)} (${g.length}판)`; })(),
   };
   console.log('\n' + JSON.stringify(out, null, 1));
+  if (EMOJI_SCAN) console.log('\nEMOJI ' + EMOJI_SEEN.size + '\n' + [...EMOJI_SEEN].map(([k, v]) => `${k} | ${v}`).sort().join('\n'));
 })();
