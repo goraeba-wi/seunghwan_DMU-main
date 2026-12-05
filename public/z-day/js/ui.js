@@ -465,7 +465,7 @@ function fxItem(kind, id, target) {
   const it = info(ITEMS, id);
   if (kind === 'gain' || kind === 'lose') Sound.sfx(kind);
   const from = kind === 'use' ? slotRect(id) : null; // 사라지기 전 슬롯 위치
-  $itemSr.textContent = `${it.name} ${FX_LABELS[kind]}`;
+  $itemSr.textContent = `${tr(it.name)} ${tr(FX_LABELS[kind])}`;
   fxChain = fxChain.then(() => playFx(kind, id, it, from, target)).catch(() => {});
   return fxChain;
 }

@@ -611,6 +611,12 @@ const CRISIS = {
 RIVER_MOM_VOICE.minigame = {
   type: 'words', stat: 'calm', device: 'phone', label: '엄마에게 보낼 문자', seconds: 5,
   seq: ['엄마', '나', '살아 있어'], decoys: ['미안해', '배고파', '보고 싶어'],
+  // 다른 언어: 그 언어의 조각으로 판정 (out: 눌러 갈 때마다 입력 칸에 보이는 문장)
+  lang: {
+    en: { seq: ['Mom', "I'm", 'alive'], decoys: ['Sorry', 'Hungry', 'Miss you'], out: ['Mom,', "Mom, I'm", "Mom, I'm alive"] },
+    zh: { seq: ['妈', '我', '还活着'], decoys: ['对不起', '好饿', '想你'], out: ['妈，', '妈，我', '妈，我还活着'] },
+    ja: { seq: ['母さん', '私', '生きてる'], decoys: ['ごめん', 'お腹すいた', '会いたい'], out: ['母さん、', '母さん、私', '母さん、私、生きてる'] },
+  },
   intro: '배터리가 꺼지기 전에! 조각을 순서대로 눌러 보내라',
   fallback: { stat: '침착', min: 45 },
   success: { setsFlag: 'sentAlive', text: '전송 완료. 화면이 꺼지기 직전, 숫자 1이 사라졌다.' },
@@ -621,6 +627,11 @@ RIVER_MOM_VOICE.minigame = {
 ROUTE_SCENES.find((r) => r.key === 'routeRoad').choices[0].minigame = {
   type: 'words', stat: 'judgment', device: 'radio', label: '무전 송신', seconds: 5,
   seq: ['여기는', '15층 아파트', '생존자 있음'], decoys: ['살려 줘요', '좀비', '배터리'],
+  lang: {
+    en: { seq: ['This is', '15th-floor apt', 'survivors here'], decoys: ['Help us', 'Zombies', 'Battery'], out: ['This is', 'This is 15th-floor apt,', 'This is 15th-floor apt, survivors here'] },
+    zh: { seq: ['这里是', '15楼公寓', '有幸存者'], decoys: ['救命', '丧尸', '电池'], out: ['这里是', '这里是15楼公寓', '这里是15楼公寓，有幸存者'] },
+    ja: { seq: ['こちら', '15階マンション', '生存者あり'], decoys: ['助けて', 'ゾンビ', 'バッテリー'], out: ['こちら', 'こちら15階マンション', 'こちら15階マンション、生存者あり'] },
+  },
   intro: '송신 버튼을 누른 채, 순서대로!',
   fallback: { stat: '판단', min: 45 },
   success: { plus: { mind: 6 }, textAfter: '잡음 너머에서 누군가 "확인했다, 15층"이라고 답했다.' },

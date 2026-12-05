@@ -570,7 +570,7 @@ function parseDuration(code) {
 
 function durationLabel(d) {
   if (d.died) return d.count ? `${d.count}일 생존 💀` : '첫날을 넘기지 못했다 💀';
-  return d.count != null ? `${d.count}${d.unit} 생존` : d.label;
+  return d.count != null ? (d.unit === '일' ? `${d.count}일 생존` : `${d.count}${d.unit} 생존`) : d.label;
 }
 
 function calcType(score, stats) {
@@ -694,7 +694,7 @@ function renderBars(flash = {}) {
       { const m = state.unpacked ? Math.round(meals() * 2) / 2 : 0; const whole = Math.floor(m); const half = m - whole >= 0.5; // 밥그릇 = 남은 끼니 (반 그릇까지, 5개 넘으면 ×N)
         html = m > 5 ? `${ico('bowl', { cls: 'bowl' })}<b class="hud-x">×${whole}</b>${half ? ico('bowl', { cls: 'bowl halfbowl' }) : ''}` : m > 0 ? [...Array(whole)].map(() => ico('bowl', { cls: 'bowl' })).join('') + (half ? ico('bowl', { cls: 'bowl halfbowl' }) : '') : ico('bowl', { cls: 'bowl empty' }); }
       low = state.unpacked && meals() < eaters() * 2;
-      label = `식량 ${bowlText(meals())}${meals() > 0 && d === 0 ? ' · 오늘 다 같이 먹기엔 모자람' : d > 0 ? ` · 약 ${d}일` : ''}`;
+      label = tr(`식량 ${bowlText(meals())}`) + tr(meals() > 0 && d === 0 ? ' · 오늘 다 같이 먹기엔 모자람' : d > 0 ? ` · 약 ${d}일` : ''); // 조각마다 번역 (js/i18n.js)
     } else { // 정신력 표정 4단계
       html = faceIco(v);
       low = v <= SURVIVAL.lowAt;
@@ -1217,7 +1217,7 @@ function renderJournalPage(dir) {
   $jrCount.textContent = `일지 ${jv.page + 1} / ${Math.max(JOURNALS.length, state.journal.length)}`;
   $jrPrev.disabled = jv.page === 0;
   // 스크린리더는 본문 전체를 한 번에 읽음
-  $jrSr.textContent = `${e.date}, ${e.weather}, ${e.dday}. ${e.lines.map(jrPlain).join(' ')}${e.stamp ? ` 도장: ${e.stamp.text}` : ''}`;
+  $jrSr.textContent = `${tr(e.date)}, ${tr(e.weather)}, ${e.dday}. ${e.lines.map((l) => l.split('~~').map((x) => tr(x.trim())).filter(Boolean).join(' ')).join(' ')}${e.stamp ? ` ${tr('도장:')} ${tr(e.stamp.text)}` : ''}`; // 조각마다 번역 (js/i18n.js)
 
   const fig = $jrPages.querySelector('[data-photo]');
   if (fig && fig.hidden) {

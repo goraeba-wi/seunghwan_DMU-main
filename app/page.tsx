@@ -4,6 +4,7 @@ import Footer from "./footer";
 import Link from "next/link";
 import { contentPages, siteDescription, siteTitle } from "./site";
 import { LineIcon, PAGE_ICON } from "./line-icon";
+import LangText from "./lang-text";
 
 const HERO_IMAGE = "/z-day/scenes/day20-gym.webp";
 
@@ -60,7 +61,7 @@ const warningText = "⚠ 긴급재난문자 · 감염 확산 · 실내에 머무
 function StartButton() {
   return (
     <a href="/z-day?start=1" className="start-btn">
-      <span className="brush-label">생존 시작</span>
+      <span className="brush-label"><LangText k="start" /></span>
     </a>
   );
 }
@@ -95,13 +96,13 @@ export default function Home() {
         <div aria-hidden className="hero-shade" />
         <div className="hero-body">
           <p className="hero-alert">
-            <span aria-hidden className="hero-alert-dot" />⚠ 긴급재난문자
+            <span aria-hidden className="hero-alert-dot" /><LangText k="alert" />
           </p>
           <h1 className="hero-title">Z-DAY</h1>
-          <p className="hero-sub">좀비 사태 발생. 헬기, 구조선, 검문소, 아니면 남아서 지킬 것인가.</p>
-          <p className="hero-question">당신은 살아남을 수 있을까?</p>
+          <p className="hero-sub"><LangText k="sub" /></p>
+          <p className="hero-question"><LangText k="question" /></p>
           <StartButton />
-          <p className="hero-meta">하루 2~3분씩 · 끝까지 약 20분 · 자동 저장</p>
+          <p className="hero-meta"><LangText k="meta" /></p>
         </div>
       </section>
 

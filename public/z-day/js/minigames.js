@@ -728,9 +728,10 @@ const MINIGAME_TYPES = {
     photo: true,
     intro: '조각을 순서대로 눌러 보내라!',
     setup(body, def, ctx, api) {
-      const seq = def.seq;
+      const L = (def.lang && def.lang[LANG]) || null; // 다른 언어: 그 언어의 조각 · 그 언어로 판정
+      const seq = L ? L.seq : def.seq;
       const radio = def.device === 'radio';
-      const chips = [...seq, ...(def.decoys || [])]
+      const chips = [...seq, ...((L ? L.decoys : def.decoys) || [])]
         .map((w) => ({ w, r: Math.random() })).sort((a, b) => a.r - b.r).map((x) => x.w); // 연출용 난수
       const total = (def.seconds || 9) * 1000 * (ctx.hard ? MG.hardTime : 1) * (0.9 + ctx.stat / 500);
       const chipHtml = chips.map((w, i) => `<button type="button" class="wd-chip" data-w="${esc(w)}" disabled><small aria-hidden="true">${i + 1}</small>${esc(w)}</button>`).join('');
@@ -769,7 +770,7 @@ const MINIGAME_TYPES = {
         if (!api.isLive() || btn.classList.contains('used')) return;
         if (btn.dataset.w === seq[at]) {
           btn.classList.add('used');
-          out.textContent = seq.slice(0, at + 1).join(' ');
+          out.textContent = L && L.out ? L.out[at] : seq.slice(0, at + 1).join(' ');
           stage.classList.add('wd-typing');
           at += 1;
           Sound.sfx('tap');

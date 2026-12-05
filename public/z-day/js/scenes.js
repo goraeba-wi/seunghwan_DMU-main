@@ -43,8 +43,10 @@ function renderStart() {
         ${dex.best ? `<span>최고 ${dex.best}일 생존</span>` : ''}
       </div>
       <p class="disclaimer">${TEXT.disclaimer}</p>
+      <div class="start-lang"></div>
     </div>
   `, 'start');
+  mountLangPicker(document.querySelector('#app .start-lang'));
 
   // 새 게임: 저장 삭제 → 🎧 이어폰 화면 (탭하면 콜드 오픈 → 계단)
   const startNew = () => {
@@ -614,6 +616,7 @@ function runGamble() {
 
 // 한 글자씩 찍기. 반환된 함수를 부르면 바로 완성. 다 찍으면 onDone
 function typewrite(el, text, onDone, speed = 45) {
+  text = tr(text); // 한 글자씩 찍기 전에 번역 (찍는 도중의 조각은 사전에 없음)
   let i = 0;
   let timer = null;
   let done = false;

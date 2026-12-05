@@ -58,6 +58,9 @@ const opt = (k) => (process.argv.find((x) => x.startsWith(`--${k}=`)) || '').sli
 const SMART = process.argv.includes('--smart');
 const EMOJI_SCAN = process.argv.includes('--emoji');
 const EMOJI_SEEN = new Map();
+// --lang=en|zh|ja: 그 언어로 플레이하며 화면에 남은 한글(번역이 안 된 글자)을 모음
+const LANG_OPT = (process.argv.find((x) => x.startsWith('--lang=')) || '').slice(7);
+const LEAK_SEEN = new Map();
 const DEST = opt('dest');
 const PACK = opt('pack');
 const DEST_FLAG = { gym: 'destGym', river: 'destRiver', checkpoint: 'destCheckpoint', stay: 'destStay' };
@@ -94,6 +97,7 @@ async function playOne(seed) {
       win.scrollTo = () => {};
       win.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {} });
       win.addEventListener('error', (e) => errors.push('window.error: ' + e.message));
+      if (LANG_OPT) win.localStorage.setItem('zday-lang', LANG_OPT);
     },
   });
   const win = dom.window;
@@ -157,6 +161,21 @@ async function playOne(seed) {
           const cls = (typeof el.className === 'string' ? el.className : '').split(' ')[0] || el.tagName.toLowerCase();
           const k = `${where2()} · .${cls} · ${em}`;
           if (!EMOJI_SEEN.has(k)) EMOJI_SEEN.set(k, t.replace(/\s+/g, ' ').trim().slice(0, 40));
+        }
+      }
+      if (LANG_OPT && text !== prevText) { // 한글이 남은 글자 노드 · 속성 (언어 고르기의 "한국어" 는 빼고)
+        const walker = d.createTreeWalker(d.body, 5);
+        for (let nd = walker.nextNode(); nd; nd = walker.nextNode()) {
+          if (nd.nodeType === 1) {
+            for (const a of ['aria-label', 'title', 'alt', 'placeholder']) { const v = nd.getAttribute(a); if (v && /[가-힣]/.test(v) && !nd.closest('[data-i18n-skip], script, style')) { const k = `@${a} ${v.trim().slice(0, 80)}`; if (!LEAK_SEEN.has(k)) LEAK_SEEN.set(k, where2()); } }
+            continue;
+          }
+          const t = nd.nodeValue;
+          if (!/[가-힣]/.test(t)) continue;
+          const el = nd.parentElement;
+          if (!el || el.closest('[data-i18n-skip], script, style, noscript')) continue;
+          const k = t.replace(/\s+/g, ' ').trim().slice(0, 100);
+          if (!LEAK_SEEN.has(k)) LEAK_SEEN.set(k, `${where2()} · .${(typeof el.className === 'string' ? el.className : '').split(' ')[0] || el.tagName.toLowerCase()}${el.closest('[hidden]') ? ' (hidden)' : ''}`);
         }
       }
       if (text !== prevText) {
@@ -425,5 +444,12 @@ async function calibrate(per) {
     runGame: (() => { const g = runs.filter((r) => r.runResult != null); return `${pct(g.filter((r) => r.runResult).length, g.length)} (${g.length}판)`; })(),
   };
   console.log('\n' + JSON.stringify(out, null, 1));
+  if (LANG_OPT) {
+    const out = [...LEAK_SEEN].map(([k, v]) => `${k} | ${v}`).sort();
+    const NL = String.fromCharCode(10);
+    console.log(`${NL}LEAK ${LANG_OPT} ${LEAK_SEEN.size}`);
+    if (process.env.LEAK_FILE) fs.writeFileSync(process.env.LEAK_FILE, out.join(NL));
+    else console.log(out.slice(0, 60).join(NL));
+  }
   if (EMOJI_SCAN) console.log('\nEMOJI ' + EMOJI_SEEN.size + '\n' + [...EMOJI_SEEN].map(([k, v]) => `${k} | ${v}`).sort().join('\n'));
 })();

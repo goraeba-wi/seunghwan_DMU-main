@@ -255,7 +255,7 @@ function runColdOpen(onDone) {
   };
   const typeNext = () => {
     phase = 'typing';
-    const text = COLD_OPEN.lines[line];
+    const text = tr(COLD_OPEN.lines[line]);
     chars += 1;
     lineEls[line].textContent = text.slice(0, chars);
     if (chars < text.length) { later(typeNext, COLD_OPEN.charMs); return; }

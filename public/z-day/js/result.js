@@ -181,7 +181,7 @@ function relationHtml(dex) {
   const row = (k) => {
     const broken = k === 'minjae' && state.flags.includes('leftFriend');
     const label = broken ? '떠나보냄' : `${relOf(k)}/${REL[k].max}`;
-    return `<p class="rel-row"><span class="rel-name">${REL[k].label}</span><span class="rel-hearts" aria-label="${REL[k].label} ${label}">${hearts(k)}</span></p>`;
+    return `<p class="rel-row"><span class="rel-name">${REL[k].label}</span><span class="rel-hearts" aria-label="${tr(REL[k].label)} ${tr(label)}">${hearts(k)}</span></p>`;
   };
   const clue = roadNotTaken(dex);
   return `
@@ -403,7 +403,7 @@ function friendCardHtml(f) {
     <div class="friend">
       <p class="friend-label">${TEXT.friendLabel}</p>
       <p class="friend-value">${head}</p>
-      <p class="friend-score">엔딩: ${e.emoji} ${esc(e.name)} ${starText(e.stars)}${f.found != null ? ` · 엔딩 도감 ${f.found}/${ENDING_ORDER.length}` : ''}</p>
+      <p class="friend-score">${tr(`엔딩: ${e.emoji} ${esc(e.name)}`)} ${starText(e.stars)}${f.found != null ? tr(` · 엔딩 도감 ${f.found}/${ENDING_ORDER.length}`) : ''}</p>
     </div>`;
   }
   return `

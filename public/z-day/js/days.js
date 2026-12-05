@@ -244,13 +244,13 @@ function renderMorning(step, quick, pair = false) {
   showScene(`
     <div class="morning-line" role="heading" aria-level="2">
       <span class="ml-when">${ico('sunrise')}아침</span>
-      <span>${bowlText(meals())} 남음${need}${pair ? ' · 이틀 모두' : ''}</span>
+      <span>${tr(`${bowlText(meals())} 남음`)}${tr(need)}${pair ? tr(' · 이틀 모두') : ''}</span>
     </div>
     <div class="choices morning-acts" id="choices">
       ${opts.map((o, i) => `
         <button class="choice" data-i="${i}"${i === 0 ? ' data-pref="1"' : ''} aria-label="${esc(`${MORNING_SHORT[o.id] || o.text} · ${o.hint}`)}">
           <span class="ma-text">${esc(MORNING_SHORT[o.id] || stripEmoji(o.text))}</span>
-          <span class="ma-cost">${esc(o.hint.split(' · ')[0])}</span>
+          <span class="ma-cost">${esc(tr(o.hint).split(' · ')[0])}</span>
         </button>`).join('')}
     </div>
   `, 'daycard morning-screen', {});

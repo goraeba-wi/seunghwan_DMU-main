@@ -410,7 +410,7 @@ function stakeHint(c, loc) {
     const l = lossWords(f);
     if (f.game) l.push('들키면 도망쳐야 한다');
     if (deadly) l.push(isWounded() ? '💀 목숨이 위험하다' : '크게 다칠 수 있다');
-    return `${st.emoji} ${TRAIT[st.key]}${objParticle(TRAIT[st.key])} 걸고 → ${g.length ? join(g) : '일이 잘 풀린다'}${l.length ? ` · 실패하면 ${l.join(', ')}` : ' · 실패하면 빈손'}`;
+    return `${st.emoji} ${tr(`${TRAIT[st.key]}${objParticle(TRAIT[st.key])} 걸고`)} → ${tr(g.length ? join(g) : '일이 잘 풀린다')}${tr(l.length ? ` · 실패하면 ${l.join(', ')}` : ' · 실패하면 빈손')}`; // 조각마다 번역
   }
   const g = gainWords(c);
   const l = lossWords(c);

@@ -222,6 +222,7 @@ function playEndFx(result) {
 
 // 사망 문구는 문장 중간에서 끊김
 function cutSentence(text) {
+  text = tr(text); // 번역한 뒤에 끊음 (끊긴 한국어 조각은 사전에 없음)
   const at = text.indexOf(' ', Math.floor(text.length * 0.55));
   return at === -1 ? text.slice(0, Math.ceil(text.length * 0.6)) : text.slice(0, at);
 }

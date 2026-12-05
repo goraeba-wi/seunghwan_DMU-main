@@ -42,11 +42,12 @@ function loadCardFonts() {
   return Promise.race([all, new Promise((r) => setTimeout(r, 2500))]);
 }
 
-// 한 줄 폭에 맞춰 글자 단위로 줄바꿈 (최대 maxLines 줄, 넘치면 …)
+// 한 줄 폭에 맞춰 글자 단위로 줄바꿈 (최대 maxLines 줄, 넘치면 …). 영어는 낱말 단위
 function wrapText(ctx, text, maxW, maxLines) {
+  text = tr(text);
   const lines = [];
   let cur = '';
-  for (const ch of [...text]) {
+  for (const ch of (LANG === 'en' ? text.split(/(\s+)/).filter(Boolean) : [...text])) {
     if (ctx.measureText(cur + ch).width > maxW && cur) {
       lines.push(cur);
       cur = ch.trim() ? ch : '';
