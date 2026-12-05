@@ -235,6 +235,7 @@ function commitEnding() {
   state.endingId = id;
   const days = state.died ? Math.max(0, state.day) : (state.endDay || RESCUE_DAY);
   const { dex, isNew } = recordEnding(id, days);
+  markSeenEnding(); // 엔딩을 한 번 본 기기 → 다음 판은 [짐 싸기부터] (js/quickstart.js)
   checkEndAchievements(id, dex);
   state.endRecord = { isNew, found: foundCount(dex) };
   return state.endRecord;

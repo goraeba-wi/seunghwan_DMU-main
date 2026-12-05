@@ -61,6 +61,8 @@ const EMOJI_SEEN = new Map();
 // --lang=en|zh|ja: 그 언어로 플레이하며 화면에 남은 한글(번역이 안 된 글자)을 모음
 const LANG_OPT = (process.argv.find((x) => x.startsWith('--lang=')) || '').slice(7);
 const LEAK_SEEN = new Map();
+// --skip: 엔딩을 본 적 있는 기기로 시작해서 [짐 싸기부터] 로 (도입부 건너뛰기)
+const SKIP = process.argv.includes('--skip');
 const DEST = opt('dest');
 const PACK = opt('pack');
 const DEST_FLAG = { gym: 'destGym', river: 'destRiver', checkpoint: 'destCheckpoint', stay: 'destStay' };
@@ -98,6 +100,7 @@ async function playOne(seed) {
       win.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {} });
       win.addEventListener('error', (e) => errors.push('window.error: ' + e.message));
       if (LANG_OPT) win.localStorage.setItem('zday-lang', LANG_OPT);
+      if (SKIP) win.localStorage.setItem('zday-seen-ending', JSON.stringify({ at: '2026-12-01' }));
     },
   });
   const win = dom.window;
@@ -204,6 +207,13 @@ async function playOne(seed) {
     if ($('coldOpen')) { click($('coldOpen')); continue; } // 콜드 오픈: 탭해서 빨리 넘김
     if ($('mgTutOk')) { click($('mgTutOk')); continue; } // 미니게임 설명 카드: [알겠어]
     if ($('earTap')) { click($('earTap')); continue; } // 🎧 이어폰 화면: 탭하면 시작
+    // --skip: 엔딩을 본 기기 → [짐 싸기부터] → 빠른 선택 (문항마다 무작위 하나) → [짐 싸기 시작]
+    if ($('forkSkip')) { click(SKIP ? $('forkSkip') : $('forkFull')); continue; }
+    if ($('quickGo')) {
+      const q = [...d.querySelectorAll('.quick-q')].find((f) => !f.querySelector('.quick-opt.on'));
+      if (q) { const os = [...q.querySelectorAll('.quick-opt')]; click(os[Math.floor(Math.random() * os.length)]); continue; }
+      if (!$('quickGo').disabled) { click($('quickGo')); continue; }
+    }
     if ($('startBtn')) { click($('startBtn')); continue; }
     // 미니게임 (js/minigames.js): 게임 시간 100ms(data-left 가 바뀔 때)마다 가상의 사람이 입력
     const mg = d.querySelector('#app .mg');

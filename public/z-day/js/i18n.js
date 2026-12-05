@@ -13,7 +13,7 @@ const LANGS = [
   { code: 'ja', name: '日本語', html: 'ja' },
 ];
 const LANG_KEY = 'zday-lang';
-const I18N_VER = '20261201h';
+const I18N_VER = '20261201i';
 const HANGUL_RE = /[가-힣]/;
 
 // 처음 들어오면 브라우저 언어로 (한국어 · 중국어 · 일본어가 아니면 영어), 고른 뒤에는 저장된 값

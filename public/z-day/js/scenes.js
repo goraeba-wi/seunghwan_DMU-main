@@ -69,7 +69,16 @@ function renderStart() {
     });
     document.getElementById('confirmYes').addEventListener('click', startNew);
   } else {
-    document.getElementById('startBtn').addEventListener('click', startNew);
+    document.getElementById('startBtn').addEventListener('click', () => {
+      if (!hasSeenEnding()) { startNew(); return; }
+      // 엔딩을 본 적 있음: 그 자리에서 [짐 싸기부터] / [처음부터] (js/quickstart.js)
+      const b = document.getElementById('startBtn');
+      const d5 = document.getElementById('day5Btn');
+      if (d5) d5.hidden = true;
+      b.insertAdjacentHTML('afterend', introForkHtml());
+      b.remove();
+      bindIntroFork(() => { clearSave(); renderEarphone(true); });
+    });
     if (day5) {
       document.getElementById('day5Btn').addEventListener('click', () => {
         Sound.unlock();
@@ -110,7 +119,8 @@ function startNewGame() {
  *  메인의 [생존 시작](/z-day?start=1) · 타이틀의 [생존 시작] 다음. 검은 화면, 아무 곳이나 탭 → 콜드 오픈
  *  저장된 판이 있으면 탭 대신 [이어하기] / [새로 시작]
  */
-function renderEarphone() {
+// noFork: [처음부터] 를 고르고 온 경우 (갈래를 다시 묻지 않음)
+function renderEarphone(noFork = false) {
   state = null;
   hideHud();
   setMood(null);
@@ -131,6 +141,7 @@ function renderEarphone() {
             <button type="button" class="start-new" id="confirmNo">취소</button>
           </div>
         </div>`
+    : !noFork && hasSeenEnding() ? introForkHtml() // 메인의 [생존 시작] 으로 바로 온 경우에도 갈래
     : `<button type="button" class="ear-tap" id="earTap"><span>화면을 탭하면 시작합니다</span></button>`}
     </div>
   `, 'ear-screen');
@@ -151,6 +162,7 @@ function renderEarphone() {
     });
     document.getElementById('confirmYes').addEventListener('click', startNewGame, { once: true });
   } else {
+    if (!document.getElementById('earTap')) { bindIntroFork(startNewGame); warmFirstScenes(0); return; }
     const tap = document.getElementById('earTap');
     tap.focus({ preventScroll: true });
     tap.addEventListener('click', startNewGame, { once: true });
