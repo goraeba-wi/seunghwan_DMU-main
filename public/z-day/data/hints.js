@@ -298,3 +298,14 @@ const ECHO_LINES = {
     if (d) d.choices.forEach((c) => { if (m[c.text]) c.hint = m[c.text]; });
   });
 })();
+
+// 상황 꾸러미의 엔딩 일지 회수 줄 (data/situations.js). openedValve 는 남아서 지킨다가 아닐 때만 · 낯선 사람 줄은 민재 기침 줄과 겹치면 하나만 (js/days.js)
+Object.assign(ECHO_LINES, {
+  helpedBaby: '1504호 아기 엄마가 준 건전지로 끝까지 손전등을 켰다.',
+  ignoredElevator: '가끔 엘리베이터 버튼을 누르는 꿈을 꾼다.',
+  openedValve: '그날 우리 동 사람들이 하루 더 씻었다.',
+  gaveFever: '구급상자는 없었지만, 그날 밤을 후회하지 않는다.',
+  letterMom: '그 편지는 결국 부치지 않았다. 직접 말했다.',
+  strangerDoctor: '의심은 늘 문 앞에서 시작됐다.',
+  strangerRefused: '의심은 늘 문 앞에서 시작됐다.',
+});

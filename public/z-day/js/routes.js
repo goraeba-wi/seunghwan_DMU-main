@@ -50,9 +50,14 @@ function renderRaid(step) {
     || (step.i === 0 && state.flags.includes('stairBlock'))
     || (step.i === 1 && state.flags.includes('helped1401'));
   const harder2 = step.i === 1 && state.flags.includes('refused1401');
-  const def = { ...base, harder: easier ? 0.85 : harder2 ? 1.15 : 1 };
+  const valve = step.i === 0 && state.flags.includes('openedValve'); // 상황 꾸러미: 물탱크 밸브를 연 날의 이웃이 한 명 더 함께 버팀 (첫 습격)
+  const thief = thiefHelps(); // 상황 꾸러미: 봐준 청년이 문을 붙잡음 (한 번)
+  if (thief) state.thiefLine = false;
+  const def = { ...base, harder: (easier ? 0.85 : harder2 ? 1.15 : 1) * (valve ? 0.9 : 1) * (thief ? THIEF_EASE : 1) };
   runMinigame(host, def).then((ok) => {
     const lines = [];
+    if (valve) lines.push('물이 나오던 날 고맙다던 9층 아저씨가 함께 문을 밀었다.');
+    if (thief) lines.push(THIEF_LINE);
     if (ok) {
       lines.push(r.success);
       if (partyWith('harin')) lines.push(RAID_LINES.harin[step.i]);

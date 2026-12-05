@@ -290,7 +290,7 @@ async function playOne(seed) {
   st = st || { flags: [], died: true, deathCause: 'error' };
   if (errors.length && process.env.SHOW_ERR) console.error(errors[0]);
   const r = {
-    seed, finished, errors, where, guard: lastGuard, screens: st.screens || 0, taps, chars, mgs, by,
+    seed, finished, errors, where, guard: lastGuard, screens: st.screens || 0, taps, chars, mgs, by, sits: st.sitUsed || [],
     died: st.died, cause: st.deathCause, day: st.day,
     zero: !!st.supplyHitZero, panics: st.panics || 0,
     late: st.flags.includes('lateStart'), minMind,
@@ -397,6 +397,7 @@ async function calibrate(per) {
     late: `${pct(late.filter((r) => !r.died).length, late.length)} (${late.length}판) / 바로 출발 ${pct(now.filter((r) => !r.died).length, now.length)} (${now.length}판)`,
     endings: Object.entries(runs.reduce((m, r) => { m[r.ending] = (m[r.ending] || 0) + 1; return m; }, {}))
       .sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${pct(v, N)}`).join(', '),
+    situations: (() => { const m = {}; try { const ids = runs[0] ? null : null; } catch (e) {} runs.forEach((r) => r.sits.forEach((id) => { m[id] = (m[id] || 0) + 1; })); return Object.entries(m).sort((a, b) => a[0].localeCompare(b[0])).map(([k, v]) => `${k} ${v}`).join(', ') + ` (${Object.keys(m).length}종 · 판당 ${(runs.reduce((n, r) => n + r.sits.length, 0) / N).toFixed(1)}개)`; })(),
     starveOfDeaths: pct(causes.starvation || 0, dead.length),
     screensAvg: (runs.reduce((n, r) => n + r.screens, 0) / N).toFixed(0),
     // 끝까지 간 판(살아서 결말)의 누른 화면 수 · 글자 수 · 어림 시간

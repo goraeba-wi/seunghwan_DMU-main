@@ -154,9 +154,11 @@ function renderGymDoor() {
     b.addEventListener('click', next);
     revealButton(b);
   };
+  const thief = thiefHelps(); // 상황 꾸러미: 봐준 청년이 문을 붙잡고 있음
   const outcome = (ok) => {
+    if (thief) state.thiefLine = false;
     if (ok) {
-      done(true, GYM_DOOR.success);
+      done(true, thief ? `${GYM_DOOR.success} ${THIEF_LINE}` : GYM_DOOR.success);
       return;
     }
     applyEffects(GYM_DOOR.fail.effects);
@@ -176,6 +178,7 @@ function renderGymDoor() {
     bg: 'gym',
     intro: '체육관 문까지 달려라',
     goal: noon ? RUN_GAME.goal * noon.goalScale : undefined,
+    harder: thief ? THIEF_EASE : 1,
     fallback: noon ? { ...GYM_DOOR.check, target: noon.target } : GYM_DOOR.check,
   }).then(outcome);
 }

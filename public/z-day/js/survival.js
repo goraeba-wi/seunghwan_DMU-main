@@ -41,6 +41,12 @@ function passDay(opts = {}) {
     }
     partyDay(); // 동료: 식량 추가 감소 · 하린이 🧠 · 고양이 외출 (js/explore.js)
     // 중상: 하루마다 덧나고, 며칠 지나면 아묾
+    if (state.status.includes('wounded') && state.flags.includes('strangerDoctor') && !state.doctorUsed) { // 상황 꾸러미: 그 의사가 중상을 한 번 치료
+      state.doctorUsed = true;
+      removeFrom(state.status, 'wounded');
+      cardLog('그 의사가 상처를 꿰매 주었다.');
+      if (typeof toast === 'function') toast('그 의사가 상처를 봐 주었다. 중상이 나았다.');
+    }
     if (state.status.includes('wounded')) {
       changeBar('health', WOUND.bleed);
       if (state.day - (state.woundDay || 0) >= WOUND.days) removeFrom(state.status, 'wounded');
@@ -238,7 +244,7 @@ function renderCard(step, forced) { // forced: 밤 사건 카드 (js/explore.js)
   setNeedBest(choices);
   showScene(`
     <div class="day-card">
-      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>${forced ? `${ico('moon')}밤` : stripEmoji(d.label)}</span>${passed ? `<b>${passed}${barDeltaText(state.dayDelta) ? ` · ${barDeltaText(state.dayDelta)}` : ''}</b>` : ''}</p>
+      <p class="day-card-head"><span>${dateLabel(state.day)}</span><span>${forced ? (forced.period ? `${ico('sun')}낮` : `${ico('moon')}밤`) : stripEmoji(d.label)}</span>${passed ? `<b>${passed}${barDeltaText(state.dayDelta) ? ` · ${barDeltaText(state.dayDelta)}` : ''}</b>` : ''}</p>
       <h2 class="q-text">${storyLines(cardText).map((l) => `<span class="q-line">${l}</span>`).join('')}</h2>
     </div>
     ${cardWarnHtml(card, choices) || partySayHtml(sceneContext({ mood: d.mood }, choices))}
@@ -260,6 +266,7 @@ function renderCard(step, forced) { // forced: 밤 사건 카드 (js/explore.js)
     </div>
   `, 'daycard', { photo: card.image || d.image, cap: 0.42 });
   // 카드마다 장면에 맞는 사진 (card.image), 없으면 덱 사진
+  document.body.classList.toggle('photo-dim', !!card.photoDim); // 상황 꾸러미: 어둡게 쓰는 사진
   if (card.image) setScenePhoto(card.image, card.imageFocus);
   else setScenePhoto(d.image, d.imageFocus);
   $app.querySelectorAll('.choice:not(.locked)').forEach((btn) => {
@@ -271,6 +278,7 @@ function renderCard(step, forced) { // forced: 밤 사건 카드 (js/explore.js)
 function onCardChoose(choice, btn, forced) {
   if (state.locked || (state.panicking && !forced)) return;
   state.locked = true;
+  if (typeof choice.pick === 'function') choice = { ...choice, ...choice.pick() }; // 상황 꾸러미: 누른 순간 결과를 정함
   updateJournalBtn();
   btn.classList.add('picked');
   $app.querySelectorAll('.choice').forEach((b) => {
@@ -279,6 +287,8 @@ function onCardChoose(choice, btn, forced) {
   });
   applyEffects(choice.effects);
   gainItems(choice.addItem);
+  if (choice.removeItem) { removeFrom(state.items, choice.removeItem); renderHudInv(); }
+  if (choice.carRide) state.carRide = true;
   addTo(state.flags, choice.setsFlag);
   addRel(choice.rel);
   if (choice.recall) addMemory(choice.recall, choice.rel ? 5 : 4);
@@ -296,7 +306,8 @@ function onCardChoose(choice, btn, forced) {
   if (choice.game) { // 밤 습격: 고르자마자 미니게임 (고양이 · 콩이가 먼저 깨워 주면 조금 쉬움)
     applyEffects(choice.effects);
     const fort = fortToday('barricade') ? 0.75 : fortToday() ? 0.9 : state.curCard && state.curCard.raid ? 1.15 : 1; // 낮에 보강했으면 쉬움, 안 했으면 습격이 어려움
-    playCardGame({ ...choice.game, harder: (choice.game.harder || 1) * (petWakes() ? 0.8 : 1) * fort }, finish);
+    const thief = state.curCard && state.curCard.raid && thiefHelps() ? THIEF_EASE : 1; // 상황 꾸러미: 봐준 청년이 문을 붙잡음 (한 번)
+    playCardGame({ ...choice.game, harder: (choice.game.harder || 1) * (petWakes() ? 0.8 : 1) * fort * thief }, finish);
     return;
   }
   if (!choice.roll) {
@@ -307,7 +318,8 @@ function onCardChoose(choice, btn, forced) {
   // 판정: "💪 체력 판정…" → 성공 / 실패 → 결과 글
   const roll = choice.roll;
   const ok = rollCheck(roll);
-  const outcome = ok ? roll.success : roll.fail;
+  let outcome = ok ? roll.success : roll.fail;
+  if (typeof outcome.pick === 'function') outcome = { ...outcome, ...outcome.pick() };
   judgeBelowChoices(roll.stat, ok).then(() => {
     // 판정 실패로 위험을 만나면 미니게임으로 겪음 (⚙️ 시간 제한 끄기면 판정 결과 그대로)
     if (!ok && outcome.game && !settings.noTimer) {
@@ -316,7 +328,13 @@ function onCardChoose(choice, btn, forced) {
     }
     applyEffects(outcome.effects);
     gainItems(outcome.addItem);
-    const text = finish(outcome);
+    addTo(state.flags, outcome.setsFlag); // 상황 꾸러미: 결과의 플래그 · 관계 · 그날 밤 습격 · 차로 하루 벌기
+    addRel(outcome.rel);
+    if (outcome.raid) state.raidTonight = true;
+    if (outcome.carRide) state.carRide = true;
+    let text = finish(outcome);
+    if (outcome.danger) text = dangerFail(outcome.danger) ? `${text} 💀 ${outcome.danger.text || deathFinalText(outcome.danger.cause)}` : `${text} ${WOUND.text}`; // 실패하면 중상, 이미 중상이면 사망
+    renderHudInv();
     if (!document.getElementById('choices')) return;
     showCardResult(text, ok);
   });
@@ -347,6 +365,7 @@ function playCardGame(game, finish) {
     // 위험한 순간의 실패: 처음엔 중상, 이미 중상이면 사망 (game.danger 가 없으면 미니게임 종류로 사인)
     const raid = state.curCard && state.curCard.raid;
     if (won && raid && fortToday('barricade')) text = `${FORT_LINES.held} ${text}`;
+    if (raid && state.thiefLine) { text = `${text} ${THIEF_LINE}`; state.thiefLine = false; }
     if (!won && raid && fortToday('trap')) text = `${text} ${FORT_LINES.trap}`; // 깡통 함정: 먼저 깨서 중상은 피함
     else if (!won) {
       const d = game.danger || { cause: GAME_DANGER[game.type] || 'chase' };
@@ -363,7 +382,17 @@ function showCardResult(text, ok) {
   document.getElementById('choices').parentNode.insertAdjacentHTML('beforeend',
     `<div class="actions"><button class="btn" id="cardNext">${TEXT.next}</button></div>`);
   const b = document.getElementById('cardNext');
-  b.addEventListener('click', () => (state.died ? renderDeath() : state.inDay ? dayEnd(state.inDay, state.curCard) : next()));
+  b.addEventListener('click', () => {
+    if (state.died) { renderDeath(); return; }
+    if (state.inDay && state.raidTonight) { // 상황 꾸러미: 소리가 새어 그날 밤 습격형 밤 사건
+      state.raidTonight = false;
+      const id = SIT_RAID[situationPeriod(state.inDay)] || 'raidDoor';
+      state.locked = false;
+      renderCard(state.inDay, CARDS.find((c) => c.id === id));
+      return;
+    }
+    if (state.inDay) dayEnd(state.inDay, state.curCard); else next();
+  });
   b.focus({ preventScroll: true });
   revealButton(b);
 }
@@ -452,4 +481,15 @@ function renderEvent() {
   document.getElementById('eventNext').addEventListener('click', next);
   revealButton(document.getElementById('eventNext'));
   gainItems(ev.addItem);
+}
+
+/* ---------- 상황 꾸러미의 "나중에" (data/situations.js) ---------- */
+const THIEF_EASE = 0.85;
+const THIEF_LINE = '그 청년이 문을 붙잡고 있었다.';
+// 봐준 청년(sparedThief)이 다음 습격 · 체육관 문 달리기를 한 번 쉽게 해 줌
+function thiefHelps() {
+  if (!state.flags.includes('sparedThief') || state.thiefUsed) return false;
+  state.thiefUsed = true;
+  state.thiefLine = true;
+  return true;
 }

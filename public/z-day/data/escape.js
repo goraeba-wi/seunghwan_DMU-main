@@ -154,3 +154,6 @@ const NIGHT_WATCH = {
 // ⑦ 첫 줄: 야간 경계에서 민재가 무리했으면 바뀜
 COUGH_SCENE.text[0] = { when: { not: { flags: ['minjaeWorse'] } }, text: COUGH_SCENE.text[0] };
 COUGH_SCENE.text.splice(1, 0, { when: { flags: ['minjaeWorse'] }, text: '어젯밤 이후로 민재의 기침이 더 심해졌다. 열은 없어 보인다.' });
+
+// 상황 꾸러미 (마지막 충전): 하린이에게 게임을 가르쳐 줬으면 무리 합류 장면에 한 줄
+STORE_SCENE.text.push({ when: { flags: ['harinGamer', 'withHarin'] }, text: '게임기는 하린이가 들고 있었다. 무리의 아이들이 하린이 주위로 모였다.' });

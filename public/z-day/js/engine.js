@@ -355,6 +355,7 @@ const OWNED_KEYS = ['items', 'flags', 'status'];
 function meets(cond) {
   if (!cond) return true;
   if (cond.minDay != null && state.day < cond.minDay) return false;
+  if (cond.any && !cond.any.some((c) => meets(c))) return false; // 여럿 중 하나만 맞아도 (상황 꾸러미)
   if (Object.entries(cond.below || {}).some(([k, v]) => val(k) >= v)) return false;
   if (Object.entries(cond.atLeast || {}).some(([k, v]) => val(k) < v)) return false;
   const not = cond.not || {};

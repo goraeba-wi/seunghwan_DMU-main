@@ -210,7 +210,7 @@ function riskyChoice(c, loc) {
   if (c.game || c.gamble || (c.minigame && c.death)) return true;
   if (c.minigame && c.minigame.fail && (c.minigame.fail.death || c.minigame.fail.danger)) return true;
   const f = c.roll && c.roll.fail;
-  if (f && (f.game || f.death)) return true;
+  if (f && (f.game || f.death || f.danger)) return true;
   return !!(loc && loc.risk >= 2 && c.roll && LOCATION_DANGER[loc.id]);
 }
 function riskyMark(c, loc) {

@@ -145,10 +145,12 @@ function skipDays(to) {
   const h0 = state.bars.health;
   const extra = [];
   let hungry = 0;
+  const ride = state.carRide && n > 0; // 상황 꾸러미: 차로 하루를 벌었으면 그 하루는 먹지 않고 지나감
+  if (ride) { state.carRide = false; extra.push('차로 달린 덕에 하루를 벌었다.'); }
   for (let i = 0; i < n; i += 1) {
     const hb = state.bars.health;
     passDay({ autoEat: false });
-    if (!skipEat()) hungry += 1;
+    if (!(ride && i === 0) && !skipEat()) hungry += 1;
     const h = hungerScene();
     if (h) extra.push(h.log);
     const floor = Math.min(hb, MEALS.skipFloor);
@@ -200,6 +202,12 @@ function renderDay(step) {
   if (state.day < step.day) { passDay({ autoEat: false }); startDay(); }
   if (!state.dayLog) startDay();
   if (state.bars.health <= 0) { die(healthDeathCause()); renderDeath(); return; }
+  if (step.deck === 'road' && state.flags.includes('savedCourier') && !state.courierSeen) { // 상황 꾸러미: 엘리베이터의 배달 기사
+    state.courierSeen = true;
+    changeBar('supply', MEAL);
+    state.mornNote = `${state.mornNote ? `${state.mornNote}<br>` : ''}길가에서 오토바이 한 대가 멈췄다. 그 배달 기사였다. 손을 흔들고, 물 한 병을 던져 주고 갔다.`;
+    cardLog('엘리베이터에서 꺼내 준 배달 기사를 길에서 다시 만났다.');
+  }
   if (state.mornDay !== state.day) {
     showOnce('morning', '밥그릇 하나가 하루치. 동료가 늘면 그만큼 더 먹는다.'); // 첫 아침 식사
     // 누구를 먹일지 고를 사람 동료가 있고, 먹을 것도 있을 때만 아침 화면. 아니면 자동으로 먹고 낮 화면 맨 위에 한 줄
@@ -324,6 +332,8 @@ function renderDayMenu(step) {
   state.inDay = step;
   state.time = '낮';
   state.locked = false;
+  const sit = pickSituation(step); // 상황 꾸러미: 이틀에 한 번 정도 "낮 할 일" 자리에 (data/situations.js)
+  if (sit) { renderCard(step, sit); return; }
   setHud(3);
   const d = deckInfo(step.deck);
   setMood(d.mood);
@@ -604,7 +614,9 @@ function talkEchoLines() {
   // 회수 줄(작은 선택 ECHO_LINES · 대화 · "살아 있어" 문자)은 한 결말에 모두 합쳐 CALLBACK_MAX 줄까지
   //  "살아 있어" 문자는 에필로그(그 후…)에서 회수되므로 한 자리를 차지. 대화 한 줄을 먼저, 남는 자리에 최근 작은 선택
   relationJournalLines = function relationJournalLinesWithTalks() {
-    const base = rel();
+    let base = rel();
+    if (state.flags.includes('destStay')) base = base.filter((l) => l !== ECHO_LINES.openedValve); // 남아서 지킨다: 물탱크는 습격에서 돌아옴
+    if (base.some((l) => /민재의 기침/.test(l))) base = base.filter((l) => l !== ECHO_LINES.strangerDoctor); // "의심" 줄은 민재 기침 줄과 겹치면 하나만
     const echoSet = new Set(Object.values(ECHO_LINES));
     const cap = Math.max(0, CALLBACK_MAX - (state.flags.includes('sentAlive') ? 1 : 0));
     const talk = talkEchoLines().slice(-1);
@@ -623,3 +635,33 @@ function talkEchoLines() {
     return out;
   };
 })();
+
+/* ---------- 상황 꾸러미 (data/situations.js) ---------- */
+
+// 이 날의 시기: 아파트(D+5 까지) · 길 위 · 거처(체육관 무리 · 남아서 지킨다)
+function situationPeriod(step) {
+  const deck = step && step.deck;
+  if (deck === 'home') return state.day <= 5 ? 'home' : null;
+  if (deck === 'road') return 'road';
+  if (deck === 'shelter' || deck === 'stay') return 'shelter';
+  return null;
+}
+// 오늘 낮에 나올 상황 (없으면 null). 한 판에 같은 상황은 한 번 · 할 일 있는 날이 이어지면 하루는 쉼 · 먹을 것이 모자란 날은 나오지 않음
+function pickSituation(step) {
+  if (state.sitDay === state.day) return state.sitToday || null;
+  state.sitDay = state.day;
+  state.sitToday = null;
+  const period = situationPeriod(step);
+  if (!period || typeof SITUATIONS === 'undefined') return null;
+  if (meals() < eaters()) return null; // 오늘 먹을 것도 모자란 날: 탐색 · 먹을 것 찾기를 남김
+  if (state.sitLast != null && state.day - state.sitLast <= 1 && period !== 'home') return null; // 이틀에 한 번 정도
+  const used = state.sitUsed || [];
+  const pool = SITUATIONS.filter((x) => x.period === period && !used.includes(x.id) && meets(x.when) && (x.maxDay == null || state.day <= x.maxDay));
+  if (!pool.length || rand() > SIT_CHANCE[period]) return null;
+  const pickd = resolve(pool[Math.floor(rand() * pool.length)]);
+  state.sitUsed = [...used, pickd.id];
+  state.sitLast = state.day;
+  state.sitToday = pickd;
+  if (state.dayLog) state.dayLog.day = pickd.log || '';
+  return pickd;
+}

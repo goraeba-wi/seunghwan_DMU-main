@@ -186,7 +186,9 @@ function epilogueLines() {
   if (has('ignoredKid') && !has('helpedKid')) side.push('그 문 너머의 아이가 어떻게 되었는지, 끝내 알지 못했다.');
   else if (has('joinedGroup') && ENDINGS[id].dest === 'gym') side.push('강 사장은 체육관에 매점을 열었다. 외상은 안 된다고 했다.');
   else if (has('reporter')) side.push('1402호 아주머니는 끝까지 나를 용서하지 않았다.');
-  return [...main, ...side.slice(0, 1)].slice(0, EPILOGUE_MAX);
+  // 상황 꾸러미의 에필로그 한 줄 (data/situations.js)
+  const sit = typeof SIT_EPILOGUE === 'undefined' ? [] : SIT_EPILOGUE.filter((x) => has(x.flag) && (!x.when || x.when())).map((x) => x.text);
+  return [...main, ...side.slice(0, 1), ...sit.slice(0, 1)].slice(0, EPILOGUE_MAX);
 }
 
 // 엄마의 소식 (한강 결말은 엄마 이야기 자체라 "살아 있어" 문자만)
@@ -444,7 +446,8 @@ const MOM_ENDING = {
     { when: { flags: ['sentAlive'] }, text: '배터리가 꺼지기 직전 보낸 "살아 있어"는 엄마에게 닿았다.' },
     '이 일지는 11월 30일, 구조대에게 발견되었다.',
     { when: () => relOf('harin') >= 2, text: '일지를 주운 건 하린이였다. 하린이는 마지막 장까지 다 읽었다.' },
-    '한 달 뒤, 일지는 부산의 한 주소로 전해졌다.',
+    { when: { not: { flags: ['letterMom'] } }, text: '한 달 뒤, 일지는 부산의 한 주소로 전해졌다.' },
+    { when: { flags: ['letterMom'] }, text: '주머니 속 편지는 한 달 뒤 부산의 한 주소로 전해졌다.' },
     { when: { flags: ['repliedMom'] }, text: '마지막 장 사이에 \'주말에 갈게\'라는 메시지를 캡처한 사진이 끼워져 있었다.' },
   ],
 };
