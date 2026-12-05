@@ -139,18 +139,16 @@ async function makeResultCard(r) {
   // 결과 배지
   ctx.font = `bold 40px ${CARD_FONT.sans}`;
   ctx.fillStyle = CARD.tone[e.result];
-  ctx.fillText(resultBadge(r.endingId), mid, y);
+  ctx.fillText(stripEmojiAll(resultBadge(r.endingId)), mid, y); // 배지의 이모지는 빼고 글자만
   y += 160;
   // 엔딩 이모지 · 이름 · 희귀도
-  ctx.font = `130px ${CARD_FONT.sans}`;
   ctx.fillStyle = CARD.ink;
-  ctx.fillText(e.emoji, mid, y);
+  drawIconCanvas(ctx, e.emoji, mid, y - 44, 120, CARD.ink); // 엔딩 아이콘: 화면과 같은 선 아이콘
   y += 120;
   ctx.font = `84px ${CARD_FONT.title}`;
   ctx.fillText(e.name, mid, y);
   y += 66;
-  ctx.font = `38px ${CARD_FONT.sans}`;
-  ctx.fillText(starText(e.stars), mid, y);
+  for (let i = 0; i < e.stars; i += 1) drawIconCanvas(ctx, 'star', mid + (i - (e.stars - 1) / 2) * 44, y - 13, 36, '#d4a24c', true); // 별점: 채운 별은 호박색
   // 생존자 칭호 (손글씨)
   if (r.title) {
     y += 66;
@@ -190,7 +188,7 @@ async function makeResultCard(r) {
     ctx.fillText(`사인: ${e.name}`, mid, y);
   }
   // 운명을 바꾼 순간 1개 (손글씨). 앞의 이모지 · 날짜는 뺌
-  const moment = (r.moment || '').replace(/^(\p{Extended_Pictographic}️?\s*)+/u, '').replace(/^\d+월 \d+일 · /, '');
+  const moment = stripEmojiAll(r.moment || '').replace(/^(\p{Extended_Pictographic}️?\s*)+/u, '').replace(/^\d+월 \d+일 · /, '');
   if (moment) {
     y += 80;
     ctx.font = `bold 28px ${CARD_FONT.sans}`;
@@ -203,7 +201,7 @@ async function makeResultCard(r) {
   // 엔딩 도감
   ctx.font = `bold 32px ${CARD_FONT.sans}`;
   ctx.fillStyle = CARD.ink;
-  ctx.fillText(`📖 엔딩 도감 ${r.found}/${ENDING_ORDER.length}`, mid, cy + ch - 56);
+  { const t = `엔딩 도감 ${r.found}/${ENDING_ORDER.length}`; const tw = ctx.measureText(t).width; drawIconCanvas(ctx, 'journal', mid - tw / 2 - 26, cy + ch - 67, 34, CARD.ink); ctx.fillText(t, mid + 20, cy + ch - 56); }
   // 도장
   ctx.save();
   ctx.translate(cx + cw - 150, cy + 150);

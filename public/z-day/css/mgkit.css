@@ -365,3 +365,13 @@ html body .mgk-btn.mg-btn:active:not(:disabled) { border-color: var(--mgk-amber)
 /* 모든 MG KIT 미니게임: 결과 글씨는 호박색 · 검붉은색 (초록 빛 없음) */
 .mg:has(.mgk-stage) .run-verdict.ok { color: var(--mgk-amber) !important; text-shadow: 0 0 16px rgba(212, 162, 76, 0.4) !important; }
 .mg:has(.mgk-stage) .run-verdict.fail { color: #b5524a !important; text-shadow: 0 0 16px rgba(122, 34, 34, 0.5) !important; }
+
+/* ---------- 이모지 대신 선 아이콘 (js/icons.js iconizeEmoji) ---------- */
+.ico.emo { vertical-align: -0.22em; flex: none; }
+.ico.tone-amber { color: var(--mgk-amber); }
+.ico.tone-danger { color: #b5524a; }
+.ico.tone-dim { opacity: 0.45; }
+.event-icon .ico.emo:not(.tone-danger) { color: var(--ink-2, #c9c4bc); }
+.res-emoji .ico, .event-icon .ico, .pack-emoji .ico, .howto-pic .ico, .gamble-icon .ico { display: inline-block; }
+.start-zombie .ico { width: 1em; height: 1em; color: #8b8f96; }
+.res-stars .ico, .dex-stars .ico { width: 1em; height: 1em; }
