@@ -308,7 +308,7 @@ const LOCATIONS = [
     harinGap: { effects: { supply: 8 }, result: '하린이가 셔터 밑으로 기어 들어가 컵라면 두 개를 안고 나왔다. "저 아저씨, 이쪽으로 못 와요."' },
   },
   {
-    id: 'clinic', period: 'road', name: '동네 의원', emoji: '⚕️', risk: 2, loot: ['💊'], image: 'corridor',
+    id: 'clinic', period: 'road', name: '동네 의원', emoji: '⚕️', risk: 2, loot: ['💊'], image: 'place-clinic',
     text: ['셔터가 내려진 동네 의원. 자물쇠는 녹슬었다.', '대기실 유리 너머, 환자복을 입은 좀비 둘이 의자 사이를 맴돈다.'],
     choices: [
       { text: '포기한다', result: '유리문에 \'잠시 외출 중\'이라는 쪽지가 붙어 있었다. 의사는 돌아오지 않을 것이다.' },
@@ -332,7 +332,7 @@ const LOCATIONS = [
     harinGap: { addItem: 'firstAid', result: '하린이가 환기창으로 들어가 반창고 상자와 연고를 들고 나왔다. "엄마가 이거 쓰는 거 봤어요."' },
   },
   {
-    id: 'school', period: 'road', name: '초등학교 급식실', emoji: '🍱', risk: 3, loot: ['🥫', '🥫'], image: 'gym',
+    id: 'school', period: 'road', name: '초등학교 급식실', emoji: '🍱', risk: 3, loot: ['🥫', '🥫'], image: 'place-school',
     text: [
       '운동장 그네가 혼자 흔들린다. 급식실 창문 너머로 대용량 냉동고가 보인다.',
       '복도에는 하얀 위생모와 앞치마 차림의 좀비들이 서로 어깨를 부딪치며 발을 끈다. 열 명은 넘는다.',
@@ -382,7 +382,7 @@ const LOCATIONS = [
     },
   },
   {
-    id: 'gas', period: 'road', name: '주유소', emoji: '⛽', risk: 2, loot: ['🔦', '🔋'], image: 'escape',
+    id: 'gas', period: 'road', name: '주유소', emoji: '⛽', risk: 2, loot: ['🔦', '🔋'], image: 'place-gas',
     text: ['주유소 매장 문이 열려 있다. 계산대 뒤 선반에 손전등과 건전지가 걸려 있다.', '세워진 차의 경보가 갑자기 울린다. 주유기 사이에서 형광 조끼를 입은 주유원 좀비들이 일제히 고개를 든다.'],
     choices: [
       { text: '반대쪽으로 뛴다', effects: { health: -8 }, result: '경보를 등지고 숨이 넘어가도록 뛰었다. 연석에 걸려 무릎이 까졌다. 경보가 멎은 뒤에도 귀가 웅웅 울렸다.' },
@@ -410,7 +410,7 @@ const LOCATIONS = [
     harinGap: { addItem: 'powerbank', result: '하린이가 세차장 부스 틈으로 들어가 보조배터리를 들고 나왔다. 화면에 불이 들어왔다.' },
   },
   {
-    id: 'laundry', period: 'road', name: '세탁소', emoji: '👔', risk: 1, loot: ['❤️', '🧠'], image: 'store', // 셔터 내린 가게 (문 사진은 우리 집 현관)
+    id: 'laundry', period: 'road', name: '세탁소', emoji: '👔', risk: 1, loot: ['❤️', '🧠'], image: 'place-laundry', // 셔터 내린 가게 (문 사진은 우리 집 현관)
     text: ['셔터를 내린 세탁소. 옷걸이마다 비닐 커버를 씌운 옷들이 흔들린다.', '주인을 기다리는 옷들 사이는 이상할 만큼 조용하다.'],
     choices: [
       { text: '두꺼운 옷만 챙긴다', effects: { health: 3, mind: 2 }, result: '패딩 하나를 골라 입었다. 주머니에서 세탁 영수증이 나왔다. 찾으러 올 사람은 없을 것이다.' },
@@ -687,7 +687,7 @@ LOCATIONS.push({
 LOCATIONS.push(
   // ---------- 위험한 생존자 (강 사장 무리와 다른 사람들) ----------
   {
-    id: 'terminal', period: 'road', name: '고속버스 터미널', emoji: '🚌', risk: 2, loot: ['🥫', '🔧'], image: 'bus',
+    id: 'terminal', period: 'road', name: '고속버스 터미널', emoji: '🚌', risk: 2, loot: ['🥫', '🔧'], image: 'place-terminal',
     text: ['멈춘 고속버스 사이, 대합실에 불이 켜져 있다.', '쇠파이프를 든 남자 셋이 남의 짐을 뒤지다 고개를 든다. "가방 내려놓고 가."'],
     choices: [
       { text: '🥫 식량을 나눠 준다', effects: { supply: -8, mind: -5 }, result: '통조림을 바닥에 내려놓았다. 남자들은 웃지도 않고 길을 비켜 줬다. 걷는 내내 등이 따가웠다.' },

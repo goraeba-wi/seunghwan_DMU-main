@@ -32,4 +32,19 @@ const SCENE_IMAGES = {
   checkpoint: { file: 'day10-checkpoint.webp', alt: '길을 막아선 군 검문소' }, // 아직 쓰는 장면 없음
   pier:    { file: 'day15-pier.webp',    alt: '한강 선착장' },          // 아직 쓰는 장면 없음
   heli:    { file: 'day20-heli.webp',   alt: '체육관 옥상에 내려앉는 헬기' },
+  // 큰길 탐색 장소 (data/explore.js 의 LOCATIONS image)
+  'place-gas':      { file: 'place-gas.webp',      alt: '불 꺼진 주유소의 주유기' },
+  'place-laundry':  { file: 'place-laundry.webp',  alt: '세탁기가 늘어선 빈 세탁소' },
+  'place-clinic':   { file: 'place-clinic.webp',   alt: '서랍이 열린 동네 의원 접수대' },
+  'place-school':   { file: 'place-school.webp',   alt: '불 꺼진 초등학교 복도' },
+  'place-terminal': { file: 'place-terminal.webp', alt: '의자가 뒤엉킨 고속버스 터미널 대합실' },
+  // 상황 꾸러미용 (장면 데이터에서 image: '파일 이름' 그대로 쓰면 됨)
+  'day2-elevator':    { file: 'day2-elevator.webp',    alt: '멈춘 엘리베이터 문틈으로 나온 손' },
+  'day2-rooftop-art': { file: 'day2-rooftop-art.webp', alt: '건너편 옥상 바닥에 그려진 흰 그림' },
+  'day3-ambulance':   { file: 'day3-ambulance.webp',   alt: '창밖 주차장에 멈춘 구급차' },
+  'day6-family':      { file: 'day6-family.webp',      alt: '유모차를 밀며 큰길을 걷는 가족' },
+  'day7-convoy':      { file: 'day7-convoy.webp',      alt: '비 내리는 큰길을 지나가는 군 트럭' },
+  'day8-icecream':    { file: 'day8-icecream.webp',    alt: '편의점의 빈 아이스크림 냉동고' },
+  'day14-gym-night':  { file: 'day14-gym-night.webp',  alt: '밤의 체육관에서 공을 던지는 아이들' },
+  'day15-stranger':   { file: 'day15-stranger.webp',   alt: '유리문 너머에 손을 댄 낯선 사람' },
 };
