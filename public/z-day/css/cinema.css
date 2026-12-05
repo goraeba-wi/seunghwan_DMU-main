@@ -586,3 +586,17 @@ html body .btn.brush-btn.continue-btn .cb { color: #f3e9de !important; }
 html body .btn.brush-btn.continue-btn { padding: 16px 40px !important; }
 html body .btn.brush-btn.continue-btn::before { inset: -14px -16px !important; }
 html body .btn.brush-btn.continue-btn .cont-meta { font-family: var(--font-body) !important; font-weight: 600 !important; letter-spacing: 0 !important; }
+/* 숨 고르기 (20261201c 이전 화면으로 되돌림): 초록 → 호박색, 남은 시간은 위쪽 얇은 줄 */
+.br-time { position: relative !important; height: 3px; margin: 0 0 12px; border-radius: 2px; }
+.br-stage { position: relative; display: grid; place-items: center; width: min(220px, 62vw); aspect-ratio: 1; margin: 4px auto 10px; border-radius: 50%; touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.br-ring { position: absolute; inset: 0; border: 2px dashed rgba(255, 255, 255, 0.22); border-radius: 50%; }
+.br-circle { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, rgba(212, 162, 76, 0.55), rgba(212, 162, 76, 0.15) 70%); box-shadow: 0 0 30px rgba(212, 162, 76, 0.35); transform: scale(0.5); transition: transform 0.1s linear; }
+.br-stage[data-breath="out"] .br-circle { background: radial-gradient(circle, rgba(140, 180, 255, 0.5), rgba(140, 180, 255, 0.12) 70%); box-shadow: 0 0 30px rgba(140, 180, 255, 0.3); }
+.br-stage.wrong .br-circle { background: radial-gradient(circle, rgba(255, 80, 90, 0.6), rgba(255, 80, 90, 0.15) 70%); box-shadow: 0 0 34px rgba(255, 60, 70, 0.5); }
+.br-stage.down .br-ring { border-style: solid; border-color: rgba(255, 255, 255, 0.6); }
+.br-cue { position: relative; color: #fff; font: 800 20px/1 var(--font-body); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7); pointer-events: none; }
+.br-meters { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; margin: 0 0 12px; color: var(--ink-2); font: 600 12.5px/1.2 var(--font-body); }
+.br-near i { background: linear-gradient(90deg, #6b6f7a, #c7a46a) !important; }
+.br-noise i { background: linear-gradient(90deg, #d4a24c, #e0574f) !important; }
+.mg-hold.down { background: rgba(212, 162, 76, 0.18) !important; border-color: #d4a24c !important; }
+.dm-breath { background: rgba(212, 162, 76, 0.5) !important; }

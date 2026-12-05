@@ -434,7 +434,7 @@ const LOCATIONS = [
     harinGap: { effects: { mind: 6 }, result: '하린이가 카운터 밑에서 주인이 키우던 금붕어 어항을 찾아냈다. 물을 갈아 주고 한참 들여다봤다.' },
   },
   {
-    id: 'laundromat', period: 'road', name: '빨래방', emoji: '🧺', risk: 1, loot: ['❤️', '🥫'], image: 'store', imageFocus: '50% 50%',
+    id: 'laundromat', period: 'road', name: '빨래방', emoji: '🧺', risk: 1, loot: ['❤️', '🥫'], image: 'place-laundry', imageFocus: '50% 50%',
     text: ['24시 빨래방 유리문에 김이 서려 있다. 건조기 하나가 아직 돌아간다.', '맨 끝 세탁기 앞 의자에 트레이닝복 차림의 좀비가 고개를 떨군 채 앉아 있다. 움직이지 않는다.'],
     choices: [
       { text: '건조기 옆에서 몸을 녹인다', effects: { health: 5 }, result: '따뜻한 건조기에 등을 기대고 젖은 양말을 말렸다. 끝 자리의 좀비는 고개를 들지 않았다.' },
@@ -790,7 +790,7 @@ const LOCATION_CARD = {
   rooftop:  { mood: '건너편 옥상 텐트에서 라디오 소리. 거기 사는 사람이 있다.', alt: 'plank' },
   guard:    { mood: '정문 옆 경비실. 근무 일지와 숙직 가방이 그대로 남아 있다.', alt: 'checkpoint' },
   playshed: { mood: '놀이터 구석 창고. 주민회 행사 짐이 쌓여 있다는데, 그 앞을 무언가 맴돈다.', alt: 'robbed' },
-  laundromat: { mood: '건조기가 아직 돌아가는 빨래방. 따뜻하고, 이상하게 조용하다.', alt: 'chat' },
+  laundromat: { mood: '건조기가 아직 돌아가는 빨래방. 따뜻하고, 이상하게 조용하다.', alt: 'store' },
   busstop:  { mood: '정류장 옆 매점. 멈춘 버스 창마다 손바닥이 붙어 있다.', alt: 'bus' },
   nurse:    { mood: '중학교 2층 보건실. 약장과 침대, 그리고 복도의 철컥 소리.', alt: 'hide' },
   garden:   { mood: '옥상 스티로폼 텃밭. 바람과 흙 냄새, 손 닿지 않는 팔 하나.', alt: 'plank' },

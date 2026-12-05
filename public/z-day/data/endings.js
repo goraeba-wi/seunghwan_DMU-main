@@ -28,7 +28,7 @@ const RUN_GAME = {
   // 피하며 달리기 (js/minigames.js run): 초당 거리 speed · 제한 시간 = seconds × dodgeTime · 장애물이 다가오는 시간 dodgeWindow(ms)
   //  능력치 50 기준. 능력치 1 차이마다 속도 speedStat · 다가오는 시간 windowStat · 간격 gapStat 만큼만 (차이 폭을 작게)
   speed: 16.5, speedStat: 0.001, dodgeTime: 1.18, dodgeWindow: 700, windowStat: 0.008,
-  gapBase: 900, gapRand: 700, gapStat: 0.003, firstGap: 700, cueShow: 0.45, // cueShow: 다가오는 동안 이 비율까지 화살표를 보여 줌
+  gapBase: 900, gapRand: 700, gapStat: 0.003, firstGap: 700, cueShow: 1.1, // cueShow: 다가오는 동안 이 비율까지 화살표를 보여 줌 (1 이상이면 장애물이 사라질 때까지, 화면 표시만)
   slowMs: 1500, slowMul: 0.5, // 틀리거나 늦으면 이만큼 느려짐
 };
 
