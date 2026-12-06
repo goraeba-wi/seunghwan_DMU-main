@@ -109,7 +109,7 @@ function mgkArrow(dir) {
 const MGK_KEYS = {
   ko: /←\s*→\s*↑|화살표|탭|연타|꾹 누르고|누르고 있(?:으면|기)|누르는 동안|누르면|눌러|당겨라|당기기|스와이프|손을 떼라|떼라/g,
   en: /←\s*→\s*↑|\b(?:tap|mash|hold(?:ing)?|press|let go|swipe|pull|arrows?)\b/gi,
-  zh: /←\s*→\s*↑|点击|点按|连点|按住|按下|箭头|滑|松手/g,
+  zh: /←\s*→\s*↑|按(?=箭头)|点击|点按|连点|按住|按下|箭头|滑|松手/g,
   ja: /←\s*→\s*↑|タップ|連打|押している間|押して|押すと|押せ|矢印|スワイプ|手を離せ|引け/g,
 };
 function mgkKeyHtml(s) {

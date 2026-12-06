@@ -313,8 +313,8 @@ const MINIGAME_TYPES = {
     photo: true,
     introFor(def) {
       return def.scene === 'stairs'
-        ? `${def.floors || 15}층까지 뛰어올라라. 장애물이 보이면 화살표 쪽으로 밀어라`
-        : `${runGoalName(def)} 달려라. 장애물이 보이면 화살표 쪽으로 밀어라`;
+        ? `${def.floors || 15}층까지 뛰어올라라. 장애물이 보이면 화살표 방향 쪽을 눌러라`
+        : `${runGoalName(def)} 달려라. 장애물이 보이면 화살표 방향 쪽을 눌러라`;
     },
     setup(body, def, ctx, api) {
       const R = RUN_GAME;
@@ -323,7 +323,10 @@ const MINIGAME_TYPES = {
       const goal = def.goal || R.goal;
       const ds = ctx.stat - 50;
       const speed = R.speed * (1 + ds * R.speedStat) * (def.penalty == null ? 1 : def.penalty) * (ctx.hard ? R.lowHealthMul : 1); // 초당 거리
-      const total = (def.seconds || R.seconds) * 1000 * R.dodgeTime;
+      // 제한 시간: 기본 시간과, 모두 피했을 때 도착하는 시간 × (1 + 여유) 중 긴 쪽 → 다 피하면 항상 성공.
+      //  여유(실수해도 되는 정도)는 짐이 무거울수록 줄어듦 (perfectSlack × 짐 배수, 최소 minSlack)
+      const slack = Math.max(R.minSlack, R.perfectSlack * (def.penalty == null ? 1 : def.penalty));
+      const total = Math.max((def.seconds || R.seconds) * 1000 * R.dodgeTime, (goal / speed) * 1000 * (1 + slack));
       const windowMs = (R.dodgeWindow * (1 + ds * R.windowStat)) / ctx.harder; // 장애물이 다가오는 시간 (이 안에 피해야 함)
       const nextGap = () => (R.gapBase + Math.random() * R.gapRand) * (1 - ds * R.gapStat); // 연출용 난수
       const meters = def.meters || 60;
@@ -1596,7 +1599,7 @@ const TUT_KEY = 'zday-mg-seen';
 const MG_GUIDE = {
   timing: { emoji: '⏱️', title: '타이밍', line: '초록일 때 탭!', goal: '움직이는 표시가 초록 구간에 왔을 때 탭!', how: '3번 모두 성공해야 통과 · PC는 스페이스바', demo: 'timing' },
   mash: { emoji: '👊', title: '연타', line: '빠르게 연타해 밀어라', goal: '정해진 시간 안에 빠르게 연타해 문을 끝까지 밀어 닫아라 (문이 아닌 곳에서는 끝까지 힘을 줘라)', how: '버튼을 빠르게 연타 · PC는 스페이스바', demo: 'mash' },
-  run: { emoji: '🏃', title: '피하며 달리기', line: '장애물이 오면 화살표 방향으로 밀어라', goal: '저절로 달린다. 의자 · 손 · 자전거가 나타나면 화살표 방향(← → ↑)으로 밀어 피하라', how: '틀리거나 늦으면 잠깐 느려진다 · 짐이 무거우면 느리다 · PC는 방향키, 배트는 B', demo: 'run' },
+  run: { emoji: '🏃', title: '피하며 달리기', line: '장애물이 오면 화살표 방향 쪽을 눌러라', goal: '저절로 달린다. 의자 · 손 · 자전거가 나타나면 화살표 방향(← → ↑) 쪽을 눌러 피하라', how: '틀리거나 늦으면 잠깐 느려진다 · 짐이 무거우면 느리다 · PC는 방향키, 배트는 B', demo: 'run' },
   hold: { emoji: '🤫', title: '숨 고르기', line: '원이 커질 때 누르고, 작아질 때 떼라', goal: '원이 커질 때 꾹 누르고(들이쉬기), 작아질 때 떼라(내쉬기). 박자를 놓치면 소음이 찬다', how: '발소리가 가까워질수록 박자가 빨라진다 · 소음이 가득 차면 들킨다 · PC는 스페이스바', demo: 'hold' },
   swipe: { emoji: '🪢', title: '줄 당기기', line: '초록 구간일 때 탭해서 당겨라', goal: '오르내리는 줄의 긴장이 초록 구간에 왔을 때 탭해서 당겨라. 3번 성공하면 끌어올린다', how: '초록 밖에서 당기면 줄이 미끄러진다 (4번이면 실패) · PC는 스페이스바', demo: 'swipe' },
   hidden: { emoji: '📸', title: '짐 싸기', line: '깜빡이는 물건을 탭!', goal: '먹을 것을 꼭 챙겨라. 라면 박스 · 생수가 며칠을 버티게 한다', how: '테두리가 깜빡이는 물건을 탭하면 가방에 들어간다 · 가방은 5칸, 큰 물건은 2칸', demo: 'hidden' },

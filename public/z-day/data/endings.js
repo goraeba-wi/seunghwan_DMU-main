@@ -30,6 +30,7 @@ const RUN_GAME = {
   speed: 16.5, speedStat: 0.001, dodgeTime: 1.18, dodgeWindow: 700, windowStat: 0.008,
   gapBase: 900, gapRand: 700, gapStat: 0.003, firstGap: 700, cueShow: 1.1, // cueShow: 다가오는 동안 이 비율까지 화살표를 보여 줌 (1 이상이면 장애물이 사라질 때까지, 화면 표시만)
   slowMs: 1500, slowMul: 0.5, // 틀리거나 늦으면 이만큼 느려짐
+  perfectSlack: 0.16, minSlack: 0.06, // 모두 피했을 때 도착 시간에 더하는 여유 비율 (짐이 무거우면 × 짐 배수, 최소 minSlack)
 };
 
 // 옥상으로 (연결 장면, 선택지 없음)
