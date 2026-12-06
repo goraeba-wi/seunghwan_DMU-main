@@ -4,7 +4,7 @@
 
 // 화면 문구
 const TEXT = {
-  startAlert: '⚠ EMERGENCY ALERT',
+  startAlert: 'EMERGENCY ALERT',
   startTitle: 'Z-DAY',
   startSub: '좀비 사태 발생. 20일 뒤, 구조 헬기가 온다.',
   startBig: '살아남아라.',

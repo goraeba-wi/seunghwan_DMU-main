@@ -489,6 +489,7 @@ body {
 }
 .read-card:hover, .read-card:focus-visible { border-color: var(--accent); }
 .read-card:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+.inline-icon { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -0.17em; flex-shrink: 0; } /* 글줄 속 선 아이콘 (경고 띠 · 진행 순서) */
 .read-icon { width: 1.75rem; height: 1.75rem; color: inherit; } /* 선 아이콘 (app/line-icon.tsx) */
 .read-card b { font-size: 1.0625rem; }
 .read-card span:last-child { color: var(--muted); font-size: 0.875rem; line-height: 1.5; }

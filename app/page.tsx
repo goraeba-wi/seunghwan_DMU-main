@@ -32,7 +32,7 @@ export const metadata: Metadata = {
 const steps = [
   {
     mark: "D+0",
-    icon: "🎒",
+    icon: "bag",
     title: "15초 안에 짐을 싸라",
     text: "무엇을 챙기느냐가 생사를 가른다",
     image: "/z-day/scenes/day0-packing.webp",
@@ -40,7 +40,7 @@ const steps = [
   },
   {
     mark: "D+1 ~ D+19",
-    icon: "📓",
+    icon: "journal",
     title: "20일을 기록하라",
     text: "모든 선택이 일지에 남는다",
     image: "/z-day/scenes/day3-hide.webp",
@@ -48,7 +48,7 @@ const steps = [
   },
   {
     mark: "D+20",
-    icon: "🚁",
+    icon: "heli",
     title: "구조 헬기에 올라라",
     text: "단 한 자리, 누구를 태울 것인가",
     image: "/z-day/scenes/day20-heli.webp",
@@ -56,7 +56,14 @@ const steps = [
   },
 ];
 
-const warningText = "⚠ 긴급재난문자 · 감염 확산 · 실내에 머무르십시오 · 🚁 구조까지 D-20 · ";
+// 흐르는 경고 띠 한 묶음 (이모지 대신 선 아이콘)
+function WarningRun() {
+  return (
+    <>
+      <LineIcon name="warn" className="inline-icon" /> 긴급재난문자 · 감염 확산 · 실내에 머무르십시오 · <LineIcon name="heli" className="inline-icon" /> 구조까지 D-20 ·{" "}
+    </>
+  );
+}
 
 function StartButton() {
   return (
@@ -76,8 +83,11 @@ export default function Home() {
       {/* 흐르는 경고 띠 */}
       <div className="warning-strip" role="marquee" aria-label="긴급재난문자: 감염 확산, 실내에 머무르십시오. 구조까지 D-20">
         <div aria-hidden className="marquee">
-          <span>{warningText.repeat(4)}</span>
-          <span>{warningText.repeat(4)}</span>
+          {[0, 1].map((half) => (
+            <span key={half}>
+              {[0, 1, 2, 3].map((n) => <WarningRun key={n} />)}
+            </span>
+          ))}
         </div>
       </div>
 
@@ -96,7 +106,7 @@ export default function Home() {
         <div aria-hidden className="hero-shade" />
         <div className="hero-body">
           <p className="hero-alert">
-            <span aria-hidden className="hero-alert-dot" /><LangText k="alert" />
+            <span aria-hidden className="hero-alert-dot" /><LineIcon name="warn" className="inline-icon" /> <LangText k="alert" />
           </p>
           <h1 className="hero-title">Z-DAY</h1>
           <p className="hero-sub"><LangText k="sub" /></p>
@@ -137,7 +147,7 @@ export default function Home() {
                   </div>
                   <div className="timeline-text">
                     <h3>
-                      <span aria-hidden>{step.icon} </span>
+                      <LineIcon name={step.icon} className="inline-icon" />{" "}
                       {step.title}
                     </h3>
                     <p>{step.text}</p>

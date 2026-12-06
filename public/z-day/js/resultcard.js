@@ -233,7 +233,7 @@ async function saveResultCard(r, btn) {
   try {
     const blob = await makeResultCard(r);
     if (!blob) throw new Error('이미지를 만들지 못함');
-    const name = `zday-${r.endingId}-${r.duration.count}일.jpg`;
+    const name = `zday-${r.endingId}-d${r.duration.count}.jpg`; // 언어와 상관없는 이름
     const file = typeof File === 'function' ? new File([blob], name, { type: 'image/jpeg' }) : null;
     const mobile = window.matchMedia('(pointer: coarse)').matches;
     if (mobile && file && navigator.canShare && navigator.canShare({ files: [file] })) {

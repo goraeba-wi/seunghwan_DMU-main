@@ -28,7 +28,7 @@ function renderStart() {
 
   show(`
     ${friendCard}
-    <span class="alert-pill">${TEXT.startAlert}</span>
+    <span class="alert-pill">${ico('warn')} ${TEXT.startAlert}</span>
     <div class="start-zombie" aria-hidden="true">🧟</div>
     <h1 class="glitch" data-text="${TEXT.startTitle}">${TEXT.startTitle}</h1>
     <p class="start-sub">${TEXT.startSub}</p>

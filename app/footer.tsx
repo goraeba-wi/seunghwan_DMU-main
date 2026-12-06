@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { LineIcon } from "./line-icon";
 import { creator, policyLinks, siteTitle } from "./site";
 
 // 수업 미션: 푸터 맨 아래 패밀리 사이트 메뉴 (이 순서대로)
@@ -70,7 +71,7 @@ export default function Footer() {
           {familySites.map((s) => (
             <li key={s.href} role="none">
               <a role="menuitem" href={s.href} target="_blank" rel="noopener">
-                {s.label} ↗
+                {s.label} <LineIcon name="external" className="inline-icon" />
               </a>
             </li>
           ))}

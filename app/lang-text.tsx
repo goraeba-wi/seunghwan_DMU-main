@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 type Lang = "ko" | "en" | "zh" | "ja";
 
 const TEXT = {
-  alert: { ko: "⚠ 긴급재난문자", en: "⚠ Emergency Alert", zh: "⚠ 紧急灾难短信", ja: "⚠ 緊急速報" },
+  alert: { ko: "긴급재난문자", en: "Emergency Alert", zh: "紧急灾难短信", ja: "緊急速報" },
   sub: {
     ko: "좀비 사태 발생. 헬기, 구조선, 검문소, 아니면 남아서 지킬 것인가.",
     en: "Zombie outbreak. The chopper, the rescue boat, the checkpoint, or stay and hold out?",
