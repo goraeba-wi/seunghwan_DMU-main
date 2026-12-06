@@ -79,7 +79,8 @@ function checkIconHtml(stat) {
  *  공통: 1초 안내 → 진행 → "성공!"/"실패" → 결과. ❤️ 30 이하면 어려워짐(시간 -10% · 효율 -15%), 🧠 30 이하면 살짝 떨림
  *  진행 중에는 일지 · 가방 · 설정을 열 수 없음 (state.locked). 일지 · 시트가 열리면 시간이 멈춤 (timerPaused)
  */
-const MG = { hintMs: 1500, introMs: 700, verdictMs: 900, tickMs: 100, hardTime: 0.9, hardGain: 0.85, hardAt: 30, shakyAt: 30 };
+// kitIntroMs · kitHintMs: MG KIT 타입의 설명 시간 (처음: 손가락 안내가 떠 있는 동안 · 본 적 있음: 설명 판만). 이 시간이 끝나야 시작 · 제한 시간이 흐름
+const MG = { kitIntroMs: 3000, kitHintMs: 2300, hintMs: 1500, introMs: 700, verdictMs: 900, tickMs: 100, hardTime: 0.9, hardGain: 0.85, hardAt: 30, shakyAt: 30 };
 
 function runMinigame(host, def) {
   if (def.type === 'hold' && partyWith('kongi') && rand() < PARTY_FX.kongiBark) { // 콩이가 끙끙거려 조금 더 오래
@@ -195,8 +196,11 @@ function runMinigameNow(host, def, seen) {
       if (first) first.focus({ preventScroll: true });
       const btns = game.querySelectorAll('.mg-body button');
       revealButton(btns.length ? btns[btns.length - 1] : body); // 마지막 버튼까지 보이게 (가방 바 뒤에 가리지 않게)
+      // MG KIT: 첫 손가락 안내는 설명 시간에만. 시작하면 걷어서 번호 · 보낼 말 · 버튼을 가리지 않게
+      const coach = type.kit && document.getElementById('mgCoach');
+      if (coach && coach.mgHide) coach.mgHide();
       start();
-    }, REDUCED_MOTION ? 300 : (seen ? MG.hintMs : MG.introMs));
+    }, type.kit ? (seen ? MG.kitHintMs : MG.kitIntroMs) : REDUCED_MOTION ? 300 : (seen ? MG.hintMs : MG.introMs));
   });
 }
 
@@ -1694,6 +1698,7 @@ function showMgCoach(g, type) {
   // 시작 직후의 누름은 무시 (이어폰 화면 · 선택지 탭이 바로 지우지 않게), 그 뒤 미니게임을 만지면 사라짐
   const armedAt = Date.now() + 900;
   const early = () => { if (Date.now() > armedAt) setTimeout(hide, 600); };
+  box.mgHide = hide; // MG KIT: 미니게임이 시작될 때 엔진이 걷음
   document.addEventListener('pointerdown', early, true);
   setTimeout(hide, REDUCED_MOTION ? 2400 : MG_COACH_MS);
 }
