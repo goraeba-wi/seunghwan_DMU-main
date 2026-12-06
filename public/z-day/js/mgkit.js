@@ -103,3 +103,26 @@ function mgkArrow(dir) {
   const d = { L: 'M19 12H5m6-6-6 6 6 6', R: 'M5 12h14m-6-6 6 6-6 6', U: 'M12 19V5m-6 6 6-6 6 6', D: 'M12 5v14m-6-6 6 6 6-6' }[dir];
   return `<svg class="mgk-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
+
+// 설명 문장: 고른 언어로 통째로 번역한 뒤, 조작 방법의 핵심 단어(탭 · 화살표 · 누르고 있기 …)만 호박색 <b class="mg-key">.
+//  나눠진 조각이 다시 번역되지 않게, 이 HTML 을 넣는 요소에는 data-i18n-skip 을 붙인다
+const MGK_KEYS = {
+  ko: /←\s*→\s*↑|화살표|탭|연타|꾹 누르고|누르고 있(?:으면|기)|누르는 동안|누르면|눌러|당겨라|당기기|스와이프|손을 떼라|떼라/g,
+  en: /←\s*→\s*↑|\b(?:tap|mash|hold(?:ing)?|press|let go|swipe|pull|arrows?)\b/gi,
+  zh: /←\s*→\s*↑|点击|点按|连点|按住|按下|箭头|滑|松手/g,
+  ja: /←\s*→\s*↑|タップ|連打|押している間|押して|押すと|押せ|矢印|スワイプ|手を離せ|引け/g,
+};
+function mgkKeyHtml(s) {
+  const lang = typeof LANG === 'string' ? LANG : 'ko';
+  const text = typeof tr === 'function' ? tr(String(s || '')) : String(s || '');
+  const re = MGK_KEYS[lang] || MGK_KEYS.ko;
+  re.lastIndex = 0;
+  let html = '';
+  let at = 0;
+  for (let m = re.exec(text); m; m = re.exec(text)) {
+    if (!m[0]) { re.lastIndex += 1; continue; }
+    html += esc(text.slice(at, m.index)) + `<b class="mg-key">${esc(m[0])}</b>`;
+    at = m.index + m[0].length;
+  }
+  return html + esc(text.slice(at));
+}

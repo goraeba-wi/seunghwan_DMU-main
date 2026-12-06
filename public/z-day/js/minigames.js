@@ -125,8 +125,10 @@ function runMinigameNow(host, def, seen) {
   const shaky = state.bars.mind <= MG.shakyAt && !settings.calmFx;
   return new Promise((resolve) => {
     host.innerHTML = `
-      <div class="mg mg-${def.type}${type.photo ? ' mg-photo' : ''}${shaky ? ' mg-shaky' : ''}${ctx.hard ? ' mg-hard' : ''}" data-type="${def.type}" data-stat="${statKey(def.stat || 'luck')}" data-left="">
-        <p class="mg-intro">${esc(type.introFor ? type.introFor(def) : type.kit ? (seen && guide ? guide.goal : (def.intro || type.intro)) : seen && guide ? `${guide.emoji} ${guide.goal}` : (def.intro || type.intro))}</p>
+      <div class="mg mg-${def.type}${type.kit ? ' mg-kit' : ''}${type.photo ? ' mg-photo' : ''}${shaky ? ' mg-shaky' : ''}${ctx.hard ? ' mg-hard' : ''}" data-type="${def.type}" data-stat="${statKey(def.stat || 'luck')}" data-left="">
+        ${type.kit // MG KIT: 어두운 판 위 밝은 글씨 · 조작 단어는 호박색 (js/mgkit.js mgkKeyHtml)
+    ? `<p class="mg-intro" data-i18n-skip>${mgkKeyHtml(type.introFor ? type.introFor(def) : (seen && guide ? guide.goal : (def.intro || type.intro)))}</p>`
+    : `<p class="mg-intro">${esc(type.introFor ? type.introFor(def) : seen && guide ? `${guide.emoji} ${guide.goal}` : (def.intro || type.intro))}</p>`}
         <div class="mg-body"></div>
         ${DEBUG ? '<div class="mg-debug"><button type="button" data-force="1">강제 성공</button><button type="button" data-force="0">강제 실패</button></div>' : ''}
       </div>`;
@@ -1654,22 +1656,30 @@ function mgTutorial(type) {
   const g = MG_GUIDE[type];
   if (!g || loadSeen()[type]) return Promise.resolve(true);
   markSeen(type);
-  showMgCoach(g);
+  showMgCoach(g, type);
   return Promise.resolve(false);
 }
 
 // 화면 위 작은 안내 (누름을 막지 않음). 미니게임을 만지거나 몇 초 지나면 사라짐
 const MG_COACH_MS = 3200;
-function showMgCoach(g) {
+function showMgCoach(g, type) {
   const old = document.getElementById('mgCoach');
   if (old) old.remove();
   const box = document.createElement('div');
   box.id = 'mgCoach';
-  box.className = 'mg-coach';
+  const kit = !!(MINIGAME_TYPES[type] && MINIGAME_TYPES[type].kit); // MG KIT 타입: 크게 · 밝게 · 조작 단어 호박색
+  box.className = kit ? 'mg-coach mg-coach-kit' : 'mg-coach';
   box.setAttribute('role', 'status');
-  box.innerHTML = `${demoHtml(g.demo)}<p class="mg-coach-line">${esc(g.line || g.goal)}</p>`;
+  box.innerHTML = `${demoHtml(g.demo)}${kit
+    ? `<p class="mg-coach-line" data-i18n-skip>${mgkKeyHtml(g.line || g.goal)}</p>`
+    : `<p class="mg-coach-line">${esc(g.line || g.goal)}</p>`}`;
   document.body.appendChild(box);
-  requestAnimationFrame(() => box.classList.add('on'));
+  requestAnimationFrame(() => {
+    // MG KIT: 무대 사진의 위쪽에 얹음 (설명 판 · 버튼을 가리지 않고, 화면이 내려가도 무대와 함께 움직임)
+    const stage = kit && document.querySelector('.mg-kit .mgk-stage');
+    if (stage) { box.classList.add('in-stage'); stage.appendChild(box); }
+    box.classList.add('on');
+  });
   let gone = false;
   const hide = () => {
     if (gone) return;

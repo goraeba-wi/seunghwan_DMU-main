@@ -411,3 +411,61 @@ html body .mgk-btn.mg-btn:active:not(:disabled) { border-color: var(--mgk-amber)
 .mgk-run.mgk-lose::after { background: radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(122, 34, 34, 0.4) 90%, rgba(80, 18, 18, 0.65) 100%); }
 .mgk-run.run-slow .mgk-photo { filter: brightness(0.44) saturate(0.5); }
 @keyframes mgk-shake-soft { 25% { translate: -3px 0; } 50% { translate: 2px 1px; } 75% { translate: -1px 0; } }
+
+/* ---------- 설명 가시성 (MG KIT 타입: mash · run · swipe · words · keypad · stealth) ----------
+ *  설명 문장 · 첫 손가락 안내 · 무대 위아래 안내 글씨 · 시작 버튼. 판정 · 배경 연출은 그대로, 읽히는 것만
+ *  글씨 #F2F2F2 16px 이상 · 뒤에 검정 75% 흐림 판 · 조작 단어는 호박색(.mg-key) · 설명이 떠 있는 동안(.mg:not(.live)) 사진을 더 어둡게
+ */
+:root { --mgk-text: #f2f2f2; --mgk-key: #f0b85a; --mgk-plate: rgba(0, 0, 0, 0.76); }
+html body .mg-kit .mg-intro {
+  display: block; width: fit-content; max-width: 100%; box-sizing: border-box; margin: 0 auto 10px; padding: 10px 14px;
+  border-radius: 12px; background: var(--mgk-plate); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  color: var(--mgk-text) !important; font: 700 16px/1.45 var(--font-body) !important; text-align: center;
+  word-break: keep-all; overflow-wrap: anywhere; opacity: 1;
+}
+html body .mg-kit.live .mg-intro { opacity: 0.85; }
+html body .mg-kit.done .mg-intro { opacity: 0.6; }
+.mg-key { color: var(--mgk-key); font-weight: 800; }
+body.portrait .mg-kit .mg-intro { font-size: 16px !important; margin-bottom: 8px; }
+
+/* 설명이 떠 있는 동안: 무대는 흐리게 지우지 않고(시작 버튼까지 읽히게) 사진만 더 어둡게, 시작하면 원래 밝기 */
+.mg-kit:not(.live) .mg-body { opacity: 1; }
+.mg-kit .mgk-photo { transition: opacity 0.4s ease; }
+.mg-kit:not(.live) .mgk-photo { opacity: 0.55; }
+.mg-kit:not(.live):not(.done) .mgk-btn:disabled { opacity: 0.9; }
+
+/* 시작 · 조작 버튼 글씨 */
+html body .mg-kit .mgk-btn { color: var(--mgk-text); font-weight: 700; font-size: 17px; border-color: rgba(242, 242, 242, 0.42); }
+html body .mg-kit .mgk-btn.mgk-wide, html body .mg-kit .mgk-btn.mg-btn { color: var(--mgk-text) !important; font-weight: 700 !important; font-size: 17px !important; }
+html body .mg-kit .mgk-btn.hit, html body .mg-kit .mgk-btn:active:not(:disabled) { color: var(--mgk-amber) !important; border-color: var(--mgk-amber) !important; }
+.mg-kit .mgk-arrow path { stroke-width: 2.4; }
+
+/* 무대 위 · 아래 안내 글씨 (층 · 남은 거리 아래 줄, 번호 적힌 곳, 경고) */
+.mg-kit .run-sub, .mg-kit .kp-sign, .mg-kit .st-alert {
+  width: fit-content; max-width: 88%; margin-left: auto; margin-right: auto; padding: 3px 10px; border-radius: 8px;
+  background: rgba(0, 0, 0, 0.62); font-size: 16px; font-weight: 700; line-height: 1.35; text-align: center; word-break: keep-all;
+}
+.mg-kit .run-sub, .mg-kit .kp-sign { color: var(--mgk-text); }
+.mg-kit .st-alert { color: #ffd2ca; }
+
+/* 첫 손가락 안내: 크게 · 밝게 · 은은하게 깜빡 */
+.mg-coach.mg-coach-kit { width: min(320px, calc(100% - 28px)); gap: 10px; padding: 14px 16px; border-color: rgba(242, 242, 242, 0.22); background: rgba(0, 0, 0, 0.78); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.mg-coach-kit .mg-tut-demo { width: 240px; height: 100px; background: rgba(255, 255, 255, 0.05); }
+.mg-coach-kit .mg-coach-line { color: var(--mgk-text); font: 700 17px/1.45 var(--font-body, system-ui); overflow-wrap: anywhere; }
+.mg-coach-kit .dm-finger { top: 58px; }
+.mg-coach-kit .dm-finger svg { width: 36px; height: 47px; color: #fff; filter: drop-shadow(0 0 6px rgba(240, 184, 90, 0.55)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7)); animation: mgk-blink 1.6s ease-in-out infinite; }
+.mg-coach-kit .mgk-arrow { width: 34px; height: 34px; color: var(--mgk-key); animation: mgk-blink 1.6s ease-in-out infinite; }
+.mg-coach-kit .mgk-arrow path { stroke-width: 2.6; }
+.mg-coach-kit .dm-dodge svg:not(.mgk-arrow) { color: #b9bec6; }
+.mg-coach-kit .dm-tension { width: 24px; height: 70px; background: rgba(255, 255, 255, 0.14); }
+.mg-coach-kit .dm-tension .z { background: rgba(127, 217, 155, 0.75); }
+.mg-coach-kit .dm-words b, .mg-coach-kit .dm-keys b { font-size: 15px; background: #34373e; }
+.mg-coach-kit .dm-st.mgk-demo svg { color: #a3a8b0; }
+@keyframes mgk-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+body.calm-fx .mg-coach-kit .dm-finger svg, body.calm-fx .mg-coach-kit .mgk-arrow { animation: none; }
+@media (prefers-reduced-motion: reduce) { .mg-coach-kit .dm-finger svg, .mg-coach-kit .mgk-arrow { animation: none; } }
+.mg-kit .st-alert:empty, .mg-kit .run-sub:empty { padding: 0; background: none; }
+/* 첫 안내를 무대 안 위쪽에 (사진 위 · 판정 표시는 가리지 않게 폭 제한) */
+.mg-coach.in-stage { position: absolute; top: 12px; z-index: 9; width: min(300px, 76%); }
+.mg-coach.in-stage .mg-tut-demo { width: 100%; height: 88px; }
+.mg-coach.in-stage .dm-finger { top: 48px; }
