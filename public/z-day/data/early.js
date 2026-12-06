@@ -128,7 +128,7 @@ const SUPPLY_BOX = {
 /* ---------- 집 안 파트 미니게임 ---------- */
 
 // 사진 속 짐 싸기: day0-packing 사진 기준 핫스팟 [x%, y%] (반경 SPOT_R = 사진 폭의 7%)
-//  🥫 통조림은 왼쪽 가장자리의 숨은 보너스 (목록 보기에는 없음)
+//  🥫 통조림은 왼쪽 가장자리 (목록 보기에도 있음)
 PACKING.spots = {
   water: [15, 46], ramen: [38, 40], radio: [66, 43], toolbox: [90, 46], firstAid: [80, 55],
   powerbank: [87, 61], gameConsole: [89, 68], bat: [25, 53], flashlight: [12, 65], cat: [77, 23], can: [3, 52],

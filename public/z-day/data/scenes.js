@@ -150,7 +150,7 @@ const PACKING = {
   seconds: 15,
   warnAt: 5, // 이 초부터 타이머가 빨갛게 깜빡임
   slots: 5,
-  items: ['ramen', 'water', 'flashlight', 'radio', 'toolbox', 'firstAid', 'powerbank', 'bat', 'cat', 'gameConsole'],
+  items: ['ramen', 'water', 'can', 'flashlight', 'radio', 'toolbox', 'firstAid', 'powerbank', 'bat', 'cat', 'gameConsole'],
   goButton: '출발',
   blinkMs: 4000, // 시작 뒤 이 시간 동안 물건 테두리가 깜빡임 (먹을 것은 끝까지 옅게 표시)
 };

@@ -42,3 +42,7 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# 개인 작업 폴더 (커밋하지 않음)
+/doc/
+/tools/i18n/work/

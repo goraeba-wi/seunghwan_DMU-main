@@ -1,36 +1,82 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Z-DAY
 
-## Getting Started
+> 좀비 사태가 터진 아파트 15층에서, 20일 뒤 오는 구조 헬기까지 살아남는 선택형 생존 이야기 게임
 
-First, run the development server:
+**바로 하기 → https://www.zombisurvival.com/z-day**  ·  사이트 https://www.zombisurvival.com
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+![Z-DAY 첫 화면](public/readme.png)
+
+설치나 가입 없이 브라우저에서 바로 합니다. 하루에 2~3분, 끝까지 하면 20분쯤 걸리고, 진행은 자동 저장됩니다.
+
+## 어떻게 진행되나
+
+전날 밤 → 긴급재난문자 → **15초 짐 싸기** → 하루하루 일지 → 5일째 떠날 결심 → 목적지로 가는 길 → 마지막 날 → 결말
+
+- **짐 싸기 15초, 가방 5칸.** 거실 사진 속 물건을 직접 탭해서 챙깁니다(목록으로 보기도 있음). 라면 박스·공구함은 2칸, 나머지는 1칸이고 모두 11가지입니다.
+- **하루는 아침·낮·밤.** 끼니를 나누고, 탐색을 나가고, 동료와 이야기합니다. 건강·끼니·정신력 세 막대가 버팀목이고, 판단력·체력·침착성 같은 숨은 능력치가 판정에 쓰입니다.
+- **목적지 4갈래.** 체육관 구조 헬기, 한강 구조선, 군 검문소, 아니면 집에 남아 지키기. 앞에서 얻은 단서에 따라 길이 열립니다.
+- **동료.** 민재, 하린이, 고양이, 강아지 콩이가 함께할 수 있고, 1402호·1401호 이웃과 엄마의 문자가 이야기에 얽힙니다.
+
+## 숫자로 보는 Z-DAY
+
+| | |
+|---|---|
+| 결말 | **20가지** (엔딩 도감 12칸 + 사망 기록 6개) |
+| 미니게임 | **17종** (연타, 숨 고르기, 피하며 달리기, 무궁화 꽃이 피었습니다, 떨리는 키패드, 무전 단어 맞추기 …) |
+| 상황 꾸러미 | **18개** (집 · 길 · 대피소에서 판마다 다르게 나오는 사건) |
+| 장면 사진 | **39장**, 사진마다 깊이 지도가 있어 입체로 움직임 |
+| 언어 | **4개** (한국어 · English · 简体中文 · 日本語) |
+| 업적 | 12개 |
+
+## 이런 점이 다릅니다
+
+- **움직이는 사진.** 장면 사진마다 깊이 지도(Depth Anything V2 Small로 만듦)를 두고, WebGL 셰이더가 PC는 마우스, 폰은 기울기에 따라 가까운 곳을 더 크게 움직입니다. 어두운 장면에서는 손가락 위치에 손전등 빛이 비칩니다.
+- **1인칭 미니게임.** 장면 사진 위에 손과 소매를 그려, 문을 밀어 막고 계단을 달리고 입을 막고 숨을 고르는 것을 직접 합니다. 모든 미니게임이 같은 연출 규칙을 씁니다.
+- **선택이 남는 일지.** 내 선택 때문에 생긴 문장은 일지에 파란 펜으로 적히고, 결말에서 그 선택을 다시 짚어 줍니다.
+- **결과 카드와 공유 링크.** 결과를 일지 종이 모양 이미지로 저장할 수 있고, 공유 링크로 들어온 친구에게는 내 결말이 먼저 보입니다.
+- **다시 할 때는 짧게.** 엔딩을 한 번 본 사람은 도입부를 건너뛰고 짐 싸기부터 시작할 수 있습니다.
+
+## 기술
+
+- **사이트:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4
+- **게임 본체:** 빌드 도구 없는 순수 HTML · CSS · JavaScript (`public/z-day`). `/z-day` 주소를 게임 파일로 연결
+- **호스팅:** Vercel, 도메인 `www.zombisurvival.com` (다른 주소로 들어오면 www로 이동)
+- **저장:** 브라우저 localStorage (이어하기, 엔딩 도감, 설정)
+- **번역:** 한국어 원문을 키로 둔 사전으로 화면 글자만 바꿈. 결과 이미지의 글자도 번역 (`public/z-day/i18n`, `tools/i18n`)
+
+```
+app/                 사이트 (메인, 읽을거리, 게임 가이드, 개발 일지, 정책 페이지)
+public/z-day/
+  index.html         게임
+  data/              장면 · 아이템 · 엔딩 · 상황 꾸러미 같은 이야기 데이터
+  js/                엔진 · 미니게임 · 입체 사진 · 저장 · 번역
+  css/  scenes/  i18n/
+tools/
+  simulate/          자동 시뮬레이션
+  i18n/              번역 키 뽑기 · 빠진 문장 검사
+  make-depth.py      장면 사진 깊이 지도 만들기
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 자동 시뮬레이션으로 난이도 맞추기
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+`tools/simulate/simulate.js`는 실제 게임 파일을 jsdom 안에서 그대로 실행하고, 가상 플레이어가 선택지와 미니게임을 골라 여러 판을 끝까지 플레이합니다. 타이머를 0ms로 줄여 빠르게 돌고, 끝나면 이런 숫자를 냅니다.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- 끝까지 못 간 판과 자바스크립트 에러 (둘 다 0이어야 함)
+- 20일 생존율, 사인과 사망한 날, 엔딩별 비율
+- 상황 꾸러미 등장 횟수, 미니게임 종류별 성공률, 한 판의 화면 수
 
-## Learn More
+식량 감소량이나 탐색 보상을 바꿀 때마다 이 숫자를 보고 조정했습니다. 예를 들어 탐색 식량 배수를 2.8로 맞춘 뒤 200판에서 구조율 43.5%가 나왔습니다(목표 30~45%).
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm install
+npm run dev                                                   # http://localhost:3000
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+npm install --no-save jsdom@24                                # 시뮬레이션 준비 (한 번만)
+node tools/simulate/simulate.js public/z-day/index.html 200   # 200판
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 만든 사람
 
-## Deploy on Vercel
+이승환 · 2026년 11월 2일부터 만들고 있습니다. 진행 기록은 사이트의 [개발 일지](https://www.zombisurvival.com/devlog)에 있습니다.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+※ 엔터테인먼트용 가상 게임입니다.
