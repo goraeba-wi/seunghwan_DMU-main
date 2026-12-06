@@ -9,7 +9,7 @@ export const siteUrl = (
 
 export const siteTitle = "Z-DAY : 좀비 사태 생존 게임";
 export const siteDescription =
-  "좀비 사태 발생. 20일 뒤, 구조 헬기가 온다. 15초 짐 싸기부터 마지막 헬기 한 자리까지, 당신의 선택이 생존을 결정하는 스토리 게임. 엔딩 12개.";
+  "좀비 사태 발생. 15초 짐 싸기부터 헬기, 구조선, 검문소, 혹은 남아서 지키는 집까지, 당신의 선택이 생존을 결정하는 스토리 게임. 엔딩 12개.";
 
 // 제작자 정보 (푸터, 개인정보 페이지에서 사용)
 export const creator = { name: "이승환", email: "swl0912star@gmail.com" };

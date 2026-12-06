@@ -28,8 +28,17 @@ export const metadata: Metadata = {
   },
 };
 
-// 게임 진행 순서 (D-day 는 게임 속 날짜와 같음: 짐 싸기 D+0, 구조 헬기 D+20)
-const steps = [
+// 게임 진행 순서 (D-day 는 게임 속 날짜와 같음: 짐 싸기 D+0, 아파트 D+1~, 닷새째 갈림길에서 네 갈래)
+type Step = {
+  mark: string;
+  icon: string;
+  title: string;
+  text: string;
+  image?: string;
+  alt?: string;
+  gallery?: { image: string; alt: string; label: string }[]; // 사진 한 장 대신 2×2 작은 칸 (칸마다 이름표)
+};
+const steps: Step[] = [
   {
     mark: "D+0",
     icon: "bag",
@@ -39,20 +48,24 @@ const steps = [
     alt: "어질러진 거실 바닥에서 배낭을 여는 손",
   },
   {
-    mark: "D+1 ~ D+19",
+    mark: "D+1 ~ D+5",
     icon: "journal",
-    title: "20일을 기록하라",
-    text: "모든 선택이 일지에 남는다",
+    title: "15층에서 버텨라",
+    text: "문 너머의 소리, 이웃의 부탁. 모든 선택이 일지에 남는다",
     image: "/z-day/scenes/day3-hide.webp",
     alt: "상자 뒤에 숨어 복도를 걷는 감염자를 지켜본다",
   },
   {
-    mark: "D+20",
-    icon: "heli",
-    title: "구조 헬기에 올라라",
-    text: "단 한 자리, 누구를 태울 것인가",
-    image: "/z-day/scenes/day20-heli.webp",
-    alt: "체육관 옥상으로 내려오는 구조 헬기",
+    mark: "D+5 ~",
+    icon: "route",
+    title: "떠날 것인가, 남을 것인가",
+    text: "헬기, 구조선, 검문소, 그리고 우리 집. 결말은 12가지",
+    gallery: [
+      { image: "/z-day/scenes/day20-heli.webp", alt: "체육관 옥상으로 내려오는 구조 헬기", label: "헬기" },
+      { image: "/z-day/scenes/day15-pier.webp", alt: "한강 선착장에 대어 있는 구조선", label: "구조선" },
+      { image: "/z-day/scenes/day10-checkpoint.webp", alt: "길을 막아선 군 검문소", label: "검문소" },
+      { image: "/z-day/scenes/day2-door.webp", alt: "1502호 현관문", label: "우리 집" },
+    ],
   },
 ];
 
@@ -142,9 +155,20 @@ export default function Home() {
               <li key={step.mark} className="timeline-item">
                 <span className="timeline-mark">{step.mark}</span>
                 <div className="timeline-card">
-                  <div className="timeline-thumb">
-                    <Image src={step.image} alt={step.alt} fill sizes="(min-width: 900px) 280px, 112px" />
-                  </div>
+                  {step.gallery ? (
+                    <ul className="timeline-thumb timeline-grid">
+                      {step.gallery.map((g) => (
+                        <li key={g.label}>
+                          <Image src={g.image} alt={g.alt} fill sizes="(min-width: 900px) 140px, 56px" />
+                          <span className="timeline-label">{g.label}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <div className="timeline-thumb">
+                      <Image src={step.image!} alt={step.alt!} fill sizes="(min-width: 900px) 280px, 112px" />
+                    </div>
+                  )}
                   <div className="timeline-text">
                     <h3>
                       <LineIcon name={step.icon} className="inline-icon" />{" "}
@@ -161,9 +185,9 @@ export default function Home() {
         {/* 마지막 버튼 */}
         <section className="final-cta">
           <p className="final-line">
-            11월 23일, 체육관 옥상.
+            헬기, 구조선, 검문소, 그리고 우리 집.
             <br />
-            헬기는 기다려주지 않는다.
+            어디서 끝날지는 당신이 고른다.
           </p>
           <StartButton />
         </section>

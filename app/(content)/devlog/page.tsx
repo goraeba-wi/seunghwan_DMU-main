@@ -212,7 +212,7 @@ export default function DevlogPage() {
       <Photo
         src="/z-day/scenes/day20-heli.webp"
         alt="체육관 옥상으로 내려오는 구조 헬기를 향해 손을 뻗는다"
-        caption="11월 23일, 체육관 옥상. 마지막 한 자리를 두고 선택해야 한다."
+        caption="11월 23일, 체육관 옥상. 남은 두 자리를 두고 선택해야 한다."
       />
 
       <h2>예전 계획에서 완료된 것</h2>

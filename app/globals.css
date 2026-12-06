@@ -351,6 +351,32 @@ body {
   object-fit: cover;
   object-position: 50% 35%;
 }
+/* 3칸: 네 갈래 사진 2×2 (칸 전체 크기 · 비율은 다른 칸과 같음) */
+.timeline-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.timeline-grid li { position: relative; overflow: hidden; }
+.timeline-grid img { object-position: 50% 45%; }
+.timeline-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0.6rem 0.2rem 0.15rem;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent);
+  color: #f2f2f2;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
 .timeline-text h3 {
   margin: 0 0 0.35rem;
   font-size: 1.1875rem;
@@ -402,6 +428,8 @@ body {
   .timeline-card { flex-direction: column; align-items: stretch; }
   .timeline-thumb { width: 100%; aspect-ratio: 4 / 3; }
   .timeline-thumb img { object-position: 50% 40%; }
+  .timeline-grid img { object-position: 50% 45%; }
+  .timeline-label { padding: 1rem 0.3rem 0.3rem; font-size: 0.8125rem; }
 }
 
 /* 움직임 줄이기: 확대 · 흐르는 효과 끔 */
